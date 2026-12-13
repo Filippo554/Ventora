@@ -225,7 +225,7 @@ export class Player {
         this.t2 += dt; if (this.t2 > 0.28) this.state = 'normal';
         this.vel.x = damp(this.vel.x, 0, 10, dt); this.vel.z = damp(this.vel.z, 0, 10, dt);
         break;
-      case 'flute': case 'talk': case 'cutscene': case 'item': case 'frozen':
+      case 'flute': case 'talk': case 'cutscene': case 'item': case 'frozen': case 'fish':
         this.vel.x = damp(this.vel.x, 0, 10, dt); this.vel.z = damp(this.vel.z, 0, 10, dt);
         break;
       case 'dead':
@@ -465,7 +465,7 @@ export class Player {
     let torsoY = H.torso.rotation.y, torsoX = H.torso.rotation.x;
     this.obj.rotation.set(0, this.yaw, 0);
     H.body.rotation.set(0, 0, 0);
-    const swordInHand = !['aim', 'flute'].includes(st);
+    const swordInHand = !['aim', 'flute', 'fish'].includes(st);
     // sword placement
     if (swordInHand && this.sword.parent !== R.hand) { R.hand.add(this.sword); this.sword.position.set(0, 0, 0); this.sword.rotation.set(Math.PI / 2, 0, 0); }
     if (!swordInHand && this.sword.parent !== this.swordBack) { this.swordBack.add(this.sword); this.sword.position.set(0, 0, 0); this.sword.rotation.set(0, 0, 0); }
@@ -579,18 +579,18 @@ export class Player {
     this.animT2 = this.t2 ?? 0;
     // base layer
     if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
-    else if (['talk', 'cutscene', 'frozen', 'item', 'flute'].includes(st)) R.play('Idle');
+    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish'].includes(st)) R.play('Idle');
     else if (st === 'charge' || st === 'aim') R.locomote(dt, sp, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else R.locomote(dt, sp);
     // overlays
     const shieldW = (st === 'normal') ? this.shieldT : 0;
     R.overlay('Blocking@up', shieldW);
     R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : 0);
-    R.overlay('2H_Melee_Idle@up', st === 'charge' ? 1 : 0);
+    R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.update(dt);
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot'].includes(st);
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish'].includes(st);
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     this.sword.visible = !!S.items.sword;

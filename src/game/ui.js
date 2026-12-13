@@ -139,8 +139,10 @@ export class UI {
   fluteOpen(songs, o = {}) {
     this.show('flute'); this.fluteClear();
     $('flutetitle').textContent = o.teaching ? o.teaching : 'Flauto del Vento';
-    $('flutemsg').textContent = o.teaching ? '' : 'Suona con i tasti 1–5 · Esc o F per riporre';
-    $('songs').innerHTML = Object.entries(SONGS).filter(([id]) => songs[id] && !o.teaching).map(([, s]) => `<span style="color:${s.color}"><b>${s.name}</b>  ${s.notes.map((n) => n + 1).join(' ')}</span>`).join('') || (o.teaching ? '' : '<span>Non conosci ancora nessuna melodia.</span>');
+    this.fluteRelabel();
+    const pad = this.game.gamepad?.active;
+    $('flutemsg').textContent = o.teaching ? '' : pad ? `Suona con ${[0, 1, 2, 3, 4].map((i) => this.noteGlyph(i)).join(' ')} · ▲ per riporre` : 'Suona con i tasti 1–5 · Esc o F per riporre';
+    $('songs').innerHTML = Object.entries(SONGS).filter(([id]) => songs[id] && !o.teaching).map(([, s]) => `<span style="color:${s.color}"><b>${s.name}</b>  ${s.notes.map((n) => this.noteGlyph(n)).join(' ')}</span>`).join('') || (o.teaching ? '' : '<span>Non conosci ancora nessuna melodia.</span>');
   }
   fluteClose() { this.hide('flute'); }
   fluteClear() { $('staff').innerHTML = ''; this.staffN = 0; }
@@ -221,10 +223,10 @@ export class UI {
       const has = id === 'potion' ? S.potions > 0 : !!S.items[id];
       return `<div class="${has ? '' : 'off'}">${ic}<b>${has ? n : '???'}</b><small>${has ? s : ''}</small></div>`;
     }).join('');
-    const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => n + 1).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
+    const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => this.noteGlyph(n)).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
     const hp = S.maxHp / 4;
     $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>
-      <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b> · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
+      <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/8) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b> · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
   }
   controlsHTML() {
     if (this.game.touch) {
@@ -238,7 +240,27 @@ export class UI {
       ['Arco (mira)', '<kbd>R</kbd>, poi <kbd>Clic sx</kbd>'], ['Flauto', '<kbd>F</kbd>, note <kbd>1</kbd>–<kbd>5</kbd>'], ['Pozione', '<kbd>H</kbd>'],
       ['Mappa / pausa', '<kbd>Esc</kbd> o <kbd>P</kbd>'],
     ];
-    return `<div class="grid2">${rows.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+    const ps = this.game.gamepad?.style === 'ps', f = (x, p) => `<kbd class="pb">${ps ? p : x}</kbd>`, k = (t) => `<kbd>${t}</kbd>`;
+    const pad = [
+      ['Muoviti / corri', `Levetta sinistra · premila (${k('L3')}) o spingila a fondo per correre`], ['Telecamera', `Levetta destra · ${k('R3')} aggancia`],
+      ['Spada / combo', `${f('X', '□')} · tieni premuto per il fendente rotante`], ['Scudo', `${k(ps ? 'R1' : 'RB')} o ${k(ps ? 'L2' : 'LT')}`],
+      ['Capriola', f('B', '○')], ['Interagisci / parla', `${f('A', '✕')} (vicino a persone e oggetti, altrimenti capriola)`],
+      ['Aggancia bersaglio', `${k(ps ? 'L1' : 'LB')} · ${k('◀')}${k('▶')} cambia`], ['Arco', `${f('Y', '△')} per mirare, ${k(ps ? 'R2' : 'RT')} per scoccare`],
+      ['Flauto', `${k('▲')}, note ${f('A', '✕')}${f('X', '□')}${f('Y', '△')}${f('B', '○')}${k(ps ? 'R1' : 'RB')}`], ['Pozione', k('▼')],
+      ['Pausa / mappa', `${k(ps ? 'Options' : 'Start')} · ${k(ps ? 'Share' : 'View')} apre la mappa`], ['Nei menu', `Croce o levetta, ${f('A', '✕')} conferma, ${f('B', '○')} indietro, ${k(ps ? 'L1' : 'LB')}${k(ps ? 'R1' : 'RB')} cambia scheda`],
+    ];
+    const grid = (r) => `<div class="grid2">${r.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+    const padFirst = this.game.gamepad?.active;
+    const kbH = '<h3 class="cz" style="margin:4px 0 10px;color:var(--gold)">Tastiera e mouse</h3>', padH = '<h3 class="cz" style="margin:18px 0 10px;color:var(--gold)">Controller</h3>';
+    return padFirst ? padH.replace('18px', '4px') + grid(pad) + kbH.replace('4px', '18px') + grid(rows) : kbH + grid(rows) + padH + grid(pad);
+  }
+  openPauseTab(t) { const b = document.querySelector(`#ptabs button[data-t="${t}"]`); if (b) b.click(); }
+  noteGlyph(i) {
+    const g = this.game.gamepad; if (!g || !g.active) return String(i + 1);
+    return (g.style === 'ps' ? ['✕', '□', '△', '○', 'R1'] : ['A', 'X', 'Y', 'B', 'RB'])[i];
+  }
+  fluteRelabel() {
+    for (let i = 0; i < 5; i++) { const k = document.querySelector(`#k5-${i} kbd`); if (k) k.textContent = this.noteGlyph(i); }
   }
   optionsHTML() {
     const s = this.game.settings;
@@ -264,8 +286,61 @@ export class UI {
     root.querySelector('#o-autores').addEventListener('change', (e) => { s.autoRes = e.target.checked; g.applySettings(true); });
     root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });
   }
+  // ---------------------------------------------------------------- full map (pause tab)
+  drawWorldMap() {
+    const g = this.game, lv = g.level, p = g.player, cv = $('pmap'); if (!cv || !lv) return;
+    const c = cv.getContext('2d'), W = cv.width, t = performance.now() / 1000;
+    c.save(); c.clearRect(0, 0, W, W);
+    const arrow = (x, y, yaw) => {
+      c.save(); c.translate(x, y); c.rotate(-yaw - Math.PI);
+      c.fillStyle = '#ffd24a'; c.strokeStyle = '#1a1208'; c.lineWidth = 5; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(0, -24); c.lineTo(16, 18); c.lineTo(0, 8); c.lineTo(-16, 18); c.closePath(); c.stroke(); c.fill(); c.restore();
+    };
+    const marker = (m, x, y) => {
+      c.save(); c.translate(x, y); c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath();
+      if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = i % 2 ? 9 : 20; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
+      else c.arc(0, 0, (m.r || 7) * 1.4, 0, Math.PI * 2);
+      c.closePath(); c.stroke(); c.fill(); c.restore();
+    };
+    const leg = [['#ffd24a', 'Tu'], ['#ffe070', 'Obiettivo (stella)'], ['#ffd24a', 'Qualcuno ti cerca']];
+    if (lv.name === 'overworld' && lv.mapImage) {
+      const SPAN = 330, img = lv.mapImage, k = img.width / lv.mapSize, s = W / SPAN;
+      const src0 = (lv.mapSize - SPAN) / 2 * k;
+      c.filter = 'sepia(0.32) saturate(0.95) brightness(1.02)';
+      c.drawImage(img, src0, src0, SPAN * k, SPAN * k, 0, 0, W, W); c.filter = 'none';
+      const toM = (x, z) => [(x + SPAN / 2) * s, (z + SPAN / 2) * s];
+      // parchment vignette
+      const vg = c.createRadialGradient(W / 2, W / 2, W * 0.3, W / 2, W / 2, W * 0.72); vg.addColorStop(0, 'rgba(40,24,8,0)'); vg.addColorStop(1, 'rgba(30,18,6,0.55)');
+      c.fillStyle = vg; c.fillRect(0, 0, W, W);
+      // labels
+      const LBL = [['Borgo di Ventora', 0, 40], ['Albero Madre', 0, 104], ['Rovine del Sole', -98, -2], ['Lago Specchio', 100, 30], ['Tempio delle Radici', 0, -128], ['Mulino', -48, 74], ['Selva Antica', -40, -78], ['Piana dei Venti', 60, -20]];
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 36px Cinzel, Georgia, serif';
+      for (const [n, x, z] of LBL) { const [mx, my] = toM(x, z); c.lineWidth = 8; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText(n, mx, my); c.fillStyle = '#fff1cf'; c.fillText(n, mx, my); }
+      // compass
+      c.save(); c.translate(W - 92, 122); c.fillStyle = 'rgba(20,14,8,.65)'; c.beginPath(); c.arc(0, 0, 58, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(240,204,120,.7)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#f0cc78'; c.beginPath(); c.moveTo(0, -44); c.lineTo(12, 0); c.lineTo(0, 8); c.lineTo(-12, 0); c.closePath(); c.fill();
+      c.fillStyle = '#8a7a5a'; c.beginPath(); c.moveTo(0, 44); c.lineTo(12, 0); c.lineTo(0, -8); c.lineTo(-12, 0); c.closePath(); c.fill();
+      c.font = '700 30px Cinzel, Georgia, serif'; c.fillStyle = '#fff1cf'; c.lineWidth = 6; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText('N', 0, -78); c.fillText('N', 0, -78); c.restore();
+      for (const m of lv.mapMarkers ? lv.mapMarkers() : []) { const [x, y] = toM(m.x, m.z); marker(m, x, y); }
+      const [px, py] = toM(Math.max(-SPAN / 2, Math.min(SPAN / 2, p.pos.x)), Math.max(-SPAN / 2, Math.min(SPAN / 2, p.pos.z)));
+      c.strokeStyle = `rgba(255,210,74,${0.5 + Math.sin(t * 4) * 0.2})`; c.lineWidth = 3; c.beginPath(); c.arc(px, py, 34, 0, Math.PI * 2); c.stroke();
+      arrow(px, py, p.yaw);
+    } else {
+      c.fillStyle = '#0c0d12'; c.fillRect(0, 0, W, W);
+      const sc = 7.5; c.save(); c.translate(W / 2, W / 2);
+      if (lv.drawMap) lv.drawMap(c, sc, p);
+      for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
+      arrow(0, 0, p.yaw); c.restore();
+      c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText('Tempio delle Radici', W / 2, 50);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere'], ['#d0d4dc', 'Porta chiusa a chiave'], ['#ff4060', 'Il custode']);
+    }
+    c.restore();
+    $('pmap-leg').innerHTML = leg.map(([col, n]) => `<span><i style="background:${col}"></i>${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
+  }
   openPause() {
     this.buildInventory();
+    if (!$('p-map').classList.contains('hide')) this.drawWorldMap();
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
     this.show('pause');

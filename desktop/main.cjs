@@ -24,7 +24,7 @@ function createWindow() {
     icon: path.join(ROOT, 'desktop', 'icon.png'),
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
+    webPreferences: { autoplayPolicy: 'no-user-gesture-required', contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
   });
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });

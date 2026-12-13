@@ -16,6 +16,16 @@ function heartShape() {
   heartGeo.center();
   return heartGeo;
 }
+let quarterGeo = null;
+function heartQuarter() {
+  if (quarterGeo) return quarterGeo;
+  const s = new THREE.Shape();
+  s.moveTo(0.02, 0.0); s.lineTo(0.02, -0.33); s.bezierCurveTo(-0.05, -0.27, -0.38, -0.05, -0.38, 0.14); s.lineTo(-0.38, 0.15); s.lineTo(0.02, 0.0);
+  quarterGeo = new THREE.ExtrudeGeometry(s, { depth: 0.13, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.04, bevelSegments: 2, curveSegments: 8 });
+  // align with the centred full heart (its bounds: x ±0.45, y -0.4..0.47 after bevel)
+  quarterGeo.translate(0, -0.035, -0.095);
+  return quarterGeo;
+}
 export const GEM_COLORS = { gem: '#40e060', gem5: '#4080ff', gem20: '#ff4050' };
 export function makeItemModel(type) {
   const g = new THREE.Group();
@@ -29,6 +39,13 @@ export function makeItemModel(type) {
     case 'heartContainer': {
       const m = new THREE.Mesh(heartShape(), new THREE.MeshStandardMaterial({ color: '#ff3048', emissive: '#ff1030', emissiveIntensity: 0.9, roughness: 0.2, metalness: 0.2 })); m.scale.setScalar(1.3); g.add(m);
       const fr = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 6, 30), mat('#ffd060', { m: 0.9, r: 0.3, e: '#ffb020', ei: 0.6 })); g.add(fr); break;
+    }
+    case 'heartPiece': {
+      const red = new THREE.MeshStandardMaterial({ color: '#ff3a52', emissive: '#ff1838', emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.15 });
+      const glass = new THREE.MeshStandardMaterial({ color: '#ffd0d8', emissive: '#ff6080', emissiveIntensity: 0.25, roughness: 0.1, transparent: true, opacity: 0.34, depthWrite: false });
+      const ghost = new THREE.Mesh(heartShape(), glass); ghost.scale.setScalar(1.35); g.add(ghost);
+      const q = new THREE.Mesh(heartQuarter(), red); q.scale.setScalar(1.35); g.add(q);
+      const fr = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.03, 6, 30), mat('#ffd060', { m: 0.9, r: 0.3, e: '#ffb020', ei: 0.5 })); g.add(fr); break;
     }
     case 'arrows': for (let i = 0; i < 3; i++) { const a = makeArrow(); a.rotation.set(Math.PI / 2, 0, (i - 1) * 0.25); a.scale.setScalar(0.7); g.add(a); } break;
     case 'smallKey': case 'bigKey': {
@@ -325,6 +342,34 @@ export class GoldenFirefly {
     const p = g.player;
     if (Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.2 && Math.abs(p.pos.y + 1 - this.pos.y) < 1.5) {
       g.save.flags['firefly' + this.id] = true; g.collectFirefly(this);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- HEART PIECE (4 = one heart)
+export class HeartPiece {
+  constructor(game, x, z, id, y = null) {
+    this.game = game; this.id = id; this.alive = true; this.heartPiece = true;
+    const gy = y ?? game.level.collision.heightAt(x, z, 40);
+    this.pos = new THREE.Vector3(x, gy + 1.0, z); this.t = Math.random() * 6;
+    this.obj = makeItemModel('heartPiece'); this.obj.position.copy(this.pos);
+    this.light = new THREE.PointLight('#ff6078', 1.6, 5, 1.6); this.light.position.y = 0.2; this.obj.add(this.light);
+  }
+  update(dt) {
+    const g = this.game;
+    if (g.save.flags['hp' + this.id]) { this.obj.visible = false; return; }
+    this.obj.visible = true;
+    this.t += dt;
+    this.obj.position.y = this.pos.y + Math.sin(this.t * 2.2) * 0.12;
+    this.obj.rotation.y += dt * 1.8;
+    this.light.intensity = 1.4 + Math.sin(this.t * 4) * 0.4;
+    const p = g.player;
+    const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
+    if (d < 14 && Math.random() < dt * 5) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 0.8, y: this.pos.y - 0.2, z: this.pos.z + (Math.random() - 0.5) * 0.8, count: 1, spread: 0.05, velSpread: 0.15, vy: 0.6, color: '#ff8098', color2: '#fff0f4', size: 0.1, size1: 0, life: 0.9 });
+    if (g.mode === 'play' && d < 1.1 && Math.abs(p.pos.y + 0.8 - this.pos.y) < 1.6 && p.state !== 'dead') {
+      g.save.flags['hp' + this.id] = true; this.obj.visible = false;
+      g.particles.magic(this.pos.x, this.pos.y, this.pos.z, '#ff8098', 30);
+      g.itemGetAsync('heartPiece', true);
     }
   }
 }

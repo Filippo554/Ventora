@@ -168,6 +168,13 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;border-bottom:1px solid rgba(240,204,120,.16);padding-bottom:10px}
 .tabs button{min-height:42px;padding:6px 18px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:400 16px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.1em;color:rgba(255,244,220,.55)}
 .tabs button:hover{color:#fff4dc}
+.padfocus{outline:2px solid #ffd24a!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,210,74,.18),0 0 24px rgba(255,210,74,.35)!important}
+input[type=range].padfocus{outline-offset:6px}
+kbd.pb{min-width:1.6em;text-align:center}
+body.pad #clickhint{display:none}
+#pmap{display:block;width:min(560px,58vh);aspect-ratio:1;margin:0 auto;border:1px solid rgba(240,204,120,.45);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.3);background:#1a1712}
+#pmap-leg{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin:12px 0 2px;font-size:14px;color:rgba(255,244,220,.75)}
+#pmap-leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid #000}
 .tabs button.on{color:#f3d58f;border-bottom-color:#f0cc78}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:rgba(255,255,255,.04);border-radius:8px}
@@ -300,8 +307,9 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 <div id="pause" class="modal hide">
   <div class="card">
     <h2>Pausa</h2>
-    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
+    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="map">Mappa</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
     <div id="p-inv"></div>
+    <div id="p-map" class="hide"><canvas id="pmap" width="1040" height="1040"></canvas><div id="pmap-leg"></div></div>
     <div id="p-ctl" class="hide"></div>
     <div id="p-opt" class="hide"></div>
     <div class="row"><button class="btn small" id="b-resume">Riprendi</button><button class="btn small" id="b-save">Salva partita</button><button class="btn small" id="b-quit">Torna al titolo</button></div>

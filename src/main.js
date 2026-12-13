@@ -8,6 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
+import { GamepadInput } from './engine/gamepad.js';
 import { TitleScreen } from './game/title.js';
 import { AudioEngine } from './engine/audio.js';
 import { CameraRig } from './game/camera.js';
@@ -35,13 +36,16 @@ const ITEMS = {
   smallKey: { name: 'Piccola chiave', text: 'Hai trovato una piccola chiave!\nApre una porta chiusa a chiave in questo tempio.', apply: (S) => (S.dungeon.keys++) },
   bigKey: { name: 'Chiave del Custode', text: 'Hai trovato la Chiave del Custode!\nApre la grande porta che conduce al cuore del tempio.', big: true, apply: (S) => (S.dungeon.bigKey = true) },
   heartContainer: { name: 'Cuore Intero', text: 'Hai ottenuto un Cuore Intero!\nLa tua salute massima aumenta di un cuore.', big: true, apply: (S) => { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } },
+  heartPiece: { name: 'Frammento di Cuore', big: true,
+    text: (S) => (S.heartPieces % 4 === 0 ? 'Hai raccolto il quarto Frammento di Cuore!\nI frammenti si uniscono in un Cuore Intero: la tua salute massima aumenta di un cuore.' : `Hai trovato un Frammento di Cuore!\nNe hai ${S.heartPieces % 4} su 4: raccoglierne quattro ti darà un cuore in più.`),
+    apply: (S) => { S.heartPieces = (S.heartPieces || 0) + 1; if (S.heartPieces % 4 === 0) { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } } },
   gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
 function defaultSave() {
   return {
-    v: 1, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0,
+    v: 1, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false },
     songs: { awake: false, sun: false },
     flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] },
@@ -74,6 +78,7 @@ class Game {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1600);
     this.input = new Input(this.canvas); this.input.dragLook = true;
+    this.gamepad = new GamepadInput(this);
     if (wantsTouch()) this.touch = new TouchControls(this);
     this.audio = new AudioEngine();
     this.camRig = new CameraRig(this.camera);
@@ -214,7 +219,8 @@ class Game {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
       $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
-      for (const k of ['inv', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      for (const k of ['inv', 'map', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
     addEventListener('keydown', (e) => {
       if ((e.code === 'Escape' || e.code === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume();
@@ -290,7 +296,8 @@ class Game {
   resume() {
     if (this.mode !== 'pause') return;
     this.ui.hide('pause'); this.mode = 'play'; this.audio.muteMusic(false); this.audio.play('select');
-    this.input.requestLock(); this.input.clearAll();
+    if (!this.gamepad.active) this.input.requestLock();
+    this.input.clearAll(); this.gamepad.releaseAll();
   }
   saveGame() {
     const S = this.save;
@@ -355,7 +362,7 @@ class Game {
     this.ui.updateHud();
     await wait(info.big ? 1300 : 500);
     this.mode = 'dialog';
-    await this.say([{ s: '', t: info.text }]);
+    await this.say([{ s: '', t: typeof info.text === 'function' ? info.text(this.save) : info.text }]);
     p.hideItem(); this.camRig.clearCut();
     this.mode = prev === 'cutscene' ? 'cutscene' : 'play';
     if (type === 'bigKey') this.ui.objective('Apri la grande porta a nord della Sala del Masso');
@@ -654,6 +661,7 @@ class Game {
     this.time += dt;
     this.audio.update();
     for (const f of [...this.tickers]) f(dt);
+    this.gamepad.update(dt);
     const mouse = inp.consumeMouse();
     if (this.mode === 'title') this.updateTitle(dt);
     else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading') this.updateGame(dt, mouse);
@@ -723,20 +731,35 @@ class Game {
     this.ui.drawMinimap(lv, p);
     this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false);
     // click hint
-    const needLock = this.mode === 'play' && !this.input.locked && !this.input.lockFailed;
+    const needLock = this.mode === 'play' && !this.input.locked && !this.input.lockFailed && !this.gamepad.active;
     document.getElementById('clickhint').classList.toggle('hide', !needLock || performance.now() - this.input.lastLockLoss < 300);
     // contextual hints
     this.updateHints();
     if (this.touch) this.touch.update();
   }
+  glyphs() {
+    const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
+    if (st === 'kb') return { move: k('WASD'), run: k('Shift'), talk: k('E'), atk: k('Clic sx'), shield: k('Clic dx'), lock: k('Q'), roll: k('Spazio'), next: k('Tab'), shoot: k('Clic sx'), bow: k('R'), flute: k('F'), pause: k('Esc'), potion: k('H') };
+    const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
+    return { move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k('◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
+  }
+  onInputStyle() {
+    const K = this.glyphs(), strip = (h) => h.replace(/<[^>]+>/g, '');
+    const set = (id, v) => { const b = document.querySelector('#' + id + ' b'); if (b) b.textContent = strip(v); };
+    set('s-sword', K.atk); set('s-bow', K.bow); set('s-flute', K.flute); set('s-potion', K.potion);
+    const pk = document.querySelector('#prompt kbd'); if (pk) pk.textContent = strip(K.talk);
+    this.hintT = -1; this.lastHint = null;
+    if (this.ui.fluteRelabel) this.ui.fluteRelabel();
+  }
   updateHints() {
     if (this.time - (this.hintT || 0) < 0.5) return; this.hintT = this.time;
     const S = this.save, p = this.player; const h = [];
-    if (this.save.playTime < 240) h.push('<kbd>WASD</kbd> muoviti · <kbd>Shift</kbd> corri', '<kbd>E</kbd> parla / interagisci');
-    if (S.items.sword && S.playTime < 900) h.push('<kbd>Clic sx</kbd> spada · <kbd>Clic dx</kbd> scudo', '<kbd>Q</kbd> aggancia · <kbd>Spazio</kbd> capriola');
-    if (p.lockTarget) h.push('<kbd>Q</kbd> sgancia · <kbd>Tab</kbd> cambia bersaglio');
-    if (p.state === 'aim') h.push('<kbd>Clic sx</kbd> scocca · <kbd>R</kbd> annulla');
-    if (S.items.flute && S.playTime < 1500) h.push('<kbd>F</kbd> flauto · <kbd>Esc</kbd> pausa');
+    const K = this.glyphs();
+    if (this.save.playTime < 240) h.push(`${K.move} muoviti · ${K.run} corri`, `${K.talk} parla / interagisci`);
+    if (S.items.sword && S.playTime < 900) h.push(`${K.atk} spada · ${K.shield} scudo`, `${K.lock} aggancia · ${K.roll} capriola`);
+    if (p.lockTarget) h.push(`${K.lock} sgancia · ${K.next} cambia bersaglio`);
+    if (p.state === 'aim') h.push(`${K.shoot} scocca · ${K.bow} annulla`);
+    if (S.items.flute && S.playTime < 1500) h.push(`${K.flute} flauto · ${K.pause} pausa`);
     const html = h.join('<br>');
     if (html !== this.lastHint) { this.ui.hint(html); this.lastHint = html; }
   }

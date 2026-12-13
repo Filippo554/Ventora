@@ -14,10 +14,12 @@ import * as B from './buildings.js';
 import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat } from '../entities/enemies.js';
-import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup } from '../entities/props.js';
+import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
 
 export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
+// heart pieces hidden around the valley: four make a full heart
+export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [118, 58], [17, -152], [-120, 60], [148, -50], [-60, -100]];
 
 export class Overworld {
   constructor(game, onProgress = () => {}) {
@@ -345,6 +347,7 @@ export class Overworld {
     this.staticEntities.push(new Chest(g, L.mill[0] + 4, L.mill[1] + 3.5, 0.6, 'gem20', 'chestMill'));
     this.staticEntities.push(new Chest(g, 128, 40, -Math.PI / 2, 'arrows10', 'chestLake'));
     FIREFLIES.forEach(([x, z], i) => this.staticEntities.push(new GoldenFirefly(g, x, z, i)));
+    HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
   respawnEnemies() {

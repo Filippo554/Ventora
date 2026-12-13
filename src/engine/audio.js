@@ -441,6 +441,11 @@ export class AudioEngine {
       case 'grass': this.noise(t, 0.15, o, 0.18 * v, { type: 'highpass', f: 2500, f2: 5000 }, { d: 0.06, s: 0.3, r: 0.05 }); break;
       case 'pot': this.noise(t, 0.2, o, 0.3, { type: 'bandpass', f: 2000, q: 0.7 }, { d: 0.05, s: 0.3, r: 0.1 }); [1800, 2400, 1500].forEach((f, i) => this.osc('triangle', f, t + i * 0.03, 0.03, o, 0.05, { d: 0.03, s: 0, r: 0.04 })); break;
       case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
+      case 'cast': this.noise(t, 0.35, o, 0.16 * v, { type: 'bandpass', f: 1800, f2: 600, q: 2.2 }, { a: 0.02, d: 0.15, s: 0.4, r: 0.12 }); this.osc('sine', 1400, t, 0.25, o, 0.025 * v, { slide: 700 }); break;
+      case 'plop': this.osc('sine', 720 * p, t, 0.09, o, 0.12 * v, { slide: 240 * p, slideT: 0.08, d: 0.05, s: 0.2, r: 0.06 }); this.noise(t, 0.18, o, 0.08 * v, { type: 'lowpass', f: 1600, f2: 500 }, { d: 0.06, s: 0.3, r: 0.1 }); break;
+      case 'reel': this.noise(t, 0.012, o, 0.05 * v, { type: 'highpass', f: 3500 * p }, { d: 0.008, s: 0.1, r: 0.01 }); break;
+      case 'snap': this.osc('triangle', 1200, t, 0.12, o, 0.1 * v, { slide: 260, d: 0.08, s: 0.2, r: 0.2 }); this.noise(t, 0.08, o, 0.12 * v, { type: 'highpass', f: 2500 }); break;
+      case 'bite': this.noise(t, 0.3, o, 0.22 * v, { type: 'lowpass', f: 2600, f2: 500 }, { d: 0.08, s: 0.4, r: 0.15 }); [988, 1319].forEach((f, i) => this.osc('triangle', f, t + i * 0.05, 0.06, o, 0.08, { d: 0.08, s: 0.3, r: 0.1 })); break;
       case 'fireball': this.noise(t, 0.4, o, 0.15 * v, { type: 'lowpass', f: 800, f2: 2000 }, { a: 0.05 }); this.osc('sawtooth', 120, t, 0.3, o, 0.04 * v, { slide: 80 }); break;
       case 'explode': this.noise(t, 0.8, o, 0.5 * v, { type: 'lowpass', f: 1500, f2: 100 }, { d: 0.3, s: 0.3, r: 0.3 }); this.osc('sine', 90, t, 0.6, o, 0.4 * v, { slide: 30 }); break;
       case 'roar': this.osc('sawtooth', 110, t, 1.1, o, 0.12, { slide: 60, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.osc('sawtooth', 116, t, 1.1, o, 0.1, { slide: 58, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.noise(t, 1.1, o, 0.2, { type: 'bandpass', f: 400, q: 0.8 }, { a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); break;

@@ -47,7 +47,27 @@ usa un piccolo server PowerShell incluso, nessuna installazione) e per Mac.
 
 WASD muovi · mouse telecamera · clic sinistro spada · clic destro scudo ·
 Spazio capriola · Q aggancio bersaglio · R arco · F flauto (tasti 1–5) ·
-E parla/interagisci · H pozione · Esc/P pausa.
+E parla/interagisci · H pozione · Esc/P pausa (con la scheda **Mappa**).
+
+### Controller
+
+Funzionano i controller Xbox, PlayStation e tutti quelli riconosciuti dal
+browser. Basta premere un tasto e le indicazioni a schermo passano ai simboli
+del controller.
+
+- Levetta sinistra: muoversi (L3 o levetta a fondo per correre); levetta destra: telecamera.
+- A/✕: parla, oppure capriola; B/○: capriola.
+- X/□: spada; RB/R1 o LT/L2: scudo.
+- Y/△: arco (RT/R2 per scoccare); LB/L1: aggancia il bersaglio.
+- Croce su: flauto; croce giù: pozione.
+- Start/Options: pausa; View/Share: mappa.
+- Nei menu: croce per spostarsi, A per confermare, B per tornare indietro, LB/RB per cambiare scheda.
+
+### Segreti
+
+Nella valle sono nascosti 8 **Frammenti di cuore**: ogni 4 raccolti, Arin
+guadagna un cuore in più. Di notte compaiono anche 5 lucciole dorate.
+
 Su telefono ci sono comandi touch (`?touch=1` per forzarli).
 
 ## Struttura

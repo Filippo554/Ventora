@@ -68,7 +68,7 @@ export class Flute {
       const d = g.audio.melody(s.notes, 0.55, false);
       g.ui.fluteReplay(s.notes, 550, true);
       await wait(d * 1000 + 700);
-      g.ui.fluteMessage('Ora tocca a te: ripeti la melodia con i tasti 1–5.');
+      g.ui.fluteMessage(g.gamepad?.active ? 'Ora tocca a te: ripeti la melodia con il controller.' : 'Ora tocca a te: ripeti la melodia con i tasti 1–5.');
       g.ui.fluteClear();
       const ok = await this.listen(s.notes);
       if (ok) break;

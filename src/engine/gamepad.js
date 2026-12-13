@@ -1,0 +1,182 @@
+// Gamepad support (standard mapping: Xbox / PlayStation / Switch Pro via browser).
+// Gameplay is driven through the same virtual keys the touch controls use, so every
+// system that reads Input keeps working unchanged. Menus get a small focus navigator.
+const DZ = 0.2;
+const dz = (v) => (Math.abs(v) < DZ ? 0 : (v - Math.sign(v) * DZ) / (1 - DZ));
+// standard mapping indices
+const B = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+const MODALS = ['menuModal', 'pause', 'gameover', 'credits'];
+
+export class GamepadInput {
+  constructor(game) {
+    this.g = game; this.prev = new Array(17).fill(false); this.cur = new Array(17).fill(false);
+    this.active = false; this.held = new Set(); this.navT = 0; this.navDir = null; this.focusEl = null;
+    this.style = 'xbox';
+    addEventListener('gamepadconnected', (e) => {
+      this.style = /054c|playstation|dualshock|dualsense/i.test(e.gamepad.id) ? 'ps' : 'xbox';
+      game.ui?.toast?.('Controller collegato');
+    });
+    addEventListener('gamepaddisconnected', () => { if (!this.pad()) { this.setActive(false); this.releaseAll(); game.ui?.toast?.('Controller scollegato'); } });
+    const kb = (e) => { if (e.isTrusted) this.setActive(false); };
+    addEventListener('keydown', kb, true); addEventListener('mousedown', kb, true);
+    addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.setActive(false); }, true);
+  }
+  pad() {
+    const ps = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of ps) if (p && p.connected && p.buttons.length >= 12) return p;
+    return null;
+  }
+  setActive(on) {
+    if (this.active === on) return;
+    this.active = on; document.body.classList.toggle('pad', on);
+    if (!on) { this.clearFocus(); }
+    this.g.onInputStyle && this.g.onInputStyle(on ? this.style : 'kb');
+  }
+  btn(i) { return this.cur[i]; }
+  hit(i) { return this.cur[i] && !this.prev[i]; }
+  rel(i) { return !this.cur[i] && this.prev[i]; }
+  hold(key, on) {
+    const inp = this.g.input;
+    if (on && !this.held.has(key)) { this.held.add(key); inp.vPress(key); }
+    else if (!on && this.held.has(key)) { this.held.delete(key); inp.vRelease(key); }
+  }
+  tap(key) { const inp = this.g.input; inp.vPress(key); inp.vReleaseLater(key); }
+  releaseAll() { for (const k of [...this.held]) this.hold(k, false); const a = this.g.input.axis; a.x = a.y = 0; a.on = false; }
+  // synthetic key for DOM listeners (title menu, global shortcuts)
+  key(code) {
+    dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true }));
+    dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true }));
+  }
+
+  update(dt) {
+    const p = this.pad();
+    if (!p) { if (this.held.size) this.releaseAll(); return; }
+    this.prev = this.cur.slice();
+    for (let i = 0; i < 17; i++) { const b = p.buttons[i]; this.cur[i] = !!b && (b.pressed || b.value > 0.45); }
+    const lx = dz(p.axes[0] || 0), ly = dz(p.axes[1] || 0), rx = dz(p.axes[2] || 0), ry = dz(p.axes[3] || 0);
+    const anyInput = this.cur.some((v, i) => v && !this.prev[i]) || Math.hypot(lx, ly) > 0.3 || Math.hypot(rx, ry) > 0.3;
+    if (anyInput) { this.setActive(true); this.g.audio?.init?.(); }
+    if (!this.active) return;
+    const g = this.g, inp = g.input;
+    // directional "navigation" signal with auto-repeat (stick or d-pad)
+    let nav = null;
+    if (this.btn(B.UP) || ly < -0.6) nav = 'up'; else if (this.btn(B.DOWN) || ly > 0.6) nav = 'down';
+    else if (this.btn(B.LEFT) || lx < -0.6) nav = 'left'; else if (this.btn(B.RIGHT) || lx > 0.6) nav = 'right';
+    let navHit = null;
+    if (nav !== this.navDir) { this.navDir = nav; this.navT = 0.38; navHit = nav; }
+    else if (nav) { this.navT -= dt; if (this.navT <= 0) { this.navT = 0.11; navHit = nav; } }
+
+    const modal = MODALS.find((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hide'); });
+    if (g.mode === 'title' || g.mode === 'loading' || modal) {
+      this.releaseAll();
+      if (modal && !(g.mode === 'title' && modal === 'menuModal' && false)) this.menuNav(modal, navHit);
+      else if (g.mode === 'title') {
+        if (navHit === 'up') this.key('ArrowUp'); else if (navHit === 'down') this.key('ArrowDown');
+        if (this.hit(B.A) || this.hit(B.START)) this.key('Enter');
+      }
+      if (modal === 'pause' && (this.hit(B.START) || this.hit(B.B) && !this.focusIsRange())) g.resume();
+      return;
+    }
+    this.clearFocus();
+    const flute = g.mode === 'flute';
+    const dialog = g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve;
+    // left stick → movement
+    const a = inp.axis;
+    if (!flute && !dialog) {
+      a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05;
+      this.hold('ShiftLeft', this.btn(B.L3) || Math.hypot(lx, ly) > 0.97);
+    } else { a.x = a.y = 0; a.on = false; this.hold('ShiftLeft', false); }
+    // right stick → camera (as mouse delta)
+    const sp = 1400 * dt;
+    inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7;
+    if (this.hit(B.R3)) this.tap('KeyQ');
+
+    if (this.hit(B.START)) { if (g.mode === 'play') g.pause(); return; }
+    if (this.hit(B.BACK) && g.mode === 'play') { g.pause(); g.ui.openPauseTab && g.ui.openPauseTab('map'); return; }
+
+    if (dialog) {
+      this.releaseHolds();
+      if (g.ui.choiceResolve) { if (navHit === 'up') this.tap('ArrowUp'); if (navHit === 'down') this.tap('ArrowDown'); }
+      if (this.hit(B.A) || this.hit(B.B) || this.hit(B.X)) this.tap('KeyE');
+      return;
+    }
+    if (flute) {
+      this.releaseHolds();
+      // A ↓, X ←, Y ↑, B →, RB : five notes laid out like the on-screen staff (1..5)
+      const notes = [B.A, B.X, B.Y, B.B, B.RB];
+      notes.forEach((bi, i) => { if (this.hit(bi)) this.tap('Digit' + (i + 1)); });
+      if (this.hit(B.UP) || this.hit(B.LB) || this.hit(B.LT)) this.tap('Escape');
+      return;
+    }
+    // gameplay
+    const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
+    if (this.hit(B.A)) this.tap(canTalk ? 'KeyE' : 'Space');
+    if (this.hit(B.B)) this.tap('Space');
+    const aiming = g.player?.state === 'aim';
+    this.hold('KeyJ', this.btn(B.X) || this.btn(B.RT) && !aiming);
+    if (aiming && this.hit(B.RT)) this.tap('KeyJ');
+    this.hold('KeyK', this.btn(B.RB) || this.btn(B.LT) && !aiming);
+    if (this.hit(B.Y)) this.tap('KeyR');
+    if (this.hit(B.LB)) this.tap('KeyQ');
+    if (this.hit(B.UP)) this.tap('KeyF');
+    if (this.hit(B.DOWN)) this.tap('KeyH');
+    if (this.hit(B.RIGHT) || this.hit(B.LEFT)) this.tap('Tab');
+  }
+  releaseHolds() { for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false); }
+
+  // ------------------------------------------------------------ menus
+  focusables(root) {
+    return [...root.querySelectorAll('button, input, select')].filter((el) => {
+      if (el.disabled || el.tabIndex < -1) return false;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      return !el.closest('.hide');
+    });
+  }
+  focusIsRange() { return this.focusEl && this.focusEl.type === 'range' && document.body.contains(this.focusEl); }
+  clearFocus() { if (this.focusEl) this.focusEl.classList.remove('padfocus'); this.focusEl = null; }
+  setFocus(el) {
+    if (this.focusEl === el) return; this.clearFocus(); this.focusEl = el;
+    if (el) { el.classList.add('padfocus'); el.scrollIntoView({ block: 'nearest' }); this.g.audio?.play?.('menu'); }
+  }
+  menuNav(id, nav) {
+    const root = document.getElementById(id), list = this.focusables(root);
+    if (!list.length) return;
+    if (!list.includes(this.focusEl)) {
+      const panel = id === 'pause' ? [...root.querySelectorAll('[id^="p-"]')].find((e) => !e.classList.contains('hide')) : null;
+      const first = id === 'pause' ? list.find((e) => panel && panel.contains(e)) || list.find((e) => e.id === 'b-resume') : list.find((e) => e.classList.contains('btn')) || list[0];
+      this.setFocus(first || list[0]); return;
+    }
+    const el = this.focusEl;
+    // shoulder buttons switch pause tabs
+    if (id === 'pause' && (this.hit(B.LB) || this.hit(B.RB))) {
+      const tabs = [...document.querySelectorAll('#ptabs button')]; const i = tabs.findIndex((t) => t.classList.contains('on'));
+      tabs[(i + (this.hit(B.RB) ? 1 : tabs.length - 1)) % tabs.length].click(); this.clearFocus(); return;
+    }
+    if (nav === 'left' || nav === 'right') {
+      if (el.type === 'range') { const st = +el.step || 0.05; el.value = Math.min(+el.max, Math.max(+el.min, +el.value + (nav === 'right' ? st : -st))); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      if (el.tagName === 'SELECT') { const n = el.options.length; el.selectedIndex = (el.selectedIndex + (nav === 'right' ? 1 : n - 1)) % n; el.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    }
+    if (nav) this.setFocus(this.spatial(list, el, nav) || el);
+    if (this.hit(B.A)) {
+      if (el.type === 'checkbox') { el.checked = !el.checked; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (el.type !== 'range') el.click();
+    }
+    if (this.hit(B.B) && id === 'menuModal') this.key('Escape');
+  }
+  spatial(list, el, dir) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bd = Infinity;
+    for (const o of list) {
+      if (o === el) continue;
+      const q = o.getBoundingClientRect(), ox = q.left + q.width / 2, oy = q.top + q.height / 2;
+      const dx = ox - cx, dy = oy - cy;
+      const ok = dir === 'up' ? dy < -4 : dir === 'down' ? dy > 4 : dir === 'left' ? dx < -4 : dx > 4;
+      if (!ok) continue;
+      const main = dir === 'up' || dir === 'down' ? Math.abs(dy) : Math.abs(dx), side = dir === 'up' || dir === 'down' ? Math.abs(dx) : Math.abs(dy);
+      const d = main + side * 2.2;
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (!best && (dir === 'up' || dir === 'down')) { const i = list.indexOf(el); best = list[(i + (dir === 'down' ? 1 : list.length - 1)) % list.length]; }
+    return best;
+  }
+}
