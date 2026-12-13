@@ -1,0 +1,14 @@
+VENTORA - Il Canto della Valle
+
+COME GIOCARE
+Windows: fai doppio clic su "Avvia Ventora (Windows).bat".
+  Si apre una finestra nera (lasciala aperta) e il gioco parte nel browser
+  all'indirizzo http://localhost:8765/
+  Se Windows mostra "PC protetto da Windows", clicca "Ulteriori informazioni"
+  e poi "Esegui comunque".
+Mac: tasto destro su "Avvia Ventora (Mac).command" > Apri.
+
+Usa Chrome o Edge aggiornati. F11 per lo schermo intero, cuffie consigliate.
+Il salvataggio resta nel browser di questo computer.
+
+Personaggi: KayKit di Kay Lousberg (CC0). Texture: Poly Haven (CC0). Motore: three.js (MIT).

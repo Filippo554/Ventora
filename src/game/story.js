@@ -1,0 +1,211 @@
+import * as THREE from 'three';
+import { L } from '../world/terrain.js';
+import { SONGS } from './flute.js';
+
+// Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
+export const NPCS = [
+  {
+    id: 'orla', name: 'Maestra Orla', x: -12, z: 57, yaw: 0.2,
+    rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78 },
+    look: { skin: '#e8c0a0', hair: '#e8e4dc', hairStyle: 'bun', top: '#6a4a9a', bottom: '#4a3070', boots: '#3a2a20', belt: '#d8b040', dress: true, dressW: 1.1, scale: 0.95, eyes: '#4a6a8a' },
+    talk: (npc) => npc.game.story.orla(npc),
+    marker: (g) => !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending),
+    extra: (npc) => { // staff
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.7, 6), new THREE.MeshStandardMaterial({ color: '#6a4a2a' })); s.position.y = -0.55; npc.H.arms[1].hand.add(s);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshStandardMaterial({ color: '#80e0ff', emissive: '#40a0ff', emissiveIntensity: 1.5 })); gem.position.y = 0.35; npc.H.arms[1].hand.add(gem);
+      npc.pose = (n) => { n.H.arms[1].sh.rotation.set(-0.25, 0, -0.15); n.H.arms[1].el.rotation.x = -1.2; n.H.arms[0].sh.rotation.set(0.05, 0, 0.1); n.H.arms[0].el.rotation.x = -0.3; };
+    },
+  },
+  {
+    id: 'pia', name: 'Pia', x: 7.5, z: 41, yaw: -1.2,
+    rig: { model: 'Rogue', recolor: { '0,1': '#f08a3a', '1,1': '#f6c860', '1,0': '#d0702a', '3,2': '#8a5a3a' }, scale: 0.56, idle: 'Idle_B' },
+    look: { skin: '#f4d0b0', hair: '#c86a2a', hairStyle: 'pigtails', top: '#f08a3a', bottom: '#f08a3a', boots: '#7a4a2a', dress: true, scale: 0.72, eyes: '#3a7a3a' },
+    talk: (npc) => npc.game.story.pia(npc),
+    marker: (g) => !g.save.flags.fireflyReward && g.save.fireflies >= 5,
+  },
+  {
+    id: 'bruno', name: 'Bruno', x: 15, z: 37.2, yaw: Math.PI + 0.5,
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#e8e0d0', '2,1': '#7a9a5a' }, scale: 0.8 },
+    look: { skin: '#e0b090', hair: '#3a2a1a', hairStyle: 'short', beard: '#3a2a1a', top: '#7a9a5a', bottom: '#5a4a3a', apron: '#e8e0d0', belly: 1.35, scale: 1.05 },
+    talk: (npc) => npc.game.story.shop(npc),
+    label: 'Compra',
+  },
+  {
+    id: 'tomas', name: 'Tomas', x: 4.2, z: 6.5, yaw: Math.PI,
+    rig: { model: 'Knight', show: ['1H_Sword', 'Round_Shield'], recolor: { '0,1': '#9a2a2a' }, scale: 0.82, idle: 'Idle_Combat' },
+    look: { skin: '#d8a880', hair: '#2a1a10', top: '#8a2a2a', bottom: '#4a4a52', boots: '#2a2a2a', armor: '#9aa0a8', hat: 'helmet', scale: 1.08 },
+    talk: (npc) => npc.game.story.tomas(npc),
+    extra: (npc) => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.4, 6), new THREE.MeshStandardMaterial({ color: '#5a3a22' })); sp.rotation.x = Math.PI / 2; sp.position.z = 0.3; npc.H.arms[0].hand.add(sp); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 4), new THREE.MeshStandardMaterial({ color: '#c0c8d0', metalness: 0.8, roughness: 0.3 })); tip.rotation.x = Math.PI / 2; tip.position.z = 1.6; npc.H.arms[0].hand.add(tip); npc.pose = (n) => { n.H.arms[0].sh.rotation.set(-0.3, 0, 0.1); n.H.arms[0].el.rotation.x = -1.2; n.H.arms[0].hand.rotation.x = -1.3; n.H.arms[1].sh.rotation.set(0, 0, -0.1); n.H.arms[1].el.rotation.x = -0.2; }; },
+  },
+  {
+    id: 'lena', name: 'Lena', x: -6, z: 30, speed: 1.3,
+    rig: { model: 'Rogue', recolor: { '0,1': '#3a8a8a', '1,1': '#2a5a6a', '1,0': '#2a1a14', '3,2': '#4a5a6a' }, scale: 0.76, hide: ['Rogue_Cape'] },
+    path: [[-6, 30], [-8, 46], [6, 50], [9, 30]],
+    look: { skin: '#c89070', hair: '#1a1a1a', hairStyle: 'long', top: '#3a8a8a', bottom: '#2a5a6a', dress: true, scale: 0.98, eyes: '#3a2a1a' },
+    talk: (npc) => npc.game.story.lena(npc),
+  },
+  {
+    id: 'gino', name: 'Gino', x: -38, z: 56, yaw: 1.2,
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, scale: 0.78, idle: 'Idle_B' },
+    look: { skin: '#e8b890', hair: '#8a8a8a', hairStyle: 'short', top: '#b8a060', bottom: '#5a5a7a', hat: 'straw', beard: '#9a9a9a' },
+    talk: (npc) => npc.game.story.gino(npc),
+  },
+  {
+    id: 'marta', name: 'Marta', x: 70, z: 32, yaw: 1.6,
+    rig: { model: 'Rogue_Hooded', recolor: { '0,1': '#4a6a9a', '1,1': '#c8a860', '3,2': '#3a3a5a' }, scale: 0.76 },
+    look: { skin: '#d8a078', hair: '#5a3a2a', hairStyle: 'bun', top: '#4a6a9a', bottom: '#3a3a5a', boots: '#3a2a20', hat: 'straw' },
+    talk: (npc) => npc.game.story.marta(npc),
+    extra: (npc) => { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 2.6, 5), new THREE.MeshStandardMaterial({ color: '#7a5a3a' })); rod.rotation.x = Math.PI / 2 - 0.6; rod.position.z = 1.0; npc.H.arms[0].hand.add(rod); npc.pose = (n) => { n.H.arms[0].sh.rotation.set(-0.8, 0.3, 0); n.H.arms[0].el.rotation.x = -0.6; n.H.arms[1].sh.rotation.set(-0.8, -0.3, 0); n.H.arms[1].el.rotation.x = -0.8; }; },
+  },
+];
+
+const SHOP = [
+  { id: 'arrows', name: 'Frecce ×10', price: 20, need: 'bow' },
+  { id: 'potion', name: 'Pozione rossa', price: 40 },
+  { id: 'gemBag', name: 'Borsa grande (frecce max 50)', price: 120, need: 'bow', once: 'bigQuiver' },
+];
+
+export class Story {
+  constructor(game) { this.game = game; }
+  get S() { return this.game.save; }
+  get F() { return this.game.save.flags; }
+
+  async intro() {
+    const g = this.game;
+    await g.say([
+      { s: '', t: 'Nella Valle di Ventora il vento portava canzoni. Ogni mattina l\'Albero Madre rispondeva con un fruscio di foglie.' },
+      { s: '', t: 'Ma da quando il Custode del Tempio delle Radici è stato avvolto dai rovi, l\'Albero tace e le sue foglie ingrigiscono.' },
+      { s: '', t: 'Questa mattina, Arin, la Maestra Orla ti ha fatto chiamare.' },
+    ], { cinematic: true });
+    g.ui.objective('Parla con la Maestra Orla nella casa dal tetto blu');
+  }
+
+  async orla(npc) {
+    const g = this.game, F = this.F;
+    if (!F.gotGear) {
+      await g.say([
+        { s: 'Maestra Orla', t: 'Eccoti, Arin. Lo senti anche tu? Il vento non canta più tra le foglie dell\'Albero Madre.' },
+        { s: 'Maestra Orla', t: 'Nel Tempio delle Radici, oltre la Selva Antica, dimora il Custode che protegge il Cuore della Selva. Qualcosa lo ha corrotto: ora è un groviglio di rovi e rabbia.' },
+        { s: 'Maestra Orla', t: 'Qualcuno deve andare. E il vento, da giorni, sussurra il tuo nome.' },
+        { s: 'Maestra Orla', t: 'Prendi queste. Appartenevano a chi difendeva la valle prima di te.' },
+      ], { npc });
+      await g.itemGetAsync('sword');
+      await g.itemGetAsync('shield');
+      await g.say([{ s: 'Maestra Orla', t: 'E questo è il Flauto del Vento. Le antiche porte della valle non si aprono con le chiavi, ma con le melodie.' }], { npc });
+      await g.itemGetAsync('flute');
+      await g.say([{ s: 'Maestra Orla', t: 'Ascolta con attenzione. Questo è il Canto del Risveglio. Poi suonalo tu, con i tasti da 1 a 5.' }], { npc });
+      await g.teachSong('awake', 'Maestra Orla');
+      F.gotGear = true;
+      await g.say([
+        { s: 'Maestra Orla', t: 'Perfetto. Il sigillo del tempio risponde a questo canto.' },
+        { s: 'Maestra Orla', t: 'Va\' a nord, oltre il ponte e attraverso la Selva Antica. Tomas, al cancello, ti lascerà passare.' },
+        { s: 'Maestra Orla', t: 'Un consiglio: con Q puoi fissare lo sguardo su un nemico. Così i tuoi colpi non andranno a vuoto.' },
+      ], { npc });
+      g.ui.objective('Raggiungi il Tempio delle Radici, a nord oltre la Selva Antica');
+      g.saveGame();
+      return;
+    }
+    if (F.ending) return g.say([{ s: 'Maestra Orla', t: 'Senti? Il vento canta di nuovo. Grazie, Arin. La valle non lo dimenticherà.' }], { npc });
+    if (F.bossDead) return g.say([
+      { s: 'Maestra Orla', t: 'Il Seme di Luce... Ce l\'hai fatta! Il Custode è libero.' },
+      { s: 'Maestra Orla', t: 'Ora va\' dall\'Albero Madre, a sud del villaggio. Suona il Canto del Risveglio davanti alle sue radici.' },
+    ], { npc });
+    const tips = [
+      'Il tempio è a nord, oltre la Selva Antica. Segui il sentiero di terra battuta.',
+      'Tieni premuto il tasto sinistro del mouse per caricare il fendente rotante. Funziona anche contro i nemici con lo scudo.',
+      'Se ti senti in pericolo, para con il tasto destro e rotola con la barra spaziatrice.',
+      'Nelle Rovine del Sole, a ovest, c\'è una tavola di pietra con una melodia antica. Forse dovresti darle un\'occhiata.',
+    ];
+    this.tipI = ((this.tipI ?? -1) + 1) % tips.length;
+    return g.say([{ s: 'Maestra Orla', t: tips[this.tipI] }], { npc });
+  }
+
+  async pia(npc) {
+    const g = this.game, F = this.F, S = this.S;
+    if (F.fireflyReward) return g.say([{ s: 'Pia', t: 'Le lucciole dorate dormono nel mio barattolo. Di notte fanno più luce di una lanterna!' }], { npc });
+    if (S.fireflies >= 5) {
+      await g.say([{ s: 'Pia', t: 'Cinque! Le hai trovate tutte! Sono bellissime...' }, { s: 'Pia', t: 'Una promessa è una promessa. Ecco il mio tesoro: l\'ho trovato vicino all\'Albero Madre.' }], { npc });
+      S.fireflies = 0; F.fireflyReward = true;
+      await g.itemGetAsync('heartContainer');
+      return;
+    }
+    if (!F.fireflyQuest) {
+      F.fireflyQuest = true;
+      return g.say([
+        { s: 'Pia', t: 'Lo sai? Di notte, nella valle, volano cinque lucciole dorate. Brillano più delle stelle!' },
+        { s: 'Pia', t: 'Me le porti? Se le trovi tutte e cinque ti do il mio tesoro segreto.' },
+        { s: 'Pia', t: 'La nonna dice che una volta bastava una canzone per far arrivare la notte... chissà cosa voleva dire.' },
+      ], { npc });
+    }
+    return g.say([{ s: 'Pia', t: `Finora hai trovato ${S.fireflies} lucciole dorate su 5. Si fanno vedere solo di notte!` }], { npc });
+  }
+
+  async shop(npc) {
+    const g = this.game, S = this.S;
+    await g.say([{ s: 'Bruno', t: 'Ti do il benvenuto alla bottega di Bruno! Merce fresca, prezzi onesti. Cosa ti serve?' }], { npc });
+    for (;;) {
+      const opts = SHOP.filter((i) => !i.once || !this.F[i.once]).map((i) => `${i.name} — ${i.price} gemme`);
+      opts.push('Niente, grazie');
+      const c = await g.choose(opts, 'Bruno');
+      const list = SHOP.filter((i) => !i.once || !this.F[i.once]);
+      if (c >= list.length || c < 0) { await g.say([{ s: 'Bruno', t: 'Torna quando vuoi!' }], { npc }); return; }
+      const it = list[c];
+      if (it.need && !S.items[it.need]) { g.audio.play('error'); await g.say([{ s: 'Bruno', t: 'Senza un arco, a cosa ti servirebbero?' }], { npc }); continue; }
+      if (S.gems < it.price) { g.audio.play('error'); await g.say([{ s: 'Bruno', t: 'Mi dispiace, non hai abbastanza gemme.' }], { npc }); continue; }
+      if (it.id === 'potion' && S.potions >= 1) { await g.say([{ s: 'Bruno', t: 'Hai già una pozione. Una boccetta alla volta!' }], { npc }); continue; }
+      if (it.id === 'arrows' && S.arrows >= S.maxArrows) { await g.say([{ s: 'Bruno', t: 'La tua faretra è già piena!' }], { npc }); continue; }
+      S.gems -= it.price; g.audio.play('buy');
+      if (it.id === 'arrows') S.arrows = Math.min(S.maxArrows, S.arrows + 10);
+      if (it.id === 'potion') S.potions = 1;
+      if (it.id === 'gemBag') { this.F.bigQuiver = true; S.maxArrows = 50; }
+      g.ui.updateHud();
+      await g.say([{ s: 'Bruno', t: 'Affare fatto! Grazie mille.' }], { npc });
+    }
+  }
+
+  async tomas(npc) {
+    const g = this.game;
+    if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
+    if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
+    return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
+  }
+  async lena(npc) {
+    const lines = [
+      'Il mulino di Gino non si è mai fermato, nemmeno nelle notti di tempesta.',
+      'Dicono che i cespugli della valle nascondano gemme. Prova a tagliarli con la spada!',
+      'Hai visto l\'Albero Madre? Una volta i suoi fiori coprivano tutto il villaggio di rosa.',
+    ];
+    this.lenaI = ((this.lenaI ?? -1) + 1) % lines.length;
+    return this.game.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
+  }
+  async gino(npc) {
+    return this.game.say([
+      { s: 'Gino', t: 'Ah, i cavalieri di rovo! Li ho visti dal mulino. Si riparano sempre dietro quello scudo di corteccia.' },
+      { s: 'Gino', t: 'Aspetta che attacchino, para il colpo, e quando abbassano la guardia... zac! Oppure girati attorno e colpiscili alle spalle.' },
+    ], { npc });
+  }
+  async marta(npc) {
+    const lines = this.F.bossDead
+      ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
+      : [{ s: 'Marta', t: 'Mio nonno entrò nel tempio da giovane. Raccontava di occhi di pietra sulle pareti, che si aprivano solo con una freccia ben piazzata.' }, { s: 'Marta', t: 'E che le palle di fuoco si possono rispedire indietro con uno scudo ben piantato!' }];
+    return this.game.say(lines, { npc });
+  }
+
+  async tablet() {
+    const g = this.game;
+    if (this.S.songs.sun) {
+      return g.say([{ s: 'Tavola del Sole', t: 'Il Canto del Sole è inciso nella pietra.\nSuonalo per far scorrere il tempo fino all\'alba o al tramonto.' }]);
+    }
+    await g.say([{ s: 'Tavola del Sole', t: 'Sulla pietra è inciso un sole e, sotto, una fila di note.\n«Chi canta al sole, chiama il giorno. Chi canta alla luna, chiama la notte.»' }]);
+    if (!this.S.items.flute) return g.say([{ s: '', t: 'Senza uno strumento non puoi suonare queste note.' }]);
+    await g.teachSong('sun', 'Tavola del Sole');
+    g.saveGame();
+  }
+  async greatTree() {
+    const g = this.game;
+    if (this.F.ending) return g.say([{ s: '', t: 'L\'Albero Madre è in piena fioritura. I petali danzano nel vento.' }]);
+    if (this.F.bossDead) return g.say([{ s: '', t: 'Il Seme di Luce vibra nella tua borsa. Suona il Canto del Risveglio qui, davanti alle radici. (Premi F)' }]);
+    return g.say([{ s: '', t: 'L\'Albero Madre. Le sue foglie sono grigie e secche, e il vento tra i rami non canta più.' }]);
+  }
+}
+export { SONGS };

@@ -1,0 +1,350 @@
+import * as THREE from 'three';
+import { bushModel } from '../world/trees.js';
+import { mat, mesh, sphere, makeSword, makeShield, makeBow, makeFlute, makeArrow, Humanoid } from './character.js';
+import { Rig, rigsReady } from './rig.js';
+import { damp, dampAngle, clamp } from '../engine/noise.js';
+import { mats } from '../world/buildings.js';
+
+// ---------------------------------------------------------------- item models
+let heartGeo = null;
+function heartShape() {
+  if (heartGeo) return heartGeo;
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.35); s.bezierCurveTo(-0.05, -0.28, -0.4, -0.05, -0.4, 0.15); s.bezierCurveTo(-0.4, 0.35, -0.15, 0.42, 0, 0.22);
+  s.bezierCurveTo(0.15, 0.42, 0.4, 0.35, 0.4, 0.15); s.bezierCurveTo(0.4, -0.05, 0.05, -0.28, 0, -0.35);
+  heartGeo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 3, curveSegments: 10 });
+  heartGeo.center();
+  return heartGeo;
+}
+export const GEM_COLORS = { gem: '#40e060', gem5: '#4080ff', gem20: '#ff4050' };
+export function makeItemModel(type) {
+  const g = new THREE.Group();
+  switch (type) {
+    case 'gem': case 'gem5': case 'gem20': {
+      const c = GEM_COLORS[type];
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.3, flatShading: true }));
+      m.scale.set(0.75, 1.3, 0.75); g.add(m); break;
+    }
+    case 'heart': { const m = new THREE.Mesh(heartShape(), new THREE.MeshStandardMaterial({ color: '#ff3048', emissive: '#ff1030', emissiveIntensity: 0.5, roughness: 0.3 })); m.scale.setScalar(0.7); g.add(m); break; }
+    case 'heartContainer': {
+      const m = new THREE.Mesh(heartShape(), new THREE.MeshStandardMaterial({ color: '#ff3048', emissive: '#ff1030', emissiveIntensity: 0.9, roughness: 0.2, metalness: 0.2 })); m.scale.setScalar(1.3); g.add(m);
+      const fr = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 6, 30), mat('#ffd060', { m: 0.9, r: 0.3, e: '#ffb020', ei: 0.6 })); g.add(fr); break;
+    }
+    case 'arrows': for (let i = 0; i < 3; i++) { const a = makeArrow(); a.rotation.set(Math.PI / 2, 0, (i - 1) * 0.25); a.scale.setScalar(0.7); g.add(a); } break;
+    case 'smallKey': case 'bigKey': {
+      const big = type === 'bigKey'; const km = mat(big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: big ? '#a06010' : '#202428', ei: 0.4 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(big ? 0.18 : 0.12, big ? 0.05 : 0.035, 8, 16), km); ring.position.y = 0.25; g.add(ring);
+      g.add(mesh(new THREE.BoxGeometry(0.06, big ? 0.6 : 0.42, 0.05), km, 0, big ? -0.1 : 0, 0));
+      g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), km, 0.08, big ? -0.32 : -0.17, 0)); g.add(mesh(new THREE.BoxGeometry(0.12, 0.06, 0.05), km, 0.06, big ? -0.2 : -0.08, 0));
+      if (big) { const gem = mesh(new THREE.OctahedronGeometry(0.07), mat('#ff3060', { e: '#ff1040', ei: 1.5 }), 0, 0.25, 0); g.add(gem); }
+      break;
+    }
+    case 'sword': { const s = makeSword(); s.position.y = -0.5; g.add(s); break; }
+    case 'shield': { const s = makeShield(); g.add(s); break; }
+    case 'bow': { const b = makeBow(); b.rotation.y = Math.PI / 2; g.add(b); break; }
+    case 'flute': { const f = makeFlute(); f.scale.setScalar(1.6); g.add(f); break; }
+    case 'potion': {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 0.6, roughness: 0.05, transparent: true, opacity: 0.5 })); g.add(b);
+      g.add(sphere(0.16, mat('#ff4060', { e: '#ff2040', ei: 0.8 }), 0, -0.02, 0));
+      g.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.15, 10), b.material, 0, 0.22, 0)); g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8), mat('#8a5a3a'), 0, 0.31, 0));
+      break;
+    }
+    case 'seed': { const s = sphere(0.25, mat('#ffe8a0', { e: '#ffc040', ei: 1.8 }), 0, 0, 0); g.add(s); for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), mat('#80e060', { e: '#40a020', ei: 0.6 })); l.scale.set(0.5, 1, 0.2); l.position.set(Math.cos(i * 2.1) * 0.2, 0.25, Math.sin(i * 2.1) * 0.2); l.rotation.z = Math.cos(i * 2.1) * -0.6; l.rotation.x = Math.sin(i * 2.1) * 0.6; g.add(l); } break; }
+    case 'firefly': { const s = sphere(0.12, mat('#fff0a0', { e: '#ffd040', ei: 3 }), 0, 0, 0); g.add(s); break; }
+  }
+  return g;
+}
+
+// ---------------------------------------------------------------- PICKUP
+export class Pickup {
+  constructor(game, type, pos, o = {}) {
+    this.game = game; this.type = type; this.alive = true; this.pickup = true;
+    this.pos = pos.clone(); this.vel = new THREE.Vector3((Math.random() - 0.5) * 3, o.persistent ? 0 : 5, (Math.random() - 0.5) * 3);
+    this.obj = makeItemModel(type); this.obj.position.copy(this.pos);
+    this.life = o.persistent ? Infinity : 14; this.t = 0; this.persistent = !!o.persistent; this.onPick = o.onPick; this.radius = 0.3;
+    if (o.persistent) this.vel.set(0, 0, 0);
+    this.float = o.float ?? 0;
+  }
+  update(dt) {
+    const g = this.game, p = g.player;
+    this.t += dt; this.life -= dt;
+    if (this.life <= 0) { this.remove = true; return; }
+    const ground = g.level.collision.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.3);
+    if (!this.persistent) {
+      this.vel.y -= 20 * dt; this.pos.addScaledVector(this.vel, dt);
+      if (this.pos.y < ground + 0.3) { this.pos.y = ground + 0.3; this.vel.y = Math.abs(this.vel.y) > 2 ? -this.vel.y * 0.4 : 0; this.vel.x *= 0.6; this.vel.z *= 0.6; }
+    }
+    const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z), dy = p.pos.y + 0.8 - this.pos.y;
+    if (this.t > 0.35 && d < 1.6 && Math.abs(dy) < 1.8 && p.state !== 'dead') {
+      // magnet
+      this.pos.x += (p.pos.x - this.pos.x) * Math.min(1, dt * 10); this.pos.z += (p.pos.z - this.pos.z) * Math.min(1, dt * 10);
+      if (d < 0.7) { this.collect(); return; }
+    }
+    this.obj.position.copy(this.pos); this.obj.position.y += Math.sin(this.t * 3) * 0.08 + this.float;
+    this.obj.rotation.y += dt * 2.5;
+    this.obj.visible = this.life > 3 || Math.floor(this.t * 10) % 2 === 0;
+  }
+  collect() {
+    const g = this.game, S = g.save; this.remove = true;
+    switch (this.type) {
+      case 'gem': S.gems = Math.min(999, S.gems + 1); g.audio.play('gem'); break;
+      case 'gem5': S.gems = Math.min(999, S.gems + 5); g.audio.play('gem', { pitch: 1.12 }); break;
+      case 'gem20': S.gems = Math.min(999, S.gems + 20); g.audio.play('gem', { pitch: 1.25 }); break;
+      case 'heart': S.hp = Math.min(S.maxHp, S.hp + 4); g.audio.play('heart'); break;
+      case 'arrows': if (S.items.bow) { S.arrows = Math.min(S.maxArrows, S.arrows + 5); } g.audio.play('pickup'); break;
+      case 'firefly': g.collectFirefly(this); break;
+      default: g.audio.play('pickup');
+    }
+    g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 10, velSpread: 1.5, color: GEM_COLORS[this.type] || '#ffffff', color2: '#ffffff', size: 0.15, size1: 0, life: 0.4 });
+    this.onPick && this.onPick();
+    g.ui.updateHud();
+  }
+}
+
+// ---------------------------------------------------------------- CHEST
+export class Chest {
+  constructor(game, x, z, yaw, content, flag, o = {}) {
+    this.game = game; this.content = content; this.flag = flag; this.big = !!o.big;
+    const y = o.y ?? game.level.collision.heightAt(x, z);
+    this.pos = new THREE.Vector3(x, y, z); this.yaw = yaw; this.alive = true;
+    const s = this.big ? 1.35 : 1;
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos); this.obj.rotation.y = yaw; this.obj.scale.setScalar(s);
+    const M = mats();
+    const wood = this.big ? mat('#5a2e5e', { r: 0.7 }) : M.wood; const trim = this.big ? mat('#e0b040', { m: 0.9, r: 0.3 }) : mat('#8a8c90', { m: 0.8, r: 0.35 });
+    this.obj.add(mesh(new THREE.BoxGeometry(1.1, 0.6, 0.75), wood, 0, 0.3, 0));
+    for (const sx of [-0.5, 0.5]) this.obj.add(mesh(new THREE.BoxGeometry(0.08, 0.62, 0.78), trim, sx, 0.3, 0));
+    this.lid = new THREE.Group(); this.lid.position.set(0, 0.6, -0.37); this.obj.add(this.lid);
+    const lidM = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 1.1, 14, 1, false, 0, Math.PI), wood); lidM.rotation.z = Math.PI / 2; lidM.position.z = 0.375; lidM.castShadow = true; this.lid.add(lidM);
+    for (const sx of [-0.5, 0.5]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.08, 14, 1, false, 0, Math.PI), trim); b.rotation.z = Math.PI / 2; b.position.set(sx, 0, 0.375); this.lid.add(b); }
+    this.lid.add(mesh(new THREE.BoxGeometry(0.16, 0.2, 0.06), trim, 0, 0.0, 0.77));
+    this.glow = new THREE.PointLight('#ffd890', 0, 4); this.glow.position.set(0, 1, 0); this.obj.add(this.glow);
+    this.opened = !!(flag && game.save.flags[flag]);
+    if (this.opened) this.lid.rotation.x = -1.9;
+    this.visible = o.hidden ? false : true; this.obj.visible = this.visible;
+    this.collider = game.level.collision.addBox(x, z, 0.6 * s, 0.42 * s, yaw, y - 1, y + 0.9 * s, { dynamic: true, top: false });
+    this.collider.enabled = this.visible;
+    this.interact = { label: 'Apri', range: 2.0, front: true, can: () => this.visible && !this.opened, do: () => this.open() };
+    this.t = 0;
+  }
+  reveal() {
+    const g = this.game;
+    this.visible = true; this.obj.visible = true; this.collider.enabled = true; this.obj.scale.setScalar(0.01); this.revealT = 0;
+    g.audio.play('secret'); g.particles.magic(this.pos.x, this.pos.y + 0.5, this.pos.z, '#ffe0a0', 40);
+  }
+  open() {
+    const g = this.game; if (this.opened) return;
+    // player must be roughly in front
+    this.opened = true; if (this.flag) g.save.flags[this.flag] = true;
+    g.audio.play('chestOpen');
+    this.opening = 0;
+    g.itemGet(this.content, this);
+  }
+  update(dt) {
+    this.t += dt;
+    if (this.revealT !== undefined) { this.revealT += dt; const s = (this.big ? 1.35 : 1) * Math.min(1, this.revealT / 0.5); this.obj.scale.setScalar(Math.max(0.01, s)); if (this.revealT > 0.5) this.revealT = undefined; }
+    if (this.opening !== undefined) {
+      this.opening += dt;
+      this.lid.rotation.x = -Math.min(1.9, this.opening * 3);
+      this.glow.intensity = Math.max(0, 6 - this.opening * 3);
+      if (this.opening < 1.2 && Math.random() < 0.5) this.game.particles.emit({ x: this.pos.x, y: this.pos.y + 0.7, z: this.pos.z, count: 1, spread: 0.3, vy: 1.5, velSpread: 0.3, color: '#ffe8a0', size: 0.2, size1: 0, life: 0.8 });
+      if (this.opening > 2) this.opening = undefined;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- POT
+export class Pot {
+  constructor(game, x, z, o = {}) {
+    this.game = game; this.alive = true; this.radius = 0.4; this.height = 0.8;
+    const y = o.y ?? game.level.collision.heightAt(x, z);
+    this.pos = new THREE.Vector3(x, y, z);
+    const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(0.15 + Math.sin(t * Math.PI) * 0.3 + (t > 0.85 ? 0.06 : 0), t * 0.8)); }
+    this.obj = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), mat(o.color || '#b8784a', { r: 0.8 })); this.obj.castShadow = true; this.obj.receiveShadow = true;
+    this.obj.position.copy(this.pos);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 6, 14), mat('#8a5434')); rim.rotation.x = Math.PI / 2; rim.position.y = 0.8; this.obj.add(rim);
+    this.collider = game.level.collision.addCircle(x, z, 0.38, y - 1, y + 0.8, { dynamic: true });
+    this.drop = o.drop;
+  }
+  hurt(dmg, info) {
+    if (!this.alive) return false;
+    const g = this.game; this.alive = false; this.remove = true; this.collider.enabled = false;
+    g.audio.play('pot'); g.particles.shards(this.pos.x, this.pos.y + 0.4, this.pos.z);
+    const r = Math.random();
+    const drop = this.drop || (r < 0.3 ? 'gem' : r < 0.45 ? (g.save.hp < g.save.maxHp ? 'heart' : 'gem5') : r < 0.55 && g.save.items.bow ? 'arrows' : null);
+    if (drop) g.spawnPickup(drop, this.pos.clone().add(new THREE.Vector3(0, 0.4, 0)));
+    return 'soft';
+  }
+  update() {}
+}
+
+// ---------------------------------------------------------------- BUSH
+let bushGeo = null;
+export class Bush {
+  constructor(game, x, z, o = {}) {
+    this.game = game; this.alive = true; this.radius = 0.55; this.height = 0.9;
+    const y = game.level.collision.heightAt(x, z);
+    this.pos = new THREE.Vector3(x, y, z);
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos); this.obj.rotation.y = Math.random() * 6;
+    this.obj.add(bushModel(o.berries)); this.obj.scale.setScalar(0.9 + Math.random() * 0.3);
+    if (o.berries) for (let i = 0; i < 5; i++) { const s = sphere(0.06, mat('#e83050'), Math.cos(i * 1.3) * 0.45, 0.6 + (i % 2) * 0.2, Math.sin(i * 1.3) * 0.45); this.obj.add(s); }
+    this.collider = game.level.collision.addCircle(x, z, 0.5, y - 1, y + 0.9, { dynamic: true });
+  }
+  hurt() {
+    if (!this.alive) return false;
+    const g = this.game; this.alive = false; this.remove = true; this.collider.enabled = false;
+    g.audio.play('grass'); g.particles.leaves(this.pos.x, this.pos.y + 0.5, this.pos.z, 18);
+    const r = Math.random();
+    if (r < 0.25) g.spawnPickup('gem', this.pos.clone().add(new THREE.Vector3(0, 0.4, 0)));
+    else if (r < 0.33 && g.save.hp < g.save.maxHp) g.spawnPickup('heart', this.pos.clone().add(new THREE.Vector3(0, 0.4, 0)));
+    else if (r < 0.38 && g.save.items.bow) g.spawnPickup('arrows', this.pos.clone().add(new THREE.Vector3(0, 0.4, 0)));
+    return 'soft';
+  }
+  update() {}
+}
+
+// ---------------------------------------------------------------- SWITCHES
+export class CrystalSwitch {
+  constructor(game, x, z, onHit, o = {}) {
+    this.game = game; this.alive = true; this.radius = 0.5; this.height = 2; this.onHit = onHit; this.on = false;
+    const y = game.level.collision.heightAt(x, z);
+    this.pos = new THREE.Vector3(x, y, z); this.aimY = 1.6;
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
+    this.obj.add(mesh(new THREE.CylinderGeometry(0.35, 0.5, 1.1, 8), mat('#6a6872'), 0, 0.55, 0));
+    this.crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color: '#ff6080', emissive: '#ff2050', emissiveIntensity: 1.2, roughness: 0.1, flatShading: true }));
+    this.crystal.position.y = 1.65; this.crystal.scale.set(1, 1.4, 1); this.obj.add(this.crystal);
+    this.collider = game.level.collision.addCircle(x, z, 0.5, y - 1, y + 2, { dynamic: true });
+    this.cool = 0; this.t = 0;
+  }
+  hurt() {
+    if (this.cool > 0) return false;
+    this.cool = 0.6; this.on = !this.on;
+    const c = this.on ? '#40a0ff' : '#ff6080';
+    this.crystal.material.color.set(c); this.crystal.material.emissive.set(c);
+    this.game.audio.play('crystal'); this.game.particles.spark(this.pos.x, this.pos.y + 1.6, this.pos.z);
+    this.onHit && this.onHit(this.on);
+    return 'soft';
+  }
+  update(dt) { this.t += dt; this.cool -= dt; this.crystal.rotation.y += dt * 1.5; this.crystal.position.y = 1.65 + Math.sin(this.t * 2) * 0.08; }
+}
+
+export class EyeSwitch {
+  constructor(game, x, y, z, yaw, onOpen) {
+    this.game = game; this.alive = true; this.radius = 0.6; this.height = 1.2; this.arrowRadius = 0.7; this.onOpen = onOpen; this.open = false;
+    this.pos = new THREE.Vector3(x, y - 0.6, z); this.aimY = 0.6;
+    this.obj = new THREE.Group(); this.obj.position.set(x, y, z); this.obj.rotation.y = yaw;
+    this.obj.add(mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.25, 16), mat('#5a5862'), 0, 0, 0)).children[0].rotation.x = Math.PI / 2;
+    this.eye = sphere(0.5, mat('#fff4e0', { e: '#ffd060', ei: 0.3 }), 0, 0, 0.12); this.obj.add(this.eye);
+    this.pupil = sphere(0.2, mat('#201008', { e: '#ff4000', ei: 0.8 }), 0, 0, 0.55); this.obj.add(this.pupil);
+    this.lidT = new THREE.Mesh(new THREE.SphereGeometry(0.54, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#5a5862')); this.lidT.rotation.x = Math.PI / 2 - 0.4; this.lidT.position.z = 0.12; this.obj.add(this.lidT);
+    this.t = 0;
+  }
+  get targetable() { return !this.open; }
+  hurt(dmg, info) {
+    if (this.open) return false;
+    if (!info || info.kind !== 'arrow') return 'blocked';
+    this.open = true; this.game.audio.play('switch'); this.game.particles.magic(this.obj.position.x, this.obj.position.y, this.obj.position.z, '#ffd060', 20);
+    this.pupil.material = mat('#103020', { e: '#40ff80', ei: 2 });
+    this.onOpen && this.onOpen();
+    return true;
+  }
+  update(dt) { this.t += dt; if (!this.open) this.pupil.position.x = Math.sin(this.t * 1.3) * 0.15; else this.pupil.position.x = 0; this.lidT.rotation.x = this.open ? Math.PI / 2 - 1.5 : Math.PI / 2 - 0.4 - Math.max(0, Math.sin(this.t * 0.7)) * 0.2; }
+}
+
+// ---------------------------------------------------------------- NPC
+export class NPC {
+  constructor(game, x, z, o) {
+    this.game = game; this.alive = true; this.npc = true; this.name = o.name;
+    this.rigged = !!(o.rig && rigsReady());
+    this.H = this.rigged ? new Rig(o.rig.model, o.rig) : new Humanoid(o.look);
+    this.rigIdle = o.rig && o.rig.idle;
+    this.obj = this.H.root;
+    const y = game.level.collision.heightAt(x, z);
+    this.pos = new THREE.Vector3(x, y, z); this.yaw = o.yaw || 0; this.baseYaw = this.yaw;
+    this.radius = 0.45; this.height = 1.8;
+    this.collider = game.level.collision.addCircle(x, z, 0.45, y - 1, y + 2, { dynamic: true, owner: this });
+    this.interact = { label: o.label || 'Parla', range: 2.4, can: () => !o.can || o.can(), do: () => o.talk(this) };
+    this.path = o.path; this.pathI = 0; this.wait = 0; this.speed = o.speed || 1.4;
+    this.extra = o.extra; if (this.extra && !this.rigged) this.extra(this);
+    this.obj.position.copy(this.pos);
+    for (const a of this.H.arms) a.sh.rotation.order = 'YXZ';
+    this.talking = false;
+    this.marker = o.marker;
+  }
+  update(dt) {
+    const g = this.game, p = g.player;
+    const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
+    let sp = 0;
+    if (this.talking || d < 3.2) {
+      this.yaw = dampAngle(this.yaw, Math.atan2(p.pos.x - this.pos.x, p.pos.z - this.pos.z), 5, dt);
+    } else if (this.path) {
+      const t = this.path[this.pathI];
+      const dx = t[0] - this.pos.x, dz = t[1] - this.pos.z; const dd = Math.hypot(dx, dz);
+      if (dd < 0.4) { this.wait += dt; if (this.wait > 2.5) { this.wait = 0; this.pathI = (this.pathI + 1) % this.path.length; } }
+      else { this.yaw = dampAngle(this.yaw, Math.atan2(dx, dz), 5, dt); sp = this.speed; this.pos.x += Math.sin(this.yaw) * sp * dt; this.pos.z += Math.cos(this.yaw) * sp * dt; this.pos.y = g.level.collision.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.5); g.level.collision.setBox ? (this.collider.x = this.pos.x, this.collider.z = this.pos.z) : 0; }
+    } else this.yaw = dampAngle(this.yaw, this.baseYaw, 2, dt);
+    if (this.rigged) { this.H.locomote(dt, sp, { idle: this.talking ? 'Idle' : (this.rigIdle || 'Idle') }); this.H.talk(dt, this.talking && g.ui.typing); if (d < 40) this.H.update(dt); }
+    else {
+      this.H.locomote(dt, sp, { noArms: !!this.pose });
+      if (this.pose) this.pose(this, dt);
+      this.H.talk(dt, this.talking && g.ui.typing);
+    }
+    this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
+    this.collider.x = this.pos.x; this.collider.z = this.pos.z;
+  }
+}
+
+// ---------------------------------------------------------------- SIGN (interactable only)
+export class Readable {
+  constructor(game, x, z, lines, o = {}) {
+    this.game = game; this.alive = true; this.pos = new THREE.Vector3(x, game.level.collision.heightAt(x, z), z);
+    this.obj = new THREE.Group();
+    this.interact = { label: o.label || 'Leggi', range: 2.2, can: () => true, do: () => game.say(lines) };
+  }
+  update() {}
+}
+
+// ---------------------------------------------------------------- FIREFLY (golden, night only)
+export class GoldenFirefly {
+  constructor(game, x, z, id) {
+    this.game = game; this.id = id; this.alive = true;
+    const y = game.level.collision.heightAt(x, z) + 1.3;
+    this.base = new THREE.Vector3(x, y, z); this.pos = this.base.clone();
+    this.obj = makeItemModel('firefly'); this.t = Math.random() * 10;
+    this.light = new THREE.PointLight('#ffd060', 0, 6); this.obj.add(this.light);
+  }
+  update(dt) {
+    const g = this.game; this.t += dt;
+    const night = g.level.sky && g.level.sky.isNight;
+    const vis = night && !g.save.flags['firefly' + this.id];
+    this.obj.visible = vis;
+    if (!vis) return;
+    this.pos.set(this.base.x + Math.sin(this.t * 0.9) * 1.2, this.base.y + Math.sin(this.t * 1.7) * 0.4, this.base.z + Math.cos(this.t * 0.7) * 1.2);
+    this.obj.position.copy(this.pos);
+    this.light.intensity = 2 + Math.sin(this.t * 6) * 0.8;
+    if (Math.random() < 0.3) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.05, velSpread: 0.2, color: '#ffe080', size: 0.12, size1: 0, life: 0.6 });
+    const p = g.player;
+    if (Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.2 && Math.abs(p.pos.y + 1 - this.pos.y) < 1.5) {
+      g.save.flags['firefly' + this.id] = true; g.collectFirefly(this);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- PORTAL (blue light)
+export class Portal {
+  constructor(game, x, y, z, onEnter) {
+    this.game = game; this.alive = true; this.pos = new THREE.Vector3(x, y, z); this.onEnter = onEnter; this.t = 0;
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 12, 24, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 1.0, 1.6), transparent: true, opacity: 0.25, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    cyl.position.y = 6; this.obj.add(cyl); this.cyl = cyl;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2), transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; this.obj.add(ring);
+    this.light = new THREE.PointLight('#80e0ff', 8, 12); this.light.position.y = 2; this.obj.add(this.light);
+  }
+  update(dt) {
+    const g = this.game; this.t += dt;
+    this.cyl.material.opacity = 0.2 + Math.sin(this.t * 3) * 0.06;
+    if (Math.random() < 0.6) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 2, y: this.pos.y + 0.2, z: this.pos.z + (Math.random() - 0.5) * 2, count: 1, vy: 3, velSpread: 0.2, color: '#a0f0ff', size: 0.2, size1: 0, life: 1.5 });
+    const p = g.player;
+    if (!this.used && this.t > 1 && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.1) { this.used = true; this.onEnter(); }
+  }
+}

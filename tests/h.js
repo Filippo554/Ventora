@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+module.exports = async function open() {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const logs = [];
+  p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !m.text().includes('GPU stall'))) logs.push(m.type() + ': ' + m.text()); if (m.type()==='log') logs.push('log: '+m.text()); });
+  p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + (e.stack||'').split('\n').slice(0,4).join('\n')));
+  await p.goto('http://127.0.0.1:8765/index.html');
+  for (let i = 0; i < 90; i++) { await p.waitForTimeout(1000); const t = await p.evaluate(() => window.__game && window.__game.mode); if (t === 'title') break; }
+  // install headless stepping helpers
+  await p.evaluate(() => {
+    const g = window.__game;
+    g._render = g.composer.render.bind(g.composer);
+    g.composer.render = () => { if (!window.__norender) g._render(); };
+    window.__norender = true;
+    window.step = (n, dt = 1 / 30, keys = []) => { for (let i = 0; i < n; i++) { for (const k of keys) { if (k.startsWith('+')) { g.input.keys.add(k.slice(1)); } else if (i === 0) g.input.pressed.add(k); } g.frame(dt); } };
+    window.tick = (ms) => new Promise((r) => setTimeout(r, ms));
+  });
+  const shot = async (name) => { await p.evaluate(() => { window.__game._render(); }); await p.screenshot({ path: name + '.png', timeout: 180000 }); };
+  return { b, p, logs, shot };
+};

@@ -1,0 +1,274 @@
+import * as THREE from 'three';
+import { SONGS, NOTE_KEYS } from './flute.js';
+
+const $ = (id) => document.getElementById(id);
+const NOTE_COL = ['#ff8a8a', '#ffd070', '#8aff8a', '#80d0ff', '#d090ff'];
+const NOTE_Y = [86, 70, 54, 38, 18];
+
+function heartSVG(q, last) {
+  const p = 'M15 26C7 20 2 15 2 9.5 2 5.4 5.2 2.5 9 2.5c2.6 0 4.6 1.4 6 3.4 1.4-2 3.4-3.4 6-3.4 3.8 0 7 2.9 7 7 0 5.5-5 10.5-13 16.5z';
+  const id = 'h' + Math.random().toString(36).slice(2, 7);
+  return `<svg viewBox="0 0 30 28" class="${last ? 'last' : ''}"><defs><clipPath id="${id}"><rect x="0" y="0" width="${(30 * q) / 4}" height="28"/></clipPath></defs><path d="${p}" fill="rgba(20,10,14,.7)" stroke="#3a0a12" stroke-width="1.5"/><path d="${p}" fill="#ff3a50" clip-path="url(#${id})"/><path d="M8 6.5c-2 .4-3 2-3 3.6" stroke="#ffb0b8" stroke-width="2" fill="none" stroke-linecap="round" clip-path="url(#${id})"/><path d="${p}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4"/></svg>`;
+}
+
+export const ICONS = {
+  sword: $('s-sword') ? $('s-sword').querySelector('svg').outerHTML : '',
+  bow: $('s-bow') ? $('s-bow').querySelector('svg').outerHTML : '',
+  flute: $('s-flute') ? $('s-flute').querySelector('svg').outerHTML : '',
+  potion: $('s-potion') ? $('s-potion').querySelector('svg').outerHTML : '',
+  shield: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#8a5a32" stroke="#b8bec6" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#d8a838"/><path d="M20 8a12 12 0 0 1 10 6M30 26a12 12 0 0 1-10 6M10 26a12 12 0 0 1 0-12" stroke="#e8d8b0" stroke-width="2" fill="none"/></svg>',
+  bigKey: '<svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="none" stroke="#f0c040" stroke-width="3"/><circle cx="10" cy="6" r="1.8" fill="#ff3060"/><path d="M10 11v12M10 18h6M10 22h5" stroke="#f0c040" stroke-width="3"/></svg>',
+  seed: '<svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="9" fill="#ffe08a" stroke="#ffb030" stroke-width="2"/><path d="M20 15c-2-6-8-8-10-6 2 4 6 6 10 6zM20 15c2-6 8-8 10-6-2 4-6 6-10 6z" fill="#7ad050"/></svg>',
+  firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
+};
+
+export class UI {
+  constructor(game) {
+    this.game = game;
+    this.hearts = $('hearts');
+    this.typing = false;
+    this.reticleTarget = null;
+    this.mm = $('mm').getContext('2d');
+    this.keys5 = $('keys5');
+    this.keys5.innerHTML = [0, 1, 2, 3, 4].map((i) => `<div id="k5-${i}"><kbd>${i + 1}</kbd><i style="background:${NOTE_COL[i]}"></i></div>`).join('');
+    this.dlgResolve = null;
+    this.areaTimer = null;
+    this.toastTimer = null;
+    this.hintShown = 0;
+  }
+  show(id) { $(id).classList.remove('hide'); }
+  hide(id) { $(id).classList.add('hide'); }
+  loading(p, txt) { $('loadbar').style.width = Math.round(p * 100) + '%'; if (txt) $('loadtxt').textContent = txt; }
+  doneLoading() { const l = $('loading'); l.style.opacity = 0; setTimeout(() => l.classList.add('hide'), 800); }
+
+  // ---------------------------------------------------------------- HUD
+  updateHud() {
+    const S = this.game.save;
+    const n = S.maxHp / 4; let html = '';
+    for (let i = 0; i < n; i++) { const q = Math.max(0, Math.min(4, S.hp - i * 4)); html += heartSVG(q, q > 0 && (i === n - 1 || S.hp - (i + 1) * 4 <= 0)); }
+    if (this._hk !== html.length + ':' + S.hp + ':' + S.maxHp) { this.hearts.innerHTML = html; this._hk = html.length + ':' + S.hp + ':' + S.maxHp; }
+    this.hearts.classList.toggle('low', S.hp <= 4);
+    $('gems').textContent = S.gems;
+    const dun = this.game.level && this.game.level.name === 'dungeon';
+    $('keyw').style.display = dun ? 'flex' : 'none';
+    $('keys').textContent = S.dungeon.keys;
+    $('bigkeyw').classList.toggle('hide', !(dun && S.dungeon.bigKey));
+    $('s-sword').classList.toggle('off', !S.items.sword);
+    $('s-bow').classList.toggle('off', !S.items.bow);
+    $('s-flute').classList.toggle('off', !S.items.flute);
+    $('s-potion').classList.toggle('off', !S.potions);
+    $('arrows').textContent = S.arrows;
+    $('arrows').style.display = S.items.bow ? '' : 'none';
+  }
+  objective(text) { this.game.save.objective = text || ''; $('objtxt').textContent = text || ''; $('objective').style.opacity = text ? 1 : 0; }
+  areaTitle(name, sub = '') {
+    $('areaname').textContent = name; $('areasub').textContent = sub;
+    const a = $('area'); a.style.opacity = 1;
+    clearTimeout(this.areaTimer); this.areaTimer = setTimeout(() => (a.style.opacity = 0), 3200);
+  }
+  prompt(label) { if (label) { $('prompttxt').textContent = label; this.show('prompt'); } else this.hide('prompt'); }
+  toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
+  flash(color, t = 0.25) { const f = $('flash'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = 0.45; requestAnimationFrame(() => { f.style.transition = `opacity ${t}s`; f.style.opacity = 0; }); }
+  whiteout(on, ms = 600) { const f = $('flash'); f.style.transition = `opacity ${ms}ms`; f.style.background = '#fff'; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
+  fade(on, ms = 600) { const f = $('fade'); f.style.transition = `opacity ${ms}ms`; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
+  cinematic(on) { $('cine-bars').classList.toggle('on', on); document.body.classList.toggle('cine', on); }
+  lockTarget(t) { this.reticleTarget = t; $('reticle').classList.toggle('hide', !t); }
+  crosshair(on) { $('crosshair').classList.toggle('hide', !on); }
+  bossBar(frac, name) { if (frac === null) { this.hide('boss'); return; } this.show('boss'); if (name) $('bossname').textContent = name; $('bossbar').style.width = Math.max(0, frac * 100) + '%'; }
+  hint(html) { $('hint').innerHTML = html; }
+  updateReticle(camera) {
+    const t = this.reticleTarget; if (!t) return;
+    const v = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.6), t.pos.z).project(camera);
+    const r = $('reticle');
+    r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px)`;
+  }
+
+  // ---------------------------------------------------------------- dialogue
+  line(name, text, opts = {}) {
+    const d = $('dlg');
+    d.classList.remove('hide'); d.classList.toggle('cine', !!opts.cinematic);
+    $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
+    $('choices').innerHTML = '';
+    const el = $('dlgtxt'); el.textContent = '';
+    $('dlgmore').style.visibility = 'hidden';
+    this.typing = true; this.full = text; this.shown = 0; this.typeAcc = 0;
+    return new Promise((res) => { this.dlgResolve = res; });
+  }
+  closeDialogue() { this.hide('dlg'); this.typing = false; }
+  choose(options, name) {
+    const d = $('dlg'); d.classList.remove('hide', 'cine');
+    $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
+    $('dlgtxt').textContent = ''; $('dlgmore').style.visibility = 'hidden';
+    const c = $('choices');
+    c.innerHTML = options.map((o, i) => `<button data-i="${i}">${o.replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}</button>`).join('');
+    this.choiceSel = 0; this.choiceN = options.length;
+    this.markChoice();
+    return new Promise((res) => {
+      this.choiceResolve = res;
+      c.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.pickChoice(+b.dataset.i)));
+    });
+  }
+  markChoice() { $('choices').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); }
+  pickChoice(i) { const r = this.choiceResolve; this.choiceResolve = null; $('choices').innerHTML = ''; this.game.audio.play('select'); r && r(i); }
+  updateDialogue(dt) {
+    const inp = this.game.input;
+    const adv = inp.hit('KeyE') || inp.hit('Space') || inp.hit('Enter') || inp.mHit(0);
+    if (this.choiceResolve) {
+      if (inp.hit('KeyW') || inp.hit('ArrowUp')) { this.choiceSel = (this.choiceSel + this.choiceN - 1) % this.choiceN; this.markChoice(); this.game.audio.play('menu'); }
+      if (inp.hit('KeyS') || inp.hit('ArrowDown')) { this.choiceSel = (this.choiceSel + 1) % this.choiceN; this.markChoice(); this.game.audio.play('menu'); }
+      if (inp.hit('KeyE') || inp.hit('Enter') || inp.hit('Space')) this.pickChoice(this.choiceSel);
+      return;
+    }
+    if (!this.dlgResolve) return;
+    if (this.typing) {
+      this.typeAcc += dt * 55;
+      const n = Math.floor(this.typeAcc);
+      if (n > this.shown) {
+        this.shown = Math.min(this.full.length, n);
+        $('dlgtxt').textContent = this.full.slice(0, this.shown);
+        if (this.shown % 3 === 0) this.game.audio.play('blip');
+      }
+      if (adv && this.shown > 2) { this.shown = this.full.length; $('dlgtxt').textContent = this.full; }
+      if (this.shown >= this.full.length) { this.typing = false; $('dlgmore').style.visibility = 'visible'; }
+      return;
+    }
+    if (adv) { const r = this.dlgResolve; this.dlgResolve = null; this.game.audio.play('menu'); r(); }
+  }
+
+  // ---------------------------------------------------------------- flute
+  fluteOpen(songs, o = {}) {
+    this.show('flute'); this.fluteClear();
+    $('flutetitle').textContent = o.teaching ? o.teaching : 'Flauto del Vento';
+    $('flutemsg').textContent = o.teaching ? '' : 'Suona con i tasti 1–5 · Esc o F per riporre';
+    $('songs').innerHTML = Object.entries(SONGS).filter(([id]) => songs[id] && !o.teaching).map(([, s]) => `<span style="color:${s.color}"><b>${s.name}</b>  ${s.notes.map((n) => n + 1).join(' ')}</span>`).join('') || (o.teaching ? '' : '<span>Non conosci ancora nessuna melodia.</span>');
+  }
+  fluteClose() { this.hide('flute'); }
+  fluteClear() { $('staff').innerHTML = ''; this.staffN = 0; }
+  fluteMessage(m) { $('flutemsg').textContent = m; }
+  fluteNote(i, kind) {
+    const st = $('staff');
+    if (this.staffN >= 8) { st.innerHTML = ''; this.staffN = 0; }
+    const n = document.createElement('div'); n.className = 'n';
+    n.style.left = (8 + this.staffN * 11.5) + '%'; n.style.top = NOTE_Y[i] - 12 + 'px';
+    n.style.background = kind === 'bad' ? '#ff5050' : NOTE_COL[i]; n.style.color = kind === 'bad' ? '#ff5050' : NOTE_COL[i];
+    n.style.transform = 'scale(1.4)'; st.appendChild(n); requestAnimationFrame(() => (n.style.transform = 'scale(1)'));
+    this.staffN++;
+    const k = $('k5-' + i); k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 160);
+  }
+  fluteReplay(notes, step, clear = false) {
+    this.fluteClear();
+    notes.forEach((n, i) => setTimeout(() => this.fluteNote(n), i * step));
+  }
+  fluteSong(name, color) {
+    const b = $('songbanner'); b.textContent = name; b.style.color = color; b.style.opacity = 1;
+    setTimeout(() => (b.style.opacity = 0), 2600);
+  }
+
+  // ---------------------------------------------------------------- minimap
+  drawMinimap(level, player) {
+    const c = this.mm, W = 380, R = W / 2;
+    c.save(); c.clearRect(0, 0, W, W);
+    c.fillStyle = level.name === 'dungeon' ? '#0a0c12' : '#1a2a3a'; c.fillRect(0, 0, W, W);
+    const yaw = this.game.camRig.yaw;
+    c.translate(R, R); c.rotate(yaw);
+    const scale = level.name === 'dungeon' ? 2.6 : 2.0;
+    if (level.mapImage) {
+      // overworld image covers WORLD metres
+      const img = level.mapImage; const k = img.width / level.mapSize;
+      c.save(); c.scale(scale / k, scale / k);
+      c.drawImage(img, -(player.pos.x + level.mapSize / 2) * k, -(player.pos.z + level.mapSize / 2) * k);
+      c.restore();
+    }
+    if (level.drawMap) level.drawMap(c, scale, player);
+    // markers
+    if (level.mapMarkers) for (const m of level.mapMarkers()) {
+      const x = (m.x - player.pos.x) * scale, y = (m.z - player.pos.z) * scale;
+      const d = Math.hypot(x, y); const k = d > R - 14 ? (R - 14) / d : 1;
+      c.save(); c.translate(x * k, y * k); c.rotate(-yaw);
+      c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 3;
+      c.beginPath();
+      if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = i % 2 ? 6 : 13; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
+      else c.arc(0, 0, m.r || 7, 0, Math.PI * 2);
+      c.closePath(); c.stroke(); c.fill(); c.restore();
+    }
+    c.restore();
+    // player arrow (always up)
+    c.save(); c.translate(R, R);
+    const rel = player.yaw - yaw + Math.PI;
+    c.rotate(-rel);
+    c.fillStyle = '#ffd24a'; c.strokeStyle = '#000'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(0, -18); c.lineTo(12, 14); c.lineTo(0, 6); c.lineTo(-12, 14); c.closePath(); c.stroke(); c.fill();
+    c.restore();
+    // north marker
+    c.save(); c.translate(R, R); c.rotate(yaw);
+    c.fillStyle = '#ff6060'; c.font = 'bold 30px Cinzel, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.translate(0, -R + 26); c.rotate(-yaw); c.fillText('N', 0, 0);
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------- menus
+  buildInventory() {
+    const g = this.game, S = g.save;
+    const items = [
+      ['sword', 'Spada di Frassino', 'Clic sinistro', ICONS.sword],
+      ['shield', 'Scudo di Quercia', 'Clic destro', ICONS.shield],
+      ['flute', 'Flauto del Vento', 'Tasto F', ICONS.flute],
+      ['bow', 'Arco di Betulla', `${S.arrows}/${S.maxArrows} frecce`, ICONS.bow],
+      ['potion', 'Pozione rossa', S.potions ? 'Tasto H' : 'Vuota', ICONS.potion],
+      ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
+    ];
+    const html = items.map(([id, n, s, ic]) => {
+      const has = id === 'potion' ? S.potions > 0 : !!S.items[id];
+      return `<div class="${has ? '' : 'off'}">${ic}<b>${has ? n : '???'}</b><small>${has ? s : ''}</small></div>`;
+    }).join('');
+    const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => n + 1).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
+    const hp = S.maxHp / 4;
+    $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>
+      <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b> · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
+  }
+  controlsHTML() {
+    if (this.game.touch) {
+      const t = [['Muoviti', 'Joystick: tocca e trascina nella metà sinistra'], ['Corri', 'Spingi il joystick fino al bordo'], ['Telecamera', 'Trascina nella metà destra'], ['Spada / combo', 'Pulsante Spada'], ['Fendente rotante', 'Tieni premuto Spada'], ['Scudo', 'Tieni premuto Scudo'], ['Capriola', 'Pulsante Capriola'], ['Aggancia bersaglio', 'Pulsante Mira'], ['Parla / interagisci', 'Pulsante Parla (si illumina vicino a persone e oggetti)'], ['Arco', 'Arco, trascina per mirare, Scocca per tirare'], ['Flauto', 'Flauto, poi tocca le cinque note'], ['Pausa', 'Pulsante in alto a destra']];
+      return `<div class="grid2">${t.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+    }
+    const rows = [
+      ['Muoviti', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['Corri', '<kbd>Shift</kbd>'], ['Telecamera', 'Mouse · frecce · rotellina'],
+      ['Spada / combo', '<kbd>Clic sx</kbd> o <kbd>J</kbd>'], ['Fendente rotante', 'Tieni premuto <kbd>Clic sx</kbd>'], ['Scudo', '<kbd>Clic dx</kbd> o <kbd>K</kbd>'],
+      ['Capriola / schivata', '<kbd>Spazio</kbd>'], ['Aggancia bersaglio', '<kbd>Q</kbd> · <kbd>Tab</kbd> cambia'], ['Interagisci / parla', '<kbd>E</kbd>'],
+      ['Arco (mira)', '<kbd>R</kbd>, poi <kbd>Clic sx</kbd>'], ['Flauto', '<kbd>F</kbd>, note <kbd>1</kbd>–<kbd>5</kbd>'], ['Pozione', '<kbd>H</kbd>'],
+      ['Mappa / pausa', '<kbd>Esc</kbd> o <kbd>P</kbd>'],
+    ];
+    return `<div class="grid2">${rows.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+  }
+  optionsHTML() {
+    const s = this.game.settings;
+    return `
+      <label class="opt"><span>Volume generale</span><input type="range" id="o-master" min="0" max="1" step="0.05" value="${s.master}"><output>${Math.round(s.master * 100)}</output></label>
+      <label class="opt"><span>Musica</span><input type="range" id="o-music" min="0" max="1" step="0.05" value="${s.music}"><output>${Math.round(s.music * 100)}</output></label>
+      <label class="opt"><span>Effetti</span><input type="range" id="o-sfx" min="0" max="1" step="0.05" value="${s.sfx}"><output>${Math.round(s.sfx * 100)}</output></label>
+      <label class="opt"><span>${this.game.touch ? "Sensibilità telecamera" : "Sensibilità mouse"}</span><input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="${s.sens}"><output>${s.sens.toFixed(1)}</output></label>
+      <label class="opt"><span>Inverti asse Y</span><input type="checkbox" id="o-inv" ${s.invertY ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
+      <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <p style="opacity:.7;font-size:14px">La qualità cambia ombre, densità dell'erba, bagliore e risoluzione. La risoluzione automatica la abbassa da sola quando il gioco rallenta. Le modifiche all'erba si applicano alla prossima partita caricata.</p>
+      ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}`;
+  }
+  bindOptions(root) {
+    const g = this.game, s = g.settings;
+    root.querySelector('#o-quality').value = s.quality;
+    const bind = (id, key, fmt) => { const el = root.querySelector('#' + id); el.addEventListener('input', () => { s[key] = +el.value; el.nextElementSibling.textContent = fmt(+el.value); g.applySettings(); }); };
+    bind('o-master', 'master', (v) => Math.round(v * 100)); bind('o-music', 'music', (v) => Math.round(v * 100)); bind('o-sfx', 'sfx', (v) => Math.round(v * 100)); bind('o-sens', 'sens', (v) => v.toFixed(1));
+    root.querySelector('#o-inv').addEventListener('change', (e) => { s.invertY = e.target.checked; g.applySettings(); });
+    root.querySelector('#o-quality').addEventListener('change', (e) => { s.quality = e.target.value; g.applySettings(true); });
+    root.querySelector('#o-autores').addEventListener('change', (e) => { s.autoRes = e.target.checked; g.applySettings(true); });
+    root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });
+  }
+  openPause() {
+    this.buildInventory();
+    $('p-ctl').innerHTML = this.controlsHTML();
+    $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
+    this.show('pause');
+  }
+  openModal(title, html, onBind, narrow = false) { $('mmTitle').textContent = title; $('mmBody').innerHTML = html; $('menuModal').querySelector('.card').classList.toggle('narrow', narrow); onBind && onBind($('mmBody')); this.show('menuModal'); }
+}

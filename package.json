@@ -1,0 +1,24 @@
+{
+  "name": "ventora",
+  "version": "1.0.0",
+  "description": "Ventora: Il Canto della Valle — action-adventure 3D nel browser (three.js)",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --outfile=game.js --log-level=warning",
+    "serve": "python3 -m http.server 8765 --bind 127.0.0.1",
+    "package": "bash tools/package.sh",
+    "test": "node tests/t3.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0"
+  },
+  "private": true
+}

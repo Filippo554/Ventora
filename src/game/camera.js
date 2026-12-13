@@ -1,0 +1,120 @@
+import * as THREE from 'three';
+import { damp, dampAngle, clamp, angleDiff } from '../engine/noise.js';
+
+export class CameraRig {
+  constructor(camera) {
+    this.cam = camera;
+    this.yaw = Math.PI; this.pitch = 0.32; this.dist = 6.2; this.targetDist = 6.2;
+    this.pivot = new THREE.Vector3();
+    this.mode = 'free';
+    this.shakeT = 0; this.shakeA = 0;
+    this.sens = 0.0024; this.invertY = false;
+    this.cut = null; // {pos, look, lerp}
+    this.lookAt = new THREE.Vector3();
+    this.pos = new THREE.Vector3();
+    this.fovBase = 60; this.fovKick = 0;
+    this.autoFollow = 0;
+    this.idleTime = 0;
+  }
+  shake(a = 0.3, t = 0.25) { this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
+  snapBehind(player) { this.yaw = player.yaw + Math.PI; }
+  setCut(pos, look, speed = 3) { this.cut = { pos: pos.clone(), look: look.clone(), speed }; }
+  clearCut() { this.cut = null; }
+  update(dt, game, mouse) {
+    const p = game.player;
+    const level = game.level;
+    const cam = this.cam;
+    // cutscene camera
+    if (this.cut) {
+      this.pos.lerp(this.cut.pos, 1 - Math.exp(-this.cut.speed * dt));
+      this.lookAt.lerp(this.cut.look, 1 - Math.exp(-this.cut.speed * dt));
+      cam.position.copy(this.pos); cam.lookAt(this.lookAt);
+      this.applyShake(dt);
+      return;
+    }
+    const sens = this.sens;
+    const dy = this.invertY ? -mouse.dy : mouse.dy;
+    if (mouse.dx || mouse.dy) this.idleTime = 0; else this.idleTime += dt;
+    if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, -0.55, 1.25); }
+    // keyboard camera
+    if (game.input.down('ArrowLeft')) this.yaw += 2.2 * dt; if (game.input.down('ArrowRight')) this.yaw -= 2.2 * dt;
+    if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = clamp(this.pitch + 1.4 * dt, -0.55, 1.25);
+    if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
+
+    const head = new THREE.Vector3(p.pos.x, p.pos.y + 1.55, p.pos.z);
+    this.pivot.x = damp(this.pivot.x, head.x, 14, dt); this.pivot.z = damp(this.pivot.z, head.z, 14, dt);
+    this.pivot.y = damp(this.pivot.y, head.y, 8, dt);
+    let dist = this.targetDist, side = 0, look = this.pivot.clone();
+    if (this.mode === 'lock' && p.lockTarget) {
+      const t = p.lockTarget.pos;
+      const dir = new THREE.Vector3(t.x - p.pos.x, 0, t.z - p.pos.z);
+      const want = Math.atan2(-dir.x, -dir.z);
+      this.yaw = dampAngle(this.yaw, want, 6, dt);
+      this.pitch = damp(this.pitch, 0.38, 4, dt);
+      look.lerp(new THREE.Vector3(t.x, t.y + (p.lockTarget.height || 1.2) * 0.5, t.z), 0.35);
+      dist = Math.max(this.targetDist, 6.5);
+    } else if (this.mode === 'aim') {
+      dist = 2.0; side = 0.7;
+      look = this.pivot.clone();
+    } else if (this.mode === 'flute') {
+      dist = 3.6;
+      this.pitch = damp(this.pitch, 0.15, 3, dt);
+      this.yaw = dampAngle(this.yaw, p.yaw, 3, dt);
+      look.y -= 0.2;
+    } else if (this.mode === 'talk' && this.talkTarget) {
+      const t = this.talkTarget;
+      const mid = new THREE.Vector3().addVectors(p.pos, t).multiplyScalar(0.5);
+      mid.y = Math.max(p.pos.y, t.y) + 1.4;
+      look.copy(mid); dist = 5;
+      const dir = new THREE.Vector3(t.x - p.pos.x, 0, t.z - p.pos.z);
+      const want = Math.atan2(-dir.x, -dir.z) + 0.9;
+      this.yaw = dampAngle(this.yaw, want, 2.5, dt);
+      this.pitch = damp(this.pitch, 0.22, 2.5, dt);
+    } else {
+      // auto-follow behind the player when moving and camera idle
+      const sp = Math.hypot(p.vel.x, p.vel.z);
+      if (sp > 1 && this.idleTime > 1.2 && p.state === 'normal') {
+        const behind = p.yaw + Math.PI;
+        const d = angleDiff(this.yaw, behind);
+        if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * 0.8 * (sp / 6));
+      }
+    }
+    this.dist = damp(this.dist, dist, 6, dt);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const offset = new THREE.Vector3(Math.sin(this.yaw) * cp, sp, Math.cos(this.yaw) * cp);
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const origin = look.clone().addScaledVector(right, side * 0.8);
+    const desired = origin.clone().addScaledVector(offset, this.dist).addScaledVector(right, side);
+    // collision with walls / houses
+    const t = level.collision.raycast(origin.x, origin.y, origin.z, desired.x, desired.y, desired.z);
+    let d = this.dist;
+    if (t < 1) d = Math.max(0.8, this.dist * t - 0.35);
+    this.curD = this.curD === undefined ? d : (d < this.curD ? d : damp(this.curD, d, 3, dt));
+    const final = origin.clone().addScaledVector(offset, this.curD).addScaledVector(right, side * Math.min(1, this.curD / this.dist));
+    // ground clearance
+    const g = level.cameraFloor ? level.cameraFloor(final.x, final.z) : -1e9;
+    if (final.y < g + 0.5) final.y = g + 0.5;
+    if (level.cameraCeil) final.y = Math.min(final.y, level.cameraCeil);
+    this.pos.copy(final);
+    cam.position.copy(final);
+    if (this.mode === 'aim') {
+      const fwd = new THREE.Vector3(-Math.sin(this.yaw) * cp, -sp, -Math.cos(this.yaw) * cp);
+      this.lookAt.copy(final).addScaledVector(fwd, 20);
+    } else this.lookAt.copy(look);
+    cam.lookAt(this.lookAt);
+    const fov = this.fovBase + this.fovKick;
+    if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = damp(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); }
+    this.applyShake(dt);
+  }
+  applyShake(dt) {
+    if (this.shakeT > 0) {
+      this.shakeT -= dt;
+      const a = this.shakeA * Math.min(1, this.shakeT * 4);
+      this.cam.position.x += (Math.random() - 0.5) * a; this.cam.position.y += (Math.random() - 0.5) * a; this.cam.position.z += (Math.random() - 0.5) * a * 0.5;
+      if (this.shakeT <= 0) this.shakeA = 0;
+    }
+  }
+  // forward direction in XZ for movement mapping
+  forward() { return new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); }
+  right() { return new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); }
+}

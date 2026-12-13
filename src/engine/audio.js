@@ -1,0 +1,482 @@
+// Procedural audio: synthesized SFX + sequenced music with reverb.
+const NOTE_IDX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export function midi(name) {
+  if (typeof name === 'number') return name;
+  const m = /^([A-G])([#b]?)(-?\d)$/.exec(name);
+  if (!m) return 60;
+  let n = NOTE_IDX[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  return n + (parseInt(m[3]) + 1) * 12;
+}
+export const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// "D5:1 E5:.5 r:1" -> [{t, n, d}]
+function seq(str) {
+  const out = [];
+  let t = 0;
+  for (const tok of str.trim().split(/\s+/)) {
+    const [n, d] = tok.split(':');
+    const dur = parseFloat(d);
+    if (n !== 'r') out.push({ t, n: n.split('+').map(midi), d: dur });
+    t += dur;
+  }
+  return { ev: out, len: t };
+}
+const CHORD_Q = { '': [0, 4, 7], m: [0, 3, 7], sus2: [0, 2, 7], sus4: [0, 5, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dim: [0, 3, 6], add9: [0, 4, 7, 14] };
+function chord(name) {
+  const m = /^([A-G][#b]?)(.*)$/.exec(name);
+  let root = NOTE_IDX[m[1][0]] + (m[1][1] === '#' ? 1 : m[1][1] === 'b' ? -1 : 0);
+  const q = CHORD_Q[m[2]] || CHORD_Q[''];
+  const r = 48 + ((root + 12) % 12);
+  return { root: r, notes: q.map((i) => r + i) };
+}
+function chords(str) {
+  const out = []; let t = 0;
+  for (const tok of str.trim().split(/\s+/)) {
+    const [n, d] = tok.split(':'); const dur = parseFloat(d);
+    out.push({ t, c: chord(n), d: dur }); t += dur;
+  }
+  return { ev: out, len: t };
+}
+
+const TRACKS = {
+  title: {
+    bpm: 72, bar: 4,
+    chords: 'Bm:4 G:4 D:4 A:4 Bm:4 G:4 Em:4 A:4',
+    lead: 'F#5:2 D5:1 E5:1 F#5:1.5 G5:.5 A5:2 F#5:1 E5:1 D5:1 A4:1 B4:1 C#5:1 E5:2 F#5:2 B5:1 A5:1 G5:1.5 F#5:.5 E5:2 D5:1 E5:1 G5:1 F#5:1 E5:2 C#5:2',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null,
+  },
+  field: {
+    bpm: 100, bar: 4,
+    chords: 'G:4 C:4 Em:4 D:4 G:4 C:4 Am:4 D:4 Em:4 C:4 G:4 D:4 Em:4 C:4 D:4 D:4',
+    lead: 'D5:1 G5:1 B5:1.5 A5:.5 G5:1 E5:1 C5:2 B4:1 E5:1 G5:1.5 F#5:.5 A5:3 r:1 B5:1 A5:.5 G5:.5 D5:1 G5:1 E5:1.5 F#5:.5 G5:1 C6:1 B5:1 A5:1 G5:1 E5:1 F#5:2 D5:2 G5:2 F#5:1 E5:1 E5:1 G5:1 C6:2 B5:1.5 A5:.5 G5:1 D5:1 F#5:1 A5:1 D6:2 E6:1 D6:1 B5:2 C6:1 B5:1 G5:2 A5:1 B5:1 A5:1 F#5:1 A5:2 r:2',
+    leadInst: 'flute', pad: 'pad', arp: [0, 1, 2, 3, 2, 1, 0, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  night: {
+    bpm: 76, bar: 4,
+    chords: 'Em:4 C:4 G:4 D:4 Em:4 C:4 Am:4 B:4',
+    lead: 'B5:2 G5:1 E5:1 E5:2 G5:1 C6:1 B5:3 A5:1 F#5:4 G5:1 A5:1 B5:2 E6:2 C6:1 B5:1 A5:2 C6:1 A5:1 D#5:4',
+    leadInst: 'bell', pad: 'pad', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
+  village: {
+    bpm: 132, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Bb:3 F:3 C:3 Bb:3 C:3 Dm:3 Bb:3 F:3 C:3 Dm:3 Bb:3 C:3 F:3',
+    lead: 'A5:2 C6:1 G5:2 E5:1 F5:1 A5:1 D6:1 C6:2 Bb5:1 A5:1 G5:1 F5:1 E5:1 G5:1 C6:1 D6:1.5 C6:.5 A5:1 G5:3 F5:1 E5:1 D5:1 F5:2 D5:1 C5:1 F5:1 A5:1 G5:3 A5:1 Bb5:1 A5:1 F5:2 D6:1 C6:1 Bb5:1 G5:1 F5:3',
+    leadInst: 'flute', pad: null, arp: null, waltz: true, bass: 'waltz', drums: 'waltz',
+  },
+  forest: {
+    bpm: 84, bar: 4,
+    chords: 'Dm:4 G:4 Dm:4 C:4 Bbmaj7:4 C:4 Dm:4 Dm:4',
+    lead: 'D5:1.5 E5:.5 F5:1 A5:1 B5:2 A5:2 F5:1 E5:1 D5:2 E5:1 G5:1 C5:2 D5:2 F5:1 A5:1 G5:3 E5:1 F5:1 D5:1 A4:2 r:4',
+    leadInst: 'bell', pad: 'pad', arp: [0, 2, 1, 2, 0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'long', drums: 'tribal',
+  },
+  dungeon: {
+    bpm: 66, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 A:4 Dm:4 Dm:4 Bb:4 A:4',
+    lead: 'A5:3 F5:1 E5:2 D5:2 F5:3 D5:1 C#5:4 D6:2 A5:2 Bb5:2 A5:2 G5:2 F5:2 E5:2 C#5:2',
+    leadInst: 'bell', pad: 'dark', arp: [0, 2, 1, 0], arpInst: 'harp', arpRate: 1, bass: 'drone', drums: 'pulse',
+  },
+  boss: {
+    bpm: 152, bar: 4,
+    chords: 'Em:4 C:4 D:4 B:4 Em:4 C:4 D:4 B:4',
+    lead: 'E5:1 G5:1 B5:1 A5:.5 G5:.5 E5:2 C5:2 D5:1 F#5:1 A5:1 G5:.5 F#5:.5 D#5:2 B4:2 G5:1 B5:1 E6:2 D6:1 C6:1 B5:1 A5:1 A5:1 D6:1 C6:.5 B5:.5 A5:1 B5:2 D#5:2',
+    leadInst: 'brass', pad: 'strings', arp: null, bass: 'ostinato', drums: 'battle',
+  },
+  ending: {
+    bpm: 80, bar: 4,
+    chords: 'D:4 Bm:4 G:4 A:4 D:4 Bm:4 G:4 Asus4:2 A:2 G:4 A:4 F#m:4 Bm:4 G:4 Em:4 A:4 D:4',
+    lead: 'F#5:2 A5:1 D6:1 C#6:2 B5:2 B5:1 A5:1 G5:1 B5:1 A5:3 r:1 F#5:2 A5:1 D6:1 E6:2 F#6:2 D6:1 B5:1 G5:1 E5:1 E5:2 F#5:1 E5:1 D5:2 E5:1 F#5:1 G5:2 A5:2 A5:2 C#6:2 B5:2 F#5:2 D6:2 B5:2 G5:1 A5:1 B5:1 G5:1 E5:2 G5:1 A5:1 D5:4',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
+};
+
+export class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.volumes = { master: 0.8, music: 0.55, sfx: 0.8 };
+    this.track = null; this.nextTrack = null;
+    this.reverbSend = 0.25;
+  }
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { this.ctx = new AC(); } catch (e) { return; }
+    const c = this.ctx;
+    this.master = c.createGain(); this.master.gain.value = this.volumes.master;
+    this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 4;
+    this.master.connect(this.comp); this.comp.connect(c.destination);
+    this.musicBus = c.createGain(); this.musicBus.gain.value = this.volumes.music; this.musicBus.connect(this.master);
+    this.sfxBus = c.createGain(); this.sfxBus.gain.value = this.volumes.sfx; this.sfxBus.connect(this.master);
+    this.reverb = c.createConvolver(); this.reverb.buffer = this.impulse(2.8, 2.2);
+    this.revOut = c.createGain(); this.revOut.gain.value = 0.9;
+    this.reverb.connect(this.revOut); this.revOut.connect(this.master);
+    this.sfxRev = c.createGain(); this.sfxRev.gain.value = this.reverbSend; this.sfxRev.connect(this.reverb);
+    this.musicRev = c.createGain(); this.musicRev.gain.value = 0.45; this.musicRev.connect(this.reverb);
+    this.noiseBuf = this.makeNoise(2);
+    // music track gain chain
+    this.trackGain = c.createGain(); this.trackGain.gain.value = 1; this.trackGain.connect(this.musicBus); this.trackGain.connect(this.musicRev);
+    this.ambGain = c.createGain(); this.ambGain.gain.value = 0; this.ambGain.connect(this.sfxBus);
+    this.startAmbience();
+    if (this.pendingTrack) { const t = this.pendingTrack; this.pendingTrack = null; this.playMusic(t); }
+  }
+  setVolume(k, v) {
+    this.volumes[k] = v;
+    if (!this.ctx) return;
+    if (k === 'master') this.master.gain.value = v;
+    if (k === 'music') this.musicBus.gain.value = v;
+    if (k === 'sfx') this.sfxBus.gain.value = v;
+  }
+  setReverb(amount) { if (this.ctx) this.sfxRev.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.3); }
+  impulse(sec, decay) {
+    const c = this.ctx, len = Math.floor(c.sampleRate * sec);
+    const b = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return b;
+  }
+  makeNoise(sec) {
+    const c = this.ctx, len = Math.floor(c.sampleRate * sec);
+    const b = c.createBuffer(1, len, c.sampleRate); const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  get now() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  // ---------- primitive voices ----------
+  env(g, t, a, peak, dec, sus, rel, dur) {
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.setTargetAtTime(peak * sus, t + a, dec);
+    g.gain.setTargetAtTime(0.0001, t + Math.max(a, dur), rel);
+  }
+  osc(type, f, t, dur, dest, vol = 0.3, opts = {}) {
+    const c = this.ctx; const o = c.createOscillator(); const g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (opts.detune) o.detune.value = opts.detune;
+    if (opts.slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slide), t + (opts.slideT || dur));
+    this.env(g, t, opts.a ?? 0.005, vol, opts.d ?? 0.1, opts.s ?? 0.3, opts.r ?? 0.1, dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + (opts.r ?? 0.1) * 6 + 0.05);
+    return { o, g };
+  }
+  noise(t, dur, dest, vol = 0.3, filt = { type: 'bandpass', f: 1000, q: 1 }, opts = {}) {
+    const c = this.ctx; const s = c.createBufferSource(); s.buffer = this.noiseBuf;
+    s.loop = true;
+    const f = c.createBiquadFilter(); f.type = filt.type; f.frequency.setValueAtTime(filt.f, t); f.Q.value = filt.q ?? 1;
+    if (filt.f2) f.frequency.exponentialRampToValueAtTime(filt.f2, t + dur);
+    const g = c.createGain();
+    this.env(g, t, opts.a ?? 0.003, vol, opts.d ?? 0.05, opts.s ?? 0.2, opts.r ?? 0.05, dur);
+    s.connect(f); f.connect(g); g.connect(dest);
+    s.start(t, Math.random()); s.stop(t + dur + (opts.r ?? 0.05) * 6 + 0.05);
+    return g;
+  }
+  sfxOut(pan = 0) {
+    const c = this.ctx; const g = c.createGain(); g.gain.value = 1;
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(this.sfxBus); p.connect(this.sfxRev); }
+    else { g.connect(this.sfxBus); g.connect(this.sfxRev); }
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 6000);
+    return g;
+  }
+
+  // ---------- instruments (music) ----------
+  inst(name, m, t, dur, vel, dest) {
+    const f = mtof(m);
+    switch (name) {
+      case 'flute': {
+        const c = this.ctx; const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2; const g2 = c.createGain(); g2.gain.value = 0.12;
+        const lfo = c.createOscillator(); lfo.frequency.value = 5.2; const lg = c.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.5, dur));
+        lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+        const g = c.createGain(); this.env(g, t, 0.06, vel * 0.22, 0.3, 0.8, 0.12, dur * 0.95);
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
+        this.noise(t, 0.08, dest, vel * 0.03, { type: 'bandpass', f: f * 2, q: 2 });
+        const end = t + dur + 0.8;
+        o.start(t); o2.start(t); lfo.start(t); o.stop(end); o2.stop(end); lfo.stop(end);
+        break;
+      }
+      case 'bell': {
+        const c = this.ctx; const car = c.createOscillator(); car.frequency.value = f;
+        const mod = c.createOscillator(); mod.frequency.value = f * 3.5; const mg = c.createGain();
+        mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * 0.05, t + 1.2);
+        mod.connect(mg); mg.connect(car.frequency);
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel * 0.16, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(1.5, dur * 1.5));
+        car.connect(g); g.connect(dest);
+        const end = t + Math.max(1.6, dur * 1.6);
+        car.start(t); mod.start(t); car.stop(end); mod.stop(end);
+        break;
+      }
+      case 'brass': {
+        const c = this.ctx; const g = c.createGain(); const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 2;
+        fl.frequency.setValueAtTime(400, t); fl.frequency.linearRampToValueAtTime(2600, t + 0.08); fl.frequency.setTargetAtTime(1400, t + 0.1, 0.2);
+        for (const dt of [-8, 8]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(fl); o.start(t); o.stop(t + dur + 0.6); }
+        this.env(g, t, 0.03, vel * 0.09, 0.2, 0.7, 0.08, dur * 0.9);
+        fl.connect(g); g.connect(dest);
+        break;
+      }
+      case 'pluck': this.osc('triangle', f, t, 0.05, dest, vel * 0.16, { a: 0.003, d: 0.18, s: 0.0, r: 0.25 }); this.osc('square', f, t, 0.03, dest, vel * 0.025, { a: 0.002, d: 0.08, s: 0, r: 0.1 }); break;
+      case 'harp': this.osc('sine', f, t, 0.05, dest, vel * 0.14, { a: 0.002, d: 0.6, s: 0.0, r: 0.6 }); this.osc('triangle', f * 2, t, 0.02, dest, vel * 0.03, { a: 0.002, d: 0.2, s: 0, r: 0.2 }); break;
+      case 'bass': this.osc('sine', f, t, dur * 0.9, dest, vel * 0.32, { a: 0.01, d: 0.3, s: 0.6, r: 0.1 }); this.osc('triangle', f * 2, t, dur * 0.5, dest, vel * 0.06, { a: 0.01, d: 0.15, s: 0.3, r: 0.1 }); break;
+      case 'pad': case 'strings': case 'dark': {
+        const c = this.ctx; const fl = c.createBiquadFilter(); fl.type = 'lowpass';
+        fl.frequency.value = name === 'dark' ? 500 : name === 'strings' ? 1600 : 1100; fl.Q.value = 0.7;
+        const g = c.createGain(); const atk = name === 'strings' ? 0.35 : 0.8;
+        this.env(g, t, atk, vel * (name === 'strings' ? 0.045 : 0.05), 1, 0.9, 0.6, dur);
+        for (const dt of [-9, 0, 9]) { const o = c.createOscillator(); o.type = name === 'pad' ? 'triangle' : 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(fl); o.start(t); o.stop(t + dur + 3); }
+        fl.connect(g); g.connect(dest);
+        break;
+      }
+      case 'kick': this.osc('sine', 120, t, 0.12, dest, vel * 0.7, { slide: 40, slideT: 0.12, a: 0.002, d: 0.1, s: 0.2, r: 0.08 }); break;
+      case 'taiko': this.osc('sine', 80, t, 0.3, dest, vel * 0.7, { slide: 45, slideT: 0.3, a: 0.003, d: 0.2, s: 0.2, r: 0.15 }); this.noise(t, 0.05, dest, vel * 0.12, { type: 'lowpass', f: 600 }); break;
+      case 'snare': this.noise(t, 0.12, dest, vel * 0.25, { type: 'bandpass', f: 1800, q: 0.8 }, { d: 0.06, s: 0.1, r: 0.06 }); this.osc('triangle', 190, t, 0.06, dest, vel * 0.18, { d: 0.05, s: 0, r: 0.05 }); break;
+      case 'hat': this.noise(t, 0.03, dest, vel * 0.08, { type: 'highpass', f: 7000, q: 1 }, { d: 0.02, s: 0, r: 0.02 }); break;
+      case 'shaker': this.noise(t, 0.06, dest, vel * 0.05, { type: 'bandpass', f: 5500, q: 1.5 }, { a: 0.02, d: 0.03, s: 0, r: 0.03 }); break;
+    }
+  }
+
+  // ---------- music sequencer ----------
+  playMusic(name, fade = 1.5) {
+    if (!this.ctx) { this.pendingTrack = name; return; }
+    if (this.track && this.track.name === name) return;
+    const c = this.ctx;
+    const def = TRACKS[name];
+    const old = this.track;
+    if (old) {
+      old.gain.gain.cancelScheduledValues(c.currentTime);
+      old.gain.gain.setValueAtTime(old.gain.gain.value, c.currentTime);
+      old.gain.gain.linearRampToValueAtTime(0.0001, c.currentTime + fade);
+      old.stopAt = c.currentTime + fade;
+      setTimeout(() => { try { old.gain.disconnect(); } catch (e) {} }, (fade + 4) * 1000);
+    }
+    if (!def) { this.track = null; return; }
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(1, c.currentTime + fade);
+    g.connect(this.trackGain);
+    const spb = 60 / def.bpm;
+    this.track = {
+      name, def, gain: g, spb,
+      lead: seq(def.lead), ch: chords(def.chords),
+      start: c.currentTime + 0.1, cursor: 0, loopLen: 0,
+    };
+    this.track.loopLen = this.track.ch.len;
+    this.track.events = this.buildEvents(this.track);
+    this.track.evIdx = 0; this.track.loop = 0;
+  }
+  stopMusic(fade = 1.5) { this.playMusic(null, fade); }
+  buildEvents(tr) {
+    const d = tr.def; const ev = [];
+    for (const e of tr.lead.ev) for (const n of e.n) ev.push({ t: e.t, i: d.leadInst, n, d: e.d * tr.spb, v: 1, L: 'lead' });
+    // counter-melody: a chord tone a third to a sixth under each longer lead note, on a second voice
+    const counterInst = d.counter || (d.leadInst === 'flute' ? 'bell' : d.leadInst === 'bell' ? 'flute' : 'strings');
+    const chordAt = (t) => { let c = tr.ch.ev[0].c; for (const x of tr.ch.ev) if (x.t <= t + 1e-6) c = x.c; return c; };
+    for (const e of tr.lead.ev) {
+      if (e.d < 1) continue;
+      const top = Math.max(...e.n); const c = chordAt(e.t); let best = null;
+      for (let o = -12; o <= 24; o += 12) for (const cn of c.notes) { const m = cn + o; const gap = top - m; if (gap >= 3 && gap <= 9 && (!best || gap < top - best)) best = m; }
+      if (best) ev.push({ t: e.t, i: counterInst, n: best, d: e.d * tr.spb, v: 0.42, L: 'counter' });
+    }
+    for (const e of tr.ch.ev) {
+      const c = e.c;
+      if (d.pad) for (const n of c.notes) ev.push({ t: e.t, i: d.pad, n: n + (d.pad === 'dark' ? -12 : 0), d: e.d * tr.spb, v: 1, L: 'pad' });
+      if (d.arp) {
+        const notes = [...c.notes, c.notes[0] + 12].map((x) => x + 12);
+        let k = 0;
+        for (let b = 0; b < e.d - 1e-6; b += d.arpRate) { ev.push({ t: e.t + b, i: d.arpInst, n: notes[d.arp[k % d.arp.length] % notes.length], d: d.arpRate * tr.spb, v: 0.8, L: 'arp' }); k++; }
+      }
+      if (d.waltz) {
+        for (let b = 1; b < e.d; b++) for (const n of c.notes) ev.push({ t: e.t + b, i: 'pluck', n: n + 12, d: 0.3, v: 0.55 });
+      }
+      const r = c.root - 12;
+      switch (d.bass) {
+        case 'long': ev.push({ t: e.t, i: 'bass', n: r, d: e.d * tr.spb, v: 0.8 }); break;
+        case 'walk': ev.push({ t: e.t, i: 'bass', n: r, d: 1.5 * tr.spb, v: 0.9 }); ev.push({ t: e.t + 1.5, i: 'bass', n: r + 7, d: 0.5 * tr.spb, v: 0.7 }); ev.push({ t: e.t + 2, i: 'bass', n: r + 12, d: 1 * tr.spb, v: 0.7 }); ev.push({ t: e.t + 3, i: 'bass', n: r + 7, d: 1 * tr.spb, v: 0.7 }); break;
+        case 'waltz': ev.push({ t: e.t, i: 'bass', n: r, d: 1 * tr.spb, v: 0.9 }); break;
+        case 'drone': ev.push({ t: e.t, i: 'bass', n: r - 12 + 12, d: e.d * tr.spb, v: 0.6 }); break;
+        case 'ostinato': for (let b = 0; b < e.d; b += 0.5) ev.push({ t: e.t + b, i: 'bass', n: r + ((b * 2) % 4 === 3 ? 12 : (b * 2) % 4 === 2 ? 7 : 0), d: 0.45 * tr.spb, v: 0.9 }); break;
+      }
+      const bar = d.bar;
+      for (let b = 0; b < e.d; b += bar) {
+        const t0 = e.t + b;
+        switch (d.drums) {
+          case 'soft': for (let s = 0; s < bar; s += 0.5) ev.push({ t: t0 + s, i: 'shaker', n: 0, d: 0.1, v: s % 1 ? 0.6 : 1 }); ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.35 }); ev.push({ t: t0 + 2, i: 'kick', n: 0, d: 0.1, v: 0.25 }); break;
+          case 'waltz': ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 1, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); ev.push({ t: t0 + 2, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); break;
+          case 'tribal': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.35 }); ev.push({ t: t0 + 2.5, i: 'taiko', n: 0, d: 0.1, v: 0.22 }); ev.push({ t: t0 + 3, i: 'taiko', n: 0, d: 0.1, v: 0.25 }); break;
+          case 'pulse': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 0.5, i: 'taiko', n: 0, d: 0.1, v: 0.15 }); break;
+          case 'battle':
+            for (let s = 0; s < bar; s += 0.5) ev.push({ t: t0 + s, i: 'hat', n: 0, d: 0.05, v: 0.8 });
+            ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.8 }); ev.push({ t: t0 + 1, i: 'snare', n: 0, d: 0.1, v: 0.7 });
+            ev.push({ t: t0 + 2, i: 'kick', n: 0, d: 0.1, v: 0.8 }); ev.push({ t: t0 + 2.5, i: 'kick', n: 0, d: 0.1, v: 0.5 }); ev.push({ t: t0 + 3, i: 'snare', n: 0, d: 0.1, v: 0.7 });
+            ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.4 });
+            break;
+        }
+      }
+    }
+    for (const e of ev) if (!e.L) e.L = ['kick', 'snare', 'hat', 'shaker', 'taiko'].includes(e.i) ? 'drums' : e.i === 'bass' ? 'bass' : 'pad';
+    ev.sort((a, b) => a.t - b.t);
+    return ev;
+  }
+  update() {
+    if (!this.ctx) return;
+    const tr = this.track; if (!tr) return;
+    const c = this.ctx; const ahead = c.currentTime + 0.25;
+    for (;;) {
+      if (tr.evIdx >= tr.events.length) { tr.evIdx = 0; tr.loop++; }
+      const e = tr.events[tr.evIdx];
+      const t = tr.start + (tr.loop * tr.loopLen + e.t) * tr.spb;
+      if (t > ahead) break;
+      if (t >= c.currentTime - 0.05 && this.layerOn(tr, e.L)) {
+        const hum = e.L === 'drums' ? 0 : (Math.random() - 0.5) * 0.012, vel = e.v * (e.L === 'lead' && tr.loop % 4 === 3 ? 0.8 : 1) * (0.92 + Math.random() * 0.16);
+        const n = e.L === 'lead' && tr.loop % 4 === 3 && tr.def.leadInst !== 'brass' ? e.n - 12 : e.n;
+        this.inst(e.L === 'lead' && tr.loop % 4 === 3 && tr.def.altInst ? tr.def.altInst : e.i, n, Math.max(t + hum, c.currentTime), e.d, vel, tr.gain);
+      }
+      tr.evIdx++;
+    }
+  }
+  // arrangement: loop 0 is a lighter intro (no lead on tracks that have an intro), the counter-melody joins on later loops,
+  // every fourth loop the lead drops an octave as a breather
+  layerOn(tr, L) {
+    const k = tr.loop, battle = tr.name === 'boss';
+    if (battle) return L !== 'counter' || k % 2 === 1;
+    if (L === 'counter') return k % 3 !== 0;
+    if (L === 'drums') return k > 0 || !tr.def.leadInst || tr.name === 'village';
+    return true;
+  }
+  duck(amount = 0.25, time = 2) {
+    if (!this.ctx) return;
+    const g = this.trackGain.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(amount, t + 0.15);
+    g.setValueAtTime(amount, t + time); g.linearRampToValueAtTime(1, t + time + 0.8);
+  }
+  muteMusic(on) { if (!this.ctx) return; const g = this.trackGain.gain; g.cancelScheduledValues(this.ctx.currentTime); g.setTargetAtTime(on ? 0.0001 : 1, this.ctx.currentTime, 0.2); }
+
+  // ---------- ambience ----------
+  startAmbience() {
+    const c = this.ctx;
+    // wind: filtered noise with slow LFO
+    const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.6;
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.07; const lg = c.createGain(); lg.gain.value = 250;
+    lfo.connect(lg); lg.connect(f.frequency);
+    const g = c.createGain(); g.gain.value = 0.06;
+    s.connect(f); f.connect(g); g.connect(this.ambGain);
+    s.start(); lfo.start();
+    this.windGain = g;
+    this.ambTimer = 0;
+  }
+  setAmbience(kind, vol = 1) {
+    this.ambKind = kind;
+    if (!this.ctx) return;
+    this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
+    this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06, this.ctx.currentTime, 0.8);
+  }
+  ambienceTick(dt, isNight) {
+    if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
+    this.ambTimer -= dt;
+    if (this.ambTimer > 0) return;
+    const t = this.ctx.currentTime;
+    const out = this.sfxOut((Math.random() - 0.5) * 1.6);
+    if (this.ambKind === 'dungeon') {
+      this.ambTimer = 2 + Math.random() * 5;
+      // water drip
+      const f = 1400 + Math.random() * 1200;
+      this.osc('sine', f, t, 0.05, out, 0.05, { slide: f * 0.5, slideT: 0.06, a: 0.001, d: 0.05, s: 0, r: 0.05 });
+    } else if (isNight) {
+      this.ambTimer = 0.4 + Math.random() * 1.6;
+      // crickets
+      for (let i = 0; i < 3; i++) this.osc('sine', 4200 + Math.random() * 300, t + i * 0.05, 0.025, out, 0.012, { a: 0.003, d: 0.01, s: 0.5, r: 0.01 });
+    } else {
+      this.ambTimer = 1.5 + Math.random() * 4;
+      // bird chirp
+      const base = 2200 + Math.random() * 1600; const n = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) this.osc('sine', base, t + i * 0.11, 0.06, out, 0.025, { slide: base * (1.3 + Math.random() * 0.4), slideT: 0.06, a: 0.005, d: 0.04, s: 0.3, r: 0.03 });
+    }
+  }
+
+  // ---------- SFX ----------
+  play(name, opts = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + (opts.delay || 0);
+    const o = this.sfxOut(opts.pan || 0);
+    const v = opts.vol ?? 1;
+    const p = opts.pitch ?? 1;
+    switch (name) {
+      case 'swing': this.noise(t, 0.16, o, 0.22 * v, { type: 'bandpass', f: 900 * p, f2: 3200 * p, q: 1.6 }, { a: 0.03, d: 0.06, s: 0.4, r: 0.06 }); break;
+      case 'swingBig': this.noise(t, 0.45, o, 0.3 * v, { type: 'bandpass', f: 500, f2: 2600, q: 1.2 }, { a: 0.05, d: 0.2, s: 0.5, r: 0.15 }); this.osc('sine', 300, t, 0.4, o, 0.05, { slide: 900 }); break;
+      case 'charge': this.osc('sine', 600, t, 0.3, o, 0.05 * v, { slide: 1400, a: 0.05 }); break;
+      case 'chargeReady': [1318, 1760].forEach((f, i) => this.osc('triangle', f, t + i * 0.06, 0.12, o, 0.07, { a: 0.003, d: 0.1, s: 0.2, r: 0.2 })); break;
+      case 'hit': this.noise(t, 0.08, o, 0.35 * v, { type: 'lowpass', f: 2500 }, { d: 0.04, s: 0.2, r: 0.05 }); this.osc('square', 180 * p, t, 0.08, o, 0.12 * v, { slide: 70, d: 0.05, s: 0.2 }); break;
+      case 'hitMetal': this.osc('square', 1200 * p, t, 0.05, o, 0.08 * v, { d: 0.1, s: 0.1, r: 0.2 }); this.osc('sine', 2400 * p, t, 0.05, o, 0.08 * v, { d: 0.2, s: 0.1, r: 0.3 }); this.noise(t, 0.05, o, 0.2 * v, { type: 'highpass', f: 3000 }); break;
+      case 'block': this.osc('triangle', 900, t, 0.05, o, 0.12 * v, { d: 0.08, s: 0.1, r: 0.25 }); this.osc('sine', 1350, t, 0.05, o, 0.08 * v, { d: 0.1, s: 0.1, r: 0.3 }); this.noise(t, 0.06, o, 0.15, { type: 'highpass', f: 2000 }); break;
+      case 'enemyDie': this.noise(t, 0.4, o, 0.25 * v, { type: 'lowpass', f: 3000, f2: 200 }, { d: 0.2, s: 0.4, r: 0.2 }); [880, 660, 440].forEach((f, i) => this.osc('triangle', f, t + i * 0.05, 0.08, o, 0.06, { d: 0.05, s: 0.3 })); break;
+      case 'slime': this.osc('sine', 220 * p, t, 0.12, o, 0.1 * v, { slide: 500 * p, slideT: 0.1 }); break;
+      case 'hurt': this.osc('square', 330, t, 0.15, o, 0.1, { slide: 160, d: 0.05, s: 0.4 }); this.noise(t, 0.1, o, 0.25, { type: 'lowpass', f: 1500 }); this.osc('sine', 520, t + 0.05, 0.1, o, 0.06, { slide: 260 }); break;
+      case 'roll': this.noise(t, 0.3, o, 0.14 * v, { type: 'lowpass', f: 900, f2: 300 }, { a: 0.03, d: 0.1, s: 0.5, r: 0.1 }); break;
+      case 'step': this.noise(t, 0.04, o, 0.05 * v, { type: 'lowpass', f: opts.f || 700 }, { d: 0.02, s: 0.1, r: 0.02 }); break;
+      case 'gem': [1568, 2093, 2637].forEach((f, i) => this.osc('sine', f * p, t + i * 0.05, 0.06, o, 0.08, { d: 0.08, s: 0.3, r: 0.2 })); break;
+      case 'heart': [784, 988, 1175, 1568].forEach((f, i) => this.osc('triangle', f, t + i * 0.06, 0.07, o, 0.07, { d: 0.1, s: 0.3, r: 0.15 })); break;
+      case 'pickup': [659, 988].forEach((f, i) => this.osc('triangle', f, t + i * 0.07, 0.07, o, 0.07, { d: 0.1, s: 0.3, r: 0.15 })); break;
+      case 'chestOpen': this.osc('sawtooth', 90, t, 0.5, o, 0.05, { slide: 60 }); this.noise(t, 0.5, o, 0.1, { type: 'lowpass', f: 600 }); break;
+      case 'fanfare': {
+        const notes = [[67, 0], [71, 0.12], [74, 0.24], [79, 0.36], [78, 0.62], [79, 0.74]];
+        notes.forEach(([m, dt]) => this.inst('brass', m, t + dt, dt > 0.7 ? 1.1 : 0.14, 1.1, o));
+        [55, 59, 62, 67].forEach((m) => this.inst('strings', m, t + 0.74, 1.3, 1.2, o));
+        this.inst('bell', 91, t + 0.74, 1, 1, o);
+        break;
+      }
+      case 'smallItem': [72, 76, 79, 84].forEach((m, i) => this.inst('harp', m, t + i * 0.08, 0.2, 1.4, o)); break;
+      case 'secret': [77, 81, 84, 88, 89].forEach((m, i) => this.inst('bell', m, t + i * 0.11, 0.4, 1.2, o)); this.inst('pad', 65, t, 1.2, 1, o); break;
+      case 'door': this.osc('sawtooth', 55, t, 1.2, o, 0.08, { a: 0.1, d: 0.5, s: 0.8, r: 0.3 }); this.noise(t, 1.2, o, 0.15, { type: 'lowpass', f: 300 }, { a: 0.1, d: 0.5, s: 0.8, r: 0.3 }); break;
+      case 'doorSlam': this.osc('sine', 70, t, 0.3, o, 0.4, { slide: 35 }); this.noise(t, 0.3, o, 0.35, { type: 'lowpass', f: 500 }); break;
+      case 'unlock': this.osc('square', 1600, t, 0.03, o, 0.05, { d: 0.02, s: 0, r: 0.03 }); this.osc('square', 1200, t + 0.12, 0.03, o, 0.06, { d: 0.02, s: 0, r: 0.03 }); this.noise(t + 0.12, 0.08, o, 0.1, { type: 'highpass', f: 2500 }); break;
+      case 'bow': this.osc('triangle', 220, t, 0.12, o, 0.1, { slide: 110, d: 0.05, s: 0.2 }); this.noise(t, 0.15, o, 0.1, { type: 'highpass', f: 2500, f2: 6000 }); break;
+      case 'bowDraw': this.noise(t, 0.35, o, 0.06, { type: 'bandpass', f: 800, f2: 1600, q: 3 }, { a: 0.2, d: 0.1, s: 0.8, r: 0.05 }); break;
+      case 'arrowHit': this.noise(t, 0.05, o, 0.2 * v, { type: 'bandpass', f: 1500 }); this.osc('triangle', 400, t, 0.05, o, 0.08, { slide: 200 }); break;
+      case 'lockOn': this.osc('sine', 880, t, 0.06, o, 0.07, { slide: 1320, d: 0.05, s: 0.3 }); break;
+      case 'lockOff': this.osc('sine', 1320, t, 0.06, o, 0.05, { slide: 880, d: 0.05, s: 0.3 }); break;
+      case 'menu': this.osc('triangle', 1046, t, 0.03, o, 0.06, { d: 0.03, s: 0.2, r: 0.04 }); break;
+      case 'select': this.osc('triangle', 1318, t, 0.04, o, 0.07, { d: 0.05, s: 0.2, r: 0.06 }); this.osc('triangle', 1760, t + 0.05, 0.05, o, 0.07, { d: 0.05, s: 0.2, r: 0.08 }); break;
+      case 'back': this.osc('triangle', 880, t, 0.04, o, 0.06, { slide: 600, d: 0.05, s: 0.2 }); break;
+      case 'blip': this.osc('square', 600 + Math.random() * 60, t, 0.015, o, 0.018, { d: 0.01, s: 0.1, r: 0.01 }); break;
+      case 'grass': this.noise(t, 0.15, o, 0.18 * v, { type: 'highpass', f: 2500, f2: 5000 }, { d: 0.06, s: 0.3, r: 0.05 }); break;
+      case 'pot': this.noise(t, 0.2, o, 0.3, { type: 'bandpass', f: 2000, q: 0.7 }, { d: 0.05, s: 0.3, r: 0.1 }); [1800, 2400, 1500].forEach((f, i) => this.osc('triangle', f, t + i * 0.03, 0.03, o, 0.05, { d: 0.03, s: 0, r: 0.04 })); break;
+      case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
+      case 'fireball': this.noise(t, 0.4, o, 0.15 * v, { type: 'lowpass', f: 800, f2: 2000 }, { a: 0.05 }); this.osc('sawtooth', 120, t, 0.3, o, 0.04 * v, { slide: 80 }); break;
+      case 'explode': this.noise(t, 0.8, o, 0.5 * v, { type: 'lowpass', f: 1500, f2: 100 }, { d: 0.3, s: 0.3, r: 0.3 }); this.osc('sine', 90, t, 0.6, o, 0.4 * v, { slide: 30 }); break;
+      case 'roar': this.osc('sawtooth', 110, t, 1.1, o, 0.12, { slide: 60, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.osc('sawtooth', 116, t, 1.1, o, 0.1, { slide: 58, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.noise(t, 1.1, o, 0.2, { type: 'bandpass', f: 400, q: 0.8 }, { a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); break;
+      case 'stomp': this.osc('sine', 60, t, 0.4, o, 0.6 * v, { slide: 30 }); this.noise(t, 0.3, o, 0.35 * v, { type: 'lowpass', f: 400 }); break;
+      case 'crystal': [1568, 1976, 2349].forEach((f, i) => this.osc('sine', f, t + i * 0.04, 0.3, o, 0.07, { d: 0.4, s: 0.2, r: 0.4 })); break;
+      case 'switch': this.osc('square', 300, t, 0.05, o, 0.06, { slide: 150 }); this.osc('triangle', 700, t + 0.08, 0.15, o, 0.08); break;
+      case 'push': this.noise(t, 0.6, o, 0.18, { type: 'lowpass', f: 300 }, { a: 0.05, d: 0.2, s: 0.8, r: 0.1 }); break;
+      case 'fall': this.osc('sine', 800, t, 0.8, o, 0.1, { slide: 150 }); break;
+      case 'lowHp': this.osc('sine', 880, t, 0.06, o, 0.04, { d: 0.05, s: 0.2 }); this.osc('sine', 880, t + 0.18, 0.06, o, 0.03, { d: 0.05, s: 0.2 }); break;
+      case 'warp': for (let i = 0; i < 8; i++) this.inst('bell', 72 + [0, 4, 7, 11, 12, 16, 19, 24][i], t + i * 0.07, 0.4, 0.8, o); break;
+      case 'gameOver': [64, 63, 62, 61].forEach((m, i) => this.inst('strings', m, t + i * 0.45, 0.5, 1.4, o)); this.inst('bass', 37, t + 1.8, 2, 1, o); break;
+      case 'heartContainer': [72, 76, 79, 84, 88].forEach((m, i) => this.inst('bell', m, t + i * 0.09, 0.5, 1, o)); [60, 64, 67, 72].forEach((m) => this.inst('strings', m, t + 0.45, 1.6, 1.3, o)); break;
+      case 'bossDie': this.play('explode'); for (let i = 0; i < 6; i++) this.play('explode', { delay: 0.3 + i * 0.35, vol: 0.6 }); break;
+      case 'shock': this.noise(t, 0.6, o, 0.3, { type: 'bandpass', f: 200, f2: 800, q: 1 }); break;
+      case 'spike': this.noise(t, 0.25, o, 0.3, { type: 'highpass', f: 1200, f2: 400 }, { d: 0.05, s: 0.3 }); this.osc('square', 200, t, 0.1, o, 0.06, { slide: 400 }); break;
+      case 'flap': this.noise(t, 0.08, o, 0.06 * v, { type: 'lowpass', f: 700 }, { d: 0.03, s: 0.1 }); break;
+      case 'potion': [60, 64, 67, 72, 76].forEach((m, i) => this.inst('harp', m, t + i * 0.05, 0.2, 1.2, o)); this.osc('sine', 300, t, 0.6, o, 0.05, { slide: 900 }); break;
+      case 'buy': [1046, 1318].forEach((f, i) => this.osc('square', f, t + i * 0.08, 0.05, o, 0.04, { d: 0.05, s: 0.3 })); break;
+      case 'error': this.osc('square', 200, t, 0.12, o, 0.05, { d: 0.05, s: 0.5 }); this.osc('square', 150, t + 0.13, 0.15, o, 0.05, { d: 0.05, s: 0.5 }); break;
+      case 'firefly': [2093, 2637, 3136].forEach((f, i) => this.osc('sine', f, t + i * 0.07, 0.15, o, 0.05, { d: 0.2, s: 0.3, r: 0.3 })); break;
+    }
+  }
+  fluteNote(i, dur = 0.5) {
+    if (!this.ctx) return;
+    const NOTES = [74, 77, 79, 81, 84];
+    this.inst('flute', NOTES[i], this.ctx.currentTime + 0.01, dur, 1.6, this.sfxOut());
+  }
+  melody(notes, step = 0.45, harmony = true) {
+    if (!this.ctx) return 0;
+    const NOTES = [74, 77, 79, 81, 84];
+    const o = this.sfxOut(); const t = this.ctx.currentTime + 0.05;
+    notes.forEach((n, i) => {
+      this.inst('flute', NOTES[n], t + i * step, step * 0.95, 1.5, o);
+      if (harmony) this.inst('harp', NOTES[n] - 12, t + i * step, step, 1, o);
+    });
+    if (harmony) this.inst('pad', 62, t, notes.length * step + 0.5, 1.2, o);
+    return notes.length * step;
+  }
+}

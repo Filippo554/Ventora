@@ -1,0 +1,20 @@
+const open = require('./h.js'); const auto = require('./auto.js');
+(async () => {
+  const { b, p, logs, shot } = await open(); await auto(p);
+  const E = (f, a) => p.evaluate(f, a);
+  await E(() => { const g = __game; Object.assign(g.save.items, { sword: true, shield: true, flute: true, bow: true }); g.save.arrows = 20; g.save.songs.awake = true; g.save.songs.sun = true; g.save.flags.templeOpen = true; g.overworld.openSeal(true);
+    Object.assign(g.save.dungeon, { bigKey: true, flags: { d1: true, plate: true, arena: true, keyDoor: true, bridge: true, seal: true, bossDoor: true } }); g.startPlaying('home'); });
+  await E(() => autoUntil(() => __game.mode === 'play', 100));
+  await E(() => __game.enterDungeon());
+  await E(() => autoUntil(() => __game.level.name === 'dungeon' && __game.mode === 'play', 200));
+  await E(() => { tp(0, 4, Math.PI); step(5); });
+  await shot('br0');
+  await E(() => { tp(0, -2, Math.PI); step(5); });
+  await E(() => autoUntil(() => __game.mode === 'play' && __game.dungeon.boss && __game.dungeon.boss.state !== 'intro', 300));
+  await E(() => { const g = __game; g.player.iframes = 99; step(30); const b = g.dungeon.boss; const P = b.pos; const v = P.clone(); g.camRig.setCut(v.clone().set(P.x + 6, 4.5, P.z + 7), v.clone().set(P.x, 1.6, P.z), 100); step(3); });
+  await shot('br1');
+  await E(() => { const g = __game; const v = g.player.pos.clone(); g.camRig.setCut(v.clone().set(-9, 6.5, 2), v.clone().set(6, 0, -24), 100); step(3); });
+  await shot('br2');
+  console.log(logs.filter(l => !/GPU stall|log:/.test(l)).slice(0, 20).join('\n'));
+  await b.close();
+})();

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventora</title>
+<meta name="claude:search" content="Ventora: Il Canto della Valle è un action-adventure 3D fantasy giocabile nel browser con tastiera e mouse. Esplori una valle con villaggio, foresta e lago, combatti con spada, scudo e arco agganciando i nemici, suoni melodie con un flauto magico e affronti un dungeon con enigmi e un boss. Grafica 3D stilizzata con ciclo giorno e notte, in stile gioco di avventura a terza persona.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Marcellus+SC&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#f0cc78;--gold2:#c8973e;--ink:#f6efe0;--panel:rgba(14,18,30,.72);--panel2:rgba(8,10,18,.86);--line:rgba(240,204,120,.45);--red:#ff4a5c;--sky:#7fe8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.hide{display:none!important}
+.layer{position:fixed;inset:0;pointer-events:none}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.02em}
+button{font:inherit;color:inherit}
+.btn{pointer-events:auto;display:block;width:100%;min-height:46px;padding:10px 26px;margin:8px 0;border:1px solid rgba(240,204,120,.38);border-radius:3px;background:linear-gradient(180deg,rgba(255,236,190,.07),rgba(255,236,190,.02));color:#fff4dc;font:400 17px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.12em;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;text-align:center;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.btn:hover,.btn:focus-visible{background:linear-gradient(180deg,rgba(240,204,120,.26),rgba(200,150,60,.14));border-color:#f0cc78;color:#fff;box-shadow:inset 0 0 0 3px rgba(0,0,0,.2),0 0 18px rgba(240,204,120,.22);outline:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.small{min-height:40px;font-size:15px;width:auto;display:inline-block;margin:4px}
+kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(255,255,255,.35);border-bottom-width:3px;border-radius:6px;background:rgba(255,255,255,.08);font:800 13px Nunito,sans-serif;text-align:center;color:#fff}
+
+/* loading */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse 80% 70% at 50% 42%,#262019 0%,#100e0c 58%,#060505 100%);z-index:50;transition:opacity .9s}
+#loading .box{text-align:center;width:min(440px,86vw)}
+#loading svg{width:92px;height:92px;display:block;margin:0 auto 14px;animation:lSpin 9s linear infinite}
+@keyframes lSpin{to{transform:rotate(360deg)}}
+#loading h1{font:900 clamp(38px,7vw,64px)/1 'Cinzel Decorative',Cinzel,Georgia,serif;margin:0;letter-spacing:.06em;background:linear-gradient(180deg,#fffbe9,#f2d488 45%,#c08a36);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#loading .bar{position:relative;height:2px;background:rgba(255,240,210,.12);margin:30px auto 12px;width:80%}
+#loading .bar i{position:absolute;left:0;top:0;display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(240,204,120,0),#f0cc78);transition:width .35s}
+#loading .bar i::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;transform:rotate(45deg);background:#fff1c4;box-shadow:0 0 12px #f0cc78}
+#loading p{margin:0;opacity:.66;font:italic 500 18px 'Cormorant Garamond',Georgia,serif;letter-spacing:.03em}
+
+/* title */
+#title{position:fixed;inset:0;z-index:20;overflow:hidden;color:#fff8ea}
+#t-wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#title .t-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,8,16,.6) 0%,rgba(6,8,16,.2) 28%,rgba(6,8,16,0) 44%,rgba(6,8,16,0) 56%,rgba(6,8,16,.5) 80%,rgba(4,6,12,.86) 100%),radial-gradient(ellipse 120% 95% at 50% 45%,transparent 55%,rgba(0,0,0,.5) 100%)}
+#title .t-dip{position:absolute;inset:0;background:#05070c;opacity:0;transition:opacity .85s ease;pointer-events:none}
+#title .t-dip.on{opacity:1}
+#title .t-head{position:absolute;left:50%;top:clamp(10px,4vh,54px);transform:translateX(-50%);width:min(800px,86vw);text-align:center;pointer-events:none;transition:opacity .5s}
+.t-logo{width:100%;height:auto;display:block;overflow:visible}
+.t-sub{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:-.5em;font:italic 600 clamp(20px,2.3vw,31px)/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:.05em;color:#fff3da;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.t-sub i{width:clamp(30px,6vw,80px);height:1px;background:linear-gradient(90deg,transparent,#f0cc78)}
+.t-sub i:last-child{transform:scaleX(-1)}
+.t-emb{transform-box:fill-box;transform-origin:center}
+#title.intro .t-emb{animation:tEmb 1.5s cubic-bezier(.2,.8,.2,1) both}
+#title.intro .t-rev{animation:tRev 1.7s cubic-bezier(.4,0,.2,1) .45s both}
+#title.intro .t-swash path{stroke-dasharray:1;animation:tDraw 1.3s ease-out 1.35s both}
+#title.intro .t-gem{transform-box:fill-box;transform-origin:center;animation:tGem .6s cubic-bezier(.3,1.6,.5,1) 2.1s both}
+#title.intro .t-sub{animation:tUp 1s ease-out 1.9s both}
+#title.intro .t-pin{animation:tUp 1s ease-out 2.5s both}
+@keyframes tEmb{from{opacity:0;transform:scale(.55) rotate(-70deg)}to{opacity:1;transform:none}}
+@keyframes tRev{from{transform:translateX(-1080px)}to{transform:none}}
+@keyframes tDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes tGem{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@keyframes tUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes tBreath{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes tLine{from{transform:scaleX(0)}to{transform:none}}
+@keyframes tPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#title .t-bottom{position:absolute;left:50%;bottom:clamp(46px,8vh,100px);transform:translateX(-50%);width:min(560px,94vw);display:grid;justify-items:center;transition:opacity .5s}
+.t-press{grid-area:1/1;align-self:end;text-align:center;transition:opacity .45s,transform .45s;cursor:pointer;pointer-events:auto}
+.t-press span{display:block;font:400 clamp(17px,1.7vw,23px) 'Marcellus SC',Cinzel,serif;letter-spacing:.34em;padding-left:.34em;text-shadow:0 2px 10px rgba(0,0,0,.85);animation:tBreath 2.6s ease-in-out infinite}
+.t-press small{display:block;margin-top:12px;font-size:13px;opacity:.62;letter-spacing:.05em;text-shadow:0 1px 4px #000}
+#title.menu-on .t-press{opacity:0;transform:translateY(10px);pointer-events:none}
+.t-menuwrap{grid-area:1/1;display:grid;justify-items:center;opacity:0;transform:translateY(16px);transition:opacity .6s .1s,transform .6s .1s;pointer-events:none}
+#title.menu-on .t-menuwrap{opacity:1;transform:none;pointer-events:auto}
+.t-menu{display:flex;flex-direction:column;align-items:center}
+.t-item{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-height:46px;padding:4px 44px;background:none;border:0;cursor:pointer;font:400 clamp(18px,1.65vw,22px) 'Marcellus SC',Cinzel,serif;letter-spacing:.16em;color:rgba(255,248,234,.56);text-shadow:0 2px 8px rgba(0,0,0,.85);transition:color .2s,letter-spacing .3s,text-shadow .2s}
+.t-item::before,.t-item::after{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg) scale(0);background:linear-gradient(135deg,#fff3c8,#d9a548);box-shadow:0 0 10px rgba(255,210,120,.9);transition:transform .25s}
+.t-item span{position:relative}
+.t-item.on{color:#fff;letter-spacing:.21em;text-shadow:0 0 18px rgba(255,214,130,.6),0 2px 8px rgba(0,0,0,.85)}
+.t-item.on::before,.t-item.on::after{transform:rotate(45deg) scale(1)}
+.t-item.on span::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-3px;height:1px;background:linear-gradient(90deg,transparent,#f0cc78,transparent);animation:tLine .4s ease-out both}
+.t-item:focus-visible{outline:none}
+.t-desc{min-height:48px;margin-top:12px;max-width:520px;font-size:15px;color:rgba(255,248,234,.8);text-align:center;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-content:flex-start;text-shadow:0 1px 4px #000}
+.t-desc.pop{animation:tPop .35s ease-out}
+.t-desc b{color:#f6d68e;font-weight:800}
+.t-desc em{flex-basis:100%;font-style:normal;opacity:.75;font-size:14px}
+.t-hearts{display:inline-flex;gap:3px;align-items:center}
+.t-hearts i{width:13px;height:12px;background:#ff5a6e;clip-path:path('M6.5 12 .6 6A3.4 3.4 0 0 1 6.5 1.8 3.4 3.4 0 0 1 12.4 6Z')}
+.t-foot{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 max(3vw,18px);font-size:12.5px;color:rgba(255,248,234,.55);pointer-events:none;text-shadow:0 1px 3px #000}
+.t-foot kbd{min-width:22px;padding:0 5px;font-size:11px;border-bottom-width:2px;margin:0 2px}
+#title.leaving .t-head,#title.leaving .t-bottom,#title.leaving .t-foot{opacity:0}
+.about .lead{font:italic 600 22px 'Cormorant Garamond',Georgia,serif;margin:0 0 14px;color:#fff3da}
+.about h4{margin:0 0 4px;font:400 16px 'Marcellus SC',Cinzel,serif;letter-spacing:.08em;color:var(--gold)}
+.about .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.about .grid2 div{padding:12px 14px;background:rgba(255,255,255,.04);border-radius:10px}
+.about .grid2 p{margin:0;font-size:15px;opacity:.85}
+.about .small{font-size:13px;opacity:.6;margin:16px 0 0}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hearts{position:absolute;left:24px;top:20px;display:flex;flex-wrap:wrap;gap:3px;max-width:330px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+#hearts svg{width:30px;height:28px}
+#hearts.low svg.last{animation:pulse .8s infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#wallet{position:absolute;left:26px;top:64px;display:flex;gap:16px;align-items:center;font-weight:800;font-size:19px;text-shadow:0 2px 3px #000}
+#wallet span{display:flex;align-items:center;gap:6px}
+#wallet svg{width:20px;height:22px}
+#keys{display:none}
+#items{position:absolute;right:22px;top:18px;display:flex;gap:10px}
+.slot{position:relative;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(60,70,100,.85),rgba(12,16,28,.9));border:2px solid var(--line);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.slot svg{width:40px;height:40px}
+.slot b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:800 12px Nunito;background:#111827;border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+.slot em{position:absolute;right:-4px;top:-4px;font:800 13px Nunito;font-style:normal;background:#1a2236;border:1px solid var(--line);border-radius:10px;padding:0 6px}
+.slot.off{opacity:.28;filter:grayscale(1)}
+#minimap{position:absolute;right:22px;bottom:22px;width:190px;height:190px;border-radius:50%;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.6);background:#10141c;overflow:hidden}
+#minimap canvas{width:100%;height:100%;display:block}
+#objective{position:absolute;left:24px;bottom:24px;max-width:min(440px,60vw);padding:10px 14px 10px 14px;background:var(--panel);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;font-size:15px;transition:opacity .5s}
+#objective small{display:block;font:800 12px Nunito;color:var(--gold);letter-spacing:.06em}
+#area{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1.2s}
+#area h2{margin:0;font-size:clamp(34px,5vw,56px);color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#area hr{width:60%;border:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:8px auto}
+#area p{margin:0;font-size:16px;opacity:.85;text-shadow:0 2px 6px #000}
+#prompt{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);padding:8px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:30px;font-weight:800;display:flex;gap:10px;align-items:center;font-size:17px}
+#toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:10px 18px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-weight:700;opacity:0;transition:opacity .3s}
+#reticle{position:absolute;width:80px;height:80px;margin:-40px 0 0 -40px;left:0;top:0}
+#reticle svg{width:100%;height:100%;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
+#boss{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,70vw);text-align:center}
+#boss h3{margin:0 0 6px;font-size:20px;color:#ffd6e4;text-shadow:0 2px 6px #000}
+#boss .bb{height:14px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,140,180,.6);overflow:hidden}
+#boss .bb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b0204a,#ff5a8a);transition:width .3s}
+#flash{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:8}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .6s}
+#hint{position:absolute;right:22px;bottom:228px;text-align:right;font-size:13px;line-height:1.9;opacity:.85;text-shadow:0 1px 3px #000}
+
+/* dialogue */
+#dlg{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:min(920px,92vw);min-height:150px;padding:22px 30px 26px;background:linear-gradient(180deg,rgba(16,20,36,.92),rgba(8,10,20,.95));border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 4px rgba(240,204,120,.06);z-index:15}
+#dlg .name{position:absolute;top:-17px;left:26px;padding:3px 16px;background:linear-gradient(180deg,#6a4a1c,#3e2a10);border:1px solid var(--gold);border-radius:8px;font-family:Cinzel,Georgia,serif;font-weight:800;color:var(--gold);font-size:17px}
+#dlg .txt{font-size:20px;line-height:1.55;white-space:pre-line;min-height:62px}
+#dlg .more{position:absolute;right:22px;bottom:12px;color:var(--gold);animation:bob .8s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#dlg.cine{background:transparent;border:0;box-shadow:none;bottom:12vh;text-align:center}
+#dlg.cine .txt{font-family:Cinzel,Georgia,serif;font-size:24px;text-shadow:0 2px 8px #000}
+#choices{margin-top:10px;display:grid;gap:6px}
+#choices button{pointer-events:auto;text-align:left;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font-size:18px;cursor:pointer}
+#choices button.sel,#choices button:hover{border-color:var(--gold);background:rgba(240,204,120,.15)}
+#cine-bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .6s}
+#cine-bars i:first-child{top:0}#cine-bars i:last-child{bottom:0}
+#cine-bars.on i{height:9vh}
+
+/* flute */
+#flute{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);width:min(760px,94vw);padding:18px 24px 20px;background:linear-gradient(180deg,rgba(12,22,40,.9),rgba(6,10,20,.95));border:1px solid rgba(127,232,255,.45);border-radius:18px;z-index:14;text-align:center}
+#flute h3{margin:0 0 4px;color:var(--sky);font-size:20px}
+#flute .msg{min-height:24px;font-size:16px;opacity:.9}
+#staff{position:relative;height:110px;margin:10px 0 12px;background:repeating-linear-gradient(180deg,transparent 0 21px,rgba(255,255,255,.25) 21px 22px);background-position:0 5px}
+#staff .n{position:absolute;width:30px;height:24px;margin-left:-15px;border-radius:50%;transition:transform .2s}
+#staff .n::after{content:"";position:absolute;right:2px;bottom:12px;width:3px;height:40px;background:currentColor;border-radius:2px}
+#keys5{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#keys5 div{width:64px;padding:8px 0;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);transition:transform .1s,background .1s}
+#keys5 div.hit{transform:scale(1.12);background:rgba(127,232,255,.3)}
+#keys5 i{display:block;width:16px;height:16px;border-radius:50%;margin:6px auto 0}
+#songs{margin-top:10px;font-size:14px;opacity:.85;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+#songs span b{font-family:Cinzel,Georgia,serif}
+#songbanner{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-family:Cinzel,Georgia,serif;font-weight:800;font-size:clamp(28px,4vw,46px);opacity:0;transition:opacity .5s;z-index:16;text-shadow:0 0 20px currentColor,0 2px 4px #000}
+
+/* panels / menus */
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(8,8,10,.55),rgba(3,4,8,.86));backdrop-filter:blur(4px) saturate(.8);z-index:25;pointer-events:auto;animation:mIn .25s ease-out}
+@keyframes mIn{from{opacity:0}to{opacity:1}}
+.card{position:relative;width:min(860px,94vw);max-height:90vh;overflow:auto;padding:28px 34px 26px;background:linear-gradient(180deg,rgba(30,27,24,.95),rgba(14,13,12,.97));border:1px solid rgba(240,204,120,.4);border-radius:4px;box-shadow:0 24px 70px rgba(0,0,0,.7),inset 0 0 0 6px rgba(0,0,0,.25),inset 0 0 0 7px rgba(240,204,120,.12);animation:cIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.card.narrow{width:min(520px,94vw);text-align:center}
+.card.narrow .row{justify-content:center}
+.card h2{margin:0 0 18px;padding-bottom:12px;font:400 30px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.12em;color:#f3d58f;text-align:center;background:linear-gradient(90deg,transparent,rgba(240,204,120,.6),transparent) bottom/70% 1px no-repeat}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;border-bottom:1px solid rgba(240,204,120,.16);padding-bottom:10px}
+.tabs button{min-height:42px;padding:6px 18px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:400 16px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.1em;color:rgba(255,244,220,.55)}
+.tabs button:hover{color:#fff4dc}
+.tabs button.on{color:#f3d58f;border-bottom-color:#f0cc78}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:rgba(255,255,255,.04);border-radius:8px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.inv div{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center}
+.inv div.off{opacity:.25}
+.inv svg{width:46px;height:46px}
+.inv b{display:block;font-size:14px;margin-top:4px}
+.inv small{display:block;opacity:.7;font-size:13px}
+label.opt{display:grid;grid-template-columns:170px minmax(0,1fr) 50px;align-items:center;gap:12px;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+select{font:inherit;font-size:16px;padding:8px;border-radius:3px;background:#1c1915;color:var(--ink);border:1px solid rgba(240,204,120,.38);min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.card.narrow .row{justify-content:center}
+#gameover h2{font-size:46px;color:#ff9a8a;background:none}
+#credits{position:fixed;inset:0;z-index:28;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse,rgba(0,0,0,.2),rgba(0,0,0,.75));pointer-events:auto}
+#credits h1{font-size:clamp(48px,8vw,96px);color:var(--gold);margin:0;text-shadow:0 0 40px rgba(255,200,120,.5)}
+#credits p{font-size:20px;max-width:60ch;margin:12px auto}
+#clickhint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-weight:800;z-index:12}
+#fps{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:40;padding:2px 10px;border-radius:10px;background:rgba(0,0,0,.55);font:700 12px Nunito,sans-serif;color:#cfe;pointer-events:none}
+#t-warn{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(640px,92vw);padding:8px 14px;border:1px solid rgba(255,120,100,.55);border-radius:4px;background:rgba(60,14,10,.8);font-size:14px;text-align:center;z-index:2}
+.gpuwarn{margin:8px 0 0;padding:10px 12px;border:1px solid rgba(255,120,100,.5);border-radius:4px;background:rgba(120,30,20,.3);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,body.cine #items,body.cine #minimap,body.cine #wallet,body.cine #hearts{opacity:0!important;transition:opacity .4s}
+#objective,#hint,#items,#minimap{transition:opacity .4s}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="fade"></div>
+
+<div id="loading"><div class="box"><svg viewBox="-75 -75 150 150" aria-hidden="true"><defs><linearGradient id="lGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".38" stop-color="#f7dc95"/><stop offset=".62" stop-color="#dcae55"/><stop offset="1" stop-color="#9a6420"/></linearGradient></defs><g><g fill="none" stroke="url(#lGold)" stroke-linecap="round">
+      <circle r="52" stroke-width="3"/><circle r="45" stroke-width="1.2" opacity=".55"/>
+      <path d="M-36 -6 C-18 -24 14 -26 28 -10 C38 2 30 18 16 16 C6 14 6 2 16 2" stroke-width="4.5"/>
+      <path d="M-40 14 C-22 4 0 6 14 20" stroke-width="3.2" opacity=".85"/>
+      <path d="M-30 -24 C-20 -32 -6 -36 6 -34" stroke-width="2.6" opacity=".7"/>
+      <path d="M10 -40 C26 -46 42 -38 44 -22 C30 -20 16 -28 10 -40Z" fill="url(#lGold)" stroke-width="1.4"/>
+      <path d="M14 -37 C24 -34 34 -28 40 -24" stroke="#5a3a10" stroke-width="1.4" opacity=".7"/>
+      <path d="M0 -52 v-10 M0 52 v10 M-52 0 h-10 M52 0 h10" stroke-width="2.4"/>
+      <path d="M0 -70 l5 7 -5 7 -5 -7Z" fill="url(#lGold)" stroke="none"/>
+    </g></g></svg><h1>Ventora</h1><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">Preparazione della valle…</p></div></div>
+
+<div id="title" class="hide">
+  <canvas id="t-wind"></canvas>
+  <div class="t-shade"></div>
+  <div class="t-head">
+  <svg class="t-logo" viewBox="0 0 1000 350" role="img" aria-label="Ventora">
+    <defs>
+      <linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".38" stop-color="#f7dc95"/><stop offset=".62" stop-color="#dcae55"/><stop offset="1" stop-color="#9a6420"/></linearGradient>
+      <linearGradient id="tShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset=".54" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0;1 0" keyTimes="0;.3;1" dur="8s" begin="2.8s" repeatCount="indefinite"/></linearGradient>
+      <linearGradient id="tLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d28a" stop-opacity="0"/><stop offset=".2" stop-color="#f3d28a"/><stop offset=".8" stop-color="#f3d28a"/><stop offset="1" stop-color="#f3d28a" stop-opacity="0"/></linearGradient>
+      <filter id="tShadow" x="-10%" y="-25%" width="120%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="tReveal"><rect class="t-rev" x="-40" y="0" width="1080" height="350"/></clipPath>
+    </defs>
+    <g transform="translate(500 84)"><g class="t-emb"><g fill="none" stroke="url(#tGold)" stroke-linecap="round">
+      <circle r="52" stroke-width="3"/><circle r="45" stroke-width="1.2" opacity=".55"/>
+      <path d="M-36 -6 C-18 -24 14 -26 28 -10 C38 2 30 18 16 16 C6 14 6 2 16 2" stroke-width="4.5"/>
+      <path d="M-40 14 C-22 4 0 6 14 20" stroke-width="3.2" opacity=".85"/>
+      <path d="M-30 -24 C-20 -32 -6 -36 6 -34" stroke-width="2.6" opacity=".7"/>
+      <path d="M10 -40 C26 -46 42 -38 44 -22 C30 -20 16 -28 10 -40Z" fill="url(#tGold)" stroke-width="1.4"/>
+      <path d="M14 -37 C24 -34 34 -28 40 -24" stroke="#5a3a10" stroke-width="1.4" opacity=".7"/>
+      <path d="M0 -52 v-10 M0 52 v10 M-52 0 h-10 M52 0 h10" stroke-width="2.4"/>
+      <path d="M0 -70 l5 7 -5 7 -5 -7Z" fill="url(#tGold)" stroke="none"/>
+    </g></g></g>
+    <g clip-path="url(#tReveal)" filter="url(#tShadow)">
+      <text x="500" y="262" text-anchor="middle" font-family="'Cinzel Decorative',Cinzel,Georgia,serif" font-weight="900" font-size="142" letter-spacing="10" fill="url(#tGold)" stroke="#2c1904" stroke-width="2.5" paint-order="stroke">VENTORA</text>
+      <text x="500" y="262" text-anchor="middle" font-family="'Cinzel Decorative',Cinzel,Georgia,serif" font-weight="900" font-size="142" letter-spacing="10" fill="url(#tShine)">VENTORA</text>
+    </g>
+    <g class="t-swash" fill="none" stroke="url(#tLine)" stroke-linecap="round">
+      <path pathLength="1" d="M120 298 C260 282 380 292 470 300 C490 302 500 296 500 288 C500 296 510 302 530 300 C620 292 740 282 880 298" stroke-width="3"/>
+      <path pathLength="1" d="M180 314 C320 304 420 312 500 320 C580 312 680 304 820 314" stroke-width="1.4" opacity=".6"/>
+    </g>
+    <path class="t-gem" d="M500 278 l7 10 -7 10 -7 -10Z" fill="url(#tGold)"/>
+  </svg>
+  <div class="t-sub"><i></i>Il Canto della Valle<i></i></div>
+  </div>
+  <div class="t-bottom">
+    <div class="t-press"><div class="t-pin"><span>Premi un tasto</span><small id="t-presshint">Cuffie consigliate · tastiera e mouse</small></div></div>
+    <div class="t-menuwrap">
+      <nav class="t-menu" id="t-menu">
+        <button class="t-item" tabindex="-1" id="b-continue"><span>Continua</span></button>
+        <button class="t-item" tabindex="-1" id="b-new"><span>Nuova partita</span></button>
+        <button class="t-item" tabindex="-1" id="b-controls"><span>Comandi</span></button>
+        <button class="t-item" tabindex="-1" id="b-options"><span>Opzioni</span></button>
+        <button class="t-item" tabindex="-1" id="b-about"><span>Riconoscimenti</span></button>
+      </nav>
+      <div class="t-desc" id="t-desc"></div>
+    </div>
+  </div>
+  <div class="t-foot"><span>Ventora · versione 1.0</span><span id="t-keys"><kbd>↑</kbd><kbd>↓</kbd> Scegli &nbsp; <kbd>Invio</kbd> Conferma</span></div>
+  <div class="t-dip"></div>
+</div>
+
+<div id="hud" class="hide">
+  <div id="hearts"></div>
+  <div id="wallet">
+    <span><svg viewBox="0 0 20 24"><path d="M10 0 20 8 10 24 0 8Z" fill="#40e060" stroke="#0a4a1a" stroke-width="1.5"/><path d="M10 0 14 8 10 24 6 8Z" fill="#9affb0" opacity=".5"/></svg><b id="gems">0</b></span>
+    <span id="keyw"><svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="4.5" fill="none" stroke="#d0d4dc" stroke-width="3"/><path d="M10 10v12M10 18h5M10 22h4" stroke="#d0d4dc" stroke-width="3"/></svg><b id="keys">0</b></span>
+    <span id="bigkeyw" class="hide"><svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="none" stroke="#f0c040" stroke-width="3"/><circle cx="10" cy="6" r="1.8" fill="#ff3060"/><path d="M10 11v12M10 18h6M10 22h5" stroke="#f0c040" stroke-width="3"/></svg></span>
+  </div>
+  <div id="items">
+    <div class="slot" id="s-sword"><svg viewBox="0 0 40 40"><path d="M29 4l7 0 0 7-16 16-7-7z" fill="#dfe6ee" stroke="#5a6470"/><path d="M11 22l7 7-3 3-7-7z" fill="#d8a838"/><path d="M8 29l3 3-4 4-3-3z" fill="#6a3a22"/></svg><b>Clic sx</b></div>
+    <div class="slot" id="s-bow"><svg viewBox="0 0 40 40"><path d="M8 4c22 4 28 10 28 32" fill="none" stroke="#9a6a3a" stroke-width="3.5"/><path d="M8 4 36 36" stroke="#eee" stroke-width="1"/><path d="M14 26 30 10" stroke="#c8a070" stroke-width="2"/><path d="M30 10l-6 1 5 5z" fill="#ccd"/></svg><b>R</b><em id="arrows">0</em></div>
+    <div class="slot" id="s-flute"><svg viewBox="0 0 40 40"><rect x="4" y="17" width="32" height="7" rx="3.5" fill="#8ab8d8" transform="rotate(-30 20 20)"/><g fill="#123" transform="rotate(-30 20 20)"><circle cx="13" cy="20.5" r="1.4"/><circle cx="18" cy="20.5" r="1.4"/><circle cx="23" cy="20.5" r="1.4"/><circle cx="28" cy="20.5" r="1.4"/></g></svg><b>F</b></div>
+    <div class="slot" id="s-potion"><svg viewBox="0 0 40 40"><path d="M16 6h8v8c6 2 9 6 9 12a13 13 0 0 1-26 0c0-6 3-10 9-12z" fill="#ff4a64" stroke="#fff" stroke-width="1.5" opacity=".95"/><rect x="15" y="3" width="10" height="5" rx="1.5" fill="#8a5a3a"/></svg><b>H</b></div>
+  </div>
+  <div id="minimap"><canvas id="mm" width="380" height="380"></canvas></div>
+  <div id="hint"></div>
+  <div id="objective"><small>Obiettivo</small><span id="objtxt"></span></div>
+  <div id="area"><h2 id="areaname"></h2><hr><p id="areasub"></p></div>
+  <div id="prompt" class="hide"><kbd>E</kbd><span id="prompttxt"></span></div>
+  <div id="toast"></div>
+  <div id="reticle" class="hide"><svg viewBox="0 0 80 80"><g fill="#ffd24a" stroke="#5a3a00" stroke-width="1.5"><path d="M40 4l7 12H33z"/><path d="M76 40 64 47V33z"/><path d="M40 76 33 64h14z"/><path d="M4 40l12-7v14z"/></g></svg></div>
+  <div id="crosshair" class="hide"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="9" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/><circle cx="17" cy="17" r="2" fill="#ffd24a"/></svg></div>
+  <div id="boss" class="hide"><h3 id="bossname">Morvath, Cuore di Rovo</h3><div class="bb"><i id="bossbar"></i></div></div>
+</div>
+<div id="cine-bars"><i></i><i></i></div>
+<div id="flash"></div>
+<div id="songbanner"></div>
+
+<div id="dlg" class="hide"><div class="name" id="dlgname"></div><div class="txt" id="dlgtxt"></div><div id="choices"></div><div class="more" id="dlgmore">▼</div></div>
+
+<div id="flute" class="hide">
+  <h3 id="flutetitle">Flauto del Vento</h3>
+  <div class="msg" id="flutemsg">Suona con i tasti 1–5 · Esc per chiudere</div>
+  <div id="staff"></div>
+  <div id="keys5"></div>
+  <div id="songs"></div>
+</div>
+
+<div id="pause" class="modal hide">
+  <div class="card">
+    <h2>Pausa</h2>
+    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
+    <div id="p-inv"></div>
+    <div id="p-ctl" class="hide"></div>
+    <div id="p-opt" class="hide"></div>
+    <div class="row"><button class="btn small" id="b-resume">Riprendi</button><button class="btn small" id="b-save">Salva partita</button><button class="btn small" id="b-quit">Torna al titolo</button></div>
+  </div>
+</div>
+
+<div id="menuModal" class="modal hide"><div class="card"><h2 id="mmTitle"></h2><div id="mmBody"></div><div class="row"><button class="btn small" id="b-mmclose">Chiudi</button></div></div></div>
+
+<div id="gameover" class="modal hide"><div class="card narrow"><h2>Sei a terra</h2><p>Il vento non ha ancora smesso di soffiare per te.</p><button class="btn" id="b-retry">Riprova</button><button class="btn" id="b-gotitle">Torna al titolo</button></div></div>
+
+<div id="credits" class="hide"><div><h1>Ventora</h1><p class="cz" style="font-size:24px;color:#ffe6f0">L'Albero Madre è di nuovo in fiore.</p><p>Il vento è tornato a cantare tra i rami, e la valle respira.<br>Grazie per aver giocato.</p><p style="opacity:.7;font-size:16px">Puoi continuare a esplorare la valle: le lucciole dorate e i forzieri nascosti ti aspettano.</p><button class="btn" id="b-credits" style="width:auto;display:inline-block;padding:10px 40px">Continua ad esplorare</button></div></div>
+
+<div id="fps" class="hide"></div>
+<div id="clickhint" class="hide">Clicca per giocare</div>
+
+<script src="game.js"></script>
+</body>
+</html>

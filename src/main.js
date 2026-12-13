@@ -1,0 +1,755 @@
+import * as THREE from 'three';
+import { loadAssets } from './engine/assets.js';
+import { loadRigs } from './entities/rig.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Input } from './engine/input.js';
+import { TouchControls, wantsTouch } from './game/touch.js';
+import { TitleScreen } from './game/title.js';
+import { AudioEngine } from './engine/audio.js';
+import { CameraRig } from './game/camera.js';
+import { UI } from './game/ui.js';
+import { Flute, SONGS, wait } from './game/flute.js';
+import { Story } from './game/story.js';
+import { Player } from './entities/player.js';
+import { Arrow, Fireball } from './entities/projectiles.js';
+import { Pickup, makeItemModel, NPC } from './entities/props.js';
+import { Overworld } from './world/overworld.js';
+import { Dungeon } from './world/dungeon.js';
+import { L, WORLD, HALF } from './world/terrain.js';
+import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
+
+const SAVE_KEY = 'ventora-save-v1', SET_KEY = 'ventora-settings-v1';
+const AREA_NAMES = {
+  village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
+  ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
+};
+const ITEMS = {
+  sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
+  shield: { name: 'Scudo di Quercia', text: 'Hai ottenuto lo Scudo di Quercia!\nTieni premuto il tasto destro per parare. Uno scudo ben piantato respinge anche le palle di fuoco.', big: true, apply: (S) => (S.items.shield = true) },
+  flute: { name: 'Flauto del Vento', text: 'Hai ottenuto il Flauto del Vento!\nPremi F per suonarlo e usa i tasti da 1 a 5 per le note.', big: true, apply: (S) => (S.items.flute = true) },
+  bow: { name: 'Arco di Betulla', text: 'Hai trovato l\'Arco di Betulla!\nPremi R per mirare e clic sinistro per scoccare. Se hai agganciato un bersaglio con Q, R scocca subito verso di lui.\nHai 20 frecce.', big: true, apply: (S) => { S.items.bow = true; S.arrows = Math.max(S.arrows, 20); } },
+  smallKey: { name: 'Piccola chiave', text: 'Hai trovato una piccola chiave!\nApre una porta chiusa a chiave in questo tempio.', apply: (S) => (S.dungeon.keys++) },
+  bigKey: { name: 'Chiave del Custode', text: 'Hai trovato la Chiave del Custode!\nApre la grande porta che conduce al cuore del tempio.', big: true, apply: (S) => (S.dungeon.bigKey = true) },
+  heartContainer: { name: 'Cuore Intero', text: 'Hai ottenuto un Cuore Intero!\nLa tua salute massima aumenta di un cuore.', big: true, apply: (S) => { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } },
+  gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
+  arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
+  seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
+};
+function defaultSave() {
+  return {
+    v: 1, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0,
+    items: { sword: false, shield: false, flute: false, bow: false, seed: false },
+    songs: { awake: false, sun: false },
+    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] },
+    level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
+  };
+}
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, quality: wantsTouch() ? 'media' : 'alta' }; }
+function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uVig: { value: 0.32 }, uSat: { value: 1.08 }, uTime: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722));
+      c.rgb = mix(vec3(l), c.rgb, uSat);
+      c.rgb += vec3(-0.004, 0.0, 0.012) * (1.0 - smoothstep(0.0, 0.25, l));
+      vec2 d = vUv - 0.5; float v = 1.0 - dot(d, d) * uVig * 2.2;
+      c.rgb *= v; gl_FragColor = c; }`,
+};
+
+class Game {
+  constructor() {
+    this.canvas = document.getElementById('c');
+    this.settings = { ...defaultSettings(), ...(loadJSON(SET_KEY) || {}) };
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.0;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1600);
+    this.input = new Input(this.canvas); this.input.dragLook = true;
+    if (wantsTouch()) this.touch = new TouchControls(this);
+    this.audio = new AudioEngine();
+    this.camRig = new CameraRig(this.camera);
+    this.ui = new UI(this);
+    this.flute = new Flute(this);
+    this.story = new Story(this);
+    this.title = new TitleScreen(this);
+    this.save = defaultSave();
+    this.mode = 'loading';
+    this.time = 0; this.hitStopT = 0; this.tickers = new Set();
+    this.setupComposer();
+    this.applySettings();
+    addEventListener('resize', () => this.resize());
+    this.resize();
+    window.__game = this;
+    this.input.onLockChange = (locked) => {
+      if (!locked && ['play', 'flute'].includes(this.mode) && !this.input.lockFailed) this.pause();
+      document.getElementById('clickhint').classList.add('hide');
+    };
+    this.canvas.addEventListener('click', () => {
+      this.audio.init();
+      if (['play', 'flute', 'dialog', 'cutscene'].includes(this.mode)) this.input.requestLock();
+    });
+    this.bindMenus();
+    window.claude?.hot?.snapshot?.(() => this.snapshot());
+  }
+  setupComposer() {
+    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(this.renderer, rt);
+    this.renderPass = new RenderPass(new THREE.Scene(), this.camera);
+    this.composer.addPass(this.renderPass);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.38, 0.55, 0.88);
+    this.composer.addPass(this.bloom);
+    this.grade = new ShaderPass(GradeShader); this.composer.addPass(this.grade);
+    this.composer.addPass(new OutputPass());
+  }
+  applySettings(qualityChanged = false) {
+    const s = this.settings;
+    this.audio.volumes = { master: s.master, music: s.music, sfx: s.sfx };
+    this.audio.setVolume('master', s.master); this.audio.setVolume('music', s.music); this.audio.setVolume('sfx', s.sfx);
+    this.camRig.sens = 0.0024 * s.sens; this.camRig.invertY = s.invertY;
+    this.basePR = s.quality === 'alta' ? Math.min(devicePixelRatio, 1.5) : s.quality === 'media' ? Math.min(devicePixelRatio, 1.25) : 0.85;
+    if (!this.resScale || !s.autoRes) this.resScale = 1;
+    this.renderer.setPixelRatio(this.basePR * this.resScale);
+    document.getElementById('fps')?.classList.toggle('hide', !s.showFps);
+    this.bloom.enabled = s.quality !== 'bassa';
+    this.renderer.shadowMap.type = s.quality === 'bassa' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    if (this.overworld) this.overworld.sky.setShadowQuality(s.quality);
+    saveJSON(SET_KEY, s);
+    if (qualityChanged) this.resize();
+  }
+  resize() {
+    const w = innerWidth, h = innerHeight;
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+    this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
+    for (const lv of [this.overworld, this.dungeon]) if (lv) lv.particles.setScale(h * this.renderer.getPixelRatio());
+  }
+  snapshot() { return { save: this.save }; }
+
+  // ---------------------------------------------------------------- boot
+  async boot() {
+    const prog = (p, t) => this.ui.loading(p, t);
+    prog(0.02, 'Caricamento dei materiali…');
+    await Promise.all([
+      loadAssets(this.renderer, (k) => prog(0.02 + k * 0.12, 'Caricamento dei materiali…')),
+      loadRigs((k) => prog(0.14 + k * 0.08, 'Caricamento dei personaggi…')),
+    ]);
+    await wait(30);
+    this.player = new Player(this);
+    this.overworld = new Overworld(this, (p, t) => prog(0.22 + p * 0.76, t));
+    await wait(20);
+    this.setLevel(this.overworld);
+    this.overworld.sky.setShadowQuality(this.settings.quality);
+    // warm-up: compile shaders
+    prog(0.97, 'Compilazione degli shader');
+    await wait(20);
+    try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e) {}
+    this.titleScreen();
+    this.ui.doneLoading();
+    let intent = null; try { intent = sessionStorage.getItem('ventora-intent'); sessionStorage.removeItem('ventora-intent'); } catch (e) {}
+    if (intent === 'new') this.newGame(); else if (intent === 'continue') this.continueGame();
+    this.last = performance.now();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+  setLevel(lv) {
+    this.level = lv;
+    this.renderPass.scene = lv.scene;
+    this.player.attachTo(lv.scene);
+    this.particles = lv.particles;
+    lv.particles.setScale(innerHeight * this.renderer.getPixelRatio());
+    this.ui.updateHud();
+    this.attachMarkers();
+  }
+  attachMarkers() {
+    this.markers = [];
+    for (const e of this.level.entities) if (e instanceof NPC && e.marker) {
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffb020', emissiveIntensity: 1.5 }));
+      m.scale.y = 1.6; this.level.scene.add(m); this.markers.push({ e, m });
+    }
+  }
+
+  // ---------------------------------------------------------------- title / new game
+  titleScreen() {
+    this.mode = 'title';
+    this.ui.show('title'); this.ui.hide('hud');
+    this.audio.playMusic('title');
+    this.camRig.clearCut();
+    this.title.enter();
+  }
+  saveSummary() {
+    const s = loadJSON(SAVE_KEY); if (!s) return null;
+    const m = Math.floor((s.playTime || 0) / 60), h = Math.floor(m / 60);
+    const time = h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.max(1, m)} min`;
+    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : 'Valle di Ventora';
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    return { area, time, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective) };
+  }
+  bindMenus() {
+    const $ = (id) => document.getElementById(id);
+    $('b-new').addEventListener('click', () => {
+      this.audio.init(); this.audio.play('select');
+      if (!loadJSON(SAVE_KEY)) { this.newGame(); return; }
+      this.ui.openModal('Nuova partita', '<p>Hai già una partita salvata. Iniziando da capo, il salvataggio attuale verrà sostituito.</p><div class="row"><button class="btn small" id="b-newyes">Inizia da capo</button></div>',
+        (r) => r.querySelector('#b-newyes').addEventListener('click', () => { this.audio.play('select'); this.ui.hide('menuModal'); this.newGame(); }), true);
+    });
+    $('b-continue').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.continueGame(); });
+    $('b-controls').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Comandi', this.ui.controlsHTML()); });
+    $('b-options').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Opzioni', this.ui.optionsHTML(), (r) => this.ui.bindOptions(r)); });
+    $('b-mmclose').addEventListener('click', () => { this.audio.play('back'); this.ui.hide('menuModal'); });
+    $('b-resume').addEventListener('click', () => this.resume());
+    $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? 'Partita salvata.' : 'Impossibile salvare in questo browser.'); });
+    $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
+    $('b-retry').addEventListener('click', () => this.retry());
+    $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
+    $('b-credits').addEventListener('click', () => { this.ui.hide('credits'); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true); });
+    $('ptabs').addEventListener('click', (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      this.audio.play('menu');
+      $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
+      for (const k of ['inv', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+    });
+    addEventListener('keydown', (e) => {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume();
+      else if (e.code === 'KeyP' && this.mode === 'play') this.pause();
+      else if (e.code === 'Escape' && this.mode === 'play' && (this.input.lockFailed || !this.input.locked)) this.pause();
+      if (e.code === 'Escape' && !document.getElementById('menuModal').classList.contains('hide')) this.ui.hide('menuModal');
+    });
+  }
+  reloadFor(intent) {
+    if (!this.sessionPlayed) return false;
+    try { sessionStorage.setItem('ventora-intent', intent); location.reload(); return true; } catch (e) { return false; }
+  }
+  async newGame() {
+    if (this.reloadFor('new')) return;
+    this.save = defaultSave();
+    this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
+    this.overworld.sky.time = 0.36;
+    if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
+    for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
+    await this.startPlaying('home');
+    await wait(600);
+    await this.story.intro();
+  }
+  async continueGame() {
+    const s = loadJSON(SAVE_KEY); if (!s) return;
+    if (this.reloadFor('continue')) return;
+    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) } };
+    this.overworld.sky.time = s.time ?? 0.36;
+    if (this.save.flags.templeOpen) this.overworld.openSeal(true);
+    if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
+    for (const e of this.overworld.entities) if (e.flag && e.lid) { e.opened = !!this.save.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
+    if (s.level === 'dungeon') { await this.startPlaying(null, true); await this.enterDungeon(true); return; }
+    await this.startPlaying(s.pos ? 'saved' : 'home');
+    this.ui.objective(this.save.objective);
+  }
+  async startPlaying(spawn, skipFade) {
+    this.sessionPlayed = true;
+    if (this.mode === 'title') this.title.leave();
+    await this.ui.fade(true, 500);
+    this.ui.hide('title');
+    if (this.level !== this.overworld) this.setLevel(this.overworld);
+    let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
+    if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
+    if (spawn === 'home') sp.yaw = 1.5;
+    this.player.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
+    this.player.state = 'normal'; this.player.obj.rotation.x = 0;
+    this.camRig.snapBehind(this.player); this.camRig.pitch = 0.3;
+    this.camRig.pivot.set(sp.x, this.player.pos.y + 1.5, sp.z); this.camRig.clearCut();
+    this.overworld.respawnEnemies();
+    this.attachMarkers();
+    this.ui.show('hud'); this.ui.updateHud();
+    this.ui.objective(this.save.objective);
+    this.mode = 'play'; this.overworld.area = null;
+    this.input.requestLock();
+    this.updateMusic(true);
+    this.audio.setAmbience('outdoor');
+    if (!skipFade) await this.ui.fade(false, 700);
+  }
+  quitToTitle() {
+    this.input.exitLock();
+    if (this.level !== this.overworld) this.setLevel(this.overworld);
+    this.flute.close(); this.ui.closeDialogue(); this.ui.hide('hud'); this.ui.bossBar(null); this.ui.lockTarget(null); this.player.lockTarget = null;
+    this.ui.fade(false, 300);
+    this.titleScreen();
+  }
+  pause() {
+    if (this.mode !== 'play' && this.mode !== 'flute') return;
+    if (this.mode === 'flute') this.flute.close();
+    this.mode = 'pause'; this.pauseOpenedAt = performance.now();
+    this.input.exitLock(); this.input.clearAll();
+    this.ui.openPause(); this.audio.muteMusic(true); this.audio.play('back');
+  }
+  resume() {
+    if (this.mode !== 'pause') return;
+    this.ui.hide('pause'); this.mode = 'play'; this.audio.muteMusic(false); this.audio.play('select');
+    this.input.requestLock(); this.input.clearAll();
+  }
+  saveGame() {
+    const S = this.save;
+    S.time = this.overworld.sky.time;
+    S.level = this.level.name;
+    if (this.level === this.overworld) S.pos = [this.player.pos.x, this.player.pos.y, this.player.pos.z, this.player.yaw];
+    this.lastSaveOk = saveJSON(SAVE_KEY, S);
+    return this.lastSaveOk;
+  }
+
+  // ---------------------------------------------------------------- dialogue helpers
+  async say(lines, opts = {}) {
+    const prevMode = this.mode;
+    if (this.mode === 'play') this.mode = 'dialog';
+    const p = this.player; const prevState = p.state;
+    if (['normal', 'charge'].includes(p.state)) p.state = 'talk';
+    if (opts.npc) { opts.npc.talking = true; this.camRig.mode = 'talk'; this.camRig.talkTarget = opts.npc.pos; p.yaw = Math.atan2(opts.npc.pos.x - p.pos.x, opts.npc.pos.z - p.pos.z); }
+    if (opts.cinematic) this.ui.cinematic(true);
+    document.body.classList.add('talking');
+    this.ui.prompt(null);
+    for (const l of lines) await this.ui.line(l.s, l.t, opts);
+    this.ui.closeDialogue(); document.body.classList.remove('talking');
+    if (opts.cinematic) this.ui.cinematic(false);
+    if (opts.npc) { opts.npc.talking = false; this.camRig.mode = 'free'; this.camRig.talkTarget = null; }
+    if (p.state === 'talk') p.state = 'normal';
+    if (this.mode === 'dialog') this.mode = prevMode === 'dialog' ? 'play' : prevMode;
+    this.input.clearAll();
+  }
+  async choose(options, name) {
+    const prev = this.mode; if (this.mode === 'play') this.mode = 'dialog';
+    const r = await this.ui.choose(options, name);
+    this.ui.closeDialogue(); this.mode = prev === 'dialog' ? 'play' : prev;
+    this.input.clearAll();
+    return r;
+  }
+  async cutscene(fn) {
+    const prev = this.mode; this.mode = 'cutscene'; const ps = this.player.state; this.player.state = 'cutscene';
+    this.ui.cinematic(true);
+    try { await fn(); } finally {
+      this.ui.cinematic(false); this.camRig.clearCut();
+      if (this.player.state === 'cutscene') this.player.state = ps === 'cutscene' ? 'normal' : ['flute', 'talk', 'item'].includes(ps) ? 'normal' : ps;
+      if (this.mode === 'cutscene') this.mode = prev === 'cutscene' ? 'play' : (prev === 'flute' ? 'play' : prev);
+      this.input.clearAll();
+    }
+  }
+  addTicker(f) { this.tickers.add(f); }
+  removeTicker(f) { this.tickers.delete(f); }
+
+  // ---------------------------------------------------------------- items
+  itemGet(type, chest) { return this.itemGetAsync(type, false, chest); }
+  async itemGetAsync(type, fromPickup = false, chest = null) {
+    const info = ITEMS[type]; if (!info) return;
+    const prev = this.mode; this.mode = 'cutscene';
+    const p = this.player;
+    if (chest) { await wait(700); }
+    const model = makeItemModel(info.model || type); model.scale.setScalar(type === 'bow' ? 1 : 1.3);
+    p.showItem(model);
+    this.camRig.setCut(new THREE.Vector3(p.pos.x + Math.sin(p.yaw) * 4.2 + Math.cos(p.yaw) * 1.2, p.pos.y + 2.4, p.pos.z + Math.cos(p.yaw) * 4.2 - Math.sin(p.yaw) * 1.2), new THREE.Vector3(p.pos.x, p.pos.y + 1.7, p.pos.z), 4);
+    if (info.big) { this.audio.duck(0.1, 2.5); this.audio.play('fanfare'); } else this.audio.play('smallItem');
+    this.particles.magic(p.pos.x, p.pos.y + 2.4, p.pos.z, '#fff0b0', 30);
+    info.apply(this.save);
+    this.ui.updateHud();
+    await wait(info.big ? 1300 : 500);
+    this.mode = 'dialog';
+    await this.say([{ s: '', t: info.text }]);
+    p.hideItem(); this.camRig.clearCut();
+    this.mode = prev === 'cutscene' ? 'cutscene' : 'play';
+    if (type === 'bigKey') this.ui.objective('Apri la grande porta a nord della Sala del Masso');
+    if (type === 'bow' && !this.save.flags.bowHint) { this.save.flags.bowHint = true; this.ui.objective('Gli occhi di pietra si aprono con una freccia ben piazzata'); }
+    if (type === 'seed') this.ui.objective('Porta il Seme di Luce all\'Albero Madre, a sud del villaggio');
+  }
+  usePotion() {
+    const S = this.save;
+    if (!S.potions) { this.ui.toast('Non hai pozioni. Bruno, al villaggio, ne vende.'); return; }
+    if (S.hp >= S.maxHp) { this.ui.toast('La tua salute è già al massimo.'); return; }
+    S.potions = 0; S.hp = S.maxHp; this.audio.play('potion');
+    const p = this.player.pos; this.particles.magic(p.x, p.y + 1, p.z, '#ff8090', 40); this.ui.updateHud();
+  }
+  async teachSong(id, teacher) { await this.flute.teach(id, teacher); }
+  openFlute() { this.flute.open(); }
+  collectFirefly(ff) {
+    const S = this.save; S.fireflies++; this.audio.play('firefly'); this.particles.magic(ff.pos.x, ff.pos.y, ff.pos.z, '#ffe070', 30);
+    const total = S.fireflies;
+    this.ui.toast(total >= 5 ? 'Hai tutte e 5 le lucciole dorate! Portale a Pia.' : `Lucciola dorata ${total}/5`);
+  }
+
+  // ---------------------------------------------------------------- songs
+  async onSong(id) {
+    const lv = this.level, S = this.save, p = this.player;
+    if (lv.name === 'dungeon') {
+      for (const e of lv.entities) if (e.onSong && e.onSong(id)) return;
+      if (id === 'sun') { this.ui.toast('Qui sotto la luce del sole non arriva...'); return; }
+      this.ui.toast('L\'eco della melodia si perde tra le radici.'); return;
+    }
+    const ow = this.overworld;
+    if (id === 'awake') {
+      if (!S.flags.templeOpen && p.pos.distanceTo(ow.templeDoor) < 16) { await this.openTemple(); return; }
+      if (S.flags.bossDead && !S.flags.ending && Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]) < 22) { await this.ending(); return; }
+      this.ui.toast('Una brezza leggera ti accarezza... ma non accade nulla.'); return;
+    }
+    if (id === 'sun') {
+      const night = ow.sky.isNight;
+      await this.cutscene(async () => {
+        this.camRig.setCut(new THREE.Vector3(p.pos.x + 6, p.pos.y + 3, p.pos.z + 6), new THREE.Vector3(p.pos.x, p.pos.y + 9, p.pos.z), 1.2);
+        ow.sky.goTo(night ? 0.27 : 0.79, 4.5);
+        this.ui.toast(night ? 'Il sole sorge sulla valle…' : 'Il sole cala sulla valle…', 3000);
+        await wait(4700);
+      });
+      this.updateMusic(true);
+    }
+  }
+  async openTemple() {
+    const ow = this.overworld;
+    await this.cutscene(async () => {
+      const d = ow.templeDoor;
+      this.camRig.setCut(new THREE.Vector3(d.x + 4, d.y + 3, d.z + 12), new THREE.Vector3(d.x, d.y + 3.5, d.z), 2);
+      await wait(1200);
+      this.audio.play('secret'); this.particles.magic(d.x, d.y + 3, d.z + 0.5, '#7fe8ff', 60);
+      ow.openSeal(); this.save.flags.templeOpen = true; this.camRig.shake(0.2, 3); this.audio.play('door');
+      await wait(3800);
+    });
+    this.ui.objective('Entra nel Tempio delle Radici');
+    this.saveGame();
+  }
+
+  // ---------------------------------------------------------------- spawning & combat
+  addEntity(e) { this.level.entities.push(e); if (e.obj) this.level.scene.add(e.obj); return e; }
+  spawnPickup(type, pos, o) { return this.addEntity(new Pickup(this, type, pos, o)); }
+  spawnArrow(origin, dir, owner) { return this.addEntity(new Arrow(this, origin, dir, owner)); }
+  spawnFireball(origin, dir, owner) { return this.addEntity(new Fireball(this, origin, dir, owner)); }
+  damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
+  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; }
+  hitStop(t) { this.hitStopT = Math.max(this.hitStopT, t); }
+  findLockTargets() {
+    const p = this.player, f = this.camRig.forward();
+    const list = [];
+    for (const e of this.level.entities) {
+      if (!e.alive || !e.targetable) continue;
+      const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z; const d = Math.hypot(dx, dz);
+      if (d > 24) continue;
+      const dot = d > 0.1 ? (dx * f.x + dz * f.z) / d : 1;
+      if (dot < -0.2) continue;
+      list.push({ e, s: d * (1.6 - dot) });
+    }
+    list.sort((a, b) => a.s - b.s);
+    return list.map((x) => x.e);
+  }
+  onPlayerDeath() {
+    const p = this.player;
+    p.state = 'dead'; p.t2 = 0; p.setLock(null);
+    this.mode = 'dying'; this.audio.stopMusic(0.5); this.audio.play('gameOver');
+    this.flute.close();
+    setTimeout(() => { this.mode = 'gameover'; this.input.exitLock(); this.ui.show('gameover'); }, 2200);
+  }
+  async retry() {
+    this.ui.hide('gameover');
+    await this.ui.fade(true, 400);
+    const S = this.save; S.hp = Math.min(S.maxHp, 12);
+    const p = this.player; p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
+    if (this.level.name === 'dungeon') {
+      this.dungeon.bossOn = false; this.dungeon.arenaOn = false;
+      this.setLevel(this.buildDungeon());
+      const sp = this.dungeon.playerSpawn(S.dungeon.flags.bossDoor && !S.dungeon.flags.bossDead ? 'boss' : 'entrance');
+      p.setPos(sp.x, 0, sp.z, sp.yaw);
+      this.audio.setAmbience('dungeon');
+    } else {
+      const sp = S.checkpoint === 'temple' ? this.overworld.playerSpawn('temple') : this.overworld.playerSpawn('home');
+      p.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
+      this.overworld.respawnEnemies(); this.attachMarkers();
+    }
+    this.camRig.snapBehind(p); this.camRig.pivot.copy(p.pos);
+    this.ui.updateHud(); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true);
+    this.ui.bossBar(null);
+    await this.ui.fade(false, 600);
+  }
+  // interaction prompt
+  findInteractable() {
+    const p = this.player; let best = null, bd = 1e9;
+    for (const e of this.level.entities) {
+      if (!e.interact || !e.alive) continue;
+      const it = e.interact; if (!it.can()) continue;
+      const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+      if (d > it.range || Math.abs(e.pos.y - p.pos.y) > 2.5) continue;
+      const dot = d > 0.01 ? ((e.pos.x - p.pos.x) * Math.sin(p.yaw) + (e.pos.z - p.pos.z) * Math.cos(p.yaw)) / d : 1;
+      if (dot < 0.1 && d > 1.4) continue;
+      const s = d - dot;
+      if (s < bd) { bd = s; best = e; }
+    }
+    return best;
+  }
+  tryInteract() { const e = this.findInteractable(); if (e) { this.ui.prompt(null); e.interact.do(); } }
+
+  // ---------------------------------------------------------------- areas & music
+  onAreaChange(a) {
+    const n = AREA_NAMES[a];
+    this.lastAreaShown = this.lastAreaShown || {};
+    if (n && (!this.lastAreaShown[a] || this.time - this.lastAreaShown[a] > 90)) { this.ui.areaTitle(n[0], n[1]); this.lastAreaShown[a] = this.time; }
+    if (a === 'temple') this.save.checkpoint = 'temple';
+    if (a === 'village') this.save.checkpoint = 'village';
+    this.updateMusic();
+  }
+  updateMusic(force = false) {
+    if (this.endingMusic) return;
+    let t;
+    if (this.level.name === 'dungeon') t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : 'dungeon';
+    else {
+      const a = this.overworld.area; const night = this.overworld.sky.isNight;
+      t = a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : 'field';
+      if (a === 'tree' && this.save.flags.ending) t = 'ending';
+    }
+    if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
+  }
+
+  // ---------------------------------------------------------------- dungeon transitions
+  buildDungeon() { if (this.dungeon) { this.disposeScene(this.dungeon.scene); } this.dungeon = new Dungeon(this); this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon; }
+  disposeScene(scene) { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  async enterDungeon(fromLoad = false) {
+    if (this.transitioning) return; this.transitioning = true;
+    this.mode = 'cutscene';
+    await this.ui.fade(true, 600);
+    this.player.setLock(null);
+    this.setLevel(this.buildDungeon());
+    const sp = this.dungeon.playerSpawn('entrance');
+    this.player.setPos(sp.x, 0, sp.z, sp.yaw); this.player.state = 'normal';
+    this.camRig.snapBehind(this.player); this.camRig.pitch = 0.35; this.camRig.pivot.set(sp.x, 1.5, sp.z); this.camRig.clearCut();
+    this.audio.setAmbience('dungeon'); this.audio.setReverb(0.55);
+    this.ui.show('hud'); this.ui.updateHud();
+    this.mode = 'play'; this.updateMusic(true);
+    if (!this.save.flags.dungeonVisited) { this.save.flags.dungeonVisited = true; this.ui.objective('Trova un modo per raggiungere il cuore del tempio'); }
+    this.save.level = 'dungeon';
+    this.saveGame();
+    await this.ui.fade(false, 700);
+    this.ui.areaTitle('Tempio delle Radici', 'Dove la Selva affonda le sue radici');
+    this.transitioning = false;
+    if (fromLoad) this.ui.objective(this.save.objective);
+  }
+  async exitDungeon() {
+    if (this.transitioning) return; this.transitioning = true;
+    this.mode = 'cutscene';
+    if (this.save.dungeon.flags.bossDead) this.audio.play('warp');
+    await this.ui.fade(true, 700);
+    this.player.setLock(null);
+    this.setLevel(this.overworld);
+    const sp = this.overworld.playerSpawn('temple');
+    this.player.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); this.player.state = 'normal';
+    this.camRig.snapBehind(this.player); this.camRig.pivot.copy(this.player.pos); this.camRig.clearCut();
+    this.overworld.respawnEnemies(); this.attachMarkers();
+    this.audio.setAmbience('outdoor'); this.audio.setReverb(0.25);
+    this.ui.bossBar(null);
+    this.mode = 'play'; this.overworld.area = null; this.save.level = 'overworld';
+    this.saveGame();
+    await this.ui.fade(false, 800);
+    this.transitioning = false;
+  }
+
+  // ---------------------------------------------------------------- boss
+  async bossIntro(b) {
+    this.player.setLock(null);
+    this.audio.stopMusic(0.8);
+    await this.cutscene(async () => {
+      this.camRig.setCut(new THREE.Vector3(0, 3, -4), new THREE.Vector3(0, 2.5, -18), 2.5);
+      await wait(1400);
+      this.audio.play('roar'); this.camRig.shake(0.5, 1.2);
+      b.rearV = 1; this.particles.dust(0, 0.2, -16, 30, '#8a7a6a');
+      this.ui.areaTitle('Morvath', 'Custode delle Radici, corrotto dai rovi');
+      await wait(2600);
+    });
+    b.setState('idle');
+    this.camRig.yaw = Math.atan2(this.player.pos.x - b.pos.x, this.player.pos.z - b.pos.z); this.camRig.pitch = 0.35;
+    this.player.yaw = this.camRig.yaw + Math.PI;
+    this.audio.playMusic('boss', 0.5);
+    this.ui.bossBar(1, 'Morvath, Custode delle Radici');
+    this.ui.objective('Colpisci l\'occhio di Morvath con una freccia quando si solleva, poi attacca il suo cuore');
+  }
+  onBossDefeated(b) {
+    this.audio.stopMusic(0.3); this.audio.play('bossDie');
+    this.ui.bossBar(0); this.camRig.shake(0.6, 2.5);
+    this.hitStop(0.25);
+    for (const e of this.level.entities) if (e.enemy && e !== b && e.alive) e.die();
+  }
+  async onBossGone(b) {
+    const D = this.save.dungeon; D.flags.bossDead = true; this.save.flags.bossDead = true;
+    this.ui.bossBar(null);
+    this.dungeon.bossOn = false;
+    this.dungeon.doors.d8.setOpen(true);
+    await this.ui.whiteout(true, 300); await this.ui.whiteout(false, 1200);
+    this.dungeon.spawnExit(false);
+    this.audio.playMusic('title', 2);
+    this.ui.objective('Raccogli il Seme di Luce e varca la luce per uscire');
+    this.saveGame();
+  }
+
+  // ---------------------------------------------------------------- ending
+  async ending() {
+    const ow = this.overworld, p = this.player, tree = ow.greatTree;
+    this.endingMusic = true;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1);
+      const T = new THREE.Vector3(L.tree[0], tree.position.y, L.tree[1]);
+      this.camRig.setCut(new THREE.Vector3(T.x + 14, T.y + 6, T.z - 22), new THREE.Vector3(T.x, T.y + 10, T.z), 1.2);
+      // seed rises from the player and flies to the trunk
+      const seed = makeItemModel('seed'); seed.position.set(p.pos.x, p.pos.y + 1.8, p.pos.z); ow.scene.add(seed);
+      const light = new THREE.PointLight('#ffe8a0', 10, 12); seed.add(light);
+      const start = seed.position.clone(), end = new THREE.Vector3(T.x, T.y + 6, T.z - 2.5);
+      const t0 = performance.now();
+      await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 3500); seed.position.lerpVectors(start, end, k); seed.position.y += Math.sin(k * Math.PI) * 4; seed.rotation.y += 0.05; this.particles.emit({ x: seed.position.x, y: seed.position.y, z: seed.position.z, count: 2, velSpread: 0.4, color: '#fff0b0', size: 0.25, size1: 0, life: 1 }); if (k >= 1) { this.removeTicker(tick); res(); } }; this.addTicker(tick); });
+      this.audio.play('heartContainer');
+      await this.ui.whiteout(true, 900);
+      ow.scene.remove(seed);
+      tree.userData.bloom();
+      ow.sky.time = 0.3; ow.sky.goTo(0.33, 1);
+      this.save.flags.ending = true; this.save.items.seed = false;
+      this.camRig.setCut(new THREE.Vector3(T.x - 18, T.y + 4, T.z - 26), new THREE.Vector3(T.x, T.y + 14, T.z), 0.6);
+      this.audio.playMusic('ending', 1);
+      await this.ui.whiteout(false, 1800);
+      this.petals = true;
+      await wait(5200);
+      this.camRig.setCut(new THREE.Vector3(T.x + 22, T.y + 10, T.z - 14), new THREE.Vector3(T.x, T.y + 16, T.z), 0.4);
+      await wait(4000);
+    });
+    this.ui.objective('Il vento canta di nuovo. Esplora la valle in libertà');
+    this.saveGame();
+    this.mode = 'credits'; this.input.exitLock(); this.ui.show('credits');
+    this.endingMusic = false;
+  }
+
+  // ---------------------------------------------------------------- main loop
+  loop(now) {
+    requestAnimationFrame((t) => this.loop(t));
+    const raw = (now - this.last) / 1000;
+    let dt = Math.min(0.05, raw); this.last = now;
+    if (document.hidden) return;
+    this.frame(dt);
+    this.perfTick(raw);
+  }
+  // adaptive resolution: keeps the frame rate up on weaker GPUs / browsers
+  perfTick(raw) {
+    if (!(raw > 0 && raw < 0.5)) return;
+    const P = this.perf || (this.perf = { t: 0, n: 0, sum: 0, good: 0, fpsT: 0, fpsN: 0 });
+    P.t += raw; P.n++; P.sum += raw; P.fpsT += raw; P.fpsN++;
+    if (P.fpsT > 0.5) { const el = document.getElementById('fps'); if (el && !el.classList.contains('hide')) el.textContent = Math.round(P.fpsN / P.fpsT) + ' fps · ' + Math.round(this.resScale * 100) + '%'; P.fpsT = 0; P.fpsN = 0; }
+    if (P.t < 1.5) return;
+    const fps = P.n / P.sum; P.t = 0; P.n = 0; P.sum = 0;
+    if (!this.settings.autoRes || !['play', 'title', 'dialog', 'cutscene', 'flute'].includes(this.mode)) return;
+    let s = this.resScale;
+    if (fps < 50 && s > 0.5) { s = Math.max(0.5, s - (fps < 35 ? 0.15 : 0.08)); P.good = 0; }
+    else if (fps > 58) { if (++P.good >= 3 && s < 1) { s = Math.min(1, s + 0.06); P.good = 0; } }
+    else P.good = 0;
+    if (Math.abs(s - this.resScale) > 0.001) { this.resScale = s; this.renderer.setPixelRatio(this.basePR * s); this.resize(); }
+  }
+  gpuInfo() {
+    if (this._gpu) return this._gpu;
+    let name = '';
+    try { const gl = this.renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
+    name = String(name || 'sconosciuta').replace(/^ANGLE \((.*)\)$/, '$1');
+    const soft = /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(name);
+    return (this._gpu = { name, soft });
+  }
+  frame(dt) {
+    const inp = this.input;
+    this.time += dt;
+    this.audio.update();
+    for (const f of [...this.tickers]) f(dt);
+    const mouse = inp.consumeMouse();
+    if (this.mode === 'title') this.updateTitle(dt);
+    else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading') this.updateGame(dt, mouse);
+    if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);
+    this.grade.uniforms.uTime.value = this.time;
+    this.composer.render(dt);
+    inp.endFrame();
+  }
+  updateTitle(dt) {
+    const ow = this.overworld;
+    ow.update(dt);
+    for (const e of ow.entities) if (e.npc) e.update(dt);
+    this.particles.update(dt);
+    this.audio.ambienceTick(dt, ow.sky.isNight);
+    this.title.update(dt);
+  }
+  updateGame(dt, mouse) {
+    const g = this, p = this.player, lv = this.level;
+    if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying') this.save.playTime += dt;
+    let gdt = dt;
+    if (this.hitStopT > 0) { this.hitStopT -= dt; gdt = dt * 0.05; }
+    if (this.mode === 'flute') this.flute.update(dt);
+    // gameplay update
+    const frozen = this.mode === 'dialog' || (this.mode === 'cutscene' && !this.camRig.cut);
+    p.obj.visible = true;
+    p.update(gdt);
+    lv.update(gdt);
+    for (const e of lv.entities) if (!e.remove) {
+      if ((this.mode === 'dialog') && e.enemy) continue;
+      e.update(gdt);
+    }
+    // separation
+    for (const e of lv.entities) {
+      if (!e.enemy || !e.alive || e.flying) continue;
+      const dx = p.pos.x - e.pos.x, dz = p.pos.z - e.pos.z; const d = Math.hypot(dx, dz); const m = p.radius + e.radius;
+      if (d < m && d > 0.001 && !(e instanceof Bat)) { const k = (m - d) / d; p.pos.x += dx * k * 0.5; p.pos.z += dz * k * 0.5; e.pos.x -= dx * k * 0.5; e.pos.z -= dz * k * 0.5; }
+    }
+    // cleanup
+    if (lv.entities.some((e) => e.remove)) {
+      for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
+      lv.entities = lv.entities.filter((e) => !e.remove);
+    }
+    this.particles.update(gdt);
+    // petals after ending
+    if (this.petals && lv === this.overworld && Math.random() < 0.8) {
+      const x = L.tree[0] + (Math.random() - 0.5) * 40, z = L.tree[1] + (Math.random() - 0.5) * 40;
+      if (p.pos.distanceTo(new THREE.Vector3(x, p.pos.y, z)) < 70) this.particles.emit({ x, y: lv.terrain.heightAt(x, z) + 10 + Math.random() * 10, z, count: 1, velSpread: 0.5, vx: 0.8, vy: -0.6, color: '#ffc0d8', color2: '#ffe0ec', alpha: 1, alpha2: 0.6, size: 0.14, size1: 0.12, life: 8, drag: 0.3, gravity: 0.15, additive: false });
+    }
+    // eye adaptation: open up a little under the forest canopy and in the dungeon
+    { const ow = lv === this.overworld; const tgt = ow ? (lv.area === 'forest' && !lv.sky.isNight ? 1.28 : 1.0) : 1.12;
+      this.renderer.toneMappingExposure += (tgt - this.renderer.toneMappingExposure) * Math.min(1, dt * 1.2); }
+    // camera
+    this.camRig.update(dt, this, this.mode === 'play' || this.mode === 'flute' ? mouse : { dx: 0, dy: 0, wheel: 0 });
+    // interaction prompt
+    if (this.mode === 'play' && ['normal', 'charge'].includes(p.state)) {
+      const e = this.findInteractable();
+      this.ui.prompt(e ? e.interact.label : null);
+    } else this.ui.prompt(null);
+    // NPC markers
+    if (this.markers) for (const { e, m } of this.markers) {
+      const show = this.mode === 'play' && lv.entities.includes(e) && e.marker(this);
+      m.visible = !!show;
+      if (show) { m.position.set(e.pos.x, e.pos.y + 2.35 + Math.sin(this.time * 3) * 0.1, e.pos.z); m.rotation.y += dt * 2; }
+    }
+    // HUD
+    this.ui.updateReticle(this.camera);
+    this.ui.drawMinimap(lv, p);
+    this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false);
+    // click hint
+    const needLock = this.mode === 'play' && !this.input.locked && !this.input.lockFailed;
+    document.getElementById('clickhint').classList.toggle('hide', !needLock || performance.now() - this.input.lastLockLoss < 300);
+    // contextual hints
+    this.updateHints();
+    if (this.touch) this.touch.update();
+  }
+  updateHints() {
+    if (this.time - (this.hintT || 0) < 0.5) return; this.hintT = this.time;
+    const S = this.save, p = this.player; const h = [];
+    if (this.save.playTime < 240) h.push('<kbd>WASD</kbd> muoviti · <kbd>Shift</kbd> corri', '<kbd>E</kbd> parla / interagisci');
+    if (S.items.sword && S.playTime < 900) h.push('<kbd>Clic sx</kbd> spada · <kbd>Clic dx</kbd> scudo', '<kbd>Q</kbd> aggancia · <kbd>Spazio</kbd> capriola');
+    if (p.lockTarget) h.push('<kbd>Q</kbd> sgancia · <kbd>Tab</kbd> cambia bersaglio');
+    if (p.state === 'aim') h.push('<kbd>Clic sx</kbd> scocca · <kbd>R</kbd> annulla');
+    if (S.items.flute && S.playTime < 1500) h.push('<kbd>F</kbd> flauto · <kbd>Esc</kbd> pausa');
+    const html = h.join('<br>');
+    if (html !== this.lastHint) { this.ui.hint(html); this.lastHint = html; }
+  }
+}
+
+function start() {
+  const fail = (msg) => { const t = document.getElementById('loadtxt'); if (t) t.textContent = msg; const b = document.getElementById('loadbar'); if (b) b.style.background = '#c04050'; };
+  let game;
+  try { game = new Game(); } catch (e) {
+    console.error(e);
+    fail('Impossibile avviare la grafica 3D: questo browser o questo dispositivo non mette a disposizione WebGL. Prova ad attivare l\'accelerazione hardware o ad aprire il gioco in Chrome, Edge o Firefox aggiornati.');
+    return;
+  }
+  game.boot().catch((e) => { console.error(e); fail('Errore durante il caricamento: ' + e.message); });
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start();

@@ -1,0 +1,83 @@
+# Ventora — Il Canto della Valle
+
+Action-adventure 3D in terza persona che si gioca nel browser. Arin esplora una
+valle con villaggio, foresta, lago e rovine, combatte con spada, scudo e arco,
+suona melodie con il Flauto del Vento e affronta il Tempio delle Radici, con
+enigmi e un boss finale.
+
+Tecnologia: [three.js](https://threejs.org) 0.170 + esbuild, nessun motore esterno.
+
+## Giocare
+
+Il gioco è una pagina statica (`index.html` + `game.js` + `assets/`), ma va
+servito via HTTP: aprendo `index.html` direttamente da disco le risorse non si
+caricano.
+
+```bash
+npm install
+npm run build      # compila src/ in game.js
+npm run serve      # http://localhost:8765/
+```
+
+Per avere una versione da dare a chi non ha Node:
+
+```bash
+npm run package    # crea dist/Ventora.zip
+```
+
+Lo zip contiene un avvio con doppio clic per Windows (`Avvia Ventora (Windows).bat`,
+usa un piccolo server PowerShell incluso, nessuna installazione) e per Mac.
+
+### Comandi (PC)
+
+WASD muovi · mouse telecamera · clic sinistro spada · clic destro scudo ·
+Spazio capriola · Q aggancio bersaglio · R arco · F flauto (tasti 1–5) ·
+E parla/interagisci · H pozione · Esc/P pausa.
+Su telefono ci sono comandi touch (`?touch=1` per forzarli).
+
+## Struttura
+
+```
+src/
+  main.js            ciclo di gioco, stati, salvataggio, risoluzione automatica
+  engine/            input, audio (musica sintetizzata a strati), collisioni,
+                     particelle, texture, shader triplanare
+  entities/          giocatore, personaggi KayKit animati, nemici, proiettili
+  world/             terreno, cielo giorno/notte, acqua, vegetazione, villaggio,
+                     tempio (dungeon), stanza del boss, chunk.js (culling a zone)
+  game/              camera, UI e menu, titolo, flauto, storia, comandi touch
+assets/chars/        modelli KayKit (.glb sorgente + .json usato dal gioco)
+assets/tex/          texture fotografiche Poly Haven (.webp)
+tools/               conversione modelli (glb → json), viewer, pacchetto zip
+tests/               test automatici con Playwright
+```
+
+I modelli sono serviti come JSON (convertiti con `tools/glb2json.mjs`) perché
+l'ambiente artifact di claude.ai non permette `fetch` di URL `data:`.
+
+## Test
+
+I test usano Playwright con Chromium headless (rendering software) e si
+aspettano il server su `http://127.0.0.1:8765`.
+
+```bash
+npm run serve &      # in un altro terminale
+cd tests
+node t3.js           # nuova partita → villaggio → ingresso nel tempio
+node t7.js           # boss → titoli di coda
+node ttitle2.js      # menu del titolo, conferma nuova partita, ritorno al titolo
+node tperf.js        # draw call e triangoli in tre punti della valle
+```
+
+Gli altri script (`t22`, `t23`, `t25`, `tbat`, `tboss`, `tnight`, `ttouch`, …)
+scattano screenshot di zone, nemici, notte e comandi touch.
+
+## Crediti
+
+- Personaggi, nemici e oggetti: **KayKit** di Kay Lousberg — CC0
+  (Adventurers, Skeletons, Dungeon Remastered, Medieval Hexagon).
+- Texture fotografiche: **Poly Haven** — CC0.
+- Motore: **three.js** — licenza MIT.
+- Font: Cinzel, Cinzel Decorative, Cormorant Garamond, Marcellus SC, Nunito
+  (Google Fonts, SIL Open Font License).
+- Mondo, storia, enigmi, musiche ed effetti sonori sono originali di Ventora.

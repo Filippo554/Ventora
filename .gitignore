@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/
+tests/*.png
+tools/*.glb
+tools/viewer.bundle.js
+.DS_Store
+Thumbs.db

@@ -1,0 +1,105 @@
+import * as THREE from 'three';
+import { makeArrow, mat } from './character.js';
+
+function segPointDist(a, b, p) {
+  const ab = b.clone().sub(a); const t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / Math.max(ab.lengthSq(), 1e-6)));
+  return a.clone().addScaledVector(ab, t).distanceTo(p);
+}
+
+export class Arrow {
+  constructor(game, origin, dir, owner) {
+    this.game = game; this.owner = owner;
+    this.obj = makeArrow();
+    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(44);
+    this.life = 3; this.stuck = false; this.alive = true; this.projectile = true;
+    this.obj.position.copy(this.pos);
+    this.obj.lookAt(this.pos.clone().add(this.vel));
+  }
+  update(dt) {
+    const g = this.game;
+    this.life -= dt;
+    if (this.life <= 0) { this.remove = true; return; }
+    if (this.stuck) { if (this.stuckTo && this.stuckTo.obj) { /* follow nothing */ } return; }
+    const prev = this.pos.clone();
+    this.vel.y -= 4 * dt;
+    this.pos.addScaledVector(this.vel, dt);
+    // entity hits
+    for (const e of g.level.entities) {
+      if (!e.alive || !e.hurt || e === this || e.projectile) continue;
+      const c = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? (e.height || 1) * 0.5), e.pos.z);
+      const rad = (e.arrowRadius ?? e.radius ?? 0.5) + 0.12;
+      if (segPointDist(prev, this.pos, c) < rad) {
+        const res = e.hurt(2, { kind: 'arrow', dir: this.vel.clone().setY(0).normalize(), point: this.pos.clone() });
+        if (res === false) continue;
+        if (res === 'blocked') { g.audio.play('hitMetal', { vol: 0.6 }); g.particles.spark(this.pos.x, this.pos.y, this.pos.z); this.vel.multiplyScalar(-0.2); this.vel.y = 4; this.stuck = false; this.life = Math.min(this.life, 0.6); this.deflected = true; return; }
+        g.audio.play('arrowHit'); g.particles.hit(this.pos.x, this.pos.y, this.pos.z, '#ffe0a0');
+        this.remove = true; return;
+      }
+    }
+    // walls / terrain
+    const C = g.level.collision;
+    const t = C.raycast(prev.x, prev.y, prev.z, this.pos.x, this.pos.y, this.pos.z, (o) => o.cam || o.wall || o.top || o.tree || o.rock);
+    const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.5);
+    if (t < 1 || this.pos.y < ground) {
+      if (t < 1) this.pos.copy(prev.lerp(this.pos, t));
+      else this.pos.y = ground + 0.05;
+      this.stuck = true; this.life = 2.5; g.audio.play('arrowHit', { vol: 0.5 });
+      g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 3, g.level.dustColor);
+    }
+    this.obj.position.copy(this.pos);
+    this.obj.lookAt(this.pos.clone().add(this.vel));
+    if (Math.random() < 0.5) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.02, velSpread: 0.05, color: '#ffffff', color2: '#80c0ff', alpha: 0.5, size: 0.08, size1: 0, life: 0.25 });
+  }
+}
+
+export class Fireball {
+  constructor(game, origin, dir, owner) {
+    this.game = game; this.owner = owner; this.projectile = true; this.alive = true;
+    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(10);
+    this.obj = new THREE.Group();
+    this.core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.2, 0.3) }));
+    this.obj.add(this.core);
+    this.light = null;
+    this.life = 5; this.reflected = false;
+    game.audio.play('fireball', { vol: 0.6 });
+  }
+  update(dt) {
+    const g = this.game, p = g.player;
+    this.life -= dt; if (this.life <= 0) { this.explode(); return; }
+    const prev = this.pos.clone();
+    this.pos.addScaledVector(this.vel, dt);
+    g.particles.fire(this.pos.x, this.pos.y, this.pos.z, 0.8);
+    if (this.reflected) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, color: '#80e0ff', color2: '#2040ff', size: 0.4, size1: 0, life: 0.3 });
+    if (!this.reflected) {
+      const c = new THREE.Vector3(p.pos.x, p.pos.y + 1.0, p.pos.z);
+      if (segPointDist(prev, this.pos, c) < 0.75) {
+        const r = g.damagePlayer(4, this.pos, { knock: 6 });
+        if (r === 'blocked') {
+          // reflect back to owner
+          this.reflected = true; g.audio.play('block');
+          const tgt = this.owner && this.owner.alive ? new THREE.Vector3(this.owner.pos.x, this.owner.pos.y + (this.owner.aimY ?? 1), this.owner.pos.z) : this.pos.clone().sub(this.vel);
+          this.vel = tgt.sub(this.pos).normalize().multiplyScalar(15);
+          this.core.material.color.setRGB(0.6, 1.6, 3);
+          return;
+        }
+        if (r) { this.explode(); return; }
+      }
+    } else {
+      for (const e of g.level.entities) {
+        if (!e.alive || !e.hurt || e.projectile) continue;
+        const c = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? (e.height || 1) * 0.5), e.pos.z);
+        if (segPointDist(prev, this.pos, c) < (e.radius || 0.5) + 0.3) { e.hurt(2, { kind: 'reflect', dir: this.vel.clone().setY(0).normalize() }); this.explode(); return; }
+      }
+    }
+    const C = g.level.collision;
+    const t = C.raycast(prev.x, prev.y, prev.z, this.pos.x, this.pos.y, this.pos.z, (o) => (o.cam || o.wall) && o.owner !== this.owner);
+    if (t < 1 || this.pos.y < C.heightAt(this.pos.x, this.pos.z, this.pos.y + 1)) { this.explode(); return; }
+    this.obj.position.copy(this.pos);
+    this.core.scale.setScalar(1 + Math.sin(g.time * 30) * 0.15);
+  }
+  explode() {
+    const g = this.game; this.remove = true;
+    g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 24, velSpread: 4, color: this.reflected ? '#a0e0ff' : '#ffc060', color2: '#ff2000', size: 0.5, size1: 0, life: 0.5, drag: 3 });
+    g.audio.play('explode', { vol: 0.35 });
+  }
+}

@@ -1,0 +1,411 @@
+import { chunkInstances } from './chunk.js';
+import * as THREE from 'three';
+import { CollisionWorld } from '../engine/collision.js';
+import { Particles } from '../engine/particles.js';
+import { mulberry32, distPolyline, smoothstep, clamp } from '../engine/noise.js';
+import { Terrain, L, WORLD, HALF, slopeAt } from './terrain.js';
+import { Sky } from './sky.js';
+import { createWater } from './water.js';
+import { createGrass, createFlowers, createRocks, windUniforms } from './vegetation.js';
+import { createForest, foliageUniforms } from './trees.js';
+import { createDecor } from './decor.js';
+import { Wildlife } from './life.js';
+import * as B from './buildings.js';
+import { bakeStatic } from './bake.js';
+import { Dresser, dressVillage } from './dressing.js';
+import { Slime, BrambleKnight, Bat } from '../entities/enemies.js';
+import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup } from '../entities/props.js';
+import { NPCS } from '../game/story.js';
+
+export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
+
+export class Overworld {
+  constructor(game, onProgress = () => {}) {
+    this.game = game; this.name = 'overworld'; game.level = this;
+    this.scene = new THREE.Scene();
+    this.collision = new CollisionWorld(8);
+    onProgress(0.05, 'Modellazione del terreno');
+    this.terrain = new Terrain();
+    this.collision.ground = (x, z) => this.terrain.heightAt(x, z);
+    this.scene.add(this.terrain.mesh);
+    this.dustColor = '#c8b48a'; this.stepFreq = 650;
+    this.entities = [];
+    this.particles = new Particles(this.scene);
+    onProgress(0.2, 'Cielo e acqua');
+    this.sky = new Sky(this.scene, game.renderer);
+    this.water = createWater(this.terrain, WORLD, 0);
+    this.scene.add(this.water);
+    onProgress(0.3, 'Erba e fiori');
+    const q = game.settings.quality;
+    this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'bassa' ? 64 : 84 });
+    this.scene.add(this.grass);
+    this.flowers = createFlowers(this.terrain, { world: WORLD });
+    this.scene.add(this.flowers);
+    onProgress(0.45, 'Alberi e rocce');
+    this.buildNature();
+    onProgress(0.65, 'Villaggio');
+    this.buildVillage();
+    this.buildLandmarks();
+    this.wildlife = new Wildlife(this.scene, (x, z) => this.terrain.heightAt(x, z), { meadows: [[-12, 30], [12, 50], [-24, 60], [30, 10], [-30, 8], [40, 30], [0, 84], [-50, 50], [60, 50], [8, 60]] });
+    onProgress(0.8, 'Abitanti');
+    this.spawnPeople();
+    this.respawnEnemies();
+    this.lightPool = [];
+    for (let i = 0; i < 6; i++) { const l = new THREE.PointLight('#ffb060', 0, 14, 1.6); this.scene.add(l); this.lightPool.push(l); }
+    this.area = null;
+    this.killY = -30;
+    onProgress(0.9, 'Erba attorno agli edifici');
+    this.clearGrassUnderStructures();
+    onProgress(0.92, 'Mappa');
+    this.buildMapImage();
+    onProgress(0.95, 'Ultimi ritocchi');
+    this.culler = chunkInstances(this.scene);
+  }
+  clearGrassUnderStructures() {
+    const seen = new Set();
+    const T = this.terrain;
+    for (const list of this.collision.grid.values()) for (const o of list) {
+      if (seen.has(o)) continue; seen.add(o);
+      if (o.tree || o.ghost) continue;
+      if (o.type === 'c' && o.r > 12) continue;
+      T.clearFootprint(o, o.rock ? 0.25 : 0.45);
+    }
+    for (const o of this.collision.dynamic) if (o.type === 'b') T.clearFootprint(o, 0.3);
+  }
+  buildMapImage() {
+    const T = this.terrain, N = T.N, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const ctx = cv.getContext('2d'); const img = ctx.createImageData(N, N);
+    const col = T.mesh.geometry.attributes.color.array;
+    const toS = (v) => Math.round(255 * Math.min(1, Math.pow(Math.max(0, v), 1 / 2.2)));
+    for (let k = 0; k < N * N; k++) {
+      const h = T.h[k]; let r = toS(col[k * 3]), gg = toS(col[k * 3 + 1]), b = toS(col[k * 3 + 2]);
+      if (h < -0.05) { const d = Math.min(1, -h / 4); r = 60 - d * 30; gg = 130 - d * 40; b = 190 - d * 30; }
+      // hill shading
+      const i = k % N, j = (k / N) | 0; const hx = T.h[j * N + Math.min(N - 1, i + 1)] - h, hz = T.h[Math.min(N - 1, j + 1) * N + i] - h;
+      const sh = Math.max(0.6, Math.min(1.25, 1 - (hx + hz) * 0.25));
+      img.data[k * 4] = r * sh; img.data[k * 4 + 1] = gg * sh; img.data[k * 4 + 2] = b * sh; img.data[k * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const k = N / WORLD; ctx.fillStyle = '#7a4a32'; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 0.6;
+    for (const h of this.houses || []) { ctx.save(); ctx.translate((h.position.x + HALF) * k, (h.position.z + HALF) * k); ctx.rotate(-h.rotation.y); ctx.fillRect(-3.2 * k, -2.6 * k, 6.4 * k, 5.2 * k); ctx.strokeRect(-3.2 * k, -2.6 * k, 6.4 * k, 5.2 * k); ctx.restore(); }
+    // upscale for smoother drawing
+    const big = document.createElement('canvas'); big.width = big.height = 1024; const bc = big.getContext('2d');
+    bc.imageSmoothingEnabled = true; bc.drawImage(cv, 0, 0, 1024, 1024);
+    this.mapImage = big; this.mapSize = WORLD;
+  }
+  mapMarkers() {
+    const S = this.game.save, out = [];
+    if (!S.flags.bossDead) out.push({ x: L.temple[0], z: L.temple[1] + 8, color: S.songs.awake ? '#7fe8ff' : '#8a96a8', shape: S.songs.awake ? 'star' : null, r: 8 });
+    else if (!S.flags.ending) out.push({ x: L.tree[0], z: L.tree[1], color: '#ffe070', shape: 'star' });
+    for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
+    return out;
+  }
+  // ---------------------------------------------------------------- queries
+  isBlocked(x, z) {
+    if (Math.abs(x) > HALF - 12 || Math.abs(z) > HALF - 12) return true;
+    const h = this.terrain.heightAt(x, z);
+    if (h < -0.75 && !this.collision.onPlatform(x, z, 1)) { if (!this.onBridge(x, z)) return true; }
+    return false;
+  }
+  onBridge(x, z) { return Math.abs(x - this.bridgePos[0]) < 1.8 && Math.abs(z - this.bridgePos[1]) < 11.5; }
+  waterAt(x, z) { return this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z); }
+  cameraFloor(x, z) { return Math.max(this.terrain.heightAt(x, z), 0.2); }
+  cutGrassAt(x, z, g) {
+    const N = this.terrain.N, s = this.terrain.step;
+    const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
+    if (i < 0 || j < 0 || i >= N || j >= N) return;
+    const v = this.terrain.grassMask[(j * N + i) * 4];
+    if (v < 110) return;
+    this.terrain.clearGrass(x, z, 1.3);
+    const y = this.terrain.heightAt(x, z);
+    g.particles.leaves(x, y + 0.3, z, 10, '#7ab84a');
+    g.audio.play('grass', { vol: 0.6 });
+    const r = Math.random();
+    if (r < 0.12) g.spawnPickup('gem', new THREE.Vector3(x, y + 0.4, z));
+    else if (r < 0.16 && g.save.hp < g.save.maxHp) g.spawnPickup('heart', new THREE.Vector3(x, y + 0.4, z));
+  }
+  areaAt(x, z) {
+    const d = (p) => Math.hypot(x - p[0], z - p[1]);
+    if (d(L.village) < L.villageR + 4) return 'village';
+    if (d(L.tree) < 24) return 'tree';
+    if (d(L.ruins) < L.ruinsR + 8) return 'ruins';
+    if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 10) return 'lake';
+    if (z < -122) return 'temple';
+    if (z < -38) return 'forest';
+    return 'field';
+  }
+  // ---------------------------------------------------------------- nature
+  buildNature() {
+    const r = mulberry32(2024);
+    const trees = []; const occ = new Map();
+    const key = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
+    const near = (x, z, rad) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = occ.get((Math.floor(x / 3) + i) + ',' + (Math.floor(z / 3) + j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - z) < rad) return true; } return false; };
+    const paths = [L.path, L.pathRuins, L.pathLake, L.pathMill];
+    const excluded = (x, z, pad = 0) => {
+      for (const p of paths) if (distPolyline(x, z, p) < 4.5 + pad) return true;
+      if (Math.hypot(x - L.village[0], z - L.village[1]) < L.villageR + 3) return true;
+      if (Math.hypot(x - L.tree[0], z - L.tree[1]) < 17) return true;
+      if (Math.hypot(x - L.ruins[0], z - L.ruins[1]) < L.ruinsR + 1) return true;
+      if (Math.hypot((x - L.temple[0]) * 0.9, z - L.temple[1]) < L.templeR + 6) return true;
+      if (distPolyline(x, z, L.river) < 9) return true;
+      if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 5) return true;
+      if (Math.hypot(x - L.mill[0], z - L.mill[1]) < 9) return true;
+      return false;
+    };
+    for (let i = 0; i < 12000 && trees.length < 1350; i++) {
+      const x = (r() * 2 - 1) * 172, z = (r() * 2 - 1) * 172;
+      const forest = z < -36 && z > -132 && Math.abs(x) < 125;
+      const edge = Math.max(Math.abs(x), Math.abs(z)) > 140;
+      let p = forest ? 0.95 : edge ? 0.38 : Math.abs(x) > 60 ? 0.2 : 0.06;
+      if (r() > p) continue;
+      if (excluded(x, z, forest ? 0 : 2)) continue;
+      const h = this.terrain.heightAt(x, z);
+      if (h > 26 || h < 0.6) continue;
+      if (slopeAt(x, z) > 0.95) continue;
+      const spacing = forest ? 3.0 : 5;
+      if (near(x, z, spacing)) continue;
+      const t = r();
+      const type = h > 14 || (forest && t < 0.35) ? 'pine' : t < 0.82 ? 'broad' : 'birch';
+      const s = (forest ? 1.0 : 0.85) + r() * 0.55;
+      const autumn = !forest && type === 'broad' && r() < 0.15;
+      trees.push({ x, y: h, z, s, rot: r() * 6.28, type, hs: r() * 0.2, tint: autumn ? '#ffb060' : forest && r() < 0.2 ? '#c8e0a0' : null });
+      const k = key(x, z); if (!occ.has(k)) occ.set(k, []); occ.get(k).push([x, z]);
+    }
+    // a few hand-placed trees around village
+    for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
+    this.trees = createForest(trees, this.scene, this.collision);
+    this.treeList = trees;
+    // rocks
+    const rocks = [];
+    for (let i = 0; i < 900 && rocks.length < 260; i++) {
+      const x = (r() * 2 - 1) * 175, z = (r() * 2 - 1) * 175;
+      const h = this.terrain.heightAt(x, z);
+      const edge = Math.max(Math.abs(x), Math.abs(z)) > 135;
+      const bank = distPolyline(x, z, L.river) < 12;
+      if (!edge && !bank && r() > 0.25) continue;
+      if (excluded(x, z, 1) && !bank) continue;
+      if (bank && distPolyline(x, z, L.path) < 6) continue;
+      const s = edge ? 1.5 + r() * 4 : 0.4 + r() * 1.2;
+      // sit the rock on the lowest ground around it so it never hangs off a slope
+      let lo = h; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; lo = Math.min(lo, this.terrain.heightAt(x + Math.cos(a) * s * 0.9, z + Math.sin(a) * s * 0.9)); }
+      if (h - lo > s * 1.6) continue;
+      rocks.push({ x, y: Math.min(h - s * 0.15, lo + s * 0.1), z, s, rot: r() * 6.28, tilt: (r() - 0.5) * 0.4, sx: 0.8 + r() * 0.6, sy: 0.7 + r() * 0.5 });
+    }
+    // ruins rubble
+    for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = 6 + r() * 12; const x = L.ruins[0] + Math.cos(a) * d, z = L.ruins[1] + Math.sin(a) * d; rocks.push({ x, y: this.terrain.heightAt(x, z) - 0.1, z, s: 0.5 + r() * 0.6, rot: r() * 6, sx: 1.3, sy: 0.6 }); }
+    this.rocks = createRocks(rocks, this.scene, this.collision);
+    // bushes along paths and village edge (entities)
+    this.bushSpots = [];
+    const nearNPC = (x, z, rad) => NPCS.some((n) => Math.hypot(n.x - x, n.z - z) < rad);
+    for (let i = 0; i < 2000 && this.bushSpots.length < 110; i++) {
+      const x = (r() * 2 - 1) * 150, z = (r() * 2 - 1) * 150;
+      const dp = Math.min(...paths.map((p) => distPolyline(x, z, p)));
+      const dv = Math.hypot(x - L.village[0], z - L.village[1]);
+      const ok = (dp > 4 && dp < 8) || (dv > L.villageR - 2 && dv < L.villageR + 6) || (z < -38 && z > -125 && r() < 0.2);
+      if (!ok) continue;
+      if (distPolyline(x, z, L.river) < 9 || Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 2) continue;
+      if (dv < L.villageR - 3) continue;
+      if (Math.hypot((x - L.temple[0]) * 0.9, z - L.temple[1]) < L.templeR + 4) continue;
+      if (this.terrain.heightAt(x, z) > 14 || slopeAt(x, z) > 0.7) continue;
+      if (near(x, z, 2) || nearNPC(x, z, 3.5)) continue;
+      this.bushSpots.push([x, z, r() < 0.2]);
+    }
+    // ground decor: ferns, shrub clumps, logs, stumps, mushrooms
+    const spots = { ferns: [], bushes: [], logs: [], stumps: [], shrooms: [] };
+    const okGround = (x, z, pad = 0) => { const h = this.terrain.heightAt(x, z); return h > 0.5 && h < 22 && slopeAt(x, z) < 0.8 && !excluded(x, z, pad) && !nearNPC(x, z, 2.5); };
+    for (let i = 0; i < 26000; i++) {
+      const x = (r() * 2 - 1) * 165, z = (r() * 2 - 1) * 165;
+      const forest = z < -36 && z > -132 && Math.abs(x) < 125;
+      const u = r();
+      if (forest) {
+        if (spots.ferns.length < 1100 && u < 0.5) { if (okGround(x, z, -2)) spots.ferns.push([x, z, 0.8 + r() * 0.7, r() * 6.28]); }
+        else if (spots.shrooms.length < 170 && u < 0.58) { if (okGround(x, z, -1) && near(x, z, 3.5)) spots.shrooms.push([x, z]); }
+        else if (spots.logs.length < 50 && u < 0.6) { if (okGround(x, z, 1) && !near(x, z, 3.2)) { spots.logs.push([x, z, r() * 6.28]); const k = key(x, z); if (!occ.has(k)) occ.set(k, []); occ.get(k).push([x, z]); } }
+        else if (spots.stumps.length < 55 && u < 0.62) { if (okGround(x, z, 0) && !near(x, z, 2)) spots.stumps.push([x, z]); }
+        else if (spots.bushes.length < 520 && u < 0.7) { if (okGround(x, z, -1) && !near(x, z, 1.5)) spots.bushes.push([x, z, 0.8 + r() * 0.6, r() * 6.28]); }
+      } else {
+        const nearTree = near(x, z, 6);
+        if (spots.bushes.length < 520 && u < (nearTree ? 0.35 : 0.06)) { if (okGround(x, z, 0) && !near(x, z, 1.6)) spots.bushes.push([x, z, 0.7 + r() * 0.7, r() * 6.28]); }
+        else if (spots.ferns.length < 1500 && u < (nearTree ? 0.6 : 0.08)) { if (okGround(x, z, 0)) spots.ferns.push([x, z, 0.6 + r() * 0.5, r() * 6.28]); }
+        else if (spots.stumps.length < 80 && u < 0.62 && nearTree) { if (okGround(x, z, 1) && !near(x, z, 2)) spots.stumps.push([x, z]); }
+        else if (spots.logs.length < 70 && u < 0.625 && nearTree) { if (okGround(x, z, 2) && !near(x, z, 3.2)) spots.logs.push([x, z, r() * 6.28]); }
+      }
+    }
+    this.decor = createDecor(spots, (x, z) => this.terrain.heightAt(x, z), this.scene, this.collision);
+    this.decorCounts = Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.length]));
+  }
+  // ---------------------------------------------------------------- village
+  buildVillage() {
+    const ctx = { collision: this.collision };
+    const g = (x, z) => this.terrain.heightAt(x, z);
+    this.houses = []; const V = new THREE.Group(); V.name = 'villageStatic'; this.scene.add(V);
+    const face = (x, z) => Math.atan2(L.village[0] - x, L.village[1] - z);
+    const H = [
+      { id: 'home', x: -20, z: 32, w: 7, d: 6, seed: 1 },
+      { id: 'orla', x: -14, z: 63, w: 9, d: 7, h: 3.8, roof: 'roofBlue', rh: 3.2, seed: 2 },
+      { id: 'shop', x: 20, z: 30, w: 8, d: 6, seed: 3, roof: 'roofMoss' },
+      { x: 22, z: 52, w: 6.5, d: 5.5, seed: 4 },
+      { x: -26, z: 47, w: 6, d: 6, seed: 5, roof: 'roofMoss' },
+      { x: 13, z: 66, w: 6, d: 5, seed: 6 },
+      { x: -13, z: 15, w: 6, d: 5.5, seed: 7, roof: 'roofBlue' },
+      { x: 14, z: 13, w: 6.5, d: 5, seed: 8 },
+    ];
+    for (const h of H) {
+      const rot = face(h.x, h.z); const y = Math.min(g(h.x - 3, h.z - 3), g(h.x + 3, h.z + 3), g(h.x, h.z)) - 0.1;
+      const m = B.house({ ...h, y, rot }, ctx); V.add(m);
+      m.userData.id = h.id; m.userData.w = h.w; m.userData.d = h.d; this.houses.push(m);
+      m.updateMatrixWorld(true);
+      m.userData.smokeWorld = m.localToWorld(m.userData.chimney.clone());
+    }
+    this.well = B.well(5, g(5, 38), 38, ctx); V.add(this.well);
+    // stalls
+    V.add(B.stall(15, g(15, 35), 35, face(15, 35), ctx, 'cloth'));
+    V.add(B.stall(-7, g(-7, 47), 47, face(-7, 47), ctx, 'clothB'));
+    // lanterns along main street
+    this.lanterns = [];
+    for (const [x, z] of [[-3.5, 24], [3.5, 30], [-3.5, 52], [3.5, 58], [8, 44], [-9, 36], [-3.5, 10], [3.5, 6], [-17, 26], [17, 25], [-10, 58], [-3, 76]]) {
+      const l = B.lantern(x, g(x, z), z, ctx); V.add(l); this.lanterns.push(l.userData.light);
+    }
+    // barrels, crates and everyday clutter
+    const D = new Dresser(this.scene, this.collision, g);
+    if (D.ok()) {
+      const shop = this.houses.find((h) => h.userData.id === 'shop');
+      dressVillage(D, this.houses, { stalls: [[15, 35], [-7, 47]], shop: shop && [shop.position.x, shop.position.z, shop.rotation.y], training: [12, 5], farms: [[-31, 13], [31, 15], [-42, 64]], camp: [46, 18, 0.8], gate: [0, 4] });
+      this.dressMeshes = D.finish();
+    } else {
+      for (const [x, z] of [[24.5, 27], [25, 28.5], [-24, 30], [-16.5, 66], [17, 68], [-28, 50]]) V.add(B.barrel(x, g(x, z), z, ctx));
+      for (const [x, z, s] of [[24, 33, 1], [23.5, 34.3, 0.7], [-30, 44, 1], [9, 63, 1]]) V.add(B.crate(x, g(x, z), z, s, x * 0.3, ctx));
+    }
+    // fences around fields
+    const fences = [[[-36, 20], [-36, 8]], [[-36, 8], [-22, 2]], [[22, 2], [36, 8]], [[36, 8], [36, 22]], [[30, 70], [20, 78]], [[-20, 78], [-30, 70]]];
+    for (const [a, b] of fences) V.add(B.fence(a[0], a[1], b[0], b[1], g, ctx));
+    // training dummies
+    for (const [x, z] of [[10, 6], [14, 4]]) V.add(B.dummy(x, g(x, z), z, ctx));
+    // village gate arch north
+    {
+      const m = B.mats(); const gy = g(0, 4);
+      for (const s of [-1, 1]) { const p = B.box(0.5, 4.2, 0.5, m.beam, s * 4, gy + 2.1, 4); V.add(p); this.collision.addCircle(s * 4, 4, 0.35, gy - 1, gy + 4); }
+      V.add(B.box(9.2, 0.4, 0.5, m.beam, 0, gy + 4.1, 4));
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.9), new THREE.MeshStandardMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#7a3a2a'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#f0e0c0'; x.font = 'bold 64px Georgia, serif'; x.textAlign = 'center'; x.fillText('VENTORA', 256, 86); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), side: THREE.DoubleSide }));
+      banner.position.set(0, gy + 3.5, 4.1); V.add(banner);
+    }
+    this.mill = B.windmill(L.mill[0], g(L.mill[0], L.mill[1]) - 0.2, L.mill[1], ctx); this.scene.add(this.mill);
+    // bridge over river on main path
+    const by = 0.9; this.bridgePos = [0, -9.5];
+    V.add(B.bridge(0, by, -9.5, 23, 3.2, 0, ctx));
+    // signposts
+    V.add(B.signpost(4.5, g(4.5, 0), 0, 0.3, ['Selva Antica', 'Tempio ↑'], ctx));
+    V.add(B.signpost(-8, g(-8, -28), -28, -0.8, ['← Rovine', 'del Sole'], ctx));
+    V.add(B.signpost(9, g(9, 27), 27, -1.2, ['Lago', 'Specchio →'], ctx));
+    bakeStatic(V);
+  }
+  buildLandmarks() {
+    const ctx = { collision: this.collision };
+    const g = (x, z) => this.terrain.heightAt(x, z);
+    this.greatTree = B.greatTree(L.tree[0], g(L.tree[0], L.tree[1]) - 0.3, L.tree[1], ctx); this.scene.add(this.greatTree);
+    // ruins
+    const [rx, rz] = L.ruins; const R = new THREE.Group(); this.scene.add(R);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const x = rx + Math.cos(a) * 11, z = rz + Math.sin(a) * 11; R.add(B.pillar(x, g(x, z) - 0.2, z, 3 + (i % 3) * 1.5, i % 3 !== 0, i, ctx)); }
+    this.tablet = B.tablet(rx, g(rx, rz), rz - 3, 0, ctx); this.scene.add(this.tablet);
+    // temple
+    const [tx, tz] = L.temple;
+    this.temple = B.templeExterior(tx, g(tx, tz - 2), tz + 4, ctx); this.scene.add(this.temple);
+    this.templeDoor = new THREE.Vector3(tx, g(tx, tz - 2) + 2.1, tz + 4 - 2.2);
+    // stone lanterns on plateau
+    for (const [x, z] of [[-8, -124], [8, -124]]) R.add(B.pillar(x, g(x, z), z, 2, false, 3, ctx));
+    bakeStatic(R);
+    if (this.game.save.flags.templeOpen) this.openSeal(true);
+    if (this.game.save.flags.ending) this.greatTree.userData.bloom();
+  }
+  openSeal(instant = false) {
+    const s = this.temple.userData.seal;
+    this.temple.userData.sealCol.enabled = false;
+    if (instant) { s.visible = false; return; }
+    this.sealAnim = 0;
+  }
+  // ---------------------------------------------------------------- inhabitants
+  spawnPeople() {
+    const g = this.game;
+    this.staticEntities = [];
+    for (const [x, z, berries] of this.bushSpots) this.staticEntities.push(new Bush(g, x, z, { berries, color: berries ? '#3f7a30' : '#4f8a34' }));
+    for (const [x, z] of [[-16, 36], [-15, 37.5], [24, 37], [-22, 56], [17, 47], [-9, 66], [9, 17], [-18, 20], [25.5, 31.5]]) this.staticEntities.push(new Pot(g, x, z));
+    for (const def of NPCS) this.staticEntities.push(new NPC(g, def.x, def.z, def));
+    // readable things
+    this.staticEntities.push(new Readable(g, 4.5, 0.8, [{ s: 'Cartello', t: 'Nord: Selva Antica e Tempio delle Radici.\nSud: l\'Albero Madre.' }]));
+    this.staticEntities.push(new Readable(g, -8, -27.2, [{ s: 'Cartello', t: 'Ovest: Rovine del Sole.\nUn tempo qui si cantava al sorgere del giorno.' }]));
+    this.staticEntities.push(new Readable(g, 9, 27.8, [{ s: 'Cartello', t: 'Est: Lago Specchio.\nAttenti: l\'acqua è profonda!' }]));
+    this.tabletEnt = new Readable(g, L.ruins[0], L.ruins[1] - 1.6, [], { label: 'Esamina' });
+    this.tabletEnt.interact.do = () => g.story.tablet();
+    this.staticEntities.push(this.tabletEnt);
+    this.treeEnt = new Readable(g, L.tree[0], L.tree[1] - 6.5, [], { label: 'Osserva' });
+    this.treeEnt.interact.range = 4; this.treeEnt.interact.do = () => g.story.greatTree();
+    this.staticEntities.push(this.treeEnt);
+    // chests
+    this.staticEntities.push(new Chest(g, L.ruins[0] - 13, L.ruins[1] + 6, Math.PI / 2, 'gem20', 'chestRuins'));
+    this.staticEntities.push(new Chest(g, L.mill[0] + 4, L.mill[1] + 3.5, 0.6, 'gem20', 'chestMill'));
+    this.staticEntities.push(new Chest(g, 128, 40, -Math.PI / 2, 'arrows10', 'chestLake'));
+    FIREFLIES.forEach(([x, z], i) => this.staticEntities.push(new GoldenFirefly(g, x, z, i)));
+    for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
+  }
+  respawnEnemies() {
+    const g = this.game;
+    // remove old enemies
+    for (const e of this.entities) if (e.enemy) { this.scene.remove(e.obj); e.remove = true; }
+    this.entities = this.entities.filter((e) => !e.enemy && !e.projectile && !e.pickup);
+    const list = [];
+    // ground spawns never start in water: step outward until dry land
+    const dry = ([x, z]) => { for (let r = 0; r < 20; r += 1.5) for (let a = 0; a < 6.28; a += 0.8) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (this.terrain.heightAt(px, pz) > 0.6) return [px, pz]; } return [x, z]; };
+    for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].map(dry)) list.push(new Slime(g, x, z));
+    for (const [x, z] of [[6, -62], [-16, -86], [12, -102], [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
+    for (const [x, z] of [[-10, -72], [22, -84], [-30, -100]]) list.push(new Bat(g, x, z));
+    for (const e of list) { this.entities.push(e); this.scene.add(e.obj); }
+  }
+  // ---------------------------------------------------------------- per-frame
+  update(dt) {
+    const g = this.game, p = g.player;
+    const fp = g.mode === 'title' ? g.camera.position : p.pos;
+    this.sky.update(dt, fp, false);
+    if (this.culler) this.culler.update(dt, g.camera);
+    this.water.update(dt, this.sky);
+    windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);
+    if (this.sky.lightDir) { foliageUniforms.uSunView.value.copy(this.sky.lightDir).transformDirection(g.camera.matrixWorldInverse); const k = this.sky.sun.intensity * (this.sky.isNight ? 0.25 : 0.55); foliageUniforms.uSunCol.value.copy(this.sky.sun.color).multiplyScalar(k); }
+    this.grass.update(g.mode === 'title' ? g.camera.position : p.pos);
+    this.flowers.update(g.mode === 'title' ? g.camera.position : p.pos);
+    // windmill
+    if (this.mill.userData.hub) this.mill.userData.hub.rotation.z += dt * 0.6;
+    // night lights
+    const night = smoothstep(0.73, 0.79, this.sky.time) + smoothstep(0.27, 0.21, this.sky.time);
+    for (const m of B.nightGlow) m.emissiveIntensity = 0.05 + night * 2.2;
+    const focus = g.mode === 'title' ? g.camera.position : p.pos;
+    const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));
+    this.lightPool.forEach((l, i) => { const s = ls[i]; if (s) { l.position.copy(s); l.intensity = night * 14; } });
+    this.wildlife.update(dt, night > 0.5, focus);
+    // chimney smoke
+    for (const h of this.houses) if (Math.random() < dt * 3) { const s = h.userData.smokeWorld; if (s.distanceToSquared(focus) < 120 * 120) this.particles.smoke(s.x, s.y, s.z); }
+    // fireflies ambience at night near player
+    if (night > 0.5 && Math.random() < dt * 6) { const a = Math.random() * 6.28, r = 4 + Math.random() * 14; const x = focus.x + Math.cos(a) * r, z = focus.z + Math.sin(a) * r; this.particles.emit({ x, y: this.terrain.heightAt(x, z) + 0.5 + Math.random() * 1.5, z, count: 1, velSpread: 0.25, color: '#c8ff60', color2: '#80ff40', alpha: 1, alpha2: 0, size: 0.15, size1: 0.1, life: 3, drag: 0.5 }); }
+    // pollen by day
+    if (night < 0.3 && Math.random() < dt * 5) { const a = Math.random() * 6.28, r = 2 + Math.random() * 10; const x = focus.x + Math.cos(a) * r, z = focus.z + Math.sin(a) * r; this.particles.emit({ x, y: this.terrain.heightAt(x, z) + 1 + Math.random() * 2, z, count: 1, velSpread: 0.15, vx: 0.3, color: '#fff8d0', alpha: 0.6, alpha2: 0, size: 0.06, size1: 0.06, life: 4, drag: 0.2, additive: true }); }
+    // seal animation
+    if (this.sealAnim !== undefined) {
+      this.sealAnim += dt; const s = this.temple.userData.seal;
+      this.temple.userData.rune.material.opacity = Math.max(0, 1 - this.sealAnim / 2);
+      if (this.sealAnim > 1.5) s.position.y = 5.3 - (this.sealAnim - 1.5) * 3;
+      if (this.sealAnim > 4) { s.visible = false; this.sealAnim = undefined; }
+    }
+    // rune pulse
+    this.temple.userData.rune.rotation.z += dt * 0.2;
+    // area
+    const a = this.areaAt(p.pos.x, p.pos.z);
+    if (g.mode === 'play' && a !== this.area) { this.area = a; g.onAreaChange(a); }
+    // music day/night switching
+    if (g.mode === 'play') g.updateMusic();
+    // temple entrance
+    if (g.mode === 'play' && g.save.flags.templeOpen && p.pos.distanceTo(this.templeDoor) < 2.2) g.enterDungeon();
+  }
+  playerSpawn(kind) {
+    if (kind === 'temple') return { x: this.templeDoor.x, z: this.templeDoor.z + 4.5, yaw: 0 };
+    if (kind === 'treeEnd') return { x: 0, z: L.tree[1] - 12, yaw: 0 };
+    return { x: -20, z: 38.5, yaw: 1.5 };
+  }
+}
