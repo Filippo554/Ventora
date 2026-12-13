@@ -25,7 +25,9 @@ import { Dungeon } from './world/dungeon.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
 
-const SAVE_KEY = 'ventora-save-v1', SET_KEY = 'ventora-settings-v1';
+const SAVE_KEY = 'ventora-save-v1', SET_KEY = 'ventora-settings-v1', SLOT_KEY = 'ventora-slot';
+const slotKey = (n) => (n > 1 ? `${SAVE_KEY}-s${n}` : SAVE_KEY);
+const SLOTS = [1, 2, 3];
 const AREA_NAMES = {
   village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
   ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
@@ -193,29 +195,74 @@ class Game {
     this.camRig.clearCut();
     this.title.enter();
   }
-  saveSummary() {
-    const s = loadJSON(SAVE_KEY); if (!s) return null;
+  get slot() { if (!this._slot) { let n = 1; try { n = parseInt(localStorage.getItem(SLOT_KEY), 10) || 1; } catch (e) {} this._slot = SLOTS.includes(n) ? n : 1; } return this._slot; }
+  setSlot(n) { this._slot = n; try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} }
+  // the most recently saved slot (falls back to the remembered one)
+  latestSlot() {
+    let best = null, bt = -1;
+    for (const n of SLOTS) { const s = loadJSON(slotKey(n)); if (!s) continue; const t = s.savedAt || (n === this.slot ? 1 : 0); if (t > bt) { bt = t; best = n; } }
+    return best;
+  }
+  saveSummary(n = this.latestSlot()) {
+    const s = n && loadJSON(slotKey(n)); if (!s) return null;
     const m = Math.floor((s.playTime || 0) / 60), h = Math.floor(m / 60);
     const time = h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.max(1, m)} min`;
     const area = s.level === 'dungeon' ? 'Tempio delle Radici' : 'Valle di Ventora';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    return { area, time, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective) };
+    const when = s.savedAt ? new Date(s.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending) };
+  }
+  slotsHTML(mode) {
+    return `<p class="slotlead">${mode === 'new' ? 'Scegli dove registrare la nuova avventura.' : 'Scegli la partita da riprendere.'}</p><div class="slots">` + SLOTS.map((n) => {
+      const s = this.saveSummary(n);
+      const body = s ? `<span class="s-area">${s.area}${s.done ? ' · <i>completata</i>' : ''}</span><span class="s-meta">${s.time} · <span class="t-hearts">${'<i></i>'.repeat(s.hearts)}</span></span>${s.obj ? `<em>${s.obj}</em>` : ''}${s.when ? `<small>Salvata il ${s.when}</small>` : ''}` : '<span class="s-empty">Slot libero</span>';
+      return `<div class="slotrow"><button class="svslot${s ? '' : ' empty'}" data-n="${n}" ${mode === 'load' && !s ? 'disabled' : ''}><b>Partita ${n}</b>${body}</button>${mode === 'load' && s ? `<button class="btn small slotdel" data-n="${n}" title="Elimina">Elimina</button>` : ''}</div>`;
+    }).join('') + '</div><div class="slotconfirm hide"></div>';
+  }
+  openSlots(mode) {
+    const bind = (r) => {
+      const confirmBox = r.querySelector('.slotconfirm');
+      const ask = (text, label, fn) => {
+        confirmBox.innerHTML = `<p>${text}</p><div class="row"><button class="btn small" id="b-slotyes">${label}</button><button class="btn small" id="b-slotno">Annulla</button></div>`;
+        confirmBox.classList.remove('hide');
+        confirmBox.querySelector('#b-slotyes').addEventListener('click', fn);
+        confirmBox.querySelector('#b-slotno').addEventListener('click', () => { this.audio.play('back'); confirmBox.classList.add('hide'); });
+        confirmBox.querySelector('#b-slotyes').focus();
+      };
+      r.querySelectorAll('.svslot').forEach((b) => b.addEventListener('click', () => {
+        const n = +b.dataset.n, has = !!loadJSON(slotKey(n));
+        this.audio.play('select');
+        if (mode === 'load') { if (!has) return; this.ui.hide('menuModal'); this.continueGame(n); return; }
+        if (!has) { this.ui.hide('menuModal'); this.newGame(n); return; }
+        ask(`La Partita ${n} verrà sostituita da una nuova avventura.`, 'Inizia da capo', () => { this.audio.play('select'); this.ui.hide('menuModal'); this.newGame(n); });
+      }));
+      r.querySelectorAll('.slotdel').forEach((b) => b.addEventListener('click', () => {
+        const n = +b.dataset.n; this.audio.play('menu');
+        ask(`Eliminare per sempre la Partita ${n}?`, 'Elimina', () => {
+          try { localStorage.removeItem(slotKey(n)); } catch (e) {}
+          this.audio.play('back'); this.title.refresh();
+          if (!this.latestSlot()) { this.ui.hide('menuModal'); this.title.select(0, false); return; }
+          this.openSlots('load');
+        });
+      }));
+    };
+    this.ui.openModal(mode === 'new' ? 'Nuova partita' : 'Carica partita', this.slotsHTML(mode), bind);
   }
   bindMenus() {
     const $ = (id) => document.getElementById(id);
     $('b-new').addEventListener('click', () => {
       this.audio.init(); this.audio.play('select');
-      if (!loadJSON(SAVE_KEY)) { this.newGame(); return; }
-      this.ui.openModal('Nuova partita', '<p>Hai già una partita salvata. Iniziando da capo, il salvataggio attuale verrà sostituito.</p><div class="row"><button class="btn small" id="b-newyes">Inizia da capo</button></div>',
-        (r) => r.querySelector('#b-newyes').addEventListener('click', () => { this.audio.play('select'); this.ui.hide('menuModal'); this.newGame(); }), true);
+      if (!this.latestSlot()) { this.newGame(1); return; }
+      this.openSlots('new');
     });
-    $('b-continue').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.continueGame(); });
+    $('b-load').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.openSlots('load'); });
+    $('b-continue').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.continueGame(this.latestSlot()); });
     $('b-controls').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Comandi', this.ui.controlsHTML()); });
     $('b-options').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Opzioni', this.ui.optionsHTML(), (r) => this.ui.bindOptions(r)); });
     $('b-mmclose').addEventListener('click', () => { this.audio.play('back'); this.ui.hide('menuModal'); });
     $('b-resume').addEventListener('click', () => this.resume());
     $('b-photo').addEventListener('click', () => this.photoMode(true));
-    $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? 'Partita salvata.' : 'Impossibile salvare in questo browser.'); });
+    $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? `Partita ${this.slot} salvata.` : 'Impossibile salvare in questo browser.'); });
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
     $('b-retry').addEventListener('click', () => this.retry());
     $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
@@ -239,7 +286,8 @@ class Game {
     if (!this.sessionPlayed) return false;
     try { sessionStorage.setItem('ventora-intent', intent); location.reload(); return true; } catch (e) { return false; }
   }
-  async newGame() {
+  async newGame(slot) {
+    if (slot) this.setSlot(slot);
     if (this.reloadFor('new')) return;
     this.save = defaultSave();
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
@@ -250,8 +298,9 @@ class Game {
     await wait(600);
     await this.story.intro();
   }
-  async continueGame() {
-    const s = loadJSON(SAVE_KEY); if (!s) return;
+  async continueGame(slot) {
+    if (slot) this.setSlot(slot);
+    const s = loadJSON(slotKey(this.slot)); if (!s) return;
     if (this.reloadFor('continue')) return;
     this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) } };
     this.overworld.sky.time = s.time ?? 0.36;
@@ -353,7 +402,8 @@ class Game {
     S.time = this.overworld.sky.time;
     S.level = this.level.name;
     if (this.level === this.overworld) S.pos = [this.player.pos.x, this.player.pos.y, this.player.pos.z, this.player.yaw];
-    this.lastSaveOk = saveJSON(SAVE_KEY, S);
+    S.savedAt = Date.now();
+    this.lastSaveOk = saveJSON(slotKey(this.slot), S);
     return this.lastSaveOk;
   }
 

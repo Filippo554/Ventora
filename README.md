@@ -76,6 +76,7 @@ del controller.
 - **Meteo dinamico**: schiarite, piogge e temporali con lampi e tuoni. Si può
   disattivare nelle Opzioni.
 - **Le galline di Gino**: una piccola missione al mulino.
+- **Tre slot di salvataggio**: "Nuova partita" sceglie lo slot, "Carica partita" elenca ed elimina, "Continua" riprende la più recente.
 - **Traguardi**: 20 imprese, consultabili dal menu del titolo e dalla pausa.
   Restano anche se inizi una nuova partita.
 - **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).

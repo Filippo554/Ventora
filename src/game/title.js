@@ -21,6 +21,7 @@ const SHOTS = [
 
 const DESC = {
   'b-new': 'Inizia l\'avventura di Arin dall\'inizio.',
+  'b-load': 'Riprendi una delle tre partite salvate.',
   'b-controls': 'Tastiera, mouse e tasti rapidi.',
   'b-options': 'Audio, grafica e telecamera.',
   'b-ach': 'Le imprese compiute nella valle, in tutte le partite.',
@@ -111,6 +112,7 @@ export class TitleScreen {
     const s = this.g.saveSummary();
     const c = $('b-continue');
     c.style.display = s ? '' : 'none'; c.disabled = !s;
+    $('b-load').style.display = s ? '' : 'none';
     this.contDesc = s;
   }
   select(i, sound) {
@@ -120,7 +122,7 @@ export class TitleScreen {
     const b = it[this.sel];
     if (b.id === 'b-continue' && this.contDesc) {
       const s = this.contDesc;
-      this.desc.innerHTML = `<b>${s.area}</b><span>${s.time}</span><span class="t-hearts">${'<i></i>'.repeat(s.hearts)}</span>${s.obj ? `<em>${s.obj}</em>` : ''}`;
+      this.desc.innerHTML = `<b>${s.area}</b><span>Partita ${s.n}</span><span>${s.time}</span><span class="t-hearts">${'<i></i>'.repeat(s.hearts)}</span>${s.obj ? `<em>${s.obj}</em>` : ''}`;
     } else this.desc.textContent = DESC[b.id] || '';
     this.desc.classList.remove('pop'); void this.desc.offsetWidth; this.desc.classList.add('pop');
     if (sound) this.g.audio.play('menu');

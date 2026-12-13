@@ -163,6 +163,21 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 .card{position:relative;width:min(860px,94vw);max-height:90vh;overflow:auto;padding:28px 34px 26px;background:linear-gradient(180deg,rgba(30,27,24,.95),rgba(14,13,12,.97));border:1px solid rgba(240,204,120,.4);border-radius:4px;box-shadow:0 24px 70px rgba(0,0,0,.7),inset 0 0 0 6px rgba(0,0,0,.25),inset 0 0 0 7px rgba(240,204,120,.12);animation:cIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes cIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .card.narrow{width:min(520px,94vw);text-align:center}
+.slotlead{text-align:center;opacity:.8;margin:0 0 14px}
+.slots{display:flex;flex-direction:column;gap:10px}
+.slotrow{display:flex;gap:8px;align-items:stretch}
+.svslot{flex:1;display:grid;grid-template-columns:130px 1fr;column-gap:16px;row-gap:3px;align-items:center;text-align:left;padding:14px 18px;min-height:78px;cursor:pointer;color:#fff4dc;background:linear-gradient(90deg,rgba(240,204,120,.09),rgba(255,255,255,.02));border:1px solid rgba(240,204,120,.28);border-radius:4px;font:inherit;transition:background .15s,border-color .15s,transform .15s}
+.svslot:hover,.svslot:focus-visible,.svslot.padfocus{background:linear-gradient(90deg,rgba(240,204,120,.22),rgba(255,255,255,.04));border-color:#f0cc78;transform:translateX(3px);outline:none}
+.svslot:disabled{cursor:default;opacity:.45;transform:none}
+.svslot b{grid-row:1/span 4;font:400 22px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.08em;color:#f3d58f}
+.svslot .s-area{font-weight:700;font-size:17px}.svslot .s-area i{color:#9fe08a;font-style:normal}
+.svslot .s-meta{opacity:.85;font-size:14px;display:flex;gap:6px;align-items:center}
+.svslot em{opacity:.75;font-size:14px}.svslot small{opacity:.5;font-size:12px}
+.svslot .s-empty{opacity:.55;font-style:italic}
+.svslot .t-hearts{display:inline-flex;gap:3px}
+.slotdel{align-self:center;opacity:.75}
+.slotconfirm{margin-top:16px;text-align:center;padding:12px;border-top:1px solid rgba(240,204,120,.2)}
+.slotconfirm .row{justify-content:center}
 .card.narrow .row{justify-content:center}
 .card h2{margin:0 0 18px;padding-bottom:12px;font:400 30px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.12em;color:#f3d58f;text-align:center;background:linear-gradient(90deg,transparent,rgba(240,204,120,.6),transparent) bottom/70% 1px no-repeat}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;border-bottom:1px solid rgba(240,204,120,.16);padding-bottom:10px}
@@ -288,6 +303,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
       <nav class="t-menu" id="t-menu">
         <button class="t-item" tabindex="-1" id="b-continue"><span>Continua</span></button>
         <button class="t-item" tabindex="-1" id="b-new"><span>Nuova partita</span></button>
+        <button class="t-item" tabindex="-1" id="b-load"><span>Carica partita</span></button>
         <button class="t-item" tabindex="-1" id="b-controls"><span>Comandi</span></button>
         <button class="t-item" tabindex="-1" id="b-options"><span>Opzioni</span></button>
         <button class="t-item" tabindex="-1" id="b-ach"><span>Traguardi</span></button>
