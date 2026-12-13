@@ -13,7 +13,7 @@ import { Wildlife } from './life.js';
 import * as B from './buildings.js';
 import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
-import { Slime, BrambleKnight, Bat } from '../entities/enemies.js';
+import { Slime, BrambleKnight, Bat, NightSkeleton } from '../entities/enemies.js';
 import { Weather } from './weather.js';
 import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
@@ -395,6 +395,7 @@ export class Overworld {
     const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));
     this.lightPool.forEach((l, i) => { const s = ls[i]; if (s) { l.position.copy(s); l.intensity = night * 14; } });
     this.wildlife.update(dt, night > 0.5, focus);
+    this.updateNightFoes(dt, night);
     // chimney smoke
     for (const h of this.houses) if (Math.random() < dt * 3) { const s = h.userData.smokeWorld; if (s.distanceToSquared(focus) < 120 * 120) this.particles.smoke(s.x, s.y, s.z); }
     // fireflies ambience at night near player
@@ -417,6 +418,35 @@ export class Overworld {
     if (g.mode === 'play') g.updateMusic();
     // temple entrance
     if (g.mode === 'play' && g.save.flags.templeOpen && p.pos.distanceTo(this.templeDoor) < 2.2) g.enterDungeon();
+  }
+  // skeletons crawl out of the open fields after dark (never in the village), crumble at dawn
+  updateNightFoes(dt, night) {
+    const g = this.game, p = g.player, S = g.save;
+    const live = this.entities.filter((e) => e.nightSkeleton && e.alive && e.state !== 'sink');
+    if (night < 0.5) { for (const e of live) e.crumble(); return; }
+    for (const e of live) if (this.areaAt(e.pos.x, e.pos.z) === 'village') e.crumble();
+    if (g.mode !== 'play' || !S || !S.items.sword || night < 0.85 || g.settings.nightFoes === false) return;
+    this.nightT = (this.nightT ?? 2.5) - dt;
+    if (this.nightT > 0) return;
+    this.nightT = 4 + Math.random() * 5;
+    const area = this.areaAt(p.pos.x, p.pos.z);
+    if (area !== 'field' && area !== 'ruins') return;
+    const max = { facile: 2, difficile: 4 }[g.settings.difficulty] || 3;
+    if (live.length >= max) return;
+    const T = this.terrain, C = this.collision;
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 8;
+      const x = p.pos.x + Math.cos(a) * r, z = p.pos.z + Math.sin(a) * r;
+      const h = T.heightAt(x, z);
+      if (h < 0.6 || this.waterAt(x, z) || this.isBlocked(x, z)) continue;
+      const ar = this.areaAt(x, z); if (ar !== 'field' && ar !== 'ruins') continue;
+      if (Math.abs(C.heightAt(x, z, h + 2) - h) > 0.25) continue;
+      if (Math.abs(T.heightAt(x + 1, z) - h) + Math.abs(T.heightAt(x, z + 1) - h) > 0.9) continue;
+      { const rr = C.resolve(x, z, 0.7, h, 1.7); if (rr.hit) continue; }
+      if (live.some((e) => Math.hypot(e.pos.x - x, e.pos.z - z) < 3)) continue;
+      g.addEntity(new NightSkeleton(g, x, z));
+      return;
+    }
   }
   playerSpawn(kind) {
     if (kind === 'temple') return { x: this.templeDoor.x, z: this.templeDoor.z + 4.5, yaw: 0 };

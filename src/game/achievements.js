@@ -18,6 +18,7 @@ export const ACH = [
   { id: 'baffo', name: 'La leggenda del lago', desc: 'Pesca il Baffo d\'Argento.', ok: (S) => S.fish && S.fish.records.baffo },
   { id: 'galline', name: 'Chi va piano...', desc: 'Riporta a Gino tutte le sue galline.', ok: (S) => S.flags.ginoDone },
   { id: 'ricco', name: 'Tasche piene', desc: 'Accumula 300 gemme.', ok: (S) => S.gems >= 300 },
+  { id: 'ossa', name: 'Notte di ossa', desc: 'Sconfiggi 10 scheletri che emergono dai campi di notte.', ok: (S) => (S.flags.bones || 0) >= 10 },
   { id: 'nemici', name: 'Guardiano della valle', desc: 'Sconfiggi 60 creature.', ok: (S) => (S.kills || 0) >= 60 },
   { id: 'notte', name: 'Dall\'alba al tramonto', desc: 'Suona il Canto del Sole per cambiare il giorno.', ok: (S) => S.flags.usedSun },
 ];

@@ -274,6 +274,7 @@ export class UI {
       <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
       <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Scheletri notturni</span><input type="checkbox" id="o-night" ${s.nightFoes !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <p style="opacity:.7;font-size:14px">La qualità cambia ombre, densità dell'erba, bagliore e risoluzione. La risoluzione automatica la abbassa da sola quando il gioco rallenta. Le modifiche all'erba si applicano alla prossima partita caricata.</p>
       ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}`;
@@ -289,6 +290,7 @@ export class UI {
     root.querySelector('#o-quality').addEventListener('change', (e) => { s.quality = e.target.value; g.applySettings(true); });
     root.querySelector('#o-autores').addEventListener('change', (e) => { s.autoRes = e.target.checked; g.applySettings(true); });
     root.querySelector('#o-weather').addEventListener('change', (e) => { s.weather = e.target.checked; g.applySettings(); });
+    root.querySelector('#o-night').addEventListener('change', (e) => { s.nightFoes = e.target.checked; g.applySettings(); });
     root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });
   }
   // ---------------------------------------------------------------- full map (pause tab)

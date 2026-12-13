@@ -696,3 +696,89 @@ export class Boss extends Enemy {
     this.shockMesh.rotation.x = -Math.PI / 2; this.shockMesh.visible = false; scene.add(this.shockMesh);
   }
 }
+
+// ---------------------------------------------------------------- NIGHT SKELETON ("Ossuto")
+// Crawls out of the ground in the open fields after dark, crumbles back at dawn or when left behind.
+export class NightSkeleton extends Enemy {
+  constructor(game, x, z, o = {}) {
+    super(game, x, z, { hp: 3, radius: 0.5, height: 1.7, aggro: 30, drops: [['gem5', 0.35], ['gem', 0.4], ['heart', 0.25]], ...o });
+    this.deathColor = '#c8d8ff'; this.nightSkeleton = true;
+    const R = this.R = new Rig('Skeleton_Minion', { scale: 0.82, eyeGlow: '#7fd8ff' });
+    this.obj.add(R.root);
+    this.axe = prop('Skeleton_Axe'); if (this.axe) R.attach('handslot.r', this.axe);
+    R.locoSpeeds = { walk: 1.5, run: 4.2 };
+    this.eyeLight = new THREE.PointLight('#7fd8ff', 0, 3.5); this.eyeLight.position.set(0, 1.6, 0.25); this.obj.add(this.eyeLight);
+    this.yaw = this.angleToPlayer();
+    this.targetable = false; this.state = 'rise'; this.animKey = '';
+    R.shot('Spawn_Ground_Skeletons', { dur: 1.9, fade: 0 });
+    this.speedMul = 0.9 + Math.random() * 0.25;
+    this.init();
+    game.particles.emit({ x, y: this.pos.y + 0.1, z, count: 22, velSpread: 1.6, vy: 2.2, color: '#5a4a3a', color2: '#2a2018', alpha: 0.9, alpha2: 0, size: 0.22, size1: 0.45, life: 1.2, drag: 2, additive: false });
+    game.audio.play('stomp', { vol: 0.35, pitch: 1.6 });
+  }
+  crumble() { if (this.state !== 'sink' && this.alive) { this.setState('sink'); this.targetable = false; if (this.player.lockTarget === this) this.player.setLock(null); this.R.shot('Death_C_Skeletons', { dur: 1.1, fade: 0.1 }); } }
+  die() {
+    super.die();
+    const S = this.game.save; S.flags.bones = (S.flags.bones || 0) + 1;
+    this.dying = 1.1; this.R.shot('Death_C_Skeletons', { dur: 0.9, fade: 0.05 });
+    this.game.audio.play('hitMetal', { pitch: 0.6, vol: 0.5 });
+  }
+  hurt(dmg, info) {
+    if (!this.alive || !this.targetable) return false;
+    const r = super.hurt(dmg, info);
+    if (r && this.alive) { this.setState('stagger'); this.game.audio.play('hitMetal', { pitch: 1.4, vol: 0.4 }); }
+    return r;
+  }
+  update(dt) {
+    if (!this.baseUpdate(dt)) return;
+    const g = this.game, d = this.distToPlayer();
+    let speed = 0;
+    switch (this.state) {
+      case 'rise':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 2, dt);
+        if (Math.random() < dt * 14) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5), y: this.pos.y + 0.05, z: this.pos.z + (Math.random() - 0.5), count: 1, velSpread: 0.6, vy: 1, color: '#4a3c2e', alpha: 0.8, alpha2: 0, size: 0.18, size1: 0.3, life: 0.8, drag: 2, additive: false });
+        if (this.st > 1.9) { this.targetable = true; this.setState('chase'); }
+        break;
+      case 'chase': {
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 4.5, dt);
+        const sp = (d > 6 ? 3.4 : 2.4) * this.speedMul;
+        if (d > 1.7) { this.vel.x = Math.sin(this.yaw) * sp; this.vel.z = Math.cos(this.yaw) * sp; speed = sp; }
+        if (d < 2.3 && this.st > 0.5) this.setState('wind');
+        if (d > 42) this.crumble();
+        break;
+      }
+      case 'wind':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 7, dt);
+        if (this.st > 0.55) { this.setState('swing'); g.audio.play('swing', { pitch: 0.75 }); this.hit = false; }
+        break;
+      case 'swing': {
+        const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
+        this.vel.x = fx * 2.4; this.vel.z = fz * 2.4;
+        if (!this.hit && this.st > 0.06 && this.st < 0.22 && d < 2.2) {
+          const p = this.player, dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z;
+          if ((dx * fx + dz * fz) / Math.max(d, 0.1) > 0.25) { this.hit = true; const r = g.damagePlayer(2, this.pos, { knock: 7 }); if (r === 'blocked') { this.setState('stagger'); g.audio.play('hitMetal'); } }
+        }
+        if (this.st > 0.35) this.setState('recover');
+        break;
+      }
+      case 'recover': if (this.st > 0.9) this.setState('chase'); break;
+      case 'stagger': if (this.st > 0.5) this.setState('chase'); break;
+      case 'sink':
+        if (this.st > 0.9) { this.pos.y -= dt * 1.6; if (Math.random() < dt * 10) g.particles.emit({ x: this.pos.x, y: this.pos.y + 0.6, z: this.pos.z, count: 1, velSpread: 0.8, vy: 1.2, color: '#c8d8ff', alpha: 0.6, alpha2: 0, size: 0.15, size1: 0.05, life: 0.8, additive: true }); }
+        if (this.st > 2.2) { this.alive = false; this.remove = true; }
+        break;
+    }
+    if (this.state !== 'sink') this.move(dt);
+    const R = this.R, st = this.state;
+    if (st !== this.animKey) {
+      this.animKey = st;
+      if (st === 'wind') R.shot('1H_Melee_Attack_Chop', { dur: 0.95, fade: 0.1 });
+      else if (st === 'stagger') R.shot('Hit_A', { dur: 0.45, fade: 0.05 });
+      else if (st === 'chase' || st === 'recover') R.stopShot(0.25);
+    }
+    R.locomote(dt, speed, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
+    R.update(dt);
+    this.eyeLight.intensity = this.state === 'rise' ? Math.min(1, this.st) * 1.4 : this.state === 'sink' ? Math.max(0, 1.4 - this.st) : 1.3 + Math.sin(this.t * 6) * 0.3;
+    this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
+  }
+}
