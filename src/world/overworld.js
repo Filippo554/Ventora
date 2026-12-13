@@ -14,12 +14,15 @@ import * as B from './buildings.js';
 import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat } from '../entities/enemies.js';
+import { Weather } from './weather.js';
+import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
 
 export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
 // heart pieces hidden around the valley: four make a full heart
-export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [118, 58], [17, -152], [-120, 60], [148, -50], [-60, -100]];
+// (the eighth is Marta's reward for landing the legendary fish at the lake)
+export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [17, -152], [-120, 60], [148, -50], [-60, -100]];
 
 export class Overworld {
   constructor(game, onProgress = () => {}) {
@@ -35,6 +38,7 @@ export class Overworld {
     this.particles = new Particles(this.scene);
     onProgress(0.2, 'Cielo e acqua');
     this.sky = new Sky(this.scene, game.renderer);
+    this.weather = new Weather(game, this.scene, this.sky);
     this.water = createWater(this.terrain, WORLD, 0);
     this.scene.add(this.water);
     onProgress(0.3, 'Erba e fiori');
@@ -295,6 +299,12 @@ export class Overworld {
     // bridge over river on main path
     const by = 0.9; this.bridgePos = [0, -9.5];
     V.add(B.bridge(0, by, -9.5, 23, 3.2, 0, ctx));
+    // Gino's hen pen
+    { const P = PEN, r = 2.6, c = [[P.x - r, P.z - r], [P.x + r, P.z - r], [P.x + r, P.z + r], [P.x - r, P.z + r]];
+      for (let i = 0; i < 4; i++) V.add(B.fence(c[i][0], c[i][1], c[(i + 1) % 4][0], c[(i + 1) % 4][1], g, ctx)); }
+    // fishing pier on the west shore of the lake
+    V.add(B.pier(51, 76.5, 30, 0.45, 3.0, ctx));
+    { const l = B.lantern(75.7, 0.45, 28.75, ctx); V.add(l); this.lanterns && this.lanterns.push(l.userData.light); }
     // signposts
     V.add(B.signpost(4.5, g(4.5, 0), 0, 0.3, ['Selva Antica', 'Tempio ↑'], ctx));
     V.add(B.signpost(-8, g(-8, -28), -28, -0.8, ['← Rovine', 'del Sole'], ctx));
@@ -348,6 +358,7 @@ export class Overworld {
     this.staticEntities.push(new Chest(g, 128, 40, -Math.PI / 2, 'arrows10', 'chestLake'));
     FIREFLIES.forEach(([x, z], i) => this.staticEntities.push(new GoldenFirefly(g, x, z, i)));
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
+    for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
   respawnEnemies() {
@@ -368,6 +379,7 @@ export class Overworld {
     const g = this.game, p = g.player;
     const fp = g.mode === 'title' ? g.camera.position : p.pos;
     this.sky.update(dt, fp, false);
+    this.weather.update(dt, g.camera, g.mode !== 'title' && g.level === this);
     if (this.culler) this.culler.update(dt, g.camera);
     this.water.update(dt, this.sky);
     windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);

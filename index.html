@@ -172,6 +172,38 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 input[type=range].padfocus{outline-offset:6px}
 kbd.pb{min-width:1.6em;text-align:center}
 body.pad #clickhint{display:none}
+#fishui{position:fixed;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(560px,92vw);padding:14px 20px 12px;background:linear-gradient(180deg,rgba(18,24,30,.82),rgba(10,14,18,.9));border:1px solid rgba(240,204,120,.35);border-radius:4px;color:#f4ecd8;text-align:center;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.5);pointer-events:none}
+#fishui .fh{font:400 17px 'Marcellus SC',Cinzel,serif;letter-spacing:.12em;color:#f0cc78;margin-bottom:8px}
+#fishui .fh small{display:block;font:500 12px Nunito,sans-serif;letter-spacing:0;color:rgba(244,236,216,.55);margin-top:2px}
+#fishui .fbar{position:relative;height:16px;margin:8px 0 4px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+#fishui .fbar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5ab0e0,#ffd24a)}
+#fishui .fbar.ten i{background:linear-gradient(90deg,#50c070 0%,#e8d050 60%,#e05040 100%);background-size:540px 100%}
+#fishui .fbar.hot{animation:fHot .25s infinite alternate;border-color:#ff7060}
+@keyframes fHot{to{box-shadow:0 0 14px rgba(255,90,70,.7)}}
+#fishui .fbar span{position:relative;font:700 11px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;line-height:16px;text-shadow:0 1px 2px #000}
+#fishui .fdist{font:700 13px Nunito,sans-serif;opacity:.75}
+#fishui .fhint{font:500 15px Nunito,sans-serif;margin-top:6px}
+#fishui .fish-now{font-size:22px;color:#ffd24a;animation:fNow .3s infinite alternate}
+@keyframes fNow{to{transform:scale(1.12)}}#fishui .fish-now{display:inline-block}
+#fishui .fmsg{margin-top:6px;color:#ffd9a0;font:italic 600 17px 'Cormorant Garamond',serif}
+#fishui .frec{margin-top:6px;font:500 12px Nunito,sans-serif;opacity:.55}
+body.fishing #hint,body.fishing #objective,body.fishing #items{opacity:0}
+body.photo #hud,body.photo #fps,body.photo #clickhint,body.photo #fishui{display:none!important}
+#photohint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 22px;background:rgba(10,10,12,.72);border:1px solid rgba(240,204,120,.35);border-radius:3px;color:#f4ecd8;font:500 14px Nunito,sans-serif;z-index:40;transition:opacity .8s;pointer-events:none}
+#photohint.dim{opacity:0}
+#achpop{position:fixed;top:22px;right:22px;z-index:60;display:flex;gap:14px;align-items:center;width:min(380px,90vw);padding:14px 18px;background:linear-gradient(180deg,rgba(34,28,20,.96),rgba(16,13,10,.97));border:1px solid rgba(240,204,120,.55);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.25);color:#f4ecd8;transform:translateX(120%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s;pointer-events:none}
+#achpop.on{transform:none;opacity:1}
+#achpop svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 10px rgba(255,210,74,.6))}
+#achpop small{display:block;font:700 11px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f0cc78}
+#achpop b{display:block;font:400 19px 'Marcellus SC',Cinzel,serif;margin:2px 0}
+#achpop span{display:block;font:500 13px Nunito,sans-serif;opacity:.75}
+.achlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.achlist div{position:relative;padding:10px 12px 10px 50px;border:1px solid rgba(240,204,120,.14);background:rgba(255,255,255,.03);border-radius:3px;opacity:.5}
+.achlist div.ok{opacity:1;border-color:rgba(240,204,120,.4);background:rgba(240,204,120,.07)}
+.achlist svg{position:absolute;left:12px;top:12px;width:26px;height:26px;fill:#4a4438;stroke:#6a604a;stroke-width:1.5}
+.achlist div.ok svg{fill:#ffd24a;stroke:#7a4a10}
+.achlist b{display:block;font:400 15px 'Marcellus SC',Cinzel,serif;color:#f4ecd8}
+.achlist small{display:block;font:500 12.5px Nunito,sans-serif;opacity:.75;margin-top:2px}
 #pmap{display:block;width:min(560px,58vh);aspect-ratio:1;margin:0 auto;border:1px solid rgba(240,204,120,.45);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.3);background:#1a1712}
 #pmap-leg{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin:12px 0 2px;font-size:14px;color:rgba(255,244,220,.75)}
 #pmap-leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid #000}
@@ -258,6 +290,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
         <button class="t-item" tabindex="-1" id="b-new"><span>Nuova partita</span></button>
         <button class="t-item" tabindex="-1" id="b-controls"><span>Comandi</span></button>
         <button class="t-item" tabindex="-1" id="b-options"><span>Opzioni</span></button>
+        <button class="t-item" tabindex="-1" id="b-ach"><span>Traguardi</span></button>
         <button class="t-item" tabindex="-1" id="b-about"><span>Riconoscimenti</span></button>
       </nav>
       <div class="t-desc" id="t-desc"></div>
@@ -307,12 +340,13 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 <div id="pause" class="modal hide">
   <div class="card">
     <h2>Pausa</h2>
-    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="map">Mappa</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
+    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="map">Mappa</button><button data-t="ach">Traguardi</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
     <div id="p-inv"></div>
     <div id="p-map" class="hide"><canvas id="pmap" width="1040" height="1040"></canvas><div id="pmap-leg"></div></div>
+    <div id="p-ach" class="hide"></div>
     <div id="p-ctl" class="hide"></div>
     <div id="p-opt" class="hide"></div>
-    <div class="row"><button class="btn small" id="b-resume">Riprendi</button><button class="btn small" id="b-save">Salva partita</button><button class="btn small" id="b-quit">Torna al titolo</button></div>
+    <div class="row"><button class="btn small" id="b-resume">Riprendi</button><button class="btn small" id="b-save">Salva partita</button><button class="btn small" id="b-photo">Foto</button><button class="btn small" id="b-quit">Torna al titolo</button></div>
   </div>
 </div>
 
@@ -322,6 +356,9 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 
 <div id="credits" class="hide"><div><h1>Ventora</h1><p class="cz" style="font-size:24px;color:#ffe6f0">L'Albero Madre è di nuovo in fiore.</p><p>Il vento è tornato a cantare tra i rami, e la valle respira.<br>Grazie per aver giocato.</p><p style="opacity:.7;font-size:16px">Puoi continuare a esplorare la valle: le lucciole dorate e i forzieri nascosti ti aspettano.</p><button class="btn" id="b-credits" style="width:auto;display:inline-block;padding:10px 40px">Continua ad esplorare</button></div></div>
 
+<div id="fishui" class="hide"></div>
+<div id="achpop"></div>
+<div id="photohint" class="hide"></div>
 <div id="fps" class="hide"></div>
 <div id="clickhint" class="hide">Clicca per giocare</div>
 

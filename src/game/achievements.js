@@ -1,0 +1,56 @@
+// Achievements ("Traguardi"): checked against the save once a second, kept across games.
+const KEY = 'ventora-ach-v1';
+export const ACH = [
+  { id: 'spada', name: 'La prima lama', desc: 'Ricevi la Spada di Frassino da Maestra Orla.', ok: (S) => S.items.sword },
+  { id: 'flauto', name: 'Il vento ha una voce', desc: 'Ottieni il Flauto del Vento.', ok: (S) => S.items.flute },
+  { id: 'tempio', name: 'Oltre il sigillo', desc: 'Apri le porte del Tempio delle Radici.', ok: (S) => S.flags.templeOpen },
+  { id: 'arco', name: 'Occhio di falco', desc: 'Trova l\'Arco di Betulla nel tempio.', ok: (S) => S.items.bow },
+  { id: 'custode', name: 'Rovi recisi', desc: 'Sconfiggi Morvath, Cuore di Rovo.', ok: (S) => S.flags.bossDead },
+  { id: 'fine', name: 'La valle respira', desc: 'Fai rifiorire l\'Albero Madre.', ok: (S) => S.flags.ending },
+  { id: 'rapido', name: 'Passo di vento', desc: 'Completa l\'avventura in meno di 75 minuti.', ok: (S) => S.flags.ending && S.flags.endTime && S.flags.endTime < 75 * 60 },
+  { id: 'lucciole', name: 'Barattolo di stelle', desc: 'Trova le 5 lucciole dorate.', ok: (S) => S.fireflies >= 5 || S.flags.fireflyReward },
+  { id: 'cuori', name: 'Cuore intero', desc: 'Raccogli i primi 4 frammenti di cuore.', ok: (S) => (S.heartPieces || 0) >= 4 },
+  { id: 'cuori8', name: 'Cuore di Ventora', desc: 'Raccogli tutti gli 8 frammenti di cuore.', ok: (S) => (S.heartPieces || 0) >= 8 },
+  { id: 'forzieri', name: 'Cacciatore di tesori', desc: 'Apri i tre forzieri nascosti nella valle.', ok: (S) => S.flags.chestRuins && S.flags.chestMill && S.flags.chestLake },
+  { id: 'pesce', name: 'Prima presa', desc: 'Pesca il tuo primo pesce al Lago Specchio.', ok: (S) => S.fish && S.fish.caught >= 1 },
+  { id: 'pesci10', name: 'Mani da pescatore', desc: 'Pesca 10 pesci.', ok: (S) => S.fish && S.fish.caught >= 10 },
+  { id: 'luccio', name: 'Tira come un mulo', desc: 'Pesca un luccio di almeno 60 cm.', ok: (S) => S.fish && (S.fish.records.luccio || 0) >= 60 },
+  { id: 'baffo', name: 'La leggenda del lago', desc: 'Pesca il Baffo d\'Argento.', ok: (S) => S.fish && S.fish.records.baffo },
+  { id: 'galline', name: 'Chi va piano...', desc: 'Riporta a Gino tutte le sue galline.', ok: (S) => S.flags.ginoDone },
+  { id: 'ricco', name: 'Tasche piene', desc: 'Accumula 300 gemme.', ok: (S) => S.gems >= 300 },
+  { id: 'nemici', name: 'Guardiano della valle', desc: 'Sconfiggi 60 creature.', ok: (S) => (S.kills || 0) >= 60 },
+  { id: 'notte', name: 'Dall\'alba al tramonto', desc: 'Suona il Canto del Sole per cambiare il giorno.', ok: (S) => S.flags.usedSun },
+];
+
+export class Achievements {
+  constructor(game) {
+    this.g = game; this.t = 0;
+    try { this.got = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { this.got = {}; }
+    this.queue = []; this.showing = false;
+  }
+  count() { return ACH.filter((a) => this.got[a.id]).length; }
+  update(dt) {
+    this.t += dt; if (this.t < 1) return; this.t = 0;
+    const g = this.g, S = g.save;
+    if (!S || !['play', 'fishing', 'flute', 'dialog', 'cutscene', 'credits'].includes(g.mode)) return;
+    for (const a of ACH) {
+      if (this.got[a.id]) continue;
+      let ok = false; try { ok = !!a.ok(S); } catch (e) {}
+      if (ok) { this.got[a.id] = Date.now(); this.queue.push(a); }
+    }
+    if (this.queue.length) { try { localStorage.setItem(KEY, JSON.stringify(this.got)); } catch (e) {} this.pump(); }
+  }
+  pump() {
+    if (this.showing || !this.queue.length) return;
+    const a = this.queue.shift(), el = document.getElementById('achpop'); this.showing = true;
+    el.innerHTML = `<svg viewBox="0 0 40 40"><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z" fill="#ffd24a" stroke="#7a4a10" stroke-width="1.6"/></svg><div><small>Traguardo sbloccato</small><b>${a.name}</b><span>${a.desc}</span></div>`;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    this.g.audio.play('secret', { vol: 0.7 });
+    setTimeout(() => { el.classList.remove('on'); setTimeout(() => { this.showing = false; this.pump(); }, 600); }, 4200);
+  }
+  html() {
+    const n = this.count();
+    return `<p style="margin:0 0 12px;opacity:.8">Sbloccati: <b>${n}</b> su ${ACH.length}. I traguardi restano anche se inizi una nuova partita.</p>
+      <div class="achlist">${ACH.map((a) => `<div class="${this.got[a.id] ? 'ok' : ''}"><svg viewBox="0 0 40 40"><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z"/></svg><b>${a.name}</b><small>${a.desc}</small></div>`).join('')}</div>`;
+  }
+}

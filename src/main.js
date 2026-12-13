@@ -9,6 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
+import { Fishing } from './game/fishing.js';
+import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
 import { AudioEngine } from './engine/audio.js';
 import { CameraRig } from './game/camera.js';
@@ -52,7 +54,7 @@ function defaultSave() {
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
-function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, quality: wantsTouch() ? 'media' : 'alta' }; }
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
@@ -85,6 +87,8 @@ class Game {
     this.ui = new UI(this);
     this.flute = new Flute(this);
     this.story = new Story(this);
+    this.fishing = new Fishing(this);
+    this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
     this.mode = 'loading';
@@ -126,7 +130,7 @@ class Game {
     document.getElementById('fps')?.classList.toggle('hide', !s.showFps);
     this.bloom.enabled = s.quality !== 'bassa';
     this.renderer.shadowMap.type = s.quality === 'bassa' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    if (this.overworld) this.overworld.sky.setShadowQuality(s.quality);
+    if (this.overworld) { this.overworld.sky.setShadowQuality(s.quality); this.overworld.weather.enabled = s.weather !== false; }
     saveJSON(SET_KEY, s);
     if (qualityChanged) this.resize();
   }
@@ -210,6 +214,7 @@ class Game {
     $('b-options').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Opzioni', this.ui.optionsHTML(), (r) => this.ui.bindOptions(r)); });
     $('b-mmclose').addEventListener('click', () => { this.audio.play('back'); this.ui.hide('menuModal'); });
     $('b-resume').addEventListener('click', () => this.resume());
+    $('b-photo').addEventListener('click', () => this.photoMode(true));
     $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? 'Partita salvata.' : 'Impossibile salvare in questo browser.'); });
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
     $('b-retry').addEventListener('click', () => this.retry());
@@ -219,7 +224,8 @@ class Game {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
       $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
-      for (const k of ['inv', 'map', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      for (const k of ['inv', 'map', 'ach', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      if (t.dataset.t === 'ach') $('p-ach').innerHTML = this.ach.html();
       if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
     addEventListener('keydown', (e) => {
@@ -292,6 +298,49 @@ class Game {
     this.mode = 'pause'; this.pauseOpenedAt = performance.now();
     this.input.exitLock(); this.input.clearAll();
     this.ui.openPause(); this.audio.muteMusic(true); this.audio.play('back');
+  }
+  // ---------------------------------------------------------------- photo mode
+  photoMode(on) {
+    const ph = document.getElementById('photohint');
+    if (on) {
+      if (this.mode !== 'pause') return;
+      this.ui.hide('pause'); this.mode = 'photo'; document.body.classList.add('photo');
+      this.photo = { yaw: this.camRig.yaw, pitch: 0.25, dist: 6, h: 1.4, t: 0 };
+      ph.innerHTML = this.gamepad.active ? 'Modalità foto · <kbd>L</kbd><kbd>R</kbd> inquadra · <kbd>LB</kbd><kbd>RB</kbd> distanza · <kbd>A</kbd> scatta · <kbd>B</kbd> esci' : 'Modalità foto · Mouse (tieni premuto) per ruotare · Rotellina per la distanza · <kbd>Q</kbd><kbd>E</kbd> altezza · <kbd>Invio</kbd> scatta · <kbd>Esc</kbd> esci';
+      ph.classList.remove('hide', 'dim'); clearTimeout(this.photoHintT); this.photoHintT = setTimeout(() => ph.classList.add('dim'), 4000);
+      this.input.clearAll();
+    } else {
+      document.body.classList.remove('photo'); ph.classList.add('hide'); this.camRig.clearCut();
+      this.mode = 'pause'; this.ui.openPause(); this.input.clearAll();
+    }
+  }
+  updatePhoto(dt, mouse) {
+    const P = this.photo, inp = this.input, p = this.player, gp = this.gamepad;
+    P.t += dt;
+    if (inp.hit('Escape') || inp.hit('KeyP') || (gp.active && gp.hit(1))) { this.photoMode(false); return; }
+    const drag = inp.mDown(0) || inp.mDown(2) || this.input.locked;
+    if (drag) { P.yaw -= mouse.dx * 0.004; P.pitch = Math.max(-0.4, Math.min(1.35, P.pitch + mouse.dy * 0.003)); }
+    if (gp.active) { const pad = gp.pad(); if (pad) { const dz = (v) => (Math.abs(v) < 0.2 ? 0 : v); P.yaw -= (dz(pad.axes[2]) + dz(pad.axes[0])) * dt * 1.8; P.pitch = Math.max(-0.4, Math.min(1.35, P.pitch + (dz(pad.axes[3]) + dz(pad.axes[1])) * dt * 1.2)); if (gp.btn(4)) P.dist = Math.max(1.6, P.dist - dt * 5); if (gp.btn(5)) P.dist = Math.min(22, P.dist + dt * 5); } }
+    if (mouse.wheel) P.dist = Math.max(1.6, Math.min(22, P.dist + mouse.wheel * 0.8));
+    if (inp.down('KeyQ')) P.h = Math.max(0.3, P.h - dt * 2); if (inp.down('KeyE')) P.h = Math.min(6, P.h + dt * 2);
+    const look = new THREE.Vector3(p.pos.x, p.pos.y + P.h, p.pos.z);
+    const cp = Math.cos(P.pitch), pos = new THREE.Vector3(look.x + Math.sin(P.yaw) * cp * P.dist, look.y + Math.sin(P.pitch) * P.dist, look.z + Math.cos(P.yaw) * cp * P.dist);
+    const lv = this.level; if (lv.cameraFloor) pos.y = Math.max(pos.y, lv.cameraFloor(pos.x, pos.z) + 0.3);
+    this.camRig.setCut(pos, look, 12); this.camRig.update(dt, this, { dx: 0, dy: 0, wheel: 0 });
+    if (inp.hit('Enter') || inp.hit('NumpadEnter') || (gp.active && gp.hit(0))) this.photoShot = true;
+  }
+  takePhoto() {
+    this.photoShot = false;
+    try {
+      this.canvas.toBlob((b) => {
+        if (!b) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+        const d = new Date(), z = (n) => String(n).padStart(2, '0');
+        a.download = `Ventora_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }, 'image/png');
+      this.audio.play('select'); this.ui.flash('#ffffff', 0.18); this.ui.toast('Foto salvata nella cartella dei download.');
+    } catch (e) { this.ui.toast('Non è stato possibile salvare la foto.'); }
   }
   resume() {
     if (this.mode !== 'pause') return;
@@ -399,7 +448,7 @@ class Game {
       this.ui.toast('Una brezza leggera ti accarezza... ma non accade nulla.'); return;
     }
     if (id === 'sun') {
-      const night = ow.sky.isNight;
+      const night = ow.sky.isNight; S.flags.usedSun = true;
       await this.cutscene(async () => {
         this.camRig.setCut(new THREE.Vector3(p.pos.x + 6, p.pos.y + 3, p.pos.z + 6), new THREE.Vector3(p.pos.x, p.pos.y + 9, p.pos.z), 1.2);
         ow.sky.goTo(night ? 0.27 : 0.79, 4.5);
@@ -593,7 +642,7 @@ class Game {
   // ---------------------------------------------------------------- ending
   async ending() {
     const ow = this.overworld, p = this.player, tree = ow.greatTree;
-    this.endingMusic = true;
+    this.endingMusic = true; ow.weather.set('clear', true);
     await this.cutscene(async () => {
       this.audio.stopMusic(1);
       const T = new THREE.Vector3(L.tree[0], tree.position.y, L.tree[1]);
@@ -609,7 +658,7 @@ class Game {
       ow.scene.remove(seed);
       tree.userData.bloom();
       ow.sky.time = 0.3; ow.sky.goTo(0.33, 1);
-      this.save.flags.ending = true; this.save.items.seed = false;
+      this.save.flags.ending = true; this.save.items.seed = false; this.save.flags.endTime = this.save.playTime;
       this.camRig.setCut(new THREE.Vector3(T.x - 18, T.y + 4, T.z - 26), new THREE.Vector3(T.x, T.y + 14, T.z), 0.6);
       this.audio.playMusic('ending', 1);
       await this.ui.whiteout(false, 1800);
@@ -662,12 +711,15 @@ class Game {
     this.audio.update();
     for (const f of [...this.tickers]) f(dt);
     this.gamepad.update(dt);
+    this.ach.update(dt);
     const mouse = inp.consumeMouse();
+    if (this.mode === 'photo') this.updatePhoto(dt, mouse);
     if (this.mode === 'title') this.updateTitle(dt);
-    else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading') this.updateGame(dt, mouse);
+    else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading' && this.mode !== 'photo') this.updateGame(dt, mouse);
     if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);
     this.grade.uniforms.uTime.value = this.time;
     this.composer.render(dt);
+    if (this.photoShot) this.takePhoto();
     inp.endFrame();
   }
   updateTitle(dt) {
@@ -680,10 +732,12 @@ class Game {
   }
   updateGame(dt, mouse) {
     const g = this, p = this.player, lv = this.level;
-    if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying') this.save.playTime += dt;
+    if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying' || this.mode === 'fishing') this.save.playTime += dt;
+    if (lv !== this.overworld) this.audio.setRain(0);
     let gdt = dt;
     if (this.hitStopT > 0) { this.hitStopT -= dt; gdt = dt * 0.05; }
     if (this.mode === 'flute') this.flute.update(dt);
+    if (this.mode === 'fishing') this.fishing.update(dt);
     // gameplay update
     const frozen = this.mode === 'dialog' || (this.mode === 'cutscene' && !this.camRig.cut);
     p.obj.visible = true;

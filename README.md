@@ -63,10 +63,22 @@ del controller.
 - Start/Options: pausa; View/Share: mappa.
 - Nei menu: croce per spostarsi, A per confermare, B per tornare indietro, LB/RB per cambiare scheda.
 
-### Segreti
+### Da fare nella valle, oltre alla storia
 
-Nella valle sono nascosti 8 **Frammenti di cuore**: ogni 4 raccolti, Arin
-guadagna un cuore in più. Di notte compaiono anche 5 lucciole dorate.
+- **Frammenti di cuore**: 8 in tutto, ogni 4 raccolti Arin guadagna un cuore.
+  Sette sono nascosti nella valle, l'ottavo è il premio di Marta.
+- **Pesca al Lago Specchio**: parla con Marta in fondo al pontile.
+  - Tieni premuto per caricare il lancio e aspetta che il galleggiante affondi.
+  - Riavvolgi senza tendere troppo il filo.
+  - Si pescano cinque specie, ognuna con il suo record. Il Baffo d'Argento è leggendario.
+  - Di notte escono i lucci; con la pioggia i pesci abboccano di più.
+- **Lucciole dorate**: 5, compaiono solo di notte.
+- **Meteo dinamico**: schiarite, piogge e temporali con lampi e tuoni. Si può
+  disattivare nelle Opzioni.
+- **Le galline di Gino**: una piccola missione al mulino.
+- **Traguardi**: 19 imprese, consultabili dal menu del titolo e dalla pausa.
+  Restano anche se inizi una nuova partita.
+- **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).
 
 Su telefono ci sono comandi touch (`?touch=1` per forzarli).
 

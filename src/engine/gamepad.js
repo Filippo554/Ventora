@@ -78,6 +78,12 @@ export class GamepadInput {
       return;
     }
     this.clearFocus();
+    if (g.mode === 'fishing') {
+      const a = inp.axis; a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05;
+      this.hold('KeyJ', this.btn(B.X) || this.btn(B.A) || this.btn(B.RT));
+      if (this.hit(B.B) || this.hit(B.START)) this.tap('Escape');
+      return;
+    }
     const flute = g.mode === 'flute';
     const dialog = g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve;
     // left stick → movement

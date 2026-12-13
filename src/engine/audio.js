@@ -362,7 +362,26 @@ export class AudioEngine {
     s.connect(f); f.connect(g); g.connect(this.ambGain);
     s.start(); lfo.start();
     this.windGain = g;
+    // rain: two noise layers (hiss + soft patter), silent until weather asks for it
+    const r = c.createBufferSource(); r.buffer = this.noiseBuf; r.loop = true; r.playbackRate.value = 0.93;
+    const rh = c.createBiquadFilter(); rh.type = 'highpass'; rh.frequency.value = 900;
+    const rl = c.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 6500;
+    const rg = c.createGain(); rg.gain.value = 0;
+    r.connect(rh); rh.connect(rl); rl.connect(rg); rg.connect(this.ambGain);
+    const r2 = c.createBufferSource(); r2.buffer = this.noiseBuf; r2.loop = true; r2.playbackRate.value = 0.61;
+    const bf = c.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 520; bf.Q.value = 0.8;
+    const rg2 = c.createGain(); rg2.gain.value = 0;
+    r2.connect(bf); bf.connect(rg2); rg2.connect(this.ambGain);
+    r.start(); r2.start();
+    this.rainGain = rg; this.rainGain2 = rg2; this.rainLevel = 0;
     this.ambTimer = 0;
+  }
+  setRain(w, indoor = false) {
+    if (!this.ctx || !this.rainGain) return;
+    const v = indoor ? 0 : w;
+    if (Math.abs(v - this.rainLevel) < 0.01) return; this.rainLevel = v;
+    const t = this.ctx.currentTime;
+    this.rainGain.gain.setTargetAtTime(0.11 * v, t, 0.6); this.rainGain2.gain.setTargetAtTime(0.09 * v, t, 0.6);
   }
   setAmbience(kind, vol = 1) {
     this.ambKind = kind;
@@ -441,6 +460,13 @@ export class AudioEngine {
       case 'grass': this.noise(t, 0.15, o, 0.18 * v, { type: 'highpass', f: 2500, f2: 5000 }, { d: 0.06, s: 0.3, r: 0.05 }); break;
       case 'pot': this.noise(t, 0.2, o, 0.3, { type: 'bandpass', f: 2000, q: 0.7 }, { d: 0.05, s: 0.3, r: 0.1 }); [1800, 2400, 1500].forEach((f, i) => this.osc('triangle', f, t + i * 0.03, 0.03, o, 0.05, { d: 0.03, s: 0, r: 0.04 })); break;
       case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
+      case 'cluck': { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = (520 + Math.random() * 120) * p; this.osc('square', f, t + i * 0.11, 0.05, o, 0.022 * v, { slide: f * 1.6, slideT: 0.03, a: 0.003, d: 0.03, s: 0.3, r: 0.03 }); this.noise(t + i * 0.11, 0.04, o, 0.03 * v, { type: 'bandpass', f: 1800, q: 3 }); } break; }
+      case 'thunder': {
+        const near = opts.near ?? 0.5;
+        this.noise(t, 3.2, o, (0.25 + near * 0.35) * v, { type: 'lowpass', f: 900 + near * 1400, f2: 90 }, { a: 0.01 + (1 - near) * 0.25, d: 0.6, s: 0.5, r: 2 });
+        this.noise(t + 0.05, 1.8, o, 0.2 * near * v, { type: 'lowpass', f: 3500, f2: 200 }, { a: 0.005, d: 0.12, s: 0.25, r: 1 });
+        break;
+      }
       case 'cast': this.noise(t, 0.35, o, 0.16 * v, { type: 'bandpass', f: 1800, f2: 600, q: 2.2 }, { a: 0.02, d: 0.15, s: 0.4, r: 0.12 }); this.osc('sine', 1400, t, 0.25, o, 0.025 * v, { slide: 700 }); break;
       case 'plop': this.osc('sine', 720 * p, t, 0.09, o, 0.12 * v, { slide: 240 * p, slideT: 0.08, d: 0.05, s: 0.2, r: 0.06 }); this.noise(t, 0.18, o, 0.08 * v, { type: 'lowpass', f: 1600, f2: 500 }, { d: 0.06, s: 0.3, r: 0.1 }); break;
       case 'reel': this.noise(t, 0.012, o, 0.05 * v, { type: 'highpass', f: 3500 * p }, { d: 0.008, s: 0.1, r: 0.01 }); break;

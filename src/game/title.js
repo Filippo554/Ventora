@@ -23,6 +23,7 @@ const DESC = {
   'b-new': 'Inizia l\'avventura di Arin dall\'inizio.',
   'b-controls': 'Tastiera, mouse e tasti rapidi.',
   'b-options': 'Audio, grafica e telecamera.',
+  'b-ach': 'Le imprese compiute nella valle, in tutte le partite.',
   'b-about': 'Chi ha reso possibile Ventora.',
 };
 
@@ -63,6 +64,10 @@ export class TitleScreen {
     this.menu.addEventListener('pointerover', (e) => {
       const b = e.target.closest('.t-item'); if (!b) return;
       const i = this.items().indexOf(b); if (i >= 0 && i !== this.sel) this.select(i, true);
+    });
+    $('b-ach').addEventListener('click', () => {
+      this.g.audio.init(); this.g.audio.play('select');
+      this.g.ui.openModal('Traguardi', this.g.ach.html());
     });
     $('b-about').addEventListener('click', () => {
       this.g.audio.init(); this.g.audio.play('select');

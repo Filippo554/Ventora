@@ -42,7 +42,7 @@ export class Enemy {
     const g = this.game;
     this.alive = false; this.dying = 0.35;
     g.particles.death(this.pos.x, this.pos.y + this.height * 0.5, this.pos.z, this.deathColor || '#b070ff');
-    g.audio.play('enemyDie');
+    g.audio.play('enemyDie'); g.save.kills = (g.save.kills || 0) + 1;
     if (g.player.lockTarget === this) g.player.setLock(null);
     // drops
     for (const [type, p] of this.dropTable) if (Math.random() < p) { g.spawnPickup(type, this.pos.clone().add(new THREE.Vector3((Math.random() - 0.5), 0.5, (Math.random() - 0.5)))); break; }

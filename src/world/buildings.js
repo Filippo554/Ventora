@@ -331,6 +331,35 @@ export function bridge(x, y, z, len, width, rot, ctx) {
   return g;
 }
 
+// fishing pier running along +x from x0 to x1 at z, deck top at y
+export function pier(x0, x1, z, y, width, ctx) {
+  const m = mats(); const g = new THREE.Group(); const len = x1 - x0;
+  const n = Math.round(len / 0.42), pw = len / n;
+  for (let i = 0; i < n; i++) {
+    const p = box(pw - 0.05, 0.09, width + (Math.sin(i * 7.3) * 0.08), i % 5 === 3 ? m.darkWood : m.wood, x0 + (i + 0.5) * pw, y - 0.045 + Math.sin(i * 3.1) * 0.012, Math.sin(i * 5.7) * 0.04);
+    p.rotation.y = Math.sin(i * 2.3) * 0.015; g.add(p);
+  }
+  for (const s of [-1, 1]) g.add(box(len, 0.16, 0.14, m.darkWood, x0 + len / 2, y - 0.17, s * (width / 2 - 0.18)));
+  const posts = Math.floor(len / 3);
+  for (let i = 0; i <= posts; i++) {
+    const px = x0 + 0.3 + i * (len - 0.6) / posts, tall = i === posts || i === 0;
+    for (const s of [-1, 1]) g.add(box(0.22, 3.8 + (tall ? 0.6 : 0), 0.22, m.darkWood, px, y - 1.9 + (tall ? 0.3 : 0) + 0.1, s * (width / 2 + 0.05)));
+  }
+  // rope between the end posts and a small bait crate
+  for (const s of [-1, 1]) { const r = box(0.04, 0.04, width + 0.1, m.rope || m.wood, x1 - 0.3, y + 0.45, 0); r.rotation.x = 0; if (s > 0) g.add(r); }
+  g.add(box(0.5, 0.36, 0.42, m.wood, x1 - 1.4, y + 0.18, width / 2 - 0.45));
+  g.add(box(0.36, 0.22, 0.3, m.darkWood, x1 - 2.05, y + 0.11, width / 2 - 0.4));
+  g.position.z = z;
+  if (ctx) {
+    ctx.collision.addBox(x0 + len / 2, z, len / 2, width / 2, 0, y - 4, y, { top: true });
+    // keep people on the planks: low invisible rails on the sides and at the far end
+    for (const s of [-1, 1]) ctx.collision.addBox(x0 + 2 + (len - 2) / 2, z + s * (width / 2 + 0.12), (len - 2) / 2, 0.12, 0, y - 3, y + 2);
+    ctx.collision.addBox(x1 + 0.15, z, 0.15, width / 2, 0, y - 3, y + 2);
+  }
+  bakeStatic(g, []);
+  return g;
+}
+
 // ---------------------------------------------------------------- RUINS / STATUES
 export function pillar(x, y, z, h, broken, seed, ctx) {
   const m = mats(); const g = new THREE.Group();

@@ -49,12 +49,14 @@ export const NPCS = [
     rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, scale: 0.78, idle: 'Idle_B' },
     look: { skin: '#e8b890', hair: '#8a8a8a', hairStyle: 'short', top: '#b8a060', bottom: '#5a5a7a', hat: 'straw', beard: '#9a9a9a' },
     talk: (npc) => npc.game.story.gino(npc),
+    marker: (g) => g.save.flags.gotGear && (!g.save.flags.ginoQuest || (!g.save.flags.ginoDone && [0, 1, 2, 3, 4].every((i) => g.save.flags['chick' + i]))),
   },
   {
-    id: 'marta', name: 'Marta', x: 70, z: 32, yaw: 1.6,
+    id: 'marta', name: 'Marta', x: 74.6, z: 31.0, yaw: 1.6,
     rig: { model: 'Rogue_Hooded', recolor: { '0,1': '#4a6a9a', '1,1': '#c8a860', '3,2': '#3a3a5a' }, scale: 0.76 },
     look: { skin: '#d8a078', hair: '#5a3a2a', hairStyle: 'bun', top: '#4a6a9a', bottom: '#3a3a5a', boots: '#3a2a20', hat: 'straw' },
     talk: (npc) => npc.game.story.marta(npc),
+    marker: (g) => g.save.flags.gotGear && !g.save.flags.martaMet,
     extra: (npc) => { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 2.6, 5), new THREE.MeshStandardMaterial({ color: '#7a5a3a' })); rod.rotation.x = Math.PI / 2 - 0.6; rod.position.z = 1.0; npc.H.arms[0].hand.add(rod); npc.pose = (n) => { n.H.arms[0].sh.rotation.set(-0.8, 0.3, 0); n.H.arms[0].el.rotation.x = -0.6; n.H.arms[1].sh.rotation.set(-0.8, -0.3, 0); n.H.arms[1].el.rotation.x = -0.8; }; },
   },
 ];
@@ -179,16 +181,48 @@ export class Story {
     return this.game.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
   }
   async gino(npc) {
-    return this.game.say([
+    const g = this.game, F = this.F, S = this.S;
+    const n = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
+    if (!F.ginoQuest) {
+      await g.say([{ s: 'Gino', t: 'Arin! Proprio tu! Stamattina il vento ha spalancato il recinto e le mie cinque galline sono scappate sulla collina del mulino.' },
+        { s: 'Gino', t: 'Sono veloci, ma si stancano presto: corri loro dietro finché non si fermano col fiato corto, poi acchiappale! Il recinto è qui accanto, a est.' }], { npc });
+      F.ginoQuest = true; g.ui.toast('Riporta le 5 galline di Gino nel recinto');
+      return;
+    }
+    if (n < 5) return g.say([{ s: 'Gino', t: n ? `Ne mancano ancora ${5 - n}. Le ho viste razzolare sulla collina, dietro il mulino.` : 'Le mie galline sono ancora sparse sulla collina, dietro il mulino. Le senti chiocciare?' }], { npc });
+    if (!F.ginoDone) {
+      F.ginoDone = true;
+      await g.say([{ s: 'Gino', t: 'Tutte e cinque, sane e salve! Sei una benedizione. Tieni, è poco, ma te lo meriti.' }], { npc });
+      S.gems = Math.min(999, S.gems + 60); g.audio.play('gem', { pitch: 1.25 }); g.ui.updateHud();
+      return g.say([{ s: '', t: 'Gino ti dà 60 gemme!' }, { s: 'Gino', t: 'E ricorda: i cavalieri di rovo si riparano dietro quello scudo di corteccia. Para il colpo e, quando abbassano la guardia... zac!' }], { npc });
+    }
+    return g.say([
       { s: 'Gino', t: 'Ah, i cavalieri di rovo! Li ho visti dal mulino. Si riparano sempre dietro quello scudo di corteccia.' },
       { s: 'Gino', t: 'Aspetta che attacchino, para il colpo, e quando abbassano la guardia... zac! Oppure girati attorno e colpiscili alle spalle.' },
     ], { npc });
   }
   async marta(npc) {
-    const lines = this.F.bossDead
-      ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
-      : [{ s: 'Marta', t: 'Mio nonno entrò nel tempio da giovane. Raccontava di occhi di pietra sulle pareti, che si aprivano solo con una freccia ben piazzata.' }, { s: 'Marta', t: 'E che le palle di fuoco si possono rispedire indietro con uno scudo ben piantato!' }];
-    return this.game.say(lines, { npc });
+    const g = this.game, F = this.F, S = this.S;
+    if (!F.martaMet) {
+      F.martaMet = true;
+      await g.say([{ s: 'Marta', t: 'Ehi, piano con i passi: mi spaventi i pesci! Io sono Marta, e questo lago lo conosco meglio delle mie tasche.' },
+        { s: 'Marta', t: 'Laggiù, dove l\'acqua si fa scura, nuota il Baffo d\'Argento. Mio nonno gli ha dato la caccia per tutta la vita. Vuoi provarci? La canna te la presto io.' }], { npc });
+    } else {
+      const lines = F.bossDead
+        ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
+        : [{ s: 'Marta', t: Math.random() < 0.5 ? 'Mio nonno entrò nel tempio da giovane. Raccontava di occhi di pietra sulle pareti, che si aprivano solo con una freccia ben piazzata.' : 'E diceva che le palle di fuoco si possono rispedire indietro con uno scudo ben piantato!' }];
+      await g.say(lines, { npc });
+    }
+    let c;
+    while ((c = await g.choose(['Pescare un po\'', 'Come si pesca?', 'Alla prossima'], 'Marta')) === 1) {
+      await g.say([{ s: 'Marta', t: 'Tieni premuto per caricare il lancio e lascia andare. Poi guarda il galleggiante: se trema è solo un assaggio, aspetta che vada giù del tutto e allora tira!' },
+        { s: 'Marta', t: 'Quando abbocca, riavvolgi ma senza esagerare: se il filo è troppo teso si spezza. Quando il pesce scatta, molla un attimo e asseconda la sua corsa.' },
+        { s: 'Marta', t: 'Ah, e un\'esca che si muove piano attira più pesci di una ferma. Di notte escono i lucci, che tirano come muli. E quando piove, abboccano tutti!' }], { npc });
+    }
+    if (c === 0) {
+      await g.say([{ s: 'Marta', t: S.fish && S.fish.caught ? `Ancora voglia di pescare? Finora hai preso ${S.fish.caught} pesci.` : 'Ecco la canna. Buona fortuna!' }], { npc });
+      g.fishing.start(npc);
+    }
   }
 
   async tablet() {

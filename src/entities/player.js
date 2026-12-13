@@ -435,6 +435,8 @@ export class Player {
         return 'blocked';
       }
     }
+    const dm = { facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1;
+    amount = Math.max(1, Math.round(amount * dm));
     g.save.hp = Math.max(0, g.save.hp - amount);
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);

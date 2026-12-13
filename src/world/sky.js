@@ -145,6 +145,20 @@ export class Sky {
     if (!day) this.sun.intensity = Math.max(this.sun.intensity, 0.0) ;
     this.hemi.color.copy(o.hs); this.hemi.groundColor.copy(o.hg); this.hemi.intensity = o.hi;
     this.fog.color.copy(o.fog);
+    // weather: overcast sky, dimmer light, closer fog; lightning flashes
+    const w = this.weather || 0, lt = this.lightning || 0;
+    if (w > 0.001) {
+      const night = this.isNight, C = this.wc || (this.wc = { a: new THREE.Color(), b: new THREE.Color() });
+      C.a.set(night ? '#161a22' : '#5f6873'); u.uTop.value.lerp(C.a, w * 0.8);
+      C.b.set(night ? '#1e222a' : '#8a939c'); u.uHorizon.value.lerp(C.b, w * 0.75); this.fog.color.lerp(C.b, w * 0.8);
+      u.uCloud.value = 0.5 + w * 0.5;
+      C.a.set(night ? '#2a2e36' : '#8c949c'); u.uCloudColor.value.lerp(C.a, w * 0.85);
+      C.b.set(night ? '#14161c' : '#3e454e'); u.uCloudShade.value.lerp(C.b, w * 0.85);
+      u.uSunColor.value.multiplyScalar(1 - w * 0.8);
+      this.sun.intensity *= 1 - w * 0.72; this.hemi.intensity *= 1 - w * 0.22;
+    } else u.uCloud.value = 0.5;
+    this.fog.near = 70 - w * 45; this.fog.far = 420 - w * 260;
+    if (lt > 0.001) { this.hemi.intensity += lt * 2.2; u.uTop.value.lerp(new THREE.Color('#c8d4ff'), lt * 0.5); u.uHorizon.value.lerp(new THREE.Color('#e0e8ff'), lt * 0.5); this.fog.color.lerp(new THREE.Color('#9aa8c8'), lt * 0.4); }
     // shadow camera follows focus, snapped to texel grid
     const size = 84 / this.sun.shadow.mapSize.x;
     const fx = Math.round(focus.x / size) * size, fz = Math.round(focus.z / size) * size;
