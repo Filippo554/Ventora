@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ventora</title>
 <meta name="claude:search" content="Ventora: Il Canto della Valle è un action-adventure 3D fantasy giocabile nel browser con tastiera e mouse. Esplori una valle con villaggio, foresta e lago, combatti con spada, scudo e arco agganciando i nemici, suoni melodie con un flauto magico e affronti un dungeon con enigmi e un boss. Grafica 3D stilizzata con ciclo giorno e notte, in stile gioco di avventura a terza persona.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Marcellus+SC&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 :root{color-scheme:dark;--gold:#f0cc78;--gold2:#c8973e;--ink:#f6efe0;--panel:rgba(14,18,30,.72);--panel2:rgba(8,10,18,.86);--line:rgba(240,204,120,.45);--red:#ff4a5c;--sky:#7fe8ff}
 *{box-sizing:border-box;min-width:0}
@@ -47,14 +45,14 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 .t-sub i:last-child{transform:scaleX(-1)}
 .t-emb{transform-box:fill-box;transform-origin:center}
 #title.intro .t-emb{animation:tEmb 1.5s cubic-bezier(.2,.8,.2,1) both}
-#title.intro .t-rev{animation:tRev 1.7s cubic-bezier(.4,0,.2,1) .45s both}
-#title.intro .t-swash path{stroke-dasharray:1;animation:tDraw 1.3s ease-out 1.35s both}
+#title.intro .t-word{transform-box:fill-box;transform-origin:center;animation:tRev 1.6s cubic-bezier(.2,.8,.2,1) .45s both}
+#title.intro .t-swash{transform-box:fill-box;transform-origin:center;animation:tDraw 1.2s cubic-bezier(.3,.7,.2,1) 1.3s both}
 #title.intro .t-gem{transform-box:fill-box;transform-origin:center;animation:tGem .6s cubic-bezier(.3,1.6,.5,1) 2.1s both}
 #title.intro .t-sub{animation:tUp 1s ease-out 1.9s both}
 #title.intro .t-pin{animation:tUp 1s ease-out 2.5s both}
 @keyframes tEmb{from{opacity:0;transform:scale(.55) rotate(-70deg)}to{opacity:1;transform:none}}
-@keyframes tRev{from{transform:translateX(-1080px)}to{transform:none}}
-@keyframes tDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes tRev{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tDraw{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
 @keyframes tGem{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
 @keyframes tUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes tBreath{0%,100%{opacity:.55}50%{opacity:1}}
@@ -222,8 +220,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
       <linearGradient id="tShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset=".54" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0;1 0" keyTimes="0;.3;1" dur="8s" begin="2.8s" repeatCount="indefinite"/></linearGradient>
       <linearGradient id="tLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d28a" stop-opacity="0"/><stop offset=".2" stop-color="#f3d28a"/><stop offset=".8" stop-color="#f3d28a"/><stop offset="1" stop-color="#f3d28a" stop-opacity="0"/></linearGradient>
       <filter id="tShadow" x="-10%" y="-25%" width="120%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <clipPath id="tReveal"><rect class="t-rev" x="-40" y="0" width="1080" height="350"/></clipPath>
-    </defs>
+          </defs>
     <g transform="translate(500 84)"><g class="t-emb"><g fill="none" stroke="url(#tGold)" stroke-linecap="round">
       <circle r="52" stroke-width="3"/><circle r="45" stroke-width="1.2" opacity=".55"/>
       <path d="M-36 -6 C-18 -24 14 -26 28 -10 C38 2 30 18 16 16 C6 14 6 2 16 2" stroke-width="4.5"/>
@@ -234,7 +231,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
       <path d="M0 -52 v-10 M0 52 v10 M-52 0 h-10 M52 0 h10" stroke-width="2.4"/>
       <path d="M0 -70 l5 7 -5 7 -5 -7Z" fill="url(#tGold)" stroke="none"/>
     </g></g></g>
-    <g clip-path="url(#tReveal)" filter="url(#tShadow)">
+    <g class="t-word" filter="url(#tShadow)">
       <text x="500" y="262" text-anchor="middle" font-family="'Cinzel Decorative',Cinzel,Georgia,serif" font-weight="900" font-size="142" letter-spacing="10" fill="url(#tGold)" stroke="#2c1904" stroke-width="2.5" paint-order="stroke">VENTORA</text>
       <text x="500" y="262" text-anchor="middle" font-family="'Cinzel Decorative',Cinzel,Georgia,serif" font-weight="900" font-size="142" letter-spacing="10" fill="url(#tShine)">VENTORA</text>
     </g>

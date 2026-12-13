@@ -7,7 +7,22 @@ enigmi e un boss finale.
 
 Tecnologia: [three.js](https://threejs.org) 0.170 + esbuild, nessun motore esterno.
 
-## Giocare
+## App desktop
+
+Ventora è anche un'applicazione desktop (Electron): finestra propria a schermo
+intero, salvataggi sul PC, funziona offline.
+
+- **Scaricarla:** su GitHub, scheda **Releases** (installer `Ventora-Setup-x.y.z.exe`
+  oppure lo zip portatile), oppure scheda **Actions** → ultima esecuzione di
+  "App desktop" → artifact `Ventora-Windows`.
+- **Provarla dal codice:** `npm install` e poi `npm run app`.
+- **Compilarla:** `npm run dist:win` (o `dist:linux`, `dist:mac`), risultato in `release/`.
+
+Ogni push su `main` ricompila l'app su GitHub Actions; un tag `v*`
+(es. `git tag v1.1.0 && git push --tags`) crea anche una Release con i file
+scaricabili. Tasti dell'app: F11 o Alt+Invio schermo intero, F12 strumenti di sviluppo.
+
+## Giocare nel browser
 
 Il gioco è una pagina statica (`index.html` + `game.js` + `assets/`), ma va
 servito via HTTP: aprendo `index.html` direttamente da disco le risorse non si
@@ -48,6 +63,8 @@ src/
   game/              camera, UI e menu, titolo, flauto, storia, comandi touch
 assets/chars/        modelli KayKit (.glb sorgente + .json usato dal gioco)
 assets/tex/          texture fotografiche Poly Haven (.webp)
+assets/fonts/        font inclusi (funziona offline)
+desktop/             app Electron (main.cjs, icona)
 tools/               conversione modelli (glb → json), viewer, pacchetto zip
 tests/               test automatici con Playwright
 ```

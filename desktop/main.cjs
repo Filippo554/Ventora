@@ -1,0 +1,68 @@
+// Ventora — applicazione desktop (Electron).
+// Serve i file del gioco tramite il protocollo app:// (così fetch e salvataggi
+// funzionano come sul web) e apre una finestra a schermo intero.
+const { app, BrowserWindow, protocol, net, Menu, shell } = require('electron');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const ROOT = path.join(__dirname, '..');
+const SMOKE = process.argv.includes('--smoke-test');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+]);
+
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('force_high_performance_gpu');
+app.setName('Ventora');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1600, height: 900, minWidth: 960, minHeight: 540,
+    backgroundColor: '#060505',
+    title: 'Ventora',
+    icon: path.join(ROOT, 'desktop', 'icon.png'),
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
+  });
+  Menu.setApplicationMenu(null);
+  win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });
+  // F11 / Alt+Invio: schermo intero · F12: strumenti di sviluppo
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11' || (input.key === 'Enter' && input.alt)) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.key === 'F12') win.webContents.toggleDevTools();
+  });
+  // i link esterni si aprono nel browser
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) e.preventDefault(); });
+  if (SMOKE) {
+    win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) console.log('[page]', msg); });
+    const t0 = Date.now(); let done = false;
+    const shotArg = process.argv.find((a) => a.startsWith('--smoke-shot='));
+    const poll = setInterval(async () => {
+      if (done) return;
+      const mode = await win.webContents.executeJavaScript('window.__game && window.__game.mode').catch(() => null);
+      if (done || !(mode === 'title' || Date.now() - t0 > 120000)) return;
+      done = true; clearInterval(poll);
+      if (shotArg && mode === 'title') { await new Promise((r) => setTimeout(r, 5000)); const img = await win.webContents.capturePage(); require('fs').writeFileSync(shotArg.slice(13), img.toPNG()); }
+      const diag = await win.webContents.executeJavaScript("JSON.stringify({title:document.getElementById('title').className,len:document.querySelector('.t-logo text').getComputedTextLength(),anims:document.getAnimations().map(a=>a.animationName+':'+a.playState).join(',')})").catch((e) => String(e));
+      console.log('SMOKE mode=' + mode + ' ' + diag); app.exit(mode === 'title' ? 0 : 1);
+    }, 1000);
+  }
+  win.loadURL('app://ventora/index.html');
+}
+
+app.whenReady().then(() => {
+  protocol.handle('app', (req) => {
+    const u = new URL(req.url);
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    const file = path.normalize(path.join(ROOT, rel));
+    if (!file.startsWith(ROOT)) return new Response('no', { status: 403 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('window-all-closed', () => app.quit());

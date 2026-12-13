@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="512" height="512"><defs><linearGradient id="tGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".38" stop-color="#f7dc95"/><stop offset=".62" stop-color="#dcae55"/><stop offset="1" stop-color="#9a6420"/></linearGradient><radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#0e0b08"/></radialGradient></defs><rect x="-78" y="-78" width="156" height="156" rx="34" fill="url(#bg)" stroke="#c8973e" stroke-width="2.5"/><g transform="scale(1.05)"><g fill="none" stroke="url(#tGold)" stroke-linecap="round">
+      <circle r="52" stroke-width="3"/><circle r="45" stroke-width="1.2" opacity=".55"/>
+      <path d="M-36 -6 C-18 -24 14 -26 28 -10 C38 2 30 18 16 16 C6 14 6 2 16 2" stroke-width="4.5"/>
+      <path d="M-40 14 C-22 4 0 6 14 20" stroke-width="3.2" opacity=".85"/>
+      <path d="M-30 -24 C-20 -32 -6 -36 6 -34" stroke-width="2.6" opacity=".7"/>
+      <path d="M10 -40 C26 -46 42 -38 44 -22 C30 -20 16 -28 10 -40Z" fill="url(#tGold)" stroke-width="1.4"/>
+      <path d="M14 -37 C24 -34 34 -28 40 -24" stroke="#5a3a10" stroke-width="1.4" opacity=".7"/>
+      <path d="M0 -52 v-10 M0 52 v10 M-52 0 h-10 M52 0 h10" stroke-width="2.4"/>
+      <path d="M0 -70 l5 7 -5 7 -5 -7Z" fill="url(#tGold)" stroke="none"/>
+    </g></g></svg>

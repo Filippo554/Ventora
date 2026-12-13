@@ -85,7 +85,7 @@ export class TitleScreen {
     const gi = g.gpuInfo();
     if (gi.soft && !$('t-warn')) {
       const w = document.createElement('div'); w.id = 't-warn';
-      w.textContent = 'Il browser sta usando il processore per la grafica: il gioco sarà lento. Attiva l\'accelerazione hardware (Chrome: Impostazioni → Sistema) e riavvia il browser.';
+      w.textContent = /Electron/.test(navigator.userAgent) ? 'La scheda video non è in uso e il gioco sarà lento: aggiorna i driver della scheda video e riavvia Ventora.' : 'Il browser sta usando il processore per la grafica: il gioco sarà lento. Attiva l\'accelerazione hardware (Chrome: Impostazioni → Sistema) e riavvia il browser.';
       this.root.appendChild(w);
     }
   }
