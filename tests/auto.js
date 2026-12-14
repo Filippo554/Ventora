@@ -1,7 +1,7 @@
 // in-page helpers appended to h.js usage
 module.exports = async (p) => p.evaluate(() => {
   const g = window.__game;
-  const SONG = { 'Canto del Risveglio': [0, 2, 3, 4, 3, 1], 'Canto del Sole': [4, 3, 1, 0, 1, 2] };
+  const SONG = { 'Canto del Risveglio': [0, 2, 3, 4, 3, 1], 'Canto del Sole': [4, 3, 1, 0, 1, 2], 'Canto della Brezza': [2, 4, 2, 1, 3, 0] };
   window.autoUntil = async (cond, maxIter = 400) => {
     let noteI = 0;
     for (let i = 0; i < maxIter; i++) {

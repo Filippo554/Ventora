@@ -128,7 +128,8 @@ export class GamepadInput {
     if (this.hit(B.LB)) this.tap('KeyQ');
     if (this.hit(B.UP)) this.tap('KeyF');
     if (this.hit(B.DOWN)) this.tap('KeyH');
-    if (this.hit(B.RIGHT) || this.hit(B.LEFT)) this.tap('Tab');
+    if (this.hit(B.RIGHT)) this.tap(g.save?.items?.gauntlet ? 'KeyG' : 'Tab');
+    if (this.hit(B.LEFT)) this.tap('Tab');
   }
   releaseHolds() { for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false); }
 

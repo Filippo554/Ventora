@@ -449,6 +449,11 @@ export class AudioEngine {
       case 'doorSlam': this.osc('sine', 70, t, 0.3, o, 0.4, { slide: 35 }); this.noise(t, 0.3, o, 0.35, { type: 'lowpass', f: 500 }); break;
       case 'unlock': this.osc('square', 1600, t, 0.03, o, 0.05, { d: 0.02, s: 0, r: 0.03 }); this.osc('square', 1200, t + 0.12, 0.03, o, 0.06, { d: 0.02, s: 0, r: 0.03 }); this.noise(t + 0.12, 0.08, o, 0.1, { type: 'highpass', f: 2500 }); break;
       case 'bow': this.osc('triangle', 220, t, 0.12, o, 0.1, { slide: 110, d: 0.05, s: 0.2 }); this.noise(t, 0.15, o, 0.1, { type: 'highpass', f: 2500, f2: 6000 }); break;
+      case 'gustCharge': this.noise(t, 0.2, o, 0.07 * v, { type: 'bandpass', f: 400, f2: 1400, q: 2 }, { a: 0.12, d: 0.05, s: 0.6, r: 0.05 }); break;
+      case 'gust': this.noise(t, 0.7, o, 0.3 * v, { type: 'bandpass', f: 1800, f2: 350, q: 0.9 }, { a: 0.02, d: 0.25, s: 0.45, r: 0.35 }); this.noise(t, 0.4, o, 0.12 * v, { type: 'highpass', f: 3000, f2: 1200 }, { a: 0.01, d: 0.15, s: 0.3, r: 0.2 }); this.osc('sine', 180, t, 0.3, o, 0.06, { slide: 90 }); break;
+      case 'fan': this.noise(t, 0.5, o, 0.12 * v, { type: 'bandpass', f: 600, f2: 1800, q: 4 }, { a: 0.05, d: 0.2, s: 0.5, r: 0.2 }); [523, 659].forEach((f, i) => this.osc('triangle', f, t + i * 0.08, 0.1, o, 0.05, { d: 0.1, s: 0.2, r: 0.15 })); break;
+      case 'roll2': this.noise(t, 0.9, o, 0.18 * v, { type: 'lowpass', f: 260, f2: 160 }, { a: 0.05, d: 0.2, s: 0.7, r: 0.3 }); break;
+      case 'screech': this.osc('sawtooth', 1400, t, 0.7, o, 0.08 * v, { slide: 700, a: 0.03, d: 0.2, s: 0.6, r: 0.3 }); this.osc('square', 1900, t + 0.05, 0.5, o, 0.03 * v, { slide: 1100 }); this.noise(t, 0.6, o, 0.1 * v, { type: 'bandpass', f: 2400, f2: 1200, q: 3 }); break;
       case 'bowDraw': this.noise(t, 0.35, o, 0.06, { type: 'bandpass', f: 800, f2: 1600, q: 3 }, { a: 0.2, d: 0.1, s: 0.8, r: 0.05 }); break;
       case 'arrowHit': this.noise(t, 0.05, o, 0.2 * v, { type: 'bandpass', f: 1500 }); this.osc('triangle', 400, t, 0.05, o, 0.08, { slide: 200 }); break;
       case 'lockOn': this.osc('sine', 880, t, 0.06, o, 0.07, { slide: 1320, d: 0.05, s: 0.3 }); break;

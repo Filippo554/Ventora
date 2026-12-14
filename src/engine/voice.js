@@ -1,4 +1,4 @@
-// Spoken dialogue: pre-recorded lines packed in voices.bin, indexed by voices.json.
+// Spoken dialogue: pre-recorded lines packed one after the other in voices.mp3, indexed by voices.json.
 // A line is found by the hash of "speaker|text" (FNV-1a, the same as the tool that packs the file).
 export function voiceKey(s, t) {
   const str = (s || '') + '|' + t;
@@ -20,9 +20,9 @@ export class VoicePlayer {
       try {
         const r = await fetch('voices.json'); if (!r.ok) throw 0;
         this.index = await r.json();
-        const b = await fetch('voices.bin'); if (!b.ok) throw 0;
+        const b = await fetch('voices.mp3'); if (!b.ok) throw 0;
         this.bin = await b.arrayBuffer();
-      } catch (e) { this.index = this.index || {}; }
+      } catch (e) { this.index = {}; this.bin = null; } // no voices: dialogue falls back to the typing blip
     })();
     return this.loading;
   }

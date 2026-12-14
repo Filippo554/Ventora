@@ -2,7 +2,7 @@ import { chunkInstances } from './chunk.js';
 import * as THREE from 'three';
 import { CollisionWorld } from '../engine/collision.js';
 import { Particles } from '../engine/particles.js';
-import { mulberry32, distPolyline, smoothstep, clamp } from '../engine/noise.js';
+import { mulberry32, distPolyline, smoothstep, clamp, damp } from '../engine/noise.js';
 import { Terrain, L, WORLD, HALF, slopeAt } from './terrain.js';
 import { Sky } from './sky.js';
 import { createWater } from './water.js';
@@ -104,6 +104,8 @@ export class Overworld {
     const S = this.game.save, out = [];
     if (!S.flags.bossDead) out.push({ x: L.temple[0], z: L.temple[1] + 8, color: S.songs.awake ? '#7fe8ff' : '#8a96a8', shape: S.songs.awake ? 'star' : null, r: 8 });
     else if (!S.flags.ending) out.push({ x: L.tree[0], z: L.tree[1], color: '#ffe070', shape: 'star' });
+    else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
+    else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
     return out;
   }
@@ -138,6 +140,7 @@ export class Overworld {
     if (d(L.ruins) < L.ruinsR + 8) return 'ruins';
     if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 10) return 'lake';
     if (z < -122) return 'temple';
+    if (Math.hypot(x - L.windTemple[0], z - L.windTemple[1]) < L.windR + 14) return 'cliffs';
     if (z < -38) return 'forest';
     return 'field';
   }
@@ -147,7 +150,7 @@ export class Overworld {
     const trees = []; const occ = new Map();
     const key = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const near = (x, z, rad) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = occ.get((Math.floor(x / 3) + i) + ',' + (Math.floor(z / 3) + j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - z) < rad) return true; } return false; };
-    const paths = [L.path, L.pathRuins, L.pathLake, L.pathMill];
+    const paths = [L.path, L.pathRuins, L.pathLake, L.pathMill, L.pathWind];
     const excluded = (x, z, pad = 0) => {
       for (const p of paths) if (distPolyline(x, z, p) < 4.5 + pad) return true;
       if (Math.hypot(x - L.village[0], z - L.village[1]) < L.villageR + 3) return true;
@@ -157,6 +160,7 @@ export class Overworld {
       if (distPolyline(x, z, L.river) < 9) return true;
       if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 5) return true;
       if (Math.hypot(x - L.mill[0], z - L.mill[1]) < 9) return true;
+      if (Math.hypot(x - L.windTemple[0], z - L.windTemple[1]) < L.windR + 4) return true;
       return false;
     };
     for (let i = 0; i < 12000 && trees.length < 1350; i++) {
@@ -326,9 +330,22 @@ export class Overworld {
     this.templeDoor = new THREE.Vector3(tx, g(tx, tz - 2) + 2.1, tz + 4 - 2.2);
     // stone lanterns on plateau
     for (const [x, z] of [[-8, -124], [8, -124]]) R.add(B.pillar(x, g(x, z), z, 2, false, 3, ctx));
+    // wind temple on the eastern cliffs
+    { const [wx, wz] = L.windTemple; const wy = g(wx, wz + 2);
+      this.windTemple = B.windTempleExterior(wx, wy, wz + 2, ctx); this.scene.add(this.windTemple);
+      { const U = this.windTemple.userData; bakeStatic(this.windTemple, [U.vanes, U.whirl, U.rune]); }
+      this.windDoor = new THREE.Vector3(wx, wy + 2.1, wz + 2 + 1.6);
+      for (const [x, z, h] of [[wx - 13, wz + 12, 3.5], [wx + 13, wz + 12, 2.5], [wx - 16, wz - 2, 4.5]]) R.add(B.pillar(x, g(x, z), z, h, h < 3, 5, ctx));
+      if (this.game.save.flags.windOpen) this.openWhirl(true); }
     bakeStatic(R);
     if (this.game.save.flags.templeOpen) this.openSeal(true);
     if (this.game.save.flags.ending) this.greatTree.userData.bloom();
+  }
+  openWhirl(instant = false) {
+    const w = this.windTemple.userData.whirl;
+    this.windTemple.userData.whirlCol.enabled = false;
+    if (instant) { w.visible = false; return; }
+    this.whirlAnim = 0;
   }
   openSeal(instant = false) {
     const s = this.temple.userData.seal;
@@ -390,7 +407,18 @@ export class Overworld {
     if (tf) { if (g.mode === 'title') tf.update(g.camera.position, g.camera.position, dt); else { this._head = this._head || { x: 0, y: 0, z: 0 }; this._head.x = p.pos.x; this._head.y = p.pos.y + 1.4; this._head.z = p.pos.z; tf.update(g.camera.position, this._head, dt); } }
     this.flowers.update(g.mode === 'title' ? g.camera.position : p.pos);
     // windmill
-    if (this.mill.userData.hub) this.mill.userData.hub.rotation.z += dt * 0.6;
+    { const S = g.save; const still = S && S.flags.ending && !S.flags.windDone && g.mode !== 'title';
+      this.millSpin = damp(this.millSpin ?? 0.6, still ? 0 : 0.6, 0.6, dt);
+      if (this.mill.userData.hub) this.mill.userData.hub.rotation.z += dt * this.millSpin; }
+    // wind temple: vanes turn faster once the door is open, the whirlwind spins
+    if (this.windTemple) {
+      const U = this.windTemple.userData, open = g.save && g.save.flags.windOpen;
+      U.vanes.rotation.z -= dt * (open ? 0.9 : 0.25);
+      U.rune.rotation.z += dt * 0.3;
+      if (U.whirl.visible) { const wm = U.whirl.userData.mat; wm.uniforms.uTime.value += dt; U.whirl.rotation.y += dt * 2.5;
+        if (this.whirlAnim !== undefined) { this.whirlAnim += dt; wm.uniforms.uOp.value = Math.max(0, 1 - this.whirlAnim / 2.5); U.whirl.scale.setScalar(1 + this.whirlAnim * 0.5); if (this.whirlAnim > 2.5) { U.whirl.visible = false; this.whirlAnim = undefined; } }
+        else if (Math.random() < dt * 20 && p.pos.distanceToSquared(this.windDoor) < 900) { const a = Math.random() * 6.28, r = 1 + Math.random() * 2.4; this.particles.emit({ x: this.windDoor.x + Math.cos(a) * r, y: this.windDoor.y + Math.random() * 6, z: this.windDoor.z + 0.4 + Math.sin(a) * r, count: 1, vx: -Math.sin(a) * 4, vy: 1.2, vz: Math.cos(a) * 4, velSpread: 0.3, color: '#e8f4ff', alpha: 0.5, alpha2: 0, size: 0.12, size1: 0.04, life: 0.9, drag: 0.5 }); } }
+    }
     // night lights
     const night = smoothstep(0.73, 0.79, this.sky.time) + smoothstep(0.27, 0.21, this.sky.time);
     for (const m of B.nightGlow) m.emissiveIntensity = 0.05 + night * 2.2;
@@ -421,6 +449,7 @@ export class Overworld {
     if (g.mode === 'play') g.updateMusic();
     // temple entrance
     if (g.mode === 'play' && g.save.flags.templeOpen && p.pos.distanceTo(this.templeDoor) < 2.2) g.enterDungeon();
+    if (g.mode === 'play' && g.save.flags.windOpen && this.windDoor && p.pos.distanceTo(this.windDoor) < 2.2) g.enterDungeon(false, 'dungeon2');
   }
   // skeletons crawl out of the open fields after dark (never in the village), crumble at dawn
   updateNightFoes(dt, night) {
@@ -454,6 +483,7 @@ export class Overworld {
   }
   playerSpawn(kind) {
     if (kind === 'temple') return { x: this.templeDoor.x, z: this.templeDoor.z + 4.5, yaw: 0 };
+    if (kind === 'windTemple') return { x: this.windDoor.x, z: this.windDoor.z + 4.5, yaw: 0 };
     if (kind === 'treeEnd') return { x: 0, z: L.tree[1] - 12, yaw: 0 };
     return { x: -20, z: 38.5, yaw: 1.5 };
   }

@@ -48,12 +48,28 @@ export function makeItemModel(type) {
       const fr = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.03, 6, 30), mat('#ffd060', { m: 0.9, r: 0.3, e: '#ffb020', ei: 0.5 })); g.add(fr); break;
     }
     case 'arrows': for (let i = 0; i < 3; i++) { const a = makeArrow(); a.rotation.set(Math.PI / 2, 0, (i - 1) * 0.25); a.scale.setScalar(0.7); g.add(a); } break;
-    case 'smallKey': case 'bigKey': {
-      const big = type === 'bigKey'; const km = mat(big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: big ? '#a06010' : '#202428', ei: 0.4 });
+    case 'smallKey': case 'bigKey': case 'bigKey2': {
+      const big = type !== 'smallKey', wind = type === 'bigKey2'; const km = mat(wind ? '#c8e4f4' : big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: wind ? '#2a6a9a' : big ? '#a06010' : '#202428', ei: 0.4 });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(big ? 0.18 : 0.12, big ? 0.05 : 0.035, 8, 16), km); ring.position.y = 0.25; g.add(ring);
       g.add(mesh(new THREE.BoxGeometry(0.06, big ? 0.6 : 0.42, 0.05), km, 0, big ? -0.1 : 0, 0));
       g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), km, 0.08, big ? -0.32 : -0.17, 0)); g.add(mesh(new THREE.BoxGeometry(0.12, 0.06, 0.05), km, 0.06, big ? -0.2 : -0.08, 0));
-      if (big) { const gem = mesh(new THREE.OctahedronGeometry(0.07), mat('#ff3060', { e: '#ff1040', ei: 1.5 }), 0, 0.25, 0); g.add(gem); }
+      if (big) { const gem = mesh(new THREE.OctahedronGeometry(0.07), wind ? mat('#80e0ff', { e: '#30a0ff', ei: 1.8 }) : mat('#ff3060', { e: '#ff1040', ei: 1.5 }), 0, 0.25, 0); g.add(gem); }
+      break;
+    }
+    case 'gauntlet': {
+      // leather glove with a brass cuff and a spiral wind crystal on the back
+      const lea = mat('#6a4a30', { r: 0.8 }), brass = mat('#d0a050', { m: 0.85, r: 0.3 }), cry = mat('#bfeaff', { e: '#40b0ff', ei: 1.6, r: 0.2 });
+      const palm = mesh(new THREE.BoxGeometry(0.34, 0.36, 0.14), lea, 0, 0, 0); g.add(palm);
+      for (let i = 0; i < 4; i++) { const f = mesh(new THREE.CapsuleGeometry(0.035, 0.16, 3, 6), lea, -0.12 + i * 0.08, 0.27 - Math.abs(i - 1.5) * 0.02, 0); g.add(f); }
+      const th = mesh(new THREE.CapsuleGeometry(0.038, 0.12, 3, 6), lea, -0.2, 0.04, 0.02); th.rotation.z = 0.8; g.add(th);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.18, 14, 1, true), brass); cuff.position.y = -0.26; cuff.scale.z = 0.6; g.add(cuff);
+      const gem = mesh(new THREE.OctahedronGeometry(0.08), cry, 0, 0.02, 0.09); g.add(gem);
+      const sw = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 5, 20, Math.PI * 1.5), brass); sw.position.set(0, 0.02, 0.08); g.add(sw);
+      break;
+    }
+    case 'windHeart': {
+      const core = sphere(0.22, mat('#e8f8ff', { e: '#60c8ff', ei: 2.2 }), 0, 0, 0); g.add(core);
+      for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.34 + i * 0.05, 0.015, 6, 28), mat('#c8ecff', { e: '#80d0ff', ei: 1.4 })); r.rotation.set(i * 1.1, i * 0.7, 0); g.add(r); }
       break;
     }
     case 'sword': { const s = makeSword(); s.position.y = -0.5; g.add(s); break; }

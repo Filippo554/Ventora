@@ -471,3 +471,67 @@ export function templeExterior(x, y, z, ctx) {
   }
   return g;
 }
+
+// ---------------------------------------------------------------- WIND TEMPLE (chapter 2): a round tower with great vanes, its door sealed by a whirlwind
+const whirlMat = () => new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uOp: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform float uTime; uniform float uOp; varying vec2 vUv; void main(){ float s = sin((vUv.x * 6.2832 * 3.0) + vUv.y * 9.0 - uTime * 7.0) * 0.5 + 0.5; float s2 = sin((vUv.x * 6.2832 * 7.0) - vUv.y * 5.0 - uTime * 11.0) * 0.5 + 0.5; float a = pow(s, 6.0) * 0.8 + pow(s2, 10.0) * 0.5; a *= smoothstep(0.0, 0.15, vUv.y) * (1.0 - smoothstep(0.8, 1.0, vUv.y)); gl_FragColor = vec4(vec3(0.85, 0.95, 1.0) * a * uOp, 1.0); }',
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+});
+export function windTempleExterior(x, y, z, ctx) {
+  const m = mats(); const g = new THREE.Group();
+  // stairs (facing +z) and platform
+  for (let i = 0; i < 6; i++) { const s = box(10 - i * 0.5, 0.35, 1.2, m.stone, 0, 0.17 + i * 0.35, 11 - i * 1.1); uvScale(s.geometry, 3, 0.2); g.add(s); }
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.6, 2.1, 32), m.stone); uvScale(plat.geometry, 8, 0.6); plat.position.set(0, 1.05, -6); plat.castShadow = plat.receiveShadow = true; g.add(plat);
+  // the tower: three stacked drums, narrowing upward
+  const drums = [[6.6, 7.0, 8, 2.1], [5.8, 6.4, 7, 10.1], [5.0, 5.6, 6, 17.1]];
+  for (const [rt, rb, h, y0] of drums) {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 28), m.stoneMoss); uvScale(d.geometry, 7, h / 3); d.position.set(0, y0 + h / 2, -7); d.castShadow = d.receiveShadow = true; g.add(d);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(rt + 0.15, 0.32, 8, 40), m.stone); band.rotation.x = Math.PI / 2; band.position.set(0, y0 + h, -7); g.add(band);
+  }
+  // narrow windows that glow pale blue
+  const winM = new THREE.MeshStandardMaterial({ color: '#203040', emissive: '#80c8ff', emissiveIntensity: 0.6 });
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; if (Math.abs(Math.sin(a)) > 0.92 && Math.cos(a) > 0) continue; const w = box(0.6, 2.2, 0.3, winM, Math.sin(a) * 5.9, 13.4, -7 + Math.cos(a) * 5.9); w.rotation.y = a; g.add(w); }
+  // conical slate roof with a gold finial
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(6.2, 5.5, 28), m.roofBlue); roof.position.set(0, 25.85, -7); roof.castShadow = true; g.add(roof);
+  g.add(cyl(0.25, 0.45, 2.4, m.gold, 8, 0, 29.6, -7));
+  // great vanes on the front of the upper drum
+  const vanes = new THREE.Group(); vanes.position.set(0, 19.5, -1.6);
+  vanes.add(cyl(0.7, 0.7, 1.2, m.darkWood, 12, 0, 0, 0)); vanes.children[0].rotation.x = Math.PI / 2;
+  for (let i = 0; i < 6; i++) {
+    const arm = new THREE.Group(); arm.rotation.z = (i / 6) * Math.PI * 2;
+    arm.add(box(0.22, 7.2, 0.16, m.darkWood, 0, 3.6, 0.3));
+    const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5.4), sailMat()); sail.position.set(0.9, 4.3, 0.36); sail.rotation.y = 0.25; sail.castShadow = true; arm.add(sail);
+    vanes.add(arm);
+  }
+  g.add(vanes); g.userData.vanes = vanes;
+  // doorway portal jutting out from the drum
+  const portal = box(8, 9, 3, m.stone, 0, 6.6, -0.6); uvScale(portal.geometry, 2, 2.2); g.add(portal);
+  g.add(box(9, 1.0, 3.4, m.stone, 0, 11.4, -0.6));
+  const dark = box(4.6, 6.2, 0.2, new THREE.MeshBasicMaterial({ color: '#04060a' }), 0, 5.2, 0.95); dark.castShadow = false; g.add(dark);
+  for (const s of [-1, 1]) g.add(box(0.9, 6.6, 0.6, m.slab, s * 2.75, 5.4, 1.1));
+  g.add(box(6.4, 0.9, 0.7, m.slab, 0, 8.9, 1.1));
+  // carved wind rune over the door
+  const rune = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), m.rune); rune.position.set(0, 10.3, 0.92); g.add(rune); g.userData.rune = rune;
+  // blue banners on both sides
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 5.2), m.clothB); b.position.set(s * 5.2, 6.8, -0.1 + 0.02); b.rotation.y = s * -0.15; g.add(b); g.add(box(1.8, 0.16, 0.16, m.darkWood, s * 5.2, 9.45, -0.05)); }
+  // whirlwind sealing the door (removable)
+  const whirl = new THREE.Group(); whirl.position.set(0, 2.1, 2.0);
+  const wm = whirlMat(); whirl.userData.mat = wm;
+  for (const [r, h] of [[1.6, 6.5], [2.1, 7.2], [2.6, 7.6]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.25, r * 0.7, h, 32, 1, true), wm); c.position.y = h / 2; whirl.add(c); }
+  g.add(whirl); g.userData.whirl = whirl;
+  // braziers with pale blue flame
+  for (const s of [-1, 1]) { g.add(cyl(0.6, 0.3, 0.7, m.metal, 10, s * 4.4, 2.45, 2.6)); g.add(box(0.3, 0.3, 0.3, m.stone, s * 4.4, 2.05, 2.6)); }
+  g.userData.braziers = [new THREE.Vector3(x - 4.4, y + 3, z + 2.6), new THREE.Vector3(x + 4.4, y + 3, z + 2.6)];
+  g.position.set(x, y, z);
+  if (ctx) {
+    const c = ctx.collision;
+    c.addCircle(x, z - 7, 7.0, y, y + 30, { cam: true });
+    for (const s of [-1, 1]) c.addBox(x + s * 3.4, z - 0.6, 0.8, 1.5, 0, y, y + 11, { cam: true });
+    c.addCircle(x, z - 6, 11.3, y - 2, y + 2.1, { top: true });
+    for (let i = 0; i < 6; i++) c.addBox(x, z + 11 - i * 1.1, 5 - i * 0.25, 0.6, 0, y - 2, y + 0.35 + i * 0.35, { top: true });
+    g.userData.whirlCol = c.addBox(x, z + 2.0, 2.6, 0.8, 0, y, y + 9, { cam: false, dynamic: true, wall: true });
+  }
+  return g;
+}

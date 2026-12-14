@@ -29,9 +29,9 @@ export const ROOMS = {
   R7: { r: [-18, 18, -30, 6], name: 'Cuore del Tempio' },
   C0: { r: [-3, 3, 84, 90], c: true },
 };
-const H = 6.5, T = 1.5;
+export const H = 6.5, T = 1.5;
 
-class Door {
+export class Door {
   constructor(level, x, z, axis, kind, o = {}) {
     this.level = level; this.game = level.game; this.kind = kind; this.alive = true; this.flag = o.flag;
     this.pos = new THREE.Vector3(x, 0, z); this.axis = axis; // 'x' = door spans x (wall at z), 'z' = spans z
@@ -63,17 +63,17 @@ class Door {
     this.collider = level.collision.addBox(x, z, hx, hz, 0, -1, 6, { dynamic: true, cam: true, wall: true });
     this.open = false; this.openT = 0;
     if (kind === 'locked' || kind === 'boss') {
-      this.interact = { label: kind === 'boss' ? 'Apri con la Chiave del Custode' : 'Apri con la chiave', range: 2.6, can: () => !this.open && !this.opening, do: () => this.tryUnlock() };
+      this.interact = { label: kind === 'boss' ? 'Apri con la ' + (level.bigKeyName || 'Chiave del Custode') : 'Apri con la chiave', range: 2.6, can: () => !this.open && !this.opening, do: () => this.tryUnlock() };
     }
     if (o.open) this.setOpen(true, true);
   }
   tryUnlock() {
-    const g = this.game, D = g.save.dungeon;
+    const g = this.game, D = this.level.D;
     if (this.kind === 'locked') {
       if (D.keys <= 0) { g.audio.play('error'); g.say([{ s: '', t: 'La porta è chiusa a chiave. Ti serve una piccola chiave.' }]); return; }
       D.keys--; g.audio.play('unlock'); this.setOpen(true); if (this.flag) D.flags[this.flag] = true; g.ui.updateHud();
     } else {
-      if (!D.bigKey) { g.audio.play('error'); g.say([{ s: '', t: 'Un grande lucchetto dorato sigilla la porta. Serve la Chiave del Custode.' }]); return; }
+      if (!D.bigKey) { g.audio.play('error'); g.say([{ s: '', t: 'Un grande lucchetto dorato sigilla la porta. Serve la ' + (this.level.bigKeyName || 'Chiave del Custode') + '.' }]); return; }
       g.audio.play('unlock'); this.setOpen(true); if (this.flag) D.flags[this.flag] = true;
     }
   }
@@ -98,9 +98,9 @@ class Door {
   }
 }
 
-class PushBlock {
-  constructor(level, cx, cz, start) {
-    this.level = level; this.game = level.game; this.alive = true; this.start = [cx, cz];
+export class PushBlock {
+  constructor(level, cx, cz, start, bounds) {
+    this.bounds = bounds; this.level = level; this.game = level.game; this.alive = true; this.start = [cx, cz];
     this.obj = new THREE.Group();
     const m = mesh(new THREE.BoxGeometry(2.9, 2.9, 2.9), level.M.block, 0, 1.45, 0); this.obj.add(m);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ map: level.runeTex, transparent: true, color: '#80c0a0', emissive: '#40a080', emissiveIntensity: 0.6 }));
@@ -110,7 +110,7 @@ class PushBlock {
     this.pushT = 0; this.moving = null; this.obj.position.copy(this.pos);
   }
   canMoveTo(x, z) {
-    const r = ROOMS.R2.r;
+    const r = this.bounds || this.level.R.R2.r;
     if (x < r[0] + 1.5 || x > r[1] - 1.5 || z < r[2] + 1.5 || z > r[3] - 1.5) return false;
     for (const e of this.level.entities) if (e !== this && e.alive && e.pos && !e.projectile && !e.pickup && Math.abs(e.pos.x - x) < 2.4 && Math.abs(e.pos.z - z) < 2.4 && (e.collider || e.enemy)) return false;
     return true;
@@ -157,7 +157,7 @@ class PushBlock {
   }
 }
 
-class PressurePlate {
+export class PressurePlate {
   constructor(level, x, z) {
     this.level = level; this.alive = true; this.pos = new THREE.Vector3(x, 0, z);
     this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
@@ -169,7 +169,7 @@ class PressurePlate {
   update() {}
 }
 
-class GlyphStone {
+export class GlyphStone {
   constructor(level, x, z, onSong) {
     this.level = level; this.game = level.game; this.alive = true; this.pos = new THREE.Vector3(x, 0, z); this.onSongCb = onSong; this.t = 0;
     this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
@@ -185,6 +185,14 @@ class GlyphStone {
 }
 
 export class Dungeon {
+  get R() { return ROOMS; }
+  get saveKey() { return 'dungeon'; }
+  get D() { return this.game.save[this.saveKey]; }
+  get indoor() { return true; }
+  get visitFlag() { return 'dungeonVisited'; }
+  get firstObjective() { return 'Trova un modo per raggiungere il cuore del tempio'; }
+  get title() { return 'Tempio delle Radici'; }
+  get subtitle() { return 'Dove la Selva affonda le sue radici'; }
   constructor(game) {
     this.game = game; this.name = 'dungeon'; game.level = this;
     this.scene = new THREE.Scene();
@@ -219,25 +227,29 @@ export class Dungeon {
       rep('block', T('stone', 0.55, { color: '#a09884', roughness: 0.85 }));
       rep('frame', T('stone', 0.5, { color: '#6a6470', roughness: 0.85 }));
       rep('root', T('bark', 0.6, { color: '#4a3424', roughness: 0.95 })); }
+    this.tweakMaterials();
     this.lights();
     this.build();
     this.populate();
-    this.visited = new Set(game.save.dungeon.visited || []);
+    this.visited = new Set(this.D.visited || []);
     this.room = null;
   }
+  tweakMaterials() {}
   // ---------------------------------------------------------------- geometry
   inRect(r, x, z, pad = 0) { return x >= r[0] - pad && x <= r[1] + pad && z >= r[2] - pad && z <= r[3] + pad; }
-  roomOf(p) { for (const [id, R] of Object.entries(ROOMS)) if (this.inRect(R.r, p.x, p.z)) return id; return null; }
+  roomOf(p) { for (const [id, R] of Object.entries(this.R)) if (this.inRect(R.r, p.x, p.z)) return id; return null; }
+  // every rect marked as a pit: [x0, x1, z0, z1]
+  get pits() { return this._pits || (this._pits = Object.values(this.R).flatMap((R) => (R.pit ? (Array.isArray(R.pit[0]) ? R.pit : [R.pit]) : []))); }
+  bridged(x, z) { return this.bridgeOut && z > 31.2 && z < 34.8; }
   inPit(x, z) {
-    const p = ROOMS.R4.pit;
-    if (x > p[0] && x < p[1] && z > p[2] && z < p[3]) { if (this.bridgeOut && z > 31.2 && z < 34.8) return false; return true; }
+    for (const p of this.pits) if (x > p[0] && x < p[1] && z > p[2] && z < p[3]) return !this.bridged(x, z);
     return false;
   }
   groundAt(x, z) {
-    for (const R of Object.values(ROOMS)) if (this.inRect(R.r, x, z)) return this.inPit(x, z) ? -100 : 0;
+    for (const R of Object.values(this.R)) if (this.inRect(R.r, x, z)) return this.inPit(x, z) ? -100 : 0;
     return -100;
   }
-  isUnsafe(x, z) { const p = ROOMS.R4.pit; return x > p[0] - 1.4 && x < p[1] + 1.4 && z > p[2] && z < p[3]; }
+  isUnsafe(x, z) { for (const p of this.pits) if (x > p[0] - 1.4 && x < p[1] + 1.4 && z > p[2] - 1.4 && z < p[3] + 1.4) return true; return false; }
   cameraFloor() { return 0.4; }
   lights() {
     this.hemi = new THREE.HemisphereLight('#7a8ab4', '#2a2018', 1.0); this.scene.add(this.hemi);
@@ -249,8 +261,13 @@ export class Dungeon {
     this.torches = [];
   }
   build() {
-    const rects = Object.entries(ROOMS);
-    const rnd = mulberry32(31);
+    this.buildShell();
+    this.buildDetails();
+  }
+  // floor tiles and walls (with openings between touching rects), wall torches and hanging roots
+  buildShell(o = {}) {
+    const rects = Object.entries(this.R);
+    const rnd = this.shellRnd = mulberry32(o.seed || 31);
     const floorGeo = new THREE.BoxGeometry(3, 0.6, 3); floorGeo.translate(0, -0.3, 0);
     const cells = [];
     for (const [id, R] of rects) {
@@ -306,7 +323,7 @@ export class Dungeon {
             }
           }
           // hanging roots / vines decoration
-          if (!R.c && rnd() < 0.8) {
+          if (!R.c && o.roots !== false && rnd() < 0.8) {
             const n = 2 + Math.floor(rnd() * 3);
             for (let k = 0; k < n; k++) {
               const t = a + rnd() * (b - a); const px = s.axis === 'x' ? t : s.c - s.out * 0.15, pz = s.axis === 'x' ? s.c - s.out * 0.15 : t;
@@ -317,8 +334,12 @@ export class Dungeon {
         }
       }
     }
+  }
+  buildDetails() {
+    const rnd = this.shellRnd;
+    const rects = Object.entries(this.R);
     // pit visuals: dark void with glow at the bottom
-    const p = ROOMS.R4.pit;
+    const p = this.R.R4.pit;
     const voidM = new THREE.Mesh(new THREE.PlaneGeometry(p[1] - p[0], p[3] - p[2]), new THREE.MeshBasicMaterial({ color: '#020205' })); voidM.rotation.x = -Math.PI / 2; voidM.position.set((p[0] + p[1]) / 2, -14, (p[2] + p[3]) / 2); this.scene.add(voidM);
     for (const sx of [p[0], p[1]]) { const cliff = new THREE.Mesh(new THREE.BoxGeometry(0.4, 14, p[3] - p[2]), this.M.wall); cliff.position.set(sx + (sx === p[0] ? 0.2 : -0.2), -7, (p[2] + p[3]) / 2); this.scene.add(cliff); }
     // bridge planks (hidden until eyes are opened)
@@ -367,11 +388,11 @@ export class Dungeon {
       const avoid = [[0, 69, 2], [0, 60, 3], [15, 33, 3], [21, 33, 3], [-15, 33, 3], [-45, -15, 3], [0, 18, 3], [0, 6, 3], [0, 87, 4], [-10, 62, 1], [-10, 63.5, 1], [10, 82, 1], [10, 62, 1], [-10, 82, 1],
         [33, 33, 2], [-25.5, 46.5, 2.5], [-23, 17, 1], [-23, 19, 1], [-49, 49, 1], [-50.3, 26, 2], [-50.3, 40, 2], [-45, -4, 3], [-54, -12, 2], [-36, -12, 2], [-45, -33, 3], [-52, -37, 1], [-38, -37, 1], [-52, -23, 1], [-16, 4, 1], [16, 4, 1],
         [-45, 12, 3], [-45, -18, 3], [-18, 33, 3], [18, 33, 3]];
-      dressDungeon(D, ROOMS, this.wallSegs, avoid, { skipFloor: ['R2'], banners: { R1: 'banner_patternA_blue', R2: 'banner_shield_blue', R3: 'banner_red', R4: 'banner_thin_blue', R5: 'banner_red', R6: 'banner_red', R7: 'banner_patternA_blue' } });
+      dressDungeon(D, this.R, this.wallSegs, avoid, { skipFloor: ['R2'], banners: { R1: 'banner_patternA_blue', R2: 'banner_shield_blue', R3: 'banner_red', R4: 'banner_thin_blue', R5: 'banner_red', R6: 'banner_red', R7: 'banner_patternA_blue' } });
       this.dressMeshes = D.finish();
     }
-    this.bossRoom = dressBossRoom(this.scene, this.M, H, ROOMS.R7.r);
-    buildTempleArchitecture(this.scene, this.M, ROOMS, this.wallSegs, H, [[0, 33], [0, -12], [0, 72]]);
+    this.bossRoom = dressBossRoom(this.scene, this.M, H, this.R.R7.r);
+    buildTempleArchitecture(this.scene, this.M, this.R, this.wallSegs, H, [[0, 33], [0, -12], [0, 72]]);
   }
   addTorch(x, y, z, rot) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot;
@@ -385,7 +406,7 @@ export class Dungeon {
   // ---------------------------------------------------------------- entities
   add(e) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); return e; }
   populate() {
-    const g = this.game, D = g.save.dungeon, F = D.flags;
+    const g = this.game, D = this.D, F = D.flags;
     // doors
     this.doors = {
       d1: this.add(new Door(this, 0, 60, 'x', 'bars', { open: F.d1 })),
@@ -422,7 +443,7 @@ export class Dungeon {
     if (F.bossDead) this.spawnExit(true);
   }
   spawnEnemies() {
-    const g = this.game, F = g.save.dungeon.flags;
+    const g = this.game, F = this.D.flags;
     const list = [];
     list.push(new Slime(g, -6, 74, { color: '#5aa0e0', core: '#20407a' }), new Slime(g, 6, 72, { color: '#5aa0e0', core: '#20407a' }));
     list.push(new Bat(g, -8, 40, { flyH: 3.6 }), new Bat(g, 8, 26, { flyH: 3.6 }));
@@ -433,26 +454,26 @@ export class Dungeon {
   }
   checkEyes() {
     const g = this.game;
-    if (this.eyes.every((e) => e.open) && !this.bridgeOut) { g.save.dungeon.flags.bridge = true; g.audio.play('secret'); this.setBridge(true); this.cutTo(new THREE.Vector3(-26, 8, 40), new THREE.Vector3(-36, 0, 33), 3.2); }
+    if (this.eyes.every((e) => e.open) && !this.bridgeOut) { this.D.flags.bridge = true; g.audio.play('secret'); this.setBridge(true); this.cutTo(new THREE.Vector3(-26, 8, 40), new THREE.Vector3(-36, 0, 33), 3.2); }
   }
   setBridge(on, instant = false) {
     this.bridgeOut = on;
     this.bridgeT = instant ? 1 : 0;
-    const p = ROOMS.R4.pit;
+    const p = this.R.R4.pit;
     this.collision.addBox((p[0] + p[1]) / 2, 30.9, 6, 0.1, 0, -1, 1.2, { wall: false });
     this.collision.addBox((p[0] + p[1]) / 2, 35.1, 6, 0.1, 0, -1, 1.2, { wall: false });
   }
   onBlockMoved(b) {
     const g = this.game;
     if (Math.abs(b.pos.x - this.plate.pos.x) < 0.1 && Math.abs(b.pos.z - this.plate.pos.z) < 0.1) {
-      b.locked = true; g.save.dungeon.flags.plate = true; g.audio.play('switch');
+      b.locked = true; this.D.flags.plate = true; g.audio.play('switch');
       this.plate.top.position.y = 0.04;
       setTimeout(() => { this.doors.d2.setOpen(true); g.audio.play('secret'); }, 300);
       this.cutTo(new THREE.Vector3(8, 6, 28), new THREE.Vector3(15, 2, 33), 2);
       return;
     }
     // stuck?
-    const r = ROOMS.R2.r; const edgeX = b.pos.x < r[0] + 2 || b.pos.x > r[1] - 2, edgeZ = b.pos.z < r[2] + 2 || b.pos.z > r[3] - 2;
+    const r = this.R.R2.r; const edgeX = b.pos.x < r[0] + 2 || b.pos.x > r[1] - 2, edgeZ = b.pos.z < r[2] + 2 || b.pos.z > r[3] - 2;
     if ((edgeX && Math.abs(b.pos.x - this.plate.pos.x) > 0.1) || (edgeZ && Math.abs(b.pos.z - this.plate.pos.z) > 0.1)) {
       setTimeout(() => { if (!b.locked) { b.sinking = 0; b.collider.enabled = false; g.audio.play('push'); g.ui.toast('Il masso affonda e ricompare al suo posto.'); } }, 900);
     }
@@ -462,7 +483,7 @@ export class Dungeon {
     await g.cutscene(async () => { g.camRig.setCut(pos, look, 3); await new Promise((r) => setTimeout(r, dur * 1000)); });
   }
   startArena() {
-    const g = this.game, F = g.save.dungeon.flags;
+    const g = this.game, F = this.D.flags;
     if (F.arena || this.arenaOn) return;
     this.arenaOn = true; this.doors.d3.setOpen(false);
     g.audio.playMusic('boss'); g.ui.toast('Le porte si chiudono!');
@@ -477,12 +498,12 @@ export class Dungeon {
     g.audio.play('roar');
   }
   endArena() {
-    const g = this.game; this.arenaOn = false; g.save.dungeon.flags.arena = true;
+    const g = this.game; this.arenaOn = false; this.D.flags.arena = true;
     this.doors.d3.setOpen(true); this.arenaChest.reveal(); g.updateMusic(true);
   }
   // ---------------------------------------------------------------- boss
   startBoss() {
-    const g = this.game, F = g.save.dungeon.flags;
+    const g = this.game, F = this.D.flags;
     if (F.bossDead || this.bossOn) return;
     this.bossOn = true; this.doors.d8.setOpen(false);
     const b = new Boss(g, 0, -18, { arena: { minX: -18, maxX: 18, minZ: -30, maxZ: 6 } });
@@ -504,7 +525,7 @@ export class Dungeon {
   }
   // ---------------------------------------------------------------- minimap
   drawMap(c, scale, p) {
-    for (const [id, R] of Object.entries(ROOMS)) {
+    for (const [id, R] of Object.entries(this.R)) {
       if (!this.visited.has(id) && !R.c && id !== this.room) continue;
       if (R.c && !this.visited.has(id)) continue;
       const [x0, x1, z0, z1] = R.r;
@@ -520,7 +541,7 @@ export class Dungeon {
       if (e instanceof Chest && e.visible && !e.opened && this.visited.has(this.roomOf(e.pos))) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
       if (e instanceof Door && !e.open) out.push({ x: e.pos.x, z: e.pos.z, color: e.kind === 'boss' ? '#ff4060' : e.kind === 'locked' ? '#d0d4dc' : '#7a7f8c', r: 5 });
     }
-    if (!this.game.save.dungeon.flags.bossDead) out.push({ x: 0, z: -12, color: '#ff4060', shape: 'star' });
+    if (!this.D.flags.bossDead) out.push({ x: 0, z: -12, color: '#ff4060', shape: 'star' });
     return out;
   }
   // ---------------------------------------------------------------- per-frame
@@ -541,13 +562,13 @@ export class Dungeon {
     const r = this.roomOf(p.pos);
     if (r && r !== this.room) {
       this.room = r;
-      if (!this.visited.has(r)) { this.visited.add(r); g.save.dungeon.visited = [...this.visited]; if (ROOMS[r].name && g.mode === 'play') g.ui.toast(ROOMS[r].name, 1800); }
+      if (!this.visited.has(r)) { this.visited.add(r); this.D.visited = [...this.visited]; if (this.R[r].name && g.mode === 'play') g.ui.toast(this.R[r].name, 1800); }
       if (r === 'R3' && p.pos.x > 23) this.startArena();
     }
     if (r === 'R3' && p.pos.x > 23.5 && !this.arenaOn) this.startArena();
     if (r === 'R7' && p.pos.z < -1) this.startBoss();
     this.shaftM.uniforms.uTime.value += dt;
-    if (this.bossRoom && r === 'R7') this.bossRoom.update(dt, this.boss && this.boss.alive ? this.boss : null, !!g.save.dungeon.flags.bossDead);
+    if (this.bossRoom && r === 'R7') this.bossRoom.update(dt, this.boss && this.boss.alive ? this.boss : null, !!this.D.flags.bossDead);
     if (this.arenaOn && this.arenaEnemies && this.arenaEnemies.every((e) => !e.alive)) { this.arenaEnemies = null; this.waveT = 0.9; }
     if (this.waveT > 0) { this.waveT -= dt; if (this.waveT <= 0 && this.arenaOn) this.nextWave(); }
     // exit

@@ -2,6 +2,7 @@
 export const SONGS = {
   awake: { name: 'Canto del Risveglio', notes: [0, 2, 3, 4, 3, 1], color: '#7fe8ff', desc: 'Risveglia ciò che dorme: sigilli antichi e radici sopite.' },
   sun: { name: 'Canto del Sole', notes: [4, 3, 1, 0, 1, 2], color: '#ffd166', desc: 'Fa scorrere il tempo fino all\'alba o al tramonto.' },
+  breeze: { name: 'Canto della Brezza', notes: [2, 4, 2, 1, 3, 0], color: '#a8f0c8', desc: 'Chiama il vento buono: apre la Porta dei Venti e rimette in moto ciò che gira.' },
 };
 export const NOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
 export const NOTE_ALT = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5'];

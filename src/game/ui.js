@@ -19,6 +19,8 @@ export const ICONS = {
   potion: $('s-potion') ? $('s-potion').querySelector('svg').outerHTML : '',
   shield: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#8a5a32" stroke="#b8bec6" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#d8a838"/><path d="M20 8a12 12 0 0 1 10 6M30 26a12 12 0 0 1-10 6M10 26a12 12 0 0 1 0-12" stroke="#e8d8b0" stroke-width="2" fill="none"/></svg>',
   bigKey: '<svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="none" stroke="#f0c040" stroke-width="3"/><circle cx="10" cy="6" r="1.8" fill="#ff3060"/><path d="M10 11v12M10 18h6M10 22h5" stroke="#f0c040" stroke-width="3"/></svg>',
+  gauntlet: '<svg viewBox="0 0 40 40"><path d="M12 30V14a2 2 0 0 1 4 0v-3a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v12c0 4-3 6-7 6h-3c-3 0-6-2-6-4z" fill="#8a6040" stroke="#3a2414" stroke-width="1.5"/><rect x="11" y="29" width="17" height="5" rx="1.5" fill="#d0a050"/><path d="M20 21m-3 0a3 3 0 1 0 6 0" fill="none" stroke="#9fe0ff" stroke-width="2"/></svg>',
+  windHeart: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#e8f8ff" stroke="#60c8ff" stroke-width="2"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(35 20 20)"/></svg>',
   seed: '<svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="9" fill="#ffe08a" stroke="#ffb030" stroke-width="2"/><path d="M20 15c-2-6-8-8-10-6 2 4 6 6 10 6zM20 15c2-6 8-8 10-6-2 4-6 6-10 6z" fill="#7ad050"/></svg>',
   firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
 };
@@ -50,10 +52,10 @@ export class UI {
     if (this._hk !== html.length + ':' + S.hp + ':' + S.maxHp) { this.hearts.innerHTML = html; this._hk = html.length + ':' + S.hp + ':' + S.maxHp; }
     this.hearts.classList.toggle('low', S.hp <= 4);
     $('gems').textContent = S.gems;
-    const dun = this.game.level && this.game.level.name === 'dungeon';
+    const dun = !!(this.game.level && this.game.level.indoor), DS = (dun && this.game.level.D) || S.dungeon;
     $('keyw').style.display = dun ? 'flex' : 'none';
-    $('keys').textContent = S.dungeon.keys;
-    $('bigkeyw').classList.toggle('hide', !(dun && S.dungeon.bigKey));
+    $('keys').textContent = DS.keys;
+    $('bigkeyw').classList.toggle('hide', !(dun && DS.bigKey));
     $('s-sword').classList.toggle('off', !S.items.sword);
     $('s-bow').classList.toggle('off', !S.items.bow);
     $('s-flute').classList.toggle('off', !S.items.flute);
@@ -173,10 +175,10 @@ export class UI {
   drawMinimap(level, player) {
     const c = this.mm, W = 380, R = W / 2;
     c.save(); c.clearRect(0, 0, W, W);
-    c.fillStyle = level.name === 'dungeon' ? '#0a0c12' : '#1a2a3a'; c.fillRect(0, 0, W, W);
+    c.fillStyle = level.indoor ? '#0a0c12' : '#1a2a3a'; c.fillRect(0, 0, W, W);
     const yaw = this.game.camRig.yaw;
     c.translate(R, R); c.rotate(yaw);
-    const scale = level.name === 'dungeon' ? 2.6 : 2.0;
+    const scale = level.indoor ? 2.6 : 2.0;
     if (level.mapImage) {
       // overworld image covers WORLD metres
       const img = level.mapImage; const k = img.width / level.mapSize;
@@ -220,7 +222,9 @@ export class UI {
       ['flute', 'Flauto del Vento', 'Tasto ' + g.glyphs().flute.replace(/<[^>]+>/g, ''), ICONS.flute],
       ['bow', 'Arco di Betulla', `${S.arrows}/${S.maxArrows} frecce`, ICONS.bow],
       ['potion', 'Pozione rossa', S.potions ? 'Tasto ' + g.glyphs().potion.replace(/<[^>]+>/g, '') : 'Vuota', ICONS.potion],
+      ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
+      ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
     ];
     const html = items.map(([id, n, s, ic]) => {
       const has = id === 'potion' ? S.potions > 0 : !!S.items[id];

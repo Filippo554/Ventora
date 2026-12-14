@@ -50,6 +50,7 @@ const ICON = {
   shield: '<svg viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="#4a7ac8" stroke="#e8eef4" stroke-width="2.5"/><path d="M20 10v20M12 17h16" stroke="#ffd24a" stroke-width="2.5"/></svg>',
   roll: '<svg viewBox="0 0 40 40"><path d="M30 12a12 12 0 1 0 2 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M33 6v9h-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   talk: '<svg viewBox="0 0 40 40"><path d="M6 9h28v17H18l-8 7v-7H6z" fill="#fff"/><circle cx="14" cy="17.5" r="2" fill="#333"/><circle cx="20" cy="17.5" r="2" fill="#333"/><circle cx="26" cy="17.5" r="2" fill="#333"/></svg>',
+  gust: '<svg viewBox="0 0 40 40"><path d="M5 15h20a5 5 0 1 0-5-5M5 22h26a5 5 0 1 1-5 5M5 29h12" fill="none" stroke="#bfe6ff" stroke-width="3.2" stroke-linecap="round"/></svg>',
   bow: '<svg viewBox="0 0 40 40"><path d="M8 4c22 4 28 10 28 32" fill="none" stroke="#c08a4a" stroke-width="4"/><path d="M8 4 36 36" stroke="#eee" stroke-width="1.2"/><path d="M14 26 30 10" stroke="#e8c890" stroke-width="2.5"/></svg>',
   flute: '<svg viewBox="0 0 40 40"><rect x="4" y="17" width="32" height="7" rx="3.5" fill="#8ab8d8" transform="rotate(-30 20 20)"/></svg>',
   potion: '<svg viewBox="0 0 40 40"><path d="M16 6h8v8c6 2 9 6 9 12a13 13 0 0 1-26 0c0-6 3-10 9-12z" fill="#ff4a64" stroke="#fff" stroke-width="1.5"/></svg>',
@@ -81,6 +82,7 @@ export class TouchControls {
       ['bow', 'bow', 'Arco', 'KeyR', false, 0.03, 0.64, 0.13],
       ['flute', 'flute', 'Flauto', 'KeyF', false, 0.15, 0.7, 0.13],
       ['potion', 'potion', 'Pozione', 'KeyH', false, 0.27, 0.72, 0.13],
+      ['gust', 'gust', 'Vento', 'KeyG', false, 0.03, 0.84, 0.13],
     ];
     this.layout = layout;
     for (const [id, icon, label, key, hold] of layout) this.btns[id] = this.button(icon, label, key, hold, id === 'sword');
@@ -168,9 +170,9 @@ export class TouchControls {
     this.notes.style.display = fl ? 'flex' : 'none';
     for (const [id, b] of Object.entries(this.btns)) {
       let vis = playing;
-      if (id === 'sword') vis = playing && S.items.sword;
-      if (id === 'shield') vis = playing && S.items.shield;
       if (id === 'bow') vis = playing && S.items.bow;
+      if (id === 'gust') vis = playing && S.items.gauntlet;
+      if (id === 'shield') vis = playing && S.items.shield;
       if (id === 'flute') vis = playing && S.items.flute;
       if (id === 'potion') vis = playing && (S.potions || S.items.potion);
       if (id === 'target') vis = playing && S.items.sword;

@@ -152,6 +152,7 @@ export class Player {
           if (atkHit && S.items.sword) { this.startAttack(0); break; }
           if (inp.hit('Space')) { this.startRoll(wish); break; }
           if (inp.hit('KeyR')) { this.startAim(); break; }
+          if (inp.hit('KeyG')) { this.startGust(); break; }
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
           if (inp.hit('KeyE')) g.tryInteract();
@@ -221,6 +222,12 @@ export class Player {
         if (ctl && inp.hit('Space')) { this.endAim(); this.startRoll(wish); }
         break;
       }
+      case 'gust':
+        this.t2 += dt;
+        if (!this.gustFired && this.t2 > 0.14) { this.gustFired = true; this.fireGust(); }
+        if (this.t2 > 0.42) this.state = 'normal';
+        this.vel.x = damp(this.vel.x, 0, 10, dt); this.vel.z = damp(this.vel.z, 0, 10, dt);
+        break;
       case 'frozenShot':
         this.t2 += dt; if (this.t2 > 0.28) this.state = 'normal';
         this.vel.x = damp(this.vel.x, 0, 10, dt); this.vel.z = damp(this.vel.z, 0, 10, dt);
@@ -369,6 +376,24 @@ export class Player {
     g.spawnArrow(origin, dir, 'player');
     g.audio.play('bow');
     g.ui.updateHud();
+  }
+  // Guanto del Vento: a gust that pushes, spins fans and knocks flyers out of the air
+  startGust() {
+    const g = this.game;
+    if (!g.save.items.gauntlet) return;
+    if ((this.gustCd || 0) > g.time) return;
+    this.gustCd = g.time + 0.55;
+    if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
+    this.state = 'gust'; this.t2 = 0; this.gustFired = false;
+    g.audio.play('gustCharge');
+  }
+  fireGust() {
+    const g = this.game;
+    const dir = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    if (this.lockTarget) { const t = this.lockTarget; dir.set(t.pos.x - this.pos.x, 0, t.pos.z - this.pos.z).normalize(); }
+    const origin = new THREE.Vector3(this.pos.x + dir.x * 0.7, this.pos.y + 1.15, this.pos.z + dir.z * 0.7);
+    g.spawnGust(origin, dir);
+    g.audio.play('gust');
   }
   toggleLock() {
     const g = this.game;
@@ -574,6 +599,7 @@ export class Player {
       else if (st === 'item') R.shot('Cheer', { from: 0.25, dur: 0.6, fade: 0.15, clampEnd: true });
       else if (st === 'flute') R.shot('Use_Item', { from: 0.3, dur: 0.45, fade: 0.2, clampEnd: true });
       else if (st === 'frozenShot') R.shot('1H_Ranged_Shoot', { dur: 0.3, fade: 0.05 });
+      else if (st === 'gust') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.42, fade: 0.05 });
       else if (st === 'charge') { /* keep the end pose of the swing, overlay handles arms */ }
       else if (prev.startsWith('attack') && st === 'normal') R.stopShot(0.22);
       else R.stopShot(0.15);

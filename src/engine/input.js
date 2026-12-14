@@ -4,7 +4,7 @@
 export const ACTIONS = [
   ['KeyW', 'Avanti'], ['KeyS', 'Indietro'], ['KeyA', 'Sinistra'], ['KeyD', 'Destra'], ['ShiftLeft', 'Corri'],
   ['KeyJ', 'Spada'], ['KeyK', 'Scudo'], ['Space', 'Capriola'], ['KeyE', 'Interagisci / parla'], ['KeyQ', 'Aggancia bersaglio'],
-  ['Tab', 'Cambia bersaglio'], ['KeyR', 'Arco'], ['KeyF', 'Flauto'], ['KeyH', 'Pozione'], ['KeyP', 'Pausa / mappa'],
+  ['Tab', 'Cambia bersaglio'], ['KeyR', 'Arco'], ['KeyG', 'Guanto del Vento'], ['KeyF', 'Flauto'], ['KeyH', 'Pozione'], ['KeyP', 'Pausa / mappa'],
   ['Digit1', 'Nota 1'], ['Digit2', 'Nota 2'], ['Digit3', 'Nota 3'], ['Digit4', 'Nota 4'], ['Digit5', 'Nota 5'],
 ];
 // keys that keep a fixed meaning (menus, system) and cannot be assigned

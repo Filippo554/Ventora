@@ -20,10 +20,11 @@ import { UI } from './game/ui.js';
 import { Flute, SONGS, wait } from './game/flute.js';
 import { Story } from './game/story.js';
 import { Player } from './entities/player.js';
-import { Arrow, Fireball } from './entities/projectiles.js';
+import { Arrow, Fireball, Gust } from './entities/projectiles.js';
 import { Pickup, makeItemModel, NPC } from './entities/props.js';
 import { Overworld } from './world/overworld.js';
 import { Dungeon } from './world/dungeon.js';
+import { WindTemple } from './world/temple2.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
 
@@ -33,28 +34,34 @@ const SLOTS = [1, 2, 3];
 const AREA_NAMES = {
   village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
   ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
+  cliffs: ['Rupi del Vento', 'Dove nasce ogni brezza'],
 };
 const ITEMS = {
   sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
   shield: { name: 'Scudo di Quercia', text: 'Hai ottenuto lo Scudo di Quercia!\nTieni premuto il tasto destro per parare. Uno scudo ben piantato respinge anche le palle di fuoco.', big: true, apply: (S) => (S.items.shield = true) },
   flute: { name: 'Flauto del Vento', text: 'Hai ottenuto il Flauto del Vento!\nPremi {KeyF} per suonarlo e usa i tasti {Digit1} {Digit2} {Digit3} {Digit4} {Digit5} per le note.', big: true, apply: (S) => (S.items.flute = true) },
   bow: { name: 'Arco di Betulla', text: 'Hai trovato l\'Arco di Betulla!\nPremi {KeyR} per mirare e clic sinistro per scoccare. Se hai agganciato un bersaglio con {KeyQ}, {KeyR} scocca subito verso di lui.\nHai 20 frecce.', big: true, apply: (S) => { S.items.bow = true; S.arrows = Math.max(S.arrows, 20); } },
-  smallKey: { name: 'Piccola chiave', text: 'Hai trovato una piccola chiave!\nApre una porta chiusa a chiave in questo tempio.', apply: (S) => (S.dungeon.keys++) },
-  bigKey: { name: 'Chiave del Custode', text: 'Hai trovato la Chiave del Custode!\nApre la grande porta che conduce al cuore del tempio.', big: true, apply: (S) => (S.dungeon.bigKey = true) },
+  smallKey: { name: 'Piccola chiave', text: 'Hai trovato una piccola chiave!\nApre una porta chiusa a chiave in questo tempio.', apply: (S) => (templeState(S).keys++) },
+  bigKey: { name: 'Chiave del Custode', text: 'Hai trovato la Chiave del Custode!\nApre la grande porta che conduce al cuore del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   heartContainer: { name: 'Cuore Intero', text: 'Hai ottenuto un Cuore Intero!\nLa tua salute massima aumenta di un cuore.', big: true, apply: (S) => { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } },
   heartPiece: { name: 'Frammento di Cuore', big: true,
     text: (S) => (S.heartPieces % 4 === 0 ? 'Hai raccolto il quarto Frammento di Cuore!\nI frammenti si uniscono in un Cuore Intero: la tua salute massima aumenta di un cuore.' : `Hai trovato un Frammento di Cuore!\nNe hai ${S.heartPieces % 4} su 4: raccoglierne quattro ti darà un cuore in più.`),
     apply: (S) => { S.heartPieces = (S.heartPieces || 0) + 1; if (S.heartPieces % 4 === 0) { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } } },
   gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
+  gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
+  bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
+  windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
+// state of the temple the player is in (each temple keeps its own keys, flags and explored rooms)
+function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.dungeon; }
 function defaultSave() {
   return {
     v: 1, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0, heartPieces: 0,
-    items: { sword: false, shield: false, flute: false, bow: false, seed: false },
-    songs: { awake: false, sun: false },
-    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] },
+    items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
+    songs: { awake: false, sun: false, breeze: false },
+    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: { keys: 0, bigKey: false, flags: {}, visited: [] },
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
@@ -256,7 +263,7 @@ class Game {
     const s = n && loadJSON(slotKey(n)); if (!s) return null;
     const m = Math.floor((s.playTime || 0) / 60), h = Math.floor(m / 60);
     const time = h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.max(1, m)} min`;
-    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : 'Valle di Ventora';
+    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : 'Valle di Ventora';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const when = s.savedAt ? new Date(s.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending) };
@@ -348,6 +355,7 @@ class Game {
     if (this.reloadFor('new')) return;
     this.save = defaultSave();
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
+    this.save.dungeon2 = { keys: 0, bigKey: false, flags: {}, visited: [] };
     this.overworld.sky.time = 0.36;
     if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
     for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
@@ -360,12 +368,13 @@ class Game {
     if (slot) this.setSlot(slot);
     const s = loadJSON(slotKey(this.slot)); if (!s) return;
     if (this.reloadFor('continue')) return;
-    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) } };
+    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) } };
+    this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
     this.overworld.sky.time = s.time ?? 0.36;
     if (this.save.flags.templeOpen) this.overworld.openSeal(true);
     if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
     for (const e of this.overworld.entities) if (e.flag && e.lid) { e.opened = !!this.save.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
-    if (s.level === 'dungeon') { await this.startPlaying(null, true); await this.enterDungeon(true); return; }
+    if (s.level === 'dungeon' || s.level === 'dungeon2') { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
     await this.startPlaying(s.pos ? 'saved' : 'home');
     this.ui.objective(this.save.objective);
   }
@@ -544,16 +553,23 @@ class Game {
   // ---------------------------------------------------------------- songs
   async onSong(id) {
     const lv = this.level, S = this.save, p = this.player;
-    if (lv.name === 'dungeon') {
+    if (lv.indoor) {
       for (const e of lv.entities) if (e.onSong && e.onSong(id)) return;
       if (id === 'sun') { this.ui.toast('Qui sotto la luce del sole non arriva...'); return; }
-      this.ui.toast('L\'eco della melodia si perde tra le radici.'); return;
+      this.ui.toast(lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
     }
     const ow = this.overworld;
     if (id === 'awake') {
       if (!S.flags.templeOpen && p.pos.distanceTo(ow.templeDoor) < 16) { await this.openTemple(); return; }
       if (S.flags.bossDead && !S.flags.ending && Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]) < 22) { await this.ending(); return; }
       this.ui.toast('Una brezza leggera ti accarezza... ma non accade nulla.'); return;
+    }
+    if (id === 'breeze') {
+      if (S.flags.ch2 && !S.flags.windOpen && ow.windDoor && p.pos.distanceTo(ow.windDoor) < 18) { await this.openWindTemple(); return; }
+      const nearMill = Math.hypot(p.pos.x - L.mill[0], p.pos.z - L.mill[1]) < 16;
+      for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2; this.particles.emit({ x: p.pos.x + Math.cos(a) * 1.5, y: p.pos.y + 0.5 + Math.random() * 2, z: p.pos.z + Math.sin(a) * 1.5, count: 1, vx: -Math.sin(a) * 4, vy: 1.5, vz: Math.cos(a) * 4, velSpread: 0.4, color: '#e8fff0', alpha: 0.6, alpha2: 0, size: 0.14, size1: 0.03, life: 1.2, drag: 1 }); }
+      if (nearMill && S.flags.ending && !S.flags.windDone) { this.ui.toast(S.flags.windBossDead ? 'Le pale del mulino fremono... Porta il Cuore dei Venti a Gino.' : 'Le pale del mulino fremono appena, poi si fermano di nuovo.', 3200); return; }
+      this.ui.toast('Una brezza gentile si alza e ti scompiglia i capelli.'); return;
     }
     if (id === 'sun') {
       const night = ow.sky.isNight; S.flags.usedSun = true;
@@ -565,6 +581,62 @@ class Game {
       });
       this.updateMusic(true);
     }
+  }
+  async openWindTemple() {
+    const ow = this.overworld;
+    await this.cutscene(async () => {
+      const d = ow.windDoor;
+      this.camRig.setCut(new THREE.Vector3(d.x - 6, d.y + 3, d.z + 13), new THREE.Vector3(d.x, d.y + 4, d.z), 2);
+      await wait(1200);
+      this.audio.play('gust'); this.audio.play('secret'); this.particles.magic(d.x, d.y + 3, d.z + 0.5, '#a8f0c8', 70);
+      ow.openWhirl(); this.save.flags.windOpen = true; this.camRig.shake(0.15, 2.5);
+      await wait(1800);
+      this.camRig.setCut(new THREE.Vector3(d.x + 10, d.y + 6, d.z + 18), new THREE.Vector3(d.x, d.y + 16, d.z - 6), 0.8);
+      this.audio.play('fan');
+      await wait(2600);
+    });
+    this.ui.objective('Entra nel Tempio dei Venti');
+    this.saveGame();
+  }
+  // chapter 2 finale: the Cuore dei Venti goes back into the mill and the valley's wind starts turning again
+  async windFinale() {
+    const ow = this.overworld, p = this.player, S = this.save;
+    this.endingMusic = true;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1);
+      const hub = ow.mill.userData.hub; hub.updateMatrixWorld(true);
+      const H = new THREE.Vector3(); hub.getWorldPosition(H);
+      this.camRig.setCut(new THREE.Vector3(H.x + 10, H.y - 3, H.z + 14), new THREE.Vector3(H.x, H.y - 1.5, H.z), 1.2);
+      const heart = makeItemModel('windHeart'); heart.position.set(p.pos.x, p.pos.y + 1.8, p.pos.z); ow.scene.add(heart);
+      const light = new THREE.PointLight('#a8f0c8', 10, 12); heart.add(light);
+      const start = heart.position.clone(), end = H.clone().add(new THREE.Vector3(0, 0, 0.8));
+      const t0 = performance.now();
+      await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 3200); heart.position.lerpVectors(start, end, k); heart.position.y += Math.sin(k * Math.PI) * 3; heart.rotation.y += 0.06; this.particles.emit({ x: heart.position.x, y: heart.position.y, z: heart.position.z, count: 2, velSpread: 0.5, color: '#d8fff0', size: 0.22, size1: 0, life: 1 }); if (k >= 1) { this.removeTicker(tick); res(); } }; this.addTicker(tick); });
+      this.audio.play('heartContainer'); this.audio.play('gust');
+      ow.scene.remove(heart);
+      S.flags.windDone = true; S.items.windHeart = false; S.flags.endTime2 = S.playTime;
+      this.particles.magic(H.x, H.y, H.z + 0.6, '#a8f0c8', 80); this.camRig.shake(0.15, 1.5);
+      ow.weather.set('clear', true);
+      this.audio.playMusic('ending', 1);
+      await wait(2600);
+      this.camRig.setCut(new THREE.Vector3(H.x - 16, H.y + 2, H.z + 20), new THREE.Vector3(L.village[0], 4, L.village[1]), 0.5);
+      await wait(4200);
+    });
+    await this.say([
+      { s: 'Gino', t: 'Gira! Gira di nuovo! Senti che vento, Arin? Profuma di erba tagliata e di pane caldo.' },
+      { s: 'Gino', t: 'Mio padre diceva che finché il mulino gira, la valle respira. Oggi respira grazie a te.' },
+    ]);
+    this.ui.objective('La valle respira di nuovo. Esplora in libertà');
+    this.saveGame();
+    this.showCredits(2);
+    this.endingMusic = false;
+  }
+  showCredits(ch) {
+    const T = ch === 2
+      ? ['Fine del Capitolo 2', 'Il mulino gira di nuovo e il vento buono soffia su tutta la valle.', 'Strix è tornata una brezza tranquilla tra le Rupi. Grazie per aver giocato.', 'Puoi continuare a esplorare: pesca, lucciole, frammenti di cuore e forzieri nascosti ti aspettano.']
+      : ['Fine del Capitolo 1', 'L\'Albero Madre è di nuovo in fiore.', 'Il vento è tornato a cantare tra i rami, e la valle respira. Ma da est soffia un vento inquieto...', 'Quando vuoi, torna dalla Maestra Orla: ha qualcosa da dirti.'];
+    ['cr-ch', 'cr-a', 'cr-b', 'cr-c'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = T[i]; });
+    this.mode = 'credits'; this.input.exitLock(); this.ui.show('credits');
   }
   async openTemple() {
     const ow = this.overworld;
@@ -584,6 +656,7 @@ class Game {
   addEntity(e) { this.level.entities.push(e); if (e.obj) this.level.scene.add(e.obj); return e; }
   spawnPickup(type, pos, o) { return this.addEntity(new Pickup(this, type, pos, o)); }
   spawnArrow(origin, dir, owner) { return this.addEntity(new Arrow(this, origin, dir, owner)); }
+  spawnGust(origin, dir) { return this.addEntity(new Gust(this, origin, dir)); }
   spawnFireball(origin, dir, owner) { return this.addEntity(new Fireball(this, origin, dir, owner)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
   onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; }
@@ -614,14 +687,15 @@ class Game {
     await this.ui.fade(true, 400);
     const S = this.save; S.hp = Math.min(S.maxHp, 12);
     const p = this.player; p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
-    if (this.level.name === 'dungeon') {
+    if (this.level.indoor) {
       this.dungeon.bossOn = false; this.dungeon.arenaOn = false;
-      this.setLevel(this.buildDungeon());
-      const sp = this.dungeon.playerSpawn(S.dungeon.flags.bossDoor && !S.dungeon.flags.bossDead ? 'boss' : 'entrance');
+      this.setLevel(this.buildDungeon(this.level.name));
+      const DS = this.dungeon.D;
+      const sp = this.dungeon.playerSpawn(DS.flags.bossDoor && !DS.flags.bossDead ? 'boss' : 'entrance');
       p.setPos(sp.x, 0, sp.z, sp.yaw);
       this.audio.setAmbience('dungeon');
     } else {
-      const sp = S.checkpoint === 'temple' ? this.overworld.playerSpawn('temple') : this.overworld.playerSpawn('home');
+      const sp = S.checkpoint === 'temple' || S.checkpoint === 'windTemple' ? this.overworld.playerSpawn(S.checkpoint) : this.overworld.playerSpawn('home');
       p.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
       this.overworld.respawnEnemies(); this.attachMarkers();
     }
@@ -653,13 +727,14 @@ class Game {
     this.lastAreaShown = this.lastAreaShown || {};
     if (n && (!this.lastAreaShown[a] || this.time - this.lastAreaShown[a] > 90)) { this.ui.areaTitle(n[0], n[1]); this.lastAreaShown[a] = this.time; }
     if (a === 'temple') this.save.checkpoint = 'temple';
+    if (a === 'cliffs') this.save.checkpoint = 'windTemple';
     if (a === 'village') this.save.checkpoint = 'village';
     this.updateMusic();
   }
   updateMusic(force = false) {
     if (this.endingMusic) return;
     let t;
-    if (this.level.name === 'dungeon') t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : 'dungeon';
+    if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
       t = a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : 'field';
@@ -669,36 +744,42 @@ class Game {
   }
 
   // ---------------------------------------------------------------- dungeon transitions
-  buildDungeon() { if (this.dungeon) { this.disposeScene(this.dungeon.scene); } this.dungeon = new Dungeon(this); this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon; }
+  buildDungeon(kind = 'dungeon') {
+    if (this.dungeon) { this.disposeScene(this.dungeon.scene); }
+    this.save.level = kind; // keys picked up from now on belong to this temple
+    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : new Dungeon(this);
+    this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon;
+  }
   disposeScene(scene) { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
-  async enterDungeon(fromLoad = false) {
+  async enterDungeon(fromLoad = false, kind = 'dungeon') {
     if (this.transitioning) return; this.transitioning = true;
     this.mode = 'cutscene';
     await this.ui.fade(true, 600);
     this.player.setLock(null);
-    this.setLevel(this.buildDungeon());
+    this.setLevel(this.buildDungeon(kind));
     const sp = this.dungeon.playerSpawn('entrance');
     this.player.setPos(sp.x, 0, sp.z, sp.yaw); this.player.state = 'normal';
     this.camRig.snapBehind(this.player); this.camRig.pitch = 0.35; this.camRig.pivot.set(sp.x, 1.5, sp.z); this.camRig.clearCut();
     this.audio.setAmbience('dungeon'); this.audio.setReverb(0.55);
     this.ui.show('hud'); this.ui.updateHud();
     this.mode = 'play'; this.updateMusic(true);
-    if (!this.save.flags.dungeonVisited) { this.save.flags.dungeonVisited = true; this.ui.objective('Trova un modo per raggiungere il cuore del tempio'); }
-    this.save.level = 'dungeon';
+    const D = this.dungeon;
+    if (!this.save.flags[D.visitFlag]) { this.save.flags[D.visitFlag] = true; this.ui.objective(D.firstObjective); }
     this.saveGame();
     await this.ui.fade(false, 700);
-    this.ui.areaTitle('Tempio delle Radici', 'Dove la Selva affonda le sue radici');
+    this.ui.areaTitle(D.title, D.subtitle);
     this.transitioning = false;
     if (fromLoad) this.ui.objective(this.save.objective);
   }
   async exitDungeon() {
     if (this.transitioning) return; this.transitioning = true;
     this.mode = 'cutscene';
-    if (this.save.dungeon.flags.bossDead) this.audio.play('warp');
+    if (this.dungeon.D.flags.bossDead) this.audio.play('warp');
     await this.ui.fade(true, 700);
     this.player.setLock(null);
+    const back = this.dungeon.exitSpawn || 'temple';
     this.setLevel(this.overworld);
-    const sp = this.overworld.playerSpawn('temple');
+    const sp = this.overworld.playerSpawn(back);
     this.player.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); this.player.state = 'normal';
     this.camRig.snapBehind(this.player); this.camRig.pivot.copy(this.player.pos); this.camRig.clearCut();
     this.overworld.respawnEnemies(); this.attachMarkers();
@@ -736,6 +817,7 @@ class Game {
     for (const e of this.level.entities) if (e.enemy && e !== b && e.alive) e.die();
   }
   async onBossGone(b) {
+    if (this.dungeon.onBossGone) return this.dungeon.onBossGone(b);
     const D = this.save.dungeon; D.flags.bossDead = true; this.save.flags.bossDead = true;
     this.ui.bossBar(null);
     this.dungeon.bossOn = false;
@@ -775,9 +857,9 @@ class Game {
       this.camRig.setCut(new THREE.Vector3(T.x + 22, T.y + 10, T.z - 14), new THREE.Vector3(T.x, T.y + 16, T.z), 0.4);
       await wait(4000);
     });
-    this.ui.objective('Il vento canta di nuovo. Esplora la valle in libertà');
+    this.ui.objective('Il vento canta di nuovo... ma da est soffia un vento inquieto. Parla con la Maestra Orla');
     this.saveGame();
-    this.mode = 'credits'; this.input.exitLock(); this.ui.show('credits');
+    this.showCredits(1);
     this.endingMusic = false;
   }
 
@@ -923,10 +1005,10 @@ class Game {
     const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
     if (st === 'kb') {
       const L = (c) => this.input.label(c), mv = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(L);
-      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), left: k(L('KeyA')), right: k(L('KeyD')) };
+      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), left: k(L('KeyA')), right: k(L('KeyD')) };
     }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
-    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k('◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
+    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
   }
   // {KeyF} in a text becomes the key the player bound to that action
   keyText(t) { return t.replace(/\{(Key[A-Z]|Digit\d|Space|ShiftLeft|Tab)\}/g, (m, c) => this.input.label(c)); }

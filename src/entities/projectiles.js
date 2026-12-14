@@ -103,3 +103,48 @@ export class Fireball {
     g.audio.play('explode', { vol: 0.35 });
   }
 }
+
+// ---------------------------------------------------------------- wind gust (Guanto del Vento)
+const gustRingGeo = new THREE.TorusGeometry(0.5, 0.06, 6, 24);
+export class Gust {
+  constructor(game, origin, dir) {
+    this.game = game; this.projectile = true; this.alive = true;
+    this.pos = origin.clone(); this.dir = dir.clone().setY(0).normalize(); this.speed = 17; this.life = 0.8; this.age = 0;
+    this.hitSet = new Set();
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
+    this.obj.lookAt(this.pos.clone().add(this.dir));
+    this.rings = [];
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 1.5, 1.7), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+      const r = new THREE.Mesh(gustRingGeo, m); r.position.z = -i * 0.55; this.obj.add(r); this.rings.push(r);
+    }
+  }
+  get radius() { return 0.55 + this.age * 0.9; }
+  update(dt) {
+    const g = this.game, L = g.level;
+    this.age += dt; this.life -= dt;
+    if (this.life <= 0) { this.puff(); this.remove = true; return; }
+    const prev = this.pos.clone();
+    this.pos.addScaledVector(this.dir, this.speed * dt);
+    for (const e of L.entities) {
+      if (e === this || e.projectile || !e.alive || this.hitSet.has(e) || !e.pos) continue;
+      if (!e.onGust && !(e.enemy && e.hurt)) continue;
+      const c = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? (e.height || 1) * 0.5), e.pos.z);
+      if (segPointDist(prev, this.pos, c) > (e.gustRadius ?? e.radius ?? 0.6) + this.radius) continue;
+      this.hitSet.add(e);
+      let res;
+      if (e.onGust) res = e.onGust(this.dir.clone(), this);
+      else { res = e.hurt(e.flying ? 2 : 1, { kind: 'gust', dir: this.dir.clone() }); if (e.knock) e.knock.addScaledVector(this.dir, 6); }
+      g.particles.emit({ x: c.x, y: c.y, z: c.z, count: 10, spread: 0.3, velSpread: 3, color: '#ffffff', color2: '#a8d8ff', alpha: 0.7, size: 0.18, size1: 0, life: 0.45, drag: 3 });
+      if (res === 'stop') { this.remove = true; return; }
+    }
+    const C = L.collision;
+    const t = C.raycast(prev.x, prev.y, prev.z, this.pos.x, this.pos.y, this.pos.z, (o) => o.cam || o.wall || o.top || o.tree || o.rock);
+    if (t < 1) { this.pos.copy(prev.lerp(this.pos, t)); this.puff(); this.remove = true; return; }
+    this.obj.position.copy(this.pos);
+    const k = this.life / 0.8;
+    this.rings.forEach((r, i) => { const s = 0.8 + this.age * 2.2 + i * 0.25; r.scale.setScalar(s); r.rotation.z += dt * (6 + i * 3); r.material.opacity = 0.45 * k * (1 - i * 0.25); });
+    if (Math.random() < 0.9) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 2, spread: this.radius * 0.6, velSpread: 0.6, vx: -this.dir.x * 2, vy: 0.2, vz: -this.dir.z * 2, color: '#ffffff', color2: '#b0e0ff', alpha: 0.45, size: 0.14, size1: 0.02, life: 0.5, drag: 2 });
+  }
+  puff() { const g = this.game; g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 14, spread: 0.4, velSpread: 2.5, color: '#ffffff', color2: '#a8d8ff', alpha: 0.6, size: 0.2, size1: 0, life: 0.5, drag: 3 }); }
+}

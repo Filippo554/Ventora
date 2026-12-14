@@ -9,7 +9,7 @@ export const NPCS = [
     rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78 },
     look: { skin: '#e8c0a0', hair: '#e8e4dc', hairStyle: 'bun', top: '#6a4a9a', bottom: '#4a3070', boots: '#3a2a20', belt: '#d8b040', dress: true, dressW: 1.1, scale: 0.95, eyes: '#4a6a8a' },
     talk: (npc) => npc.game.story.orla(npc),
-    marker: (g) => !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending),
+    marker: (g) => !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
     extra: (npc) => { // staff
       const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.7, 6), new THREE.MeshStandardMaterial({ color: '#6a4a2a' })); s.position.y = -0.55; npc.H.arms[1].hand.add(s);
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshStandardMaterial({ color: '#80e0ff', emissive: '#40a0ff', emissiveIntensity: 1.5 })); gem.position.y = 0.35; npc.H.arms[1].hand.add(gem);
@@ -49,7 +49,7 @@ export const NPCS = [
     rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, scale: 0.78, idle: 'Idle_B' },
     look: { skin: '#e8b890', hair: '#8a8a8a', hairStyle: 'short', top: '#b8a060', bottom: '#5a5a7a', hat: 'straw', beard: '#9a9a9a' },
     talk: (npc) => npc.game.story.gino(npc),
-    marker: (g) => g.save.flags.gotGear && (!g.save.flags.ginoQuest || (!g.save.flags.ginoDone && [0, 1, 2, 3, 4].every((i) => g.save.flags['chick' + i]))),
+    marker: (g) => (g.save.flags.ch2 && !g.save.songs.breeze) || (g.save.items.windHeart && !g.save.flags.windDone) || g.save.flags.gotGear && (!g.save.flags.ginoQuest || (!g.save.flags.ginoDone && [0, 1, 2, 3, 4].every((i) => g.save.flags['chick' + i]))),
   },
   {
     id: 'marta', name: 'Marta', x: 74.6, z: 31.0, yaw: 1.6,
@@ -83,7 +83,7 @@ export class Story {
   }
 
   async orla(npc) {
-    const g = this.game, F = this.F;
+    const g = this.game, F = this.F, S = this.S;
     if (!F.gotGear) {
       await g.say([
         { s: 'Maestra Orla', t: 'Eccoti, Arin. Lo senti anche tu? Il vento non canta più tra le foglie dell\'Albero Madre.' },
@@ -107,6 +107,20 @@ export class Story {
       g.saveGame();
       return;
     }
+    if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
+    if (F.ending && !F.ch2) {
+      await g.say([
+        { s: 'Maestra Orla', t: 'Senti? Il vento canta di nuovo tra i rami. Grazie, Arin. La valle non lo dimenticherà.' },
+        { s: 'Maestra Orla', t: 'Eppure... ascolta bene. Da est arriva un vento storto, che graffia invece di cantare.' },
+        { s: 'Maestra Orla', t: 'Sulle Rupi del Vento sorge il Tempio dei Venti. Lì dimora Strix, la Signora della Tempesta, che custodisce il Cuore dei Venti.' },
+        { s: 'Maestra Orla', t: 'Qualcosa l\'ha svegliata, e ora trattiene il vento buono tutto per sé. Persino il mulino di Gino si è fermato.' },
+        { s: 'Maestra Orla', t: 'Il vecchio Gino conosce una melodia che il vento buono ascolta. Va\' da lui, al mulino a ovest del villaggio.' },
+      ], { npc });
+      F.ch2 = true; g.ui.objective('Parla con Gino, al mulino a ovest del villaggio'); g.saveGame();
+      return;
+    }
+    if (F.ch2 && F.windBossDead) return g.say([{ s: 'Maestra Orla', t: 'Lo sento: il Cuore dei Venti è con te. Riportalo al mulino di Gino, e il vento buono tornerà a girare per la valle.' }], { npc });
+    if (F.ch2) return g.say([{ s: 'Maestra Orla', t: S.items.gauntlet ? 'Il Guanto del Vento ti sta bene. Ricorda: Strix non teme le spade, ma il vento che sa colpire al momento giusto.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Segui il sentiero che sale verso le scogliere.' }], { npc });
     if (F.ending) return g.say([{ s: 'Maestra Orla', t: 'Senti? Il vento canta di nuovo. Grazie, Arin. La valle non lo dimenticherà.' }], { npc });
     if (F.bossDead) return g.say([
       { s: 'Maestra Orla', t: 'Il Seme di Luce... Ce l\'hai fatta! Il Custode è libero.' },
@@ -168,10 +182,13 @@ export class Story {
   async tomas(npc) {
     const g = this.game;
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
+    if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
     return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
   }
   async lena(npc) {
+    if (this.F.ch2 && !this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Il mulino di Gino si è fermato. Non era mai successo, nemmeno nelle notti di tempesta. Il pane di domani lo impastiamo con le mani!' }], { npc });
+    if (this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Hai sentito? Il mulino gira di nuovo! Stasera tutto il borgo festeggia con le focacce di Gino.' }], { npc });
     const lines = [
       'Il mulino di Gino non si è mai fermato, nemmeno nelle notti di tempesta.',
       'Dicono che i cespugli della valle nascondano gemme. Prova a tagliarli con la spada!',
@@ -183,6 +200,28 @@ export class Story {
   async gino(npc) {
     const g = this.game, F = this.F, S = this.S;
     const n = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
+    if (F.ch2 && !F.windDone) {
+      if (S.items.windHeart) {
+        await g.say([{ s: 'Gino', t: 'Quella luce... è il Cuore dei Venti! Arin, ce l\'hai fatta davvero!' }, { s: 'Gino', t: 'Su, avvicinalo alle pale. Vediamo se il vecchio mulino si ricorda come si fa.' }], { npc });
+        return g.windFinale();
+      }
+      if (!S.songs.breeze) {
+        await g.say([
+          { s: 'Gino', t: 'Arin... guarda le mie pale. Ferme. Il vento buono se n\'è andato, e senza vento niente farina.' },
+          { s: 'Gino', t: 'La Maestra ti manda per il canto, vero? Mio padre me lo insegnò quando ero alto come una gallina.' },
+          { s: 'Gino', t: 'Si chiama Canto della Brezza. Ascolta bene: è leggero, come una foglia che vola.' },
+        ], { npc });
+        await g.teachSong('breeze', 'Gino');
+        await g.say([
+          { s: 'Gino', t: 'Bene così! Suonalo davanti al vortice che sbarra la porta del Tempio dei Venti, sulle Rupi a est. Il vento buono riconoscerà la sua canzone.' },
+          { s: 'Gino', t: 'E sta\' attento a Strix. Dicono che quando raccoglie la tempesta, perfino le aquile scendono a terra.' },
+        ], { npc });
+        g.ui.objective('Raggiungi le Rupi del Vento, a est, e suona il Canto della Brezza davanti al vortice');
+        g.saveGame();
+        return;
+      }
+      return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
+    }
     if (!F.ginoQuest) {
       await g.say([{ s: 'Gino', t: 'Arin! Proprio tu! Stamattina il vento ha spalancato il recinto e le mie cinque galline sono scappate sulla collina del mulino.' },
         { s: 'Gino', t: 'Sono veloci, ma si stancano presto: corri loro dietro finché non si fermano col fiato corto, poi acchiappale! Il recinto è qui accanto, a est.' }], { npc });

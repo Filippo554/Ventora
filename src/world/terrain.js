@@ -20,6 +20,8 @@ export const L = {
   pathRuins: [[-5, -30], [-40, -32], [-70, -24], [-92, -18]],
   pathLake: [[6, 30], [40, 28], [72, 30]],
   pathMill: [[-10, 50], [-30, 56], [-44, 60]],
+  windTemple: [130, -76], windR: 15, windY: 7.5,
+  pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };
 
 const sx = new Simplex2(1337);
@@ -56,6 +58,15 @@ export function terrainHeight(x, z) {
     h = lerp(h, 10.5, plateau);
     // back cliffs behind temple
     h += smoothstep(-150, -175, z) * smoothstep(60, 20, Math.abs(x)) * 16;
+  }
+  // wind temple: a ledge under the eastern cliffs, rock wall rising behind the tower
+  {
+    const d = Math.hypot(x - L.windTemple[0], z - L.windTemple[1]);
+    h += smoothstep(-86, -100, z) * smoothstep(34, 14, Math.abs(x - L.windTemple[0])) * 14;
+    h = lerp(h, L.windY, 1 - smoothstep(L.windR, L.windR + 9, d));
+    const dp = distPolyline(x, z, L.pathWind);
+    const k = 1 - smoothstep(2.2, 5.5, dp);
+    if (k > 0) h = lerp(h, d < L.windR + 26 ? lerp(h, L.windY, smoothstep(L.windR + 26, L.windR + 4, d)) : h * 0.85 + 0.3, k * (d < L.windR + 26 ? 1 : 0.5));
   }
   // path: flatten + ramp to temple
   {
@@ -126,7 +137,7 @@ export class Terrain {
   }
   // classify surface (0 grass,1 path,2 rock,3 sand,4 forest,5 plaza, 6 stone)
   surface(x, z, h, slope) {
-    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins), distPolyline(x, z, L.pathLake), distPolyline(x, z, L.pathMill));
+    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins), distPolyline(x, z, L.pathLake), distPolyline(x, z, L.pathMill), distPolyline(x, z, L.pathWind));
     return { dp };
   }
   buildMesh() {
@@ -157,7 +168,7 @@ export class Terrain {
       let grass = 1;
       const forest = smoothstep(-32, -48, z) * smoothstep(-132, -118, z);
       c.lerp(forestC, forest * 0.75); W(1, forest * 0.85);
-      const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1);
+      const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6);
       const pathK = 1 - smoothstep(1.4 + n2 * 1.2, 3.2 + n2, dp);
       c.lerp(dirt, pathK * 0.9); W(2, pathK * 0.95); grass *= 1 - pathK;
       const dv = Math.hypot(x - L.village[0], z - L.village[1]);
