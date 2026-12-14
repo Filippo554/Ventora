@@ -15,6 +15,7 @@ import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat, NightSkeleton } from '../entities/enemies.js';
 import { Weather } from './weather.js';
+import { Wisp } from '../entities/enemies2.js';
 import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
@@ -390,6 +391,9 @@ export class Overworld {
     for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].map(dry)) list.push(new Slime(g, x, z));
     for (const [x, z] of [[6, -62], [-16, -86], [12, -102], [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
     for (const [x, z] of [[-10, -72], [22, -84], [-30, -100]]) list.push(new Bat(g, x, z));
+    // wind wisps drift down from the cliffs while Strix holds the wind
+    const F = g.save && g.save.flags;
+    if (F && F.ch2 && !F.windBossDead) for (const [x, z] of [[96, -50], [112, -58], [122, -66], [140, -66]]) list.push(new Wisp(g, x, z, { flyH: 2.6 }));
     for (const e of list) { this.entities.push(e); this.scene.add(e.obj); }
   }
   // ---------------------------------------------------------------- per-frame

@@ -73,6 +73,7 @@ export class GamepadInput {
       else if (g.mode === 'title') {
         if (navHit === 'up') this.key('ArrowUp'); else if (navHit === 'down') this.key('ArrowDown');
         if (this.hit(B.A) || this.hit(B.START)) this.key('Enter');
+        const upd = document.getElementById('t-upd'); if (this.hit(B.Y) && upd && !upd.classList.contains('hide')) document.getElementById('b-upd').click();
       }
       if (modal === 'pause' && (this.hit(B.START) || this.hit(B.B) && !this.focusIsRange())) g.resume();
       return;
