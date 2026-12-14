@@ -46,9 +46,9 @@ const open = require('./h.js'); const auto = require('./auto.js');
   await E(() => step(40));
   // O pauses now, P no longer does
   await p.keyboard.press('p'); await E(() => step(1));
-  ok('P free', (await E(() => __game.mode)) === 'play');
+  ok('P free', (await E(() => __game.mode)) === 'play', await E(() => [__game.mode, __game.player.state, JSON.stringify(__game.settings.keys)]));
   await p.keyboard.press('o'); await E(() => step(1));
-  ok('O pauses', (await E(() => __game.mode)) === 'pause');
+  ok('O pauses', (await E(() => __game.mode)) === 'pause', await E(() => [__game.mode, __game.player.state, document.pointerLockElement ? 1 : 0, __game.input.locked, __game.pauseOpenedAt]));
   ok('hud flute label', (await E(() => __game.glyphs().talk)) === '<kbd>L</kbd>');
   // reload keeps bindings
   await E(() => location.reload()); await p.waitForFunction(() => window.__game && __game.mode === 'title', null, { timeout: 120000 });
