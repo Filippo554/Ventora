@@ -43,7 +43,7 @@ export class Overworld {
     this.scene.add(this.water);
     onProgress(0.3, 'Erba e fiori');
     const q = game.settings.quality;
-    this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'bassa' ? 64 : 84 });
+    this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'ultra' ? 0.2 : q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'ultra' ? 112 : q === 'bassa' ? 64 : 84 });
     this.scene.add(this.grass);
     this.flowers = createFlowers(this.terrain, { world: WORLD });
     this.scene.add(this.flowers);
@@ -66,6 +66,7 @@ export class Overworld {
     this.buildMapImage();
     onProgress(0.95, 'Ultimi ritocchi');
     this.culler = chunkInstances(this.scene);
+    if (q === 'ultra') this.culler.far = 160;
   }
   clearGrassUnderStructures() {
     const seen = new Set();

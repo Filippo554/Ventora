@@ -316,7 +316,7 @@ export class UI {
       <label class="opt"><span>Velocità del testo</span><select id="o-tspeed"><option value="28">Lenta</option><option value="55">Normale</option><option value="110">Veloce</option><option value="9999">Istantanea</option></select><span></span></label>
       <label class="opt"><span>Dimensione dei testi</span><select id="o-tsize"><option value="0.9">Piccola</option><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Molto grande</option></select><span></span></label>
       <h3 class="cz kbh">Grafica</h3>
-      <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
+      <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="ultra">Ultra (schede video potenti)</option><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
       <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Schermo intero</span><input type="checkbox" id="o-full" ${this.isFullscreen() ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>

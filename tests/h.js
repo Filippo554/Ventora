@@ -1,10 +1,11 @@
 const { chromium } = require('playwright');
-module.exports = async function open() {
+module.exports = async function open(opt = {}) {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const logs = [];
   p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !m.text().includes('GPU stall'))) logs.push(m.type() + ': ' + m.text()); if (m.type()==='log') logs.push('log: '+m.text()); });
   p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + (e.stack||'').split('\n').slice(0,4).join('\n')));
+  if (opt.settings) await p.addInitScript((s) => localStorage.setItem('ventora-settings-v1', JSON.stringify(s)), opt.settings);
   await p.goto('http://127.0.0.1:8765/index.html');
   for (let i = 0; i < 90; i++) { await p.waitForTimeout(1000); const t = await p.evaluate(() => window.__game && window.__game.mode); if (t === 'title') break; }
   // install headless stepping helpers

@@ -52,6 +52,9 @@ export function createGrass(terrain, opts = {}) {
       uniform vec3 uCenter; uniform float uPatch; uniform float uWorld; uniform sampler2D uHeight; uniform sampler2D uMask; uniform float uHN;
       uniform float uTime; uniform vec3 uPlayer; uniform float uWind; uniform vec3 uBase; uniform vec3 uTip; uniform vec3 uTip2; uniform float uScale;
       varying vec3 vGrassCol;
+      float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), f.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), f.x), f.y); }
     ` + sh.vertexShader.replace('#include <begin_vertex>', `
       vec2 wp = aOff + uPatch * floor((uCenter.xz - aOff) / uPatch + 0.5);
       vec2 rel = wp - uCenter.xz;
@@ -70,7 +73,10 @@ export function createGrass(terrain, opts = {}) {
       p.xz = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p.xz;
       // wind
       float w = sin(uTime*1.8 + wp.x*0.18 + wp.y*0.11) * 0.5 + sin(uTime*3.1 + wp.x*0.5 + aRnd.y*6.0)*0.18;
-      vec2 bend = vec2(0.55, 0.3) * (w + 0.35) * uWind * 0.45;
+      // travelling gusts: bands of wind sweep across the meadow
+      float gw = dot(wp, vec2(0.88, 0.47));
+      float gust = smoothstep(0.55, 1.0, sin(gw * 0.075 - uTime * 1.35) * 0.5 + 0.5) * (0.6 + 0.4 * gNoise(wp * 0.03 + uTime * 0.05));
+      vec2 bend = vec2(0.55, 0.3) * (w + 0.35 + gust * 1.3) * uWind * 0.45;
       // player push
       vec2 dp = wp - uPlayer.xz; float dl = length(dp);
       float push = (1.0 - smoothstep(0.2, 1.1, dl)) * step(abs(uPlayer.y - gy), 1.5);
@@ -80,7 +86,16 @@ export function createGrass(terrain, opts = {}) {
       transformed.xz += bend * t * t * hh;
       transformed.y += t * hh * (1.0 - 0.25*dot(bend,bend));
       vec3 tipc = mix(uTip, uTip2, smoothstep(0.55, 1.0, mk.g) * 0.7 + aRnd.w*0.2);
-      vGrassCol = mix(uBase, tipc, t) * (0.85 + aRnd.y*0.3);
+      // large soft colour patches: lush, fresh and sun-dried areas
+      float pn = gNoise(wp * 0.055) * 0.65 + gNoise(wp * 0.19 + 7.3) * 0.35;
+      vec3 lush = vec3(0.62, 0.88, 0.55), dry = vec3(1.18, 1.06, 0.62);
+      vec3 patchTint = mix(lush, vec3(1.0), smoothstep(0.25, 0.5, pn));
+      patchTint = mix(patchTint, dry, smoothstep(0.62, 0.86, pn) * 0.8);
+      tipc *= patchTint;
+      vec3 basec = uBase * mix(vec3(0.85), patchTint, 0.5);
+      vGrassCol = mix(basec, tipc, t) * (0.85 + aRnd.y*0.3);
+      // gust sheen: tips catch the light as the wind leans them over
+      vGrassCol += vec3(0.16, 0.17, 0.08) * gust * t * t * uWind;
     `).replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0,1.0,0.0);');
     sh.fragmentShader = 'varying vec3 vGrassCol;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vGrassCol;')

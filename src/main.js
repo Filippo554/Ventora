@@ -80,6 +80,8 @@ class Game {
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // first launch on a strong graphics card: start on Ultra
+    if (!loadJSON(SET_KEY) && !wantsTouch() && /RTX|RX ?[6-9]\d{3}|Arc A7|Radeon Pro W/i.test(this.gpuInfo().name)) this.settings.quality = 'ultra';
     this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1600);
     this.input = new Input(this.canvas); this.input.dragLook = true;
     this.gamepad = new GamepadInput(this);
@@ -130,7 +132,8 @@ class Game {
     this.camRig.fovBase = s.fov || 60; this.camRig.shakeScale = s.shake === false ? 0 : 1;
     document.documentElement.style.setProperty('--txt', String(s.textSize || 1));
     if (JSON.stringify(s.keys || {}) !== JSON.stringify(this.input.binds || {})) { this.input.setBindings(s.keys); this.onInputStyle(); }
-    this.basePR = s.quality === 'alta' ? Math.min(devicePixelRatio, 1.5) : s.quality === 'media' ? Math.min(devicePixelRatio, 1.25) : 0.85;
+    // ultra renders above screen resolution (supersampling); automatic resolution backs off if needed
+    this.basePR = s.quality === 'ultra' ? Math.min(Math.max(devicePixelRatio, 1) * 1.3, 2.6) : s.quality === 'alta' ? Math.min(devicePixelRatio, 1.5) : s.quality === 'media' ? Math.min(devicePixelRatio, 1.25) : 0.85;
     if (!this.resScale || !s.autoRes) this.resScale = 1;
     this.renderer.setPixelRatio(this.basePR * this.resScale);
     document.getElementById('fps')?.classList.toggle('hide', !s.showFps);

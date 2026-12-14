@@ -71,6 +71,7 @@ const KEYS = [
 
 export class Sky {
   constructor(scene, renderer) {
+    this.renderer = renderer;
     this.scene = scene;
     this.uniforms = {
       uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uBottom: { value: new THREE.Color('#2a3a28') },
@@ -101,7 +102,12 @@ export class Sky {
   }
   get isNight() { return this.time < 0.235 || this.time > 0.77; }
   get hour() { return (this.time * 24) % 24; }
-  setShadowQuality(q) { const s = q === 'alta' ? 4096 : q === 'media' ? 2048 : 1024; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } }
+  setShadowQuality(q) {
+    const maxT = this.renderer?.capabilities?.maxTextureSize || 4096;
+    const s = q === 'ultra' ? (maxT >= 8192 ? 8192 : 4096) : q === 'alta' ? 4096 : q === 'media' ? 2048 : 1024; this.sun.shadow.mapSize.set(s, s);
+    // ultra: wider shadowed area around Arin and still sharper texels
+    const h = this.shadowHalf = q === 'ultra' ? 64 : 42; const sc = this.sun.shadow.camera; sc.left = -h; sc.right = h; sc.top = h; sc.bottom = -h; sc.updateProjectionMatrix();
+    if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } }
   // fast-forward to a target time (used by the sun song)
   goTo(target, dur = 4) { this.transition = { from: this.time, to: target < this.time ? target + 1 : target, t: 0, dur }; }
   sample(t) {
@@ -160,7 +166,7 @@ export class Sky {
     this.fog.near = 70 - w * 45; this.fog.far = 420 - w * 260;
     if (lt > 0.001) { this.hemi.intensity += lt * 2.2; u.uTop.value.lerp(new THREE.Color('#c8d4ff'), lt * 0.5); u.uHorizon.value.lerp(new THREE.Color('#e0e8ff'), lt * 0.5); this.fog.color.lerp(new THREE.Color('#9aa8c8'), lt * 0.4); }
     // shadow camera follows focus, snapped to texel grid
-    const size = 84 / this.sun.shadow.mapSize.x;
+    const size = 2 * (this.shadowHalf || 42) / this.sun.shadow.mapSize.x;
     const fx = Math.round(focus.x / size) * size, fz = Math.round(focus.z / size) * size;
     this.sun.target.position.set(fx, focus.y, fz);
     this.sun.position.set(fx + ld.x * 120, focus.y + ld.y * 120, fz + ld.z * 120);
