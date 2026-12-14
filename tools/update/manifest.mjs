@@ -28,7 +28,9 @@ export function buildManifest() {
   };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const m = buildManifest();
+  let m = buildManifest();
+  // same files as the committed list: keep its version, so rebuilding without changes is not a new version
+  try { const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'update-manifest.json'), 'utf8')); if (JSON.stringify(old.files) === JSON.stringify(m.files) && old.app === m.app) m = old; } catch (e) { /* first run */ }
   fs.writeFileSync(path.join(ROOT, 'update-manifest.json'), JSON.stringify(m, null, 1));
   const size = Object.values(m.files).reduce((a, f) => a + f.size, 0);
   console.log(`update-manifest.json: versione ${m.version}, ${Object.keys(m.files).length} file, ${(size / 1048576).toFixed(1)} MB`);

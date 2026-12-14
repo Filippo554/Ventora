@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Ventora: Il Canto della Valle — action-adventure 3D nel browser (three.js)",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --outfile=game.js --log-level=warning --alias:postprocessing=./src/engine/pp-stub.js",
+    "build": "esbuild src/main.js --bundle --minify --outfile=game.js --log-level=warning --alias:postprocessing=./src/engine/pp-stub.js && node tools/update/manifest.mjs",
     "serve": "python3 -m http.server 8765 --bind 127.0.0.1",
     "package": "bash tools/package.sh",
     "test": "node tests/t3.js",

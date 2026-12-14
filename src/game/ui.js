@@ -330,6 +330,11 @@ export class UI {
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <p style="opacity:.7;font-size:14px">La qualità cambia ombre, densità dell'erba, bagliore e risoluzione. La risoluzione automatica la abbassa da sola quando il gioco rallenta. Le modifiche all'erba si applicano alla prossima partita caricata.</p>
       ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}
+      ${window.ventoraDesktop && window.ventoraDesktop.updateStatus ? `<h3 class="cz kbh">Aggiornamenti</h3>
+      <p id="o-updst" style="font-size:15px;margin:4px 0"></p>
+      <label class="opt"><span>Chiave GitHub (sola lettura)</span><input type="password" id="o-updkey" autocomplete="off" spellcheck="false" placeholder="github_pat_…" style="width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:inherit"><span></span></label>
+      <div class="row kbrow"><button class="btn small" id="o-updsave">Salva chiave</button><button class="btn small" id="o-updcheck">Controlla ora</button><button class="btn small" id="o-updgo" style="display:none">Riavvia e aggiorna</button></div>
+      <p style="opacity:.65;font-size:13px">Il gioco si aggiorna da solo a ogni avvio. Se il repository del gioco è privato serve una chiave di GitHub con il solo permesso di lettura: resta cifrata su questo computer.</p>` : ''}
       ${this.game.touch ? '' : `<h3 class="cz kbh">Tasti</h3><div class="keybinds" id="o-keys">${this.keysHTML()}</div>
       <div class="row kbrow"><button class="btn small" id="o-keyreset">Ripristina tasti predefiniti</button><span id="o-keymsg"></span></div>`}`;
   }
@@ -352,6 +357,14 @@ export class UI {
     const sel = (id, key, v) => { const el = root.querySelector('#' + id); el.value = String(v); if (el.selectedIndex < 0) el.selectedIndex = 1; el.addEventListener('change', () => { s[key] = +el.value; g.applySettings(); }); };
     sel('o-tspeed', 'textSpeed', s.textSpeed || 55); sel('o-tsize', 'textSize', s.textSize || 1);
     root.querySelector('#o-shake').addEventListener('change', (e) => { s.shake = e.target.checked; g.applySettings(); });
+    const us = root.querySelector('#o-updst');
+    if (us) {
+      const D = window.ventoraDesktop, show = (msg) => { const st = D.updateStatus() || {}; us.textContent = `Versione ${st.version || '?'} · ${msg || st.status || ''}${st.key ? ' · chiave salvata' : ''}`; root.querySelector('#o-updgo').style.display = /riavvia/i.test(msg || st.status || '') ? '' : 'none'; };
+      show();
+      root.querySelector('#o-updsave').addEventListener('click', () => { const el = root.querySelector('#o-updkey'); const r = D.setUpdateKey(el.value); el.value = ''; show(r); });
+      root.querySelector('#o-updcheck').addEventListener('click', async () => { show('Controllo in corso…'); const r = await D.checkUpdates(); show(r && r.status); });
+      root.querySelector('#o-updgo').addEventListener('click', () => D.restart());
+    }
     const keys = root.querySelector('#o-keys');
     if (keys) {
       keys.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) this.captureKey(b.dataset.a, root); });

@@ -1,7 +1,8 @@
 // Ventora — applicazione desktop (Electron).
 // Serve i file del gioco tramite il protocollo app:// (così fetch e salvataggi
 // funzionano come sul web) e apre una finestra a schermo intero.
-const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain, safeStorage } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { Updater } = require('./updater.cjs');
@@ -34,7 +35,10 @@ function createWindow() {
   ipcMain.on('ventora:quit', () => app.quit());
   ipcMain.on('ventora:fullscreen', (_e, on) => win.setFullScreen(!!on));
   ipcMain.on('ventora:is-fullscreen', (e) => { e.returnValue = win.isFullScreen(); });
-  ipcMain.removeAllListeners('ventora:version'); ipcMain.removeAllListeners('ventora:restart');
+  ipcMain.removeAllListeners('ventora:version'); ipcMain.removeAllListeners('ventora:restart'); ipcMain.removeHandler('ventora:update-check'); ipcMain.removeAllListeners('ventora:update-status'); ipcMain.removeAllListeners('ventora:update-key');
+  ipcMain.on('ventora:update-status', (e) => { e.returnValue = updater ? { version: updater.version, status: updater.status, key: !!updater.token } : null; });
+  ipcMain.on('ventora:update-key', (e, k) => { e.returnValue = saveKey(String(k || '').trim()); });
+  ipcMain.handle('ventora:update-check', () => runCheck());
   ipcMain.on('ventora:version', (e) => { e.returnValue = updater ? updater.version : ''; });
   ipcMain.on('ventora:restart', () => { app.relaunch(); app.exit(0); });
   mainWin = win;
@@ -77,17 +81,37 @@ app.whenReady().then(() => {
     if (upd) return net.fetch(pathToFileURL(upd).toString()).then((r) => new Response(r.body, { status: 200, headers: { 'Content-Type': mime(rel) } }));
     return net.fetch(pathToFileURL(file).toString());
   });
-  updater = new Updater({ root: ROOT, userData: app.getPath('userData'), log: (m) => console.log('[aggiornamenti]', m) });
+  updater = new Updater({ root: ROOT, userData: app.getPath('userData'), token: loadKey(), log: (m) => console.log('[aggiornamenti]', m) });
   createWindow();
   // look for a new version in the background; the page is told when it is ready to use
-  if (!SMOKE && !NO_UPDATE) setTimeout(() => {
-    updater.check((k) => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(k < 1 ? k : -1); })
-      .then((v) => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(-1); if (v && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ventora:update-ready', v); })
-      .catch((e) => console.log('[aggiornamenti] errore', e && e.message));
-  }, 4000);
+  if (!SMOKE && !NO_UPDATE) setTimeout(runCheck, 4000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => app.quit());
+// read-only GitHub key for a private game repository: kept encrypted on this computer only, never inside the app
+const keyFile = () => path.join(app.getPath('userData'), 'aggiornamenti', 'chiave.bin');
+function loadKey() {
+  try { const b = fs.readFileSync(keyFile()); return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : ''; } catch (e) { return ''; }
+}
+function saveKey(k) {
+  try {
+    if (!k) { fs.rmSync(keyFile(), { force: true }); if (updater) updater.token = ''; return 'Chiave rimossa.'; }
+    if (!/^(gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,255}$/.test(k)) return 'Questa non sembra una chiave GitHub.';
+    if (!safeStorage.isEncryptionAvailable()) return 'Questo sistema non permette di salvare la chiave in modo sicuro.';
+    fs.mkdirSync(path.dirname(keyFile()), { recursive: true }); fs.writeFileSync(keyFile(), safeStorage.encryptString(k));
+    if (updater) updater.token = k; return 'Chiave salvata.';
+  } catch (e) { return 'Non sono riuscito a salvare la chiave.'; }
+}
+let checking = null;
+function runCheck() {
+  if (!updater || NO_UPDATE) return Promise.resolve(null);
+  if (checking) return checking;
+  checking = updater.check((k) => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(k < 1 ? k : -1); })
+    .then((v) => { if (mainWin && !mainWin.isDestroyed()) { mainWin.setProgressBar(-1); if (v) mainWin.webContents.send('ventora:update-ready', v); } return { version: updater.version, status: updater.status, ready: v || null }; })
+    .catch((e) => { updater.status = 'Errore: ' + (e && e.message); return { status: updater.status }; })
+    .finally(() => { checking = null; });
+  return checking;
+}
 function mime(rel) {
   const ext = path.extname(rel).toLowerCase();
   return { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ktx2': 'image/ktx2', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.css': 'text/css' }[ext] || 'application/octet-stream';

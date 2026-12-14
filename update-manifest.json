@@ -1,0 +1,288 @@
+{
+ "version": "1.0.2612141515",
+ "build": 1797261351,
+ "app": 1,
+ "minApp": 1,
+ "files": {
+  "assets/chars/Barbarian.json": {
+   "sha256": "fdba37ad66cc61a24bd820119a1117644a1648ba309f88661cf237150e60300c",
+   "size": 208166
+  },
+  "assets/chars/Knight.json": {
+   "sha256": "59e503853eef34fd472f1f0f0eb52fa8fd9e7ab4911c4411462dd5334cc6d743",
+   "size": 231621
+  },
+  "assets/chars/Mage.json": {
+   "sha256": "de29e4960e5e4d4bdda227ce5f6ea11bb0670fff40185cbec189b42e7378416c",
+   "size": 185532
+  },
+  "assets/chars/Rogue.json": {
+   "sha256": "d924714b9a99bf62ec77336c634e8d9363c368ff9b6a1b6afc15e3b27ec7a594",
+   "size": 202392
+  },
+  "assets/chars/Rogue_Hooded.json": {
+   "sha256": "deba747777a5e99309d86eecad8c7569a93532e36e3db991d4a8859caedb302b",
+   "size": 196015
+  },
+  "assets/chars/Skeleton_Axe.json": {
+   "sha256": "a70c2cf5621cc8c18949a3f61feb1720c202255e3ffc9a6b00e3aa2fe261f19f",
+   "size": 37813
+  },
+  "assets/chars/Skeleton_Blade.json": {
+   "sha256": "c2502710408612e2d08391b504fee906990c47c4f790dd7c484994d7df45cc17",
+   "size": 35622
+  },
+  "assets/chars/Skeleton_Crossbow.json": {
+   "sha256": "7506ef14cfde715275e381aff9909dd84be119111301dda64821c212ffde8a2f",
+   "size": 40595
+  },
+  "assets/chars/Skeleton_Mage.json": {
+   "sha256": "d116c796f55a7d8984f5c35c28fdce1dcca2eb8e3f3efe902c762a4aadbc0cd5",
+   "size": 164613
+  },
+  "assets/chars/Skeleton_Minion.json": {
+   "sha256": "5bddffa3c78ccdae0b45ee582d1d1e459a5ec9a2da3091b039c9149db9d5a580",
+   "size": 186715
+  },
+  "assets/chars/Skeleton_Rogue.json": {
+   "sha256": "cc13c087105957095d797dceb0b9551f02bd6cbe0ab6dfd41fb2d9255f385a7b",
+   "size": 194673
+  },
+  "assets/chars/Skeleton_Shield_Large_A.json": {
+   "sha256": "8c0f54055a52bb1be1664e8229567501a3bdbc7646b62c5bf323007105fedd15",
+   "size": 43431
+  },
+  "assets/chars/Skeleton_Shield_Small_A.json": {
+   "sha256": "957037d7cebcbe36151a32df7a8fc7dbfebb60c38258d789f2c61cf810fb7978",
+   "size": 36442
+  },
+  "assets/chars/Skeleton_Staff.json": {
+   "sha256": "c60e5977a8e2d4989899f870136d57b3ee07f9c4f97bfb791e3e192f2d6ebfe0",
+   "size": 62449
+  },
+  "assets/chars/Skeleton_Warrior.json": {
+   "sha256": "30c542a77a12b2738d798e43671427fe9bad9a59d172bb4a4973030c160b0086",
+   "size": 214337
+  },
+  "assets/chars/anims.json": {
+   "sha256": "7180240245a23939fc47a3010eecb8dcb9d0998f2fddbf0a4f78708c8388ac9f",
+   "size": 3301856
+  },
+  "assets/chars/arrow.json": {
+   "sha256": "808d966cc9783c8342763288f381f24e814b738cc332f5892185a7a623e99fea",
+   "size": 26278
+  },
+  "assets/chars/dprops.json": {
+   "sha256": "32393cacab4c2bee6225a04e1bbaefde2c210a42077d0c563bafdac00a389d38",
+   "size": 826112
+  },
+  "assets/chars/quiver.json": {
+   "sha256": "d75bb3f10dac0eb00db608f926cd06a7e69f01f0ea5ac46109603febea789d8a",
+   "size": 32537
+  },
+  "assets/chars/shield_badge_color.json": {
+   "sha256": "14528358361fbc157f906432f2057e6e7c748c37351bcfe640c4f42f086ebd94",
+   "size": 27219
+  },
+  "assets/chars/shield_round_color.json": {
+   "sha256": "c9d516e82168976b5e65ddbbf1d27058a87d5099f6861c38bf2b602f72e36667",
+   "size": 27874
+  },
+  "assets/chars/sword_1handed.json": {
+   "sha256": "3a2648fc9f703d3be1fc5ccc094630e2fb320b7cdb143bba6ef4388eb3baf18e",
+   "size": 28354
+  },
+  "assets/chars/vprops.json": {
+   "sha256": "d08e7cc004d5724dd8ba5a4ad8a2ce054082ea397bea295015f44c4aa2605727",
+   "size": 124904
+  },
+  "assets/fonts/Cinzel-600.woff2": {
+   "sha256": "09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370",
+   "size": 25904
+  },
+  "assets/fonts/Cinzel-800.woff2": {
+   "sha256": "09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370",
+   "size": 25904
+  },
+  "assets/fonts/CinzelDecorative-700.woff2": {
+   "sha256": "0826d61da654ac987a9f0046cdc6bcb95eba7f8d2d20f93531d51d008fedea14",
+   "size": 15488
+  },
+  "assets/fonts/CinzelDecorative-900.woff2": {
+   "sha256": "30318b42fd7fdb8436bdf2e4a10c90e8064f911e303a481196c1772a381c53e0",
+   "size": 14568
+  },
+  "assets/fonts/CormorantGaramond-500i.woff2": {
+   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+   "size": 39260
+  },
+  "assets/fonts/CormorantGaramond-600i.woff2": {
+   "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+   "size": 39260
+  },
+  "assets/fonts/MarcellusSC-400.woff2": {
+   "sha256": "e62e34398a4821837ce47376299e7883ea3ab277763b8c72716f5c2177bf462c",
+   "size": 14508
+  },
+  "assets/fonts/Nunito-500.woff2": {
+   "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793",
+   "size": 39128
+  },
+  "assets/fonts/Nunito-700.woff2": {
+   "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793",
+   "size": 39128
+  },
+  "assets/fonts/Nunito-800.woff2": {
+   "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793",
+   "size": 39128
+  },
+  "assets/fonts/fonts.css": {
+   "sha256": "38a8b915a8249582e555bd323e1cf4012db1f91ab1248243af038db4037a9030",
+   "size": 3491
+  },
+  "assets/tex/bark_d.webp": {
+   "sha256": "feffd9f3901ed8eacfd504f862cade6252a05f726fa6cc42bf43608d8322adab",
+   "size": 264590
+  },
+  "assets/tex/bark_n.webp": {
+   "sha256": "2d49c969dc2fe7038345c09cf9d4c7f7608e509f9dab7b249adcb9d8f219add3",
+   "size": 376086
+  },
+  "assets/tex/beam_d.webp": {
+   "sha256": "613f2a4ddc08d1c10d92d98de2c14c1f2b0ae4a5354c82d170b192af26924ffe",
+   "size": 329846
+  },
+  "assets/tex/beam_n.webp": {
+   "sha256": "b1b4480912d930488ab7fbeb524d810172f264e177377a09cf0cd8e9fb4882f1",
+   "size": 251398
+  },
+  "assets/tex/cliff_d.webp": {
+   "sha256": "48a1d2ecaba78758c63a47850688a72818211c8ce72b22a01faa3093ff1138f0",
+   "size": 293360
+  },
+  "assets/tex/cliff_n.webp": {
+   "sha256": "0ba549b6e2840a3a60df7e43c2c52d56af32b41f566e6d7c9f95a10ac714c2d4",
+   "size": 421878
+  },
+  "assets/tex/cobble_d.webp": {
+   "sha256": "cb748cbea6a1fa1a6933730ec9d141a14f78b9c40ccadee0ea54b153ecb58a33",
+   "size": 181788
+  },
+  "assets/tex/cobble_n.webp": {
+   "sha256": "09365d628e94d1a1423c7b0c20358036cef47c15ad92d68ae9442ec2ae89145a",
+   "size": 254934
+  },
+  "assets/tex/dirt_d.webp": {
+   "sha256": "84d84901875724ba74d03eb58578c70665a385c16672bda8340c89eb73c2df34",
+   "size": 303972
+  },
+  "assets/tex/dirt_n.webp": {
+   "sha256": "cc7c8255ab65afc9dd8c4b6544b1c64f3d0a1d99a5ffe0ec2c53864cab5cae5b",
+   "size": 514944
+  },
+  "assets/tex/dstone_d.webp": {
+   "sha256": "313efdd7828aa6c9a76f2fd570708e7b596081abfed50641fe5ac45ec71cb14a",
+   "size": 218772
+  },
+  "assets/tex/dstone_n.webp": {
+   "sha256": "a0e545b368fcee50549cb0b23069e999ae02e3fa5173f2ee302ff794ab035121",
+   "size": 395008
+  },
+  "assets/tex/forest_d.webp": {
+   "sha256": "db60c325a54f10374af7182f0563d994f11c290aaf652d5b61bcedb7728ad0df",
+   "size": 336690
+  },
+  "assets/tex/forest_n.webp": {
+   "sha256": "70552782f14d9f25eb83c86ed65013fc9c84d767167237db719ed4966854cdc4",
+   "size": 487486
+  },
+  "assets/tex/grass_d.webp": {
+   "sha256": "ab53fb8a7697300585a0c7ed1c9a3e42ca6c742e9cce3cf4cf0f78c0965c4d60",
+   "size": 309252
+  },
+  "assets/tex/grass_n.webp": {
+   "sha256": "77b451239710f7e0f2150eaf7daabc065d0f44b58e110825c70d539092666b5e",
+   "size": 553348
+  },
+  "assets/tex/planks_d.webp": {
+   "sha256": "6f8cf7508e9cd1688d013d8cb9e5127ecea9a8ae8faa2aa6f876dcb0890b34a5",
+   "size": 63148
+  },
+  "assets/tex/planks_n.webp": {
+   "sha256": "a3c433c56c087d3d8f7e124b018a339facdbe71e4200c9bb7d9f13c73d5f4e4d",
+   "size": 119722
+  },
+  "assets/tex/plaster_d.webp": {
+   "sha256": "b0fbc6b89d613d4dad46169258aafba359dad1560fb7ccd566f2bd856a9b8da1",
+   "size": 142092
+  },
+  "assets/tex/plaster_n.webp": {
+   "sha256": "3e7b0a69f6f1e78d66b510728b8e4a9511324d17dbf6e5976fe79b56af2f7c96",
+   "size": 266100
+  },
+  "assets/tex/rock_d.webp": {
+   "sha256": "43d830111190552570fb5c4b0271c37b54b81b1d81451720cfac8baae1868504",
+   "size": 200812
+  },
+  "assets/tex/rock_n.webp": {
+   "sha256": "101d19f62f1126b4c9f0fd24ddc1a0559affb0fed08126de188fc9c0d74b707b",
+   "size": 163848
+  },
+  "assets/tex/roof_d.webp": {
+   "sha256": "bf57f15b004d22a38949c74e3043835ee4d72903fa1b213fc5b38c72c0aa2448",
+   "size": 171748
+  },
+  "assets/tex/roof_n.webp": {
+   "sha256": "e2f007f3d3108a4692b1fef6d4ded947853b1b25b0d0f496ecc20210a4718f82",
+   "size": 266778
+  },
+  "assets/tex/sand_d.webp": {
+   "sha256": "1bc21c961a613c3440eb27659d2c382d12b54174d1d20d6970d429761849648c",
+   "size": 266260
+  },
+  "assets/tex/sand_n.webp": {
+   "sha256": "e9fa3b7afc09e8c57960692e100f6a7f09ad3994389e730cb1d5f0a34cde3759",
+   "size": 396396
+  },
+  "assets/tex/slate_d.webp": {
+   "sha256": "3302d6acd16956ab78da79c73046c8e408f2ab96ca625a503f2d307c568e3f2b",
+   "size": 177720
+  },
+  "assets/tex/slate_n.webp": {
+   "sha256": "8062a4a98f4cb59829b57024a95c0cbb968cf6eebc1a291d231ebdbb06634364",
+   "size": 260026
+  },
+  "assets/tex/stone_d.webp": {
+   "sha256": "e077c2de0dd2f52f693e3e1daa3b0166ed71769e0ca0f53d671627301f83d497",
+   "size": 242970
+  },
+  "assets/tex/stone_n.webp": {
+   "sha256": "8c8f97768b3dba968390dcd0892cb25331d2a5b288c5fccc7cf1a7fff1e4ba40",
+   "size": 397766
+  },
+  "assets/tex/stonemoss_d.webp": {
+   "sha256": "f031991f7d90273a8937c836bf49825696e0bd502ee7da44a8e885c93c7586cb",
+   "size": 250402
+  },
+  "assets/tex/stonemoss_n.webp": {
+   "sha256": "822a9a20542f7ce357ab3a19b98d30466e96947d66b58256cb84238f0f361212",
+   "size": 463670
+  },
+  "game.js": {
+   "sha256": "88406e6d62b19b18a6cb092c7e1f6cdfe746697e39a1cad0da385b69939883e4",
+   "size": 1489983
+  },
+  "index.html": {
+   "sha256": "a9685769d1781f61762e398f6c0cdded2c4dd92cd0138ce0f2f619582fe11296",
+   "size": 41711
+  },
+  "voices.json": {
+   "sha256": "e2d64c9a7be472778f58c42996ff5a0f8a6c53bc72cf8aa367a7d697b4f3b837",
+   "size": 4209
+  },
+  "voices.mp3": {
+   "sha256": "28150cd3a76ec708972090c946cb15933831f1db1eee2151742b6ed318e98cd7",
+   "size": 5277094
+  }
+ }
+}

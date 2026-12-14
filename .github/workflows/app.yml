@@ -20,7 +20,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node tools/update/manifest.mjs
       - run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -48,7 +47,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node tools/update/manifest.mjs
       - run: npx electron-builder --linux AppImage --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:

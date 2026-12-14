@@ -1,7 +1,8 @@
 // Ventora — aggiornamento automatico dei file del gioco.
 //
 // L'app porta con sé i file del gioco e il loro elenco (update-manifest.json, con l'impronta sha256 di ogni file).
-// All'avvio legge lo stesso elenco dal repository pubblico degli aggiornamenti: se è cambiato scarica solo i file
+// All'avvio legge lo stesso elenco dal repository del gioco su GitHub (se è privato serve una chiave di sola lettura,
+// salvata cifrata solo su questo computer): se è cambiato scarica solo i file
 // nuovi, ne verifica l'impronta e li conserva nella cartella dati dell'utente (archivio per impronta).
 // Da quel momento il protocollo app:// serve i file aggiornati; quelli invariati restano quelli installati.
 // Si aggiornano solo i file del gioco (pagina, codice, voci, texture): il programma Electron resta quello installato.
@@ -9,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DEFAULT_BASE = 'https://raw.githubusercontent.com/Filippo554/Ventora-aggiornamenti/main/';
+const DEFAULT_BASE = 'https://raw.githubusercontent.com/Filippo554/Ventora/main/';
 const SAFE = /^[A-Za-z0-9._\-/]+$/;
 
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
@@ -24,7 +25,8 @@ function validManifest(m) {
 }
 
 class Updater {
-  constructor({ root, userData, base, log }) {
+  constructor({ root, userData, base, log, token }) {
+    this.token = token || ''; this.status = 'Non ancora controllato';
     this.root = root; this.base = base || process.env.VENTORA_UPDATE_URL || DEFAULT_BASE;
     this.dir = path.join(userData, 'aggiornamenti'); this.store = path.join(this.dir, 'file');
     this.log = log || (() => {});
@@ -48,33 +50,37 @@ class Updater {
   async fetchBuf(url, timeout = 30000) {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeout);
     try {
-      const r = await fetch(url, { signal: ac.signal, cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const headers = { 'Cache-Control': 'no-cache' }; if (this.token) headers.Authorization = 'token ' + this.token;
+      const r = await fetch(url, { signal: ac.signal, cache: 'no-store', headers });
+      if (!r.ok) throw new Error(r.status === 404 || r.status === 401 || r.status === 403 ? 'repository non raggiungibile (privato? serve la chiave)' : 'HTTP ' + r.status);
       return Buffer.from(await r.arrayBuffer());
     } finally { clearTimeout(t); }
   }
   // checks the update repository; resolves to the new version when files were downloaded, else null
   async check(onProgress) {
-    if (!this.bundled) { this.log('nessun elenco dei file installati: aggiornamenti disattivati'); return null; }
+    const say = (m) => { this.status = m; this.log(m); };
+    if (!this.bundled) { say('Versione di sviluppo: aggiornamenti disattivati'); return null; }
     let remote;
     try { remote = JSON.parse((await this.fetchBuf(this.base + 'update-manifest.json?t=' + Date.now(), 15000)).toString('utf8')); }
-    catch (e) { this.log('controllo aggiornamenti non riuscito: ' + e.message); return null; }
-    if (!validManifest(remote)) { this.log('elenco remoto non valido'); return null; }
+    catch (e) { say('Controllo non riuscito: ' + e.message); return null; }
+    if (!validManifest(remote)) { say('Elenco remoto non valido'); return null; }
     const current = this.active || this.bundled;
-    if (!(remote.build > current.build)) { this.log('gioco già aggiornato (' + current.version + ')'); return null; }
-    if (remote.minApp && remote.minApp > (this.bundled.app || 0)) { this.log('serve una nuova installazione dell\'app per la versione ' + remote.version); return null; }
+    if (this.pending && remote.build <= this.pending.build) { say('Versione ' + this.pending.version + ' pronta: riavvia per usarla'); return null; }
+    if (!(remote.build > current.build)) { say('Il gioco è aggiornato (versione ' + current.version + ')'); return null; }
+    if (remote.minApp && remote.minApp > (this.bundled.app || 0)) { say('La versione ' + remote.version + ' richiede di reinstallare l\'app'); return null; }
     fs.mkdirSync(this.store, { recursive: true });
     const todo = Object.entries(remote.files).filter(([rel, f]) => {
       const b = this.bundled.files[rel]; if (b && b.sha256 === f.sha256) return false;
       return !fs.existsSync(path.join(this.store, f.sha256));
     });
     const total = todo.reduce((a, [, f]) => a + f.size, 0); let done = 0;
-    this.log(`aggiornamento ${remote.version}: ${todo.length} file, ${(total / 1048576).toFixed(1)} MB`);
+    say(`Scarico la versione ${remote.version}: ${todo.length} file, ${(total / 1048576).toFixed(1)} MB`);
+    const prefix = typeof remote.prefix === 'string' && /^([A-Za-z0-9._-]+\/)*$/.test(remote.prefix) ? remote.prefix : '';
     for (const [rel, f] of todo) {
       let buf;
       for (let tries = 0; ; tries++) {
-        try { buf = await this.fetchBuf(this.base + 'gioco/' + rel.split('/').map(encodeURIComponent).join('/') + '?v=' + f.sha256.slice(0, 12), 120000); if (sha256(buf) !== f.sha256) throw new Error('impronta diversa'); break; }
-        catch (e) { if (tries >= 2) { this.log(`scaricamento di ${rel} non riuscito: ${e.message}`); return null; } await new Promise((r) => setTimeout(r, 1500 * (tries + 1))); }
+        try { buf = await this.fetchBuf(this.base + prefix + rel.split('/').map(encodeURIComponent).join('/') + '?v=' + f.sha256.slice(0, 12), 120000); if (sha256(buf) !== f.sha256) throw new Error('impronta diversa'); break; }
+        catch (e) { if (tries >= 2) { say(`Scaricamento di ${rel} non riuscito: ${e.message}`); return null; } await new Promise((r) => setTimeout(r, 1500 * (tries + 1))); }
       }
       const tmp = path.join(this.store, f.sha256 + '.part');
       fs.writeFileSync(tmp, buf); fs.renameSync(tmp, path.join(this.store, f.sha256));
@@ -84,6 +90,7 @@ class Updater {
     fs.writeFileSync(tmp, JSON.stringify(remote)); fs.renameSync(tmp, path.join(this.dir, 'attivo.json'));
     this.pending = remote;
     this.cleanup(remote);
+    say('Versione ' + remote.version + ' scaricata: riavvia per usarla');
     return remote.version;
   }
   // removes downloaded files no longer referenced by the active or the pending manifest

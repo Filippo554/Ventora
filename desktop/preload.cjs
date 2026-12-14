@@ -6,5 +6,8 @@ contextBridge.exposeInMainWorld('ventoraDesktop', {
   isFullscreen: () => ipcRenderer.sendSync('ventora:is-fullscreen'),
   version: () => ipcRenderer.sendSync('ventora:version'),
   restart: () => ipcRenderer.send('ventora:restart'),
+  updateStatus: () => ipcRenderer.sendSync('ventora:update-status'),
+  setUpdateKey: (k) => ipcRenderer.sendSync('ventora:update-key', String(k || '')),
+  checkUpdates: () => ipcRenderer.invoke('ventora:update-check'),
   onUpdateReady: (fn) => ipcRenderer.on('ventora:update-ready', (_e, v) => fn(String(v))),
 });
