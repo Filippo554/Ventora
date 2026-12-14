@@ -792,6 +792,7 @@ class Game {
     this.audio.setAmbience('outdoor'); this.audio.setReverb(0.25);
     this.ui.bossBar(null);
     this.mode = 'play'; this.overworld.area = null; this.save.level = 'overworld';
+    { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); }
     this.saveGame();
     await this.ui.fade(false, 800);
     this.transitioning = false;
