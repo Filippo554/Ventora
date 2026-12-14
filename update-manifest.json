@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612141546",
- "build": 1797263171,
+ "version": "1.0.2612141649",
+ "build": 1797266951,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -277,12 +277,12 @@
    "size": 41800
   },
   "voices.json": {
-   "sha256": "5e168ccbc8cbbc192e679d8c0f6b7593e45513f7e8b2b0123a71df8b829169fb",
-   "size": 1632
+   "sha256": "29dc10e2119a2d42dd986b9418db81e48897c7864f900536f0de83c68c38f04a",
+   "size": 2847
   },
   "voices.mp3": {
-   "sha256": "ada1d134665045d4414045bf96a9e9ff140c21400866113e14a9c2fa152a8a4a",
-   "size": 2441690
+   "sha256": "4472faac0477601a09f7d483b08aba7228a4479fdcd95adf64354863ac3844c6",
+   "size": 4304519
   }
  }
 }
