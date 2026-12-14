@@ -40,7 +40,7 @@ function createWindow() {
   ipcMain.on('ventora:update-key', (e, k) => { e.returnValue = saveKey(String(k || '').trim()); });
   ipcMain.handle('ventora:update-check', () => runCheck());
   ipcMain.on('ventora:version', (e) => { e.returnValue = updater ? updater.version : ''; });
-  ipcMain.on('ventora:restart', () => { app.relaunch(); app.exit(0); });
+  ipcMain.on('ventora:restart', () => { log('Riavvio per aggiornare'); app.relaunch(); app.exit(0); });
   mainWin = win;
   win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });
   // F11 / Alt+Invio: schermo intero · F12: strumenti di sviluppo
@@ -68,7 +68,40 @@ function createWindow() {
       app.exit(mode === 'title' ? 0 : 1);
     }, 1000);
   }
+  watchStart(win);
   win.loadURL('app://ventora/index.html');
+}
+
+// Rete di sicurezza: se una versione scaricata non riesce a partire (pagina che non carica, processo che si
+// chiude, gioco che non si avvia entro un minuto) l'app la mette da parte e riparte con i file installati.
+function watchStart(win) {
+  if (SMOKE) return;
+  let ok = false, fell = false;
+  const fallback = (why) => {
+    if (ok || fell || !updater || !updater.active) return;
+    fell = true; log('Versione ' + updater.version + ' non partita (' + why + '): torno a quella installata');
+    updater.discardActive();
+    if (!win.isDestroyed()) win.loadURL('app://ventora/index.html');
+  };
+  const t0 = Date.now();
+  const poll = setInterval(async () => {
+    if (win.isDestroyed()) return clearInterval(poll);
+    const started = await win.webContents.executeJavaScript('!!(window.__game && window.__game.mode)').catch(() => false);
+    if (started) { ok = true; clearInterval(poll); log('Avvio riuscito, versione ' + (updater ? updater.version : '?')); return; }
+    if (Date.now() - t0 > 75000) { clearInterval(poll); fallback('troppo lento'); }
+  }, 1500);
+  win.webContents.on('render-process-gone', (_e, d) => { log('Pagina chiusa: ' + d.reason); if (!ok) { clearInterval(poll); fallback(d.reason); } else if (!win.isDestroyed() && d.reason !== 'clean-exit') win.reload(); });
+  win.webContents.on('did-fail-load', (_e, code, desc, url, main) => { if (main) { log('Caricamento non riuscito: ' + desc); fallback(desc); } });
+  win.webContents.on('unresponsive', () => log('La pagina non risponde'));
+}
+// registro leggibile in caso di problemi: %APPDATA%\Ventora\ventora.log
+let logFile = null;
+function log(m) {
+  console.log('[ventora]', m);
+  try {
+    if (!logFile) { logFile = path.join(app.getPath('userData'), 'ventora.log'); try { if (fs.statSync(logFile).size > 500000) fs.rmSync(logFile); } catch (e) { /* new */ } }
+    fs.appendFileSync(logFile, new Date().toISOString() + ' ' + m + '\n');
+  } catch (e) { /* no log */ }
 }
 
 app.whenReady().then(() => {
@@ -81,13 +114,15 @@ app.whenReady().then(() => {
     if (upd) return net.fetch(pathToFileURL(upd).toString()).then((r) => new Response(r.body, { status: 200, headers: { 'Content-Type': mime(rel) } }));
     return net.fetch(pathToFileURL(file).toString());
   });
-  updater = new Updater({ root: ROOT, userData: app.getPath('userData'), token: loadKey(), log: (m) => console.log('[aggiornamenti]', m) });
+  updater = new Updater({ root: ROOT, userData: app.getPath('userData'), token: loadKey(), log: (m) => log('[aggiornamenti] ' + m) });
+  log('Avvio app, versione ' + updater.version + (updater.active ? ' (scaricata)' : ' (installata)'));
   createWindow();
   // look for a new version in the background; the page is told when it is ready to use
   if (!SMOKE && !NO_UPDATE) setTimeout(runCheck, 4000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => app.quit());
+process.on('uncaughtException', (e) => log('Errore: ' + (e && e.stack || e)));
 // read-only GitHub key for a private game repository: kept encrypted on this computer only, never inside the app
 const keyFile = () => path.join(app.getPath('userData'), 'aggiornamenti', 'chiave.bin');
 function loadKey() {

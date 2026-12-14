@@ -35,6 +35,9 @@ class Updater {
     // the active manifest is the newest complete download, unless the installed app is newer
     let active = readJson(path.join(this.dir, 'attivo.json'));
     if (!validManifest(active) || !this.bundled || active.build <= this.bundled.build) active = null;
+    // a version that failed to start here is never used again (a newer one is)
+    this.bad = (readJson(path.join(this.dir, 'scartata.json')) || {}).build || 0;
+    if (active && active.build <= this.bad) active = null;
     this.active = active;
   }
   get version() { return (this.active || this.bundled || { version: 'sviluppo' }).version; }
@@ -66,6 +69,7 @@ class Updater {
     if (!validManifest(remote)) { say('Elenco remoto non valido'); return null; }
     const current = this.active || this.bundled;
     if (this.pending && remote.build <= this.pending.build) { say('Versione ' + this.pending.version + ' pronta: riavvia per usarla'); return null; }
+    if (remote.build <= this.bad) { say('La versione ' + remote.version + ' non partiva su questo computer: aspetto la prossima'); return null; }
     if (!(remote.build > current.build)) { say('Il gioco è aggiornato (versione ' + current.version + ')'); return null; }
     if (remote.minApp && remote.minApp > (this.bundled.app || 0)) { say('La versione ' + remote.version + ' richiede di reinstallare l\'app'); return null; }
     fs.mkdirSync(this.store, { recursive: true });
@@ -92,6 +96,12 @@ class Updater {
     this.cleanup(remote);
     say('Versione ' + remote.version + ' scaricata: riavvia per usarla');
     return remote.version;
+  }
+  // the downloaded version did not start: forget it and serve the installed files again
+  discardActive() {
+    if (!this.active) return;
+    this.bad = this.active.build; this.active = null; this.pending = null;
+    try { fs.writeFileSync(path.join(this.dir, 'scartata.json'), JSON.stringify({ build: this.bad })); fs.rmSync(path.join(this.dir, 'attivo.json'), { force: true }); } catch (e) { /* read-only */ }
   }
   // removes downloaded files no longer referenced by the active or the pending manifest
   cleanup(next) {
