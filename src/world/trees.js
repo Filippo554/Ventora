@@ -77,6 +77,16 @@ export function needleTexture() {
 
 // ---------------------------------------------------------------- material
 const matCache = {};
+// per-instance dithered fade (iFade 0..1): trees that hide Arin or swallow the camera dissolve.
+// Meshes without the attribute read 0 and are unaffected; the shadow pass never fades.
+const FADE_V = 'attribute float iFade;\nvarying float vFade;\n';
+const FADE_F = `
+  if (vFade > 0.002) { float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (ign < vFade) discard; }`;
+function addFade(sh) {
+  sh.vertexShader = FADE_V + sh.vertexShader.replace('void main() {', 'void main() {\n  vFade = iFade;');
+  sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + FADE_F);
+}
+
 export function foliageMaterial(map, strength = 1, key = '') {
   const k = map.uuid + strength + key;
   if (matCache[k]) return matCache[k];
@@ -113,6 +123,7 @@ export function foliageMaterial(map, strength = 1, key = '') {
         float bl = pow(max(dot(normalize(-vViewPosition), uSunView), 0.0), 3.0);
         outgoingLight += diffuseColor.rgb * uSunCol * bl * (0.35 + 0.65 * max(dot(normal, -uSunView), 0.0));
         #include <opaque_fragment>`);
+    addFade(sh);
   };
   matCache[k] = m;
   return m;
@@ -121,16 +132,18 @@ export function barkMaterial() {
   if (matCache.bark) return matCache.bark;
   matCache.bark = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const bt = tex('bark');
+  const m = matCache.bark;
   if (bt) {
-    const m = matCache.bark; m.map = bt.map; m.normalMap = bt.normal; m.normalScale.set(1.2, 1.2);
+    m.map = bt.map; m.normalMap = bt.normal; m.normalScale.set(1.2, 1.2);
     // keep the painted bark colours: texture only adds photographic detail (divided by its average)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uBarkAvg = { value: bt.avg };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uBarkAvg;')
         .replace('#include <map_fragment>', 'vec4 barkT = texture2D(map, vMapUv); diffuseColor.rgb *= clamp(barkT.rgb / uBarkAvg, 0.25, 2.2);');
+      addFade(sh);
     };
-    m.customProgramCacheKey = () => 'bark-photo';
-  }
+    m.customProgramCacheKey = () => 'bark-photo-fade';
+  } else { m.onBeforeCompile = addFade; m.customProgramCacheKey = () => 'bark-fade'; }
   return matCache.bark;
 }
 
@@ -313,6 +326,7 @@ export function createForest(placements, scene, collision) {
   const variants = { broad: [broadleaf(1), broadleaf(2), broadleaf(3), broadleaf(4)], pine: [pine(4), pine(5), pine(9)], birch: [birch(6), birch(8)] };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
   const trunkMat = barkMaterial();
+  const fade = new TreeFade();
   for (const [kind, list] of Object.entries(kinds)) {
     const vs = variants[kind];
     vs.forEach((v, vi) => {
@@ -320,9 +334,19 @@ export function createForest(placements, scene, collision) {
       if (!items.length) return;
       const tr = new THREE.InstancedMesh(v.trunk, trunkMat, items.length);
       const fo = new THREE.InstancedMesh(v.fol, foliageMaterial(mapFor(v.map), kind === 'pine' ? 0.6 : 1), items.length);
+      const fTr = new THREE.InstancedBufferAttribute(new Float32Array(items.length), 1), fFo = new THREE.InstancedBufferAttribute(new Float32Array(items.length), 1);
+      fTr.setUsage(THREE.DynamicDrawUsage); fFo.setUsage(THREE.DynamicDrawUsage);
+      tr.geometry.setAttribute('iFade', fTr); fo.geometry.setAttribute('iFade', fFo);
+      // chunkInstances() splits these meshes later: it moves each record's slot to the chunk's own attribute
+      const recs = []; tr.userData.fadeRecs = recs; tr.userData.fadeSlot = 0; fo.userData.fadeRecs = recs; fo.userData.fadeSlot = 1;
+      if (!v.fol.boundingSphere) v.fol.computeBoundingSphere();
+      const bs = v.fol.boundingSphere;
       items.forEach((p, i) => {
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot); sc.set(p.s, p.s * (0.92 + (p.hs || 0)), p.s); ps.set(p.x, p.y - 0.1, p.z);
         m4.compose(ps, q, sc); tr.setMatrixAt(i, m4); fo.setMatrixAt(i, m4);
+        const c = bs.center.clone().applyMatrix4(m4);
+        const rec = { x: p.x, z: p.z, y: p.y, cx: c.x, cy: c.y, cz: c.z, r: bs.radius * p.s * 0.82, tr: kind === 'birch' ? 0.3 * p.s : 0.45 * p.s, a: [[fTr, i], [fFo, i]], f: 0, want: 0 };
+        fade.add(rec); recs.push(rec);
         col.setRGB(1, 1, 1); if (p.tint) col.set(p.tint);
         fo.setColorAt(i, col);
         if (collision) collision.addCircle(p.x, p.z, (kind === 'birch' ? 0.3 : 0.45) * p.s, p.y - 1, p.y + 6 * p.s, { cam: false, tree: true });
@@ -333,7 +357,51 @@ export function createForest(placements, scene, collision) {
     });
   }
   scene.add(group);
+  group.userData.fade = fade;
   return group;
+}
+
+// Trees between the camera and Arin (or around the camera) dissolve, then return.
+class TreeFade {
+  constructor() { this.grid = new Map(); this.active = new Set(); }
+  key(x, z) { return Math.floor(x / 12) + ',' + Math.floor(z / 12); }
+  add(t) { const k = this.key(t.x, t.z); if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(t); }
+  // cam, head: {x,y,z}. A tree fades when the camera is inside its crown, or the sight line
+  // from the camera to Arin's head and chest passes through its crown or trunk.
+  update(cam, head, dt) {
+    const near = new Set();
+    const x0 = Math.min(cam.x, head.x) - 10, x1 = Math.max(cam.x, head.x) + 10, z0 = Math.min(cam.z, head.z) - 10, z1 = Math.max(cam.z, head.z) + 10;
+    for (let gx = Math.floor(x0 / 12); gx <= Math.floor(x1 / 12); gx++) for (let gz = Math.floor(z0 / 12); gz <= Math.floor(z1 / 12); gz++) {
+      const l = this.grid.get(gx + ',' + gz); if (l) for (const t of l) near.add(t);
+    }
+    for (const t of near) {
+      let hit = (cam.x - t.cx) ** 2 + (cam.y - t.cy) ** 2 + (cam.z - t.cz) ** 2 < (t.r + 0.6) ** 2;
+      if (!hit) hit = segSphere(cam, head, t.cx, t.cy, t.cz, t.r) || segSphere(cam, head, t.cx, t.cy, t.cz, t.r, -0.6);
+      if (!hit) hit = segTrunk(cam, head, t);
+      t.want = hit ? 1 : 0;
+      if (hit) this.active.add(t);
+    }
+    for (const t of this.active) {
+      if (!near.has(t)) t.want = 0;
+      const nf = t.want ? Math.min(1, t.f + dt * 3.2) : Math.max(0, t.f - dt * 2.2);
+      if (nf !== t.f) { t.f = nf; for (const [a, i] of t.a) { a.array[i] = nf; a.needsUpdate = true; } }
+      if (!t.want && t.f === 0) this.active.delete(t);
+    }
+  }
+}
+// does the segment a→b (b lowered by dy) cross the sphere?
+function segSphere(a, b, cx, cy, cz, r, dy = 0) {
+  const bx = b.x, by = b.y + dy, bz = b.z;
+  const dx = bx - a.x, dyy = by - a.y, dz = bz - a.z, L2 = dx * dx + dyy * dyy + dz * dz || 1e-6;
+  let u = ((cx - a.x) * dx + (cy - a.y) * dyy + (cz - a.z) * dz) / L2; u = Math.max(0, Math.min(0.97, u));
+  const px = a.x + dx * u - cx, py = a.y + dyy * u - cy, pz = a.z + dz * u - cz;
+  return px * px + py * py + pz * pz < r * r;
+}
+function segTrunk(a, b, t) {
+  const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1e-6;
+  let u = ((t.x - a.x) * dx + (t.z - a.z) * dz) / L2; if (u <= 0 || u >= 0.95) return false;
+  const px = a.x + dx * u - t.x, pz = a.z + dz * u - t.z, y = a.y + (b.y - a.y) * u;
+  return px * px + pz * pz < (t.tr + 0.25) ** 2 && y > t.y - 0.5 && y < t.cy;
 }
 
 // ---------------------------------------------------------------- bush (shared geometry)

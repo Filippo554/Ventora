@@ -20,9 +20,19 @@ export function chunkInstances(root, cell = 96) {
     const small = im.geometry.boundingSphere.radius < 1.6;
     const parent = im.parent;
     for (const idx of buckets.values()) {
-      const c = new THREE.InstancedMesh(im.geometry, im.material, idx.length);
+      // per-instance attributes (tree fade) need their own copy, renumbered for this chunk
+      const recs = im.userData.fadeRecs, fa = recs && im.geometry.getAttribute('iFade');
+      let geo = im.geometry, cfa = null;
+      if (fa) {
+        geo = new THREE.BufferGeometry(); geo.index = im.geometry.index;
+        for (const [n, a] of Object.entries(im.geometry.attributes)) if (n !== 'iFade') geo.setAttribute(n, a);
+        cfa = new THREE.InstancedBufferAttribute(new Float32Array(idx.length), 1); cfa.setUsage(THREE.DynamicDrawUsage);
+        geo.setAttribute('iFade', cfa); geo.boundingSphere = im.geometry.boundingSphere; geo.boundingBox = im.geometry.boundingBox;
+      }
+      const c = new THREE.InstancedMesh(geo, im.material, idx.length);
       idx.forEach((src, j) => {
         im.getMatrixAt(src, m4); c.setMatrixAt(j, m4);
+        if (cfa) recs[src].a[im.userData.fadeSlot] = [cfa, j];
         if (im.instanceColor) { im.getColorAt(src, col); c.setColorAt(j, col); }
       });
       c.castShadow = im.castShadow && !small; c.receiveShadow = im.receiveShadow;

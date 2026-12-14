@@ -100,7 +100,7 @@ class Game {
     addEventListener('resize', () => this.resize());
     addEventListener('ventora-layout', () => this.onInputStyle());
     this.resize();
-    window.__game = this;
+    window.__game = this; this.THREE = THREE;
     this.input.onLockChange = (locked) => {
       if (!locked && ['play', 'flute'].includes(this.mode) && !this.input.lockFailed) this.pause();
       document.getElementById('clickhint').classList.add('hide');
