@@ -56,7 +56,7 @@ function defaultSave() {
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
-function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, quality: wantsTouch() ? 'media' : 'alta' }; }
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, fov: 60, textSize: 1, shake: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
@@ -127,6 +127,8 @@ class Game {
     this.audio.volumes = { master: s.master, music: s.music, sfx: s.sfx };
     this.audio.setVolume('master', s.master); this.audio.setVolume('music', s.music); this.audio.setVolume('sfx', s.sfx);
     this.camRig.sens = 0.0024 * s.sens; this.camRig.invertY = s.invertY;
+    this.camRig.fovBase = s.fov || 60; this.camRig.shakeScale = s.shake === false ? 0 : 1;
+    document.documentElement.style.setProperty('--txt', String(s.textSize || 1));
     if (JSON.stringify(s.keys || {}) !== JSON.stringify(this.input.binds || {})) { this.input.setBindings(s.keys); this.onInputStyle(); }
     this.basePR = s.quality === 'alta' ? Math.min(devicePixelRatio, 1.5) : s.quality === 'media' ? Math.min(devicePixelRatio, 1.25) : 0.85;
     if (!this.resScale || !s.autoRes) this.resScale = 1;

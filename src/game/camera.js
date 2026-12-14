@@ -16,7 +16,7 @@ export class CameraRig {
     this.autoFollow = 0;
     this.idleTime = 0;
   }
-  shake(a = 0.3, t = 0.25) { this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
+  shake(a = 0.3, t = 0.25) { if (this.shakeScale === 0) return; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
   snapBehind(player) { this.yaw = player.yaw + Math.PI; }
   setCut(pos, look, speed = 3) { this.cut = { pos: pos.clone(), look: look.clone(), speed }; }
   clearCut() { this.cut = null; }

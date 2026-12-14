@@ -122,7 +122,7 @@ export class UI {
     }
     if (!this.dlgResolve) return;
     if (this.typing) {
-      this.typeAcc += dt * 55;
+      this.typeAcc += dt * (this.game.settings.textSpeed || 55);
       const n = Math.floor(this.typeAcc);
       if (n > this.shown) {
         this.shown = Math.min(this.full.length, n);
@@ -272,17 +272,26 @@ export class UI {
   optionsHTML() {
     const s = this.game.settings;
     return `
+      <h3 class="cz kbh">Audio</h3>
       <label class="opt"><span>Volume generale</span><input type="range" id="o-master" min="0" max="1" step="0.05" value="${s.master}"><output>${Math.round(s.master * 100)}</output></label>
       <label class="opt"><span>Musica</span><input type="range" id="o-music" min="0" max="1" step="0.05" value="${s.music}"><output>${Math.round(s.music * 100)}</output></label>
       <label class="opt"><span>Effetti</span><input type="range" id="o-sfx" min="0" max="1" step="0.05" value="${s.sfx}"><output>${Math.round(s.sfx * 100)}</output></label>
+      <h3 class="cz kbh">Comandi e telecamera</h3>
       <label class="opt"><span>${this.game.touch ? "Sensibilità telecamera" : "Sensibilità mouse"}</span><input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="${s.sens}"><output>${s.sens.toFixed(1)}</output></label>
       <label class="opt"><span>Inverti asse Y</span><input type="checkbox" id="o-inv" ${s.invertY ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Campo visivo</span><input type="range" id="o-fov" min="50" max="80" step="1" value="${s.fov || 60}"><output>${s.fov || 60}°</output></label>
+      <label class="opt"><span>Scuotimento telecamera</span><input type="checkbox" id="o-shake" ${s.shake !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <h3 class="cz kbh">Gioco</h3>
       <label class="opt"><span>Difficoltà</span><select id="o-diff"><option value="facile">Storia (danni dimezzati)</option><option value="normale">Normale</option><option value="difficile">Eroica (danni +50%)</option></select><span></span></label>
+      <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Scheletri notturni</span><input type="checkbox" id="o-night" ${s.nightFoes !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <h3 class="cz kbh">Testi</h3>
+      <label class="opt"><span>Velocità del testo</span><select id="o-tspeed"><option value="28">Lenta</option><option value="55">Normale</option><option value="110">Veloce</option><option value="9999">Istantanea</option></select><span></span></label>
+      <label class="opt"><span>Dimensione dei testi</span><select id="o-tsize"><option value="0.9">Piccola</option><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Molto grande</option></select><span></span></label>
+      <h3 class="cz kbh">Grafica</h3>
       <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
       <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Schermo intero</span><input type="checkbox" id="o-full" ${this.isFullscreen() ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
-      <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
-      <label class="opt"><span>Scheletri notturni</span><input type="checkbox" id="o-night" ${s.nightFoes !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <p style="opacity:.7;font-size:14px">La qualità cambia ombre, densità dell'erba, bagliore e risoluzione. La risoluzione automatica la abbassa da sola quando il gioco rallenta. Le modifiche all'erba si applicano alla prossima partita caricata.</p>
       ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}
@@ -303,6 +312,10 @@ export class UI {
     root.querySelector('#o-weather').addEventListener('change', (e) => { s.weather = e.target.checked; g.applySettings(); });
     root.querySelector('#o-night').addEventListener('change', (e) => { s.nightFoes = e.target.checked; g.applySettings(); });
     root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });
+    bind('o-fov', 'fov', (v) => v + '°');
+    const sel = (id, key, v) => { const el = root.querySelector('#' + id); el.value = String(v); if (el.selectedIndex < 0) el.selectedIndex = 1; el.addEventListener('change', () => { s[key] = +el.value; g.applySettings(); }); };
+    sel('o-tspeed', 'textSpeed', s.textSpeed || 55); sel('o-tsize', 'textSize', s.textSize || 1);
+    root.querySelector('#o-shake').addEventListener('change', (e) => { s.shake = e.target.checked; g.applySettings(); });
     const keys = root.querySelector('#o-keys');
     if (keys) {
       keys.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) this.captureKey(b.dataset.a, root); });
