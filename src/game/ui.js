@@ -93,9 +93,11 @@ export class UI {
     const el = $('dlgtxt'); el.textContent = '';
     $('dlgmore').style.visibility = 'hidden';
     this.typing = true; this.full = text; this.shown = 0; this.typeAcc = 0;
+    const v = this.game.voice; this.voiced = !!(v && v.has(name, text));
+    if (v) v.play(name, text);
     return new Promise((res) => { this.dlgResolve = res; });
   }
-  closeDialogue() { this.hide('dlg'); this.typing = false; }
+  closeDialogue() { this.hide('dlg'); this.typing = false; this.game.voice?.stop(); }
   choose(options, name) {
     const d = $('dlg'); d.classList.remove('hide', 'cine');
     $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
@@ -127,13 +129,13 @@ export class UI {
       if (n > this.shown) {
         this.shown = Math.min(this.full.length, n);
         $('dlgtxt').textContent = this.full.slice(0, this.shown);
-        if (this.shown % 3 === 0) this.game.audio.play('blip');
+        if (this.shown % 3 === 0 && !this.voiced) this.game.audio.play('blip');
       }
       if (adv && this.shown > 2) { this.shown = this.full.length; $('dlgtxt').textContent = this.full; }
       if (this.shown >= this.full.length) { this.typing = false; $('dlgmore').style.visibility = 'visible'; }
       return;
     }
-    if (adv) { const r = this.dlgResolve; this.dlgResolve = null; this.game.audio.play('menu'); r(); }
+    if (adv) { const r = this.dlgResolve; this.dlgResolve = null; this.game.voice?.stop(); this.game.audio.play('menu'); r(); }
   }
 
   // ---------------------------------------------------------------- flute
@@ -303,6 +305,8 @@ export class UI {
       <label class="opt"><span>Volume generale</span><input type="range" id="o-master" min="0" max="1" step="0.05" value="${s.master}"><output>${Math.round(s.master * 100)}</output></label>
       <label class="opt"><span>Musica</span><input type="range" id="o-music" min="0" max="1" step="0.05" value="${s.music}"><output>${Math.round(s.music * 100)}</output></label>
       <label class="opt"><span>Effetti</span><input type="range" id="o-sfx" min="0" max="1" step="0.05" value="${s.sfx}"><output>${Math.round(s.sfx * 100)}</output></label>
+      <label class="opt"><span>Voci</span><input type="range" id="o-voice" min="0" max="1" step="0.05" value="${s.voice ?? 0.9}"><output>${Math.round((s.voice ?? 0.9) * 100)}</output></label>
+      <label class="opt"><span>Dialoghi parlati</span><input type="checkbox" id="o-voices" ${s.voices !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <h3 class="cz kbh">Comandi e telecamera</h3>
       <label class="opt"><span>${this.game.touch ? "Sensibilità telecamera" : "Sensibilità mouse"}</span><input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="${s.sens}"><output>${s.sens.toFixed(1)}</output></label>
       <label class="opt"><span>Inverti asse Y</span><input type="checkbox" id="o-inv" ${s.invertY ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
@@ -331,7 +335,8 @@ export class UI {
     root.querySelector('#o-diff').value = s.difficulty || 'normale';
     root.querySelector('#o-diff').addEventListener('change', (e) => { s.difficulty = e.target.value; g.applySettings(); });
     const bind = (id, key, fmt) => { const el = root.querySelector('#' + id); el.addEventListener('input', () => { s[key] = +el.value; el.nextElementSibling.textContent = fmt(+el.value); g.applySettings(); }); };
-    bind('o-master', 'master', (v) => Math.round(v * 100)); bind('o-music', 'music', (v) => Math.round(v * 100)); bind('o-sfx', 'sfx', (v) => Math.round(v * 100)); bind('o-sens', 'sens', (v) => v.toFixed(1));
+    bind('o-master', 'master', (v) => Math.round(v * 100)); bind('o-music', 'music', (v) => Math.round(v * 100)); bind('o-sfx', 'sfx', (v) => Math.round(v * 100)); bind('o-sens', 'sens', (v) => v.toFixed(1)); bind('o-voice', 'voice', (v) => Math.round(v * 100));
+    root.querySelector('#o-voices').addEventListener('change', (e) => { s.voices = e.target.checked; g.applySettings(); if (!s.voices) g.voice.stop(); });
     root.querySelector('#o-inv').addEventListener('change', (e) => { s.invertY = e.target.checked; g.applySettings(); });
     root.querySelector('#o-quality').addEventListener('change', (e) => { s.quality = e.target.value; g.applySettings(true); });
     root.querySelector('#o-autores').addEventListener('change', (e) => { s.autoRes = e.target.checked; g.applySettings(true); });

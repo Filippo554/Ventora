@@ -37,6 +37,8 @@
     "files": [
       "index.html",
       "game.js",
+      "voices.bin",
+      "voices.json",
       "assets/chars/*.json",
       "assets/tex/**",
       "assets/fonts/**",

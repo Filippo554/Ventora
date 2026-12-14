@@ -13,6 +13,7 @@ import { GamepadInput } from './engine/gamepad.js';
 import { Fishing } from './game/fishing.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
+import { VoicePlayer } from './engine/voice.js';
 import { AudioEngine } from './engine/audio.js';
 import { CameraRig } from './game/camera.js';
 import { UI } from './game/ui.js';
@@ -57,7 +58,7 @@ function defaultSave() {
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
-function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, fov: 60, textSize: 1, shake: true, quality: wantsTouch() ? 'media' : 'alta' }; }
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -114,6 +115,7 @@ class Game {
     this.gamepad = new GamepadInput(this);
     if (wantsTouch()) this.touch = new TouchControls(this);
     this.audio = new AudioEngine();
+    this.voice = new VoicePlayer(this.audio); this.voice.load();
     this.camRig = new CameraRig(this.camera);
     this.ui = new UI(this);
     this.flute = new Flute(this);
@@ -164,6 +166,7 @@ class Game {
     const s = this.settings;
     this.audio.volumes = { master: s.master, music: s.music, sfx: s.sfx };
     this.audio.setVolume('master', s.master); this.audio.setVolume('music', s.music); this.audio.setVolume('sfx', s.sfx);
+    this.voice.setVolume(s.voice ?? 0.9); this.voice.enabled = s.voices !== false;
     this.camRig.sens = 0.0024 * s.sens; this.camRig.invertY = s.invertY;
     this.camRig.fovBase = s.fov || 60; this.camRig.shakeScale = s.shake === false ? 0 : 1;
     document.documentElement.style.setProperty('--txt', String(s.textSize || 1));

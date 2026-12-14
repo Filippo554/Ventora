@@ -139,7 +139,7 @@ export class Story {
         { s: 'Pia', t: 'La nonna dice che una volta bastava una canzone per far arrivare la notte... chissà cosa voleva dire.' },
       ], { npc });
     }
-    return g.say([{ s: 'Pia', t: `Finora hai trovato ${S.fireflies} lucciole dorate su 5. Si fanno vedere solo di notte!` }], { npc });
+    return g.say([{ s: 'Pia', t: S.fireflies ? `Finora hai trovato ${S.fireflies === 1 ? 'una lucciola dorata' : S.fireflies + ' lucciole dorate'} su 5. Si fanno vedere solo di notte!` : 'Non hai ancora trovato nessuna lucciola dorata. Si fanno vedere solo di notte!' }], { npc });
   }
 
   async shop(npc) {
@@ -189,7 +189,7 @@ export class Story {
       F.ginoQuest = true; g.ui.toast('Riporta le 5 galline di Gino nel recinto');
       return;
     }
-    if (n < 5) return g.say([{ s: 'Gino', t: n ? `Ne mancano ancora ${5 - n}. Le ho viste razzolare sulla collina, dietro il mulino.` : 'Le mie galline sono ancora sparse sulla collina, dietro il mulino. Le senti chiocciare?' }], { npc });
+    if (n < 5) return g.say([{ s: 'Gino', t: n ? `${n === 4 ? 'Ne manca ancora una' : 'Ne mancano ancora ' + (5 - n)}. Le ho viste razzolare sulla collina, dietro il mulino.` : 'Le mie galline sono ancora sparse sulla collina, dietro il mulino. Le senti chiocciare?' }], { npc });
     if (!F.ginoDone) {
       F.ginoDone = true;
       await g.say([{ s: 'Gino', t: 'Tutte e cinque, sane e salve! Sei una benedizione. Tieni, è poco, ma te lo meriti.' }], { npc });
@@ -220,7 +220,7 @@ export class Story {
         { s: 'Marta', t: 'Ah, e un\'esca che si muove piano attira più pesci di una ferma. Di notte escono i lucci, che tirano come muli. E quando piove, abboccano tutti!' }], { npc });
     }
     if (c === 0) {
-      await g.say([{ s: 'Marta', t: S.fish && S.fish.caught ? `Ancora voglia di pescare? Finora hai preso ${S.fish.caught} pesci.` : 'Ecco la canna. Buona fortuna!' }], { npc });
+      await g.say([{ s: 'Marta', t: S.fish && S.fish.caught ? `Ancora voglia di pescare? Finora hai preso ${S.fish.caught === 1 ? 'un pesce' : S.fish.caught + ' pesci'}.` : 'Ecco la canna. Buona fortuna!' }], { npc });
       g.fishing.start(npc);
     }
   }
