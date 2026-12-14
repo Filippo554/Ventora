@@ -280,8 +280,9 @@ class Game {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
       $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
-      for (const k of ['inv', 'map', 'ach', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      for (const k of ['inv', 'quest', 'map', 'ach', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
       if (t.dataset.t === 'ach') $('p-ach').innerHTML = this.ach.html();
+      if (t.dataset.t === 'quest') $('p-quest').innerHTML = this.ui.journalHTML();
       if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
     addEventListener('keydown', (e) => {

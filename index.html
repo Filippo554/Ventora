@@ -243,6 +243,21 @@ h3.kbh:first-child{margin-top:0}
 @keyframes kbwait{50%{opacity:.45}}
 .row.kbrow{justify-content:flex-start;align-items:center;margin-top:10px}
 #o-keymsg{opacity:.8;font-size:14px}
+h3.kbh small{font:700 13px Nunito,sans-serif;opacity:.7;margin-left:6px;letter-spacing:0}
+.quests{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.quests .q{padding:12px 14px;border-radius:4px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035)}
+.quests .qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.quests .qh b{font:400 17px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.04em;color:#fff4dc}
+.quests .qs{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:10px;background:rgba(240,204,120,.14);color:var(--gold);white-space:nowrap}
+.quests .q.done{border-color:rgba(140,220,140,.28)}
+.quests .q.done .qs{background:rgba(120,210,120,.16);color:#9fe59f}
+.quests .q.new{opacity:.55}
+.quests .q.new .qs{background:rgba(255,255,255,.08);color:#ccc}
+.quests .q p{margin:6px 0 4px;font-size:15px;line-height:1.4;opacity:.88}
+.quests .q small{font-size:13px;opacity:.7}
+.qbar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:8px 0 4px;overflow:hidden}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#c8963a,var(--gold));border-radius:3px}
+.q.done .qbar i{background:linear-gradient(90deg,#5aa85a,#9fe59f)}
 input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 input[type=checkbox]{accent-color:var(--gold);cursor:pointer}
 select{font:inherit;font-size:16px;padding:8px;border-radius:3px;background:#1c1915;color:var(--ink);border:1px solid rgba(240,204,120,.38);min-height:44px}
@@ -369,8 +384,9 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 <div id="pause" class="modal hide">
   <div class="card">
     <h2>Pausa</h2>
-    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="map">Mappa</button><button data-t="ach">Traguardi</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
+    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="quest">Diario</button><button data-t="map">Mappa</button><button data-t="ach">Traguardi</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
     <div id="p-inv"></div>
+    <div id="p-quest" class="hide"></div>
     <div id="p-map" class="hide"><canvas id="pmap" width="1040" height="1040"></canvas><div id="pmap-leg"></div></div>
     <div id="p-ach" class="hide"></div>
     <div id="p-ctl" class="hide"></div>

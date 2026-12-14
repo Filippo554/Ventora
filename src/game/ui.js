@@ -213,11 +213,11 @@ export class UI {
   buildInventory() {
     const g = this.game, S = g.save;
     const items = [
-      ['sword', 'Spada di Frassino', 'Clic sinistro', ICONS.sword],
-      ['shield', 'Scudo di Quercia', 'Clic destro', ICONS.shield],
-      ['flute', 'Flauto del Vento', 'Tasto F', ICONS.flute],
+      ['sword', 'Spada di Frassino', g.gamepad?.active ? 'Tasto ' + g.glyphs().atk.replace(/<[^>]+>/g, '') : 'Clic sinistro', ICONS.sword],
+      ['shield', 'Scudo di Quercia', g.gamepad?.active ? 'Tasto ' + g.glyphs().shield.replace(/<[^>]+>/g, '') : 'Clic destro', ICONS.shield],
+      ['flute', 'Flauto del Vento', 'Tasto ' + g.glyphs().flute.replace(/<[^>]+>/g, ''), ICONS.flute],
       ['bow', 'Arco di Betulla', `${S.arrows}/${S.maxArrows} frecce`, ICONS.bow],
-      ['potion', 'Pozione rossa', S.potions ? 'Tasto H' : 'Vuota', ICONS.potion],
+      ['potion', 'Pozione rossa', S.potions ? 'Tasto ' + g.glyphs().potion.replace(/<[^>]+>/g, '') : 'Vuota', ICONS.potion],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
     ];
     const html = items.map(([id, n, s, ic]) => {
@@ -228,6 +228,33 @@ export class UI {
     const hp = S.maxHp / 4;
     $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>
       <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/8) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b>${S.fish && S.fish.caught ? ` · Pesci pescati: <b>${S.fish.caught}</b>` : ''} · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
+  }
+  // quest journal: main objective, side quests (hidden until discovered) and collectibles
+  journalHTML() {
+    const S = this.game.save, F = S.flags, esc = (t) => String(t || '').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
+    const bar = (n, of) => `<div class="qbar"><i style="width:${Math.round(100 * Math.min(1, n / of))}%"></i></div>`;
+    const q = (state, title, text, extra = '') => `<div class="q ${state}"><div class="qh"><b>${title}</b><span class="qs">${{ done: 'Completata', on: 'In corso', new: 'Da scoprire' }[state]}</span></div><p>${text}</p>${extra}</div>`;
+    const out = [];
+    out.push(q(F.ending ? 'done' : 'on', 'Il Canto della Valle', F.ending ? 'Il vento canta di nuovo sulla valle di Ventora. Puoi esplorarla in libertà.' : esc(S.objective) || 'Esplora il villaggio di Ventora.'));
+    const side = [];
+    const chicks = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
+    side.push(F.ginoDone ? q('done', 'Le galline di Gino', 'Tutte e cinque le galline sono tornate nel recinto.')
+      : F.ginoQuest ? q('on', 'Le galline di Gino', chicks >= 5 ? 'Le galline sono al sicuro: torna da Gino.' : 'Rincorri le galline sulla collina del mulino finché non si fermano, poi acchiappale.', bar(chicks, 5) + `<small>${chicks}/5 nel recinto</small>`)
+      : q('new', '???', 'Al villaggio qualcuno ha perso qualcosa che chioccia.'));
+    side.push(F.fireflyReward ? q('done', 'Le lucciole di Pia', 'Pia custodisce le cinque lucciole dorate nel suo barattolo.')
+      : F.fireflyQuest ? q('on', 'Le lucciole di Pia', S.fireflies >= 5 ? 'Hai tutte le lucciole: portale a Pia.' : 'Cerca le lucciole dorate nella valle. Si fanno vedere solo di notte.', bar(S.fireflies, 5) + `<small>${S.fireflies}/5 lucciole</small>`)
+      : q('new', '???', 'Una bambina del villaggio guarda il cielo ogni sera.'));
+    const caught = (S.fish && S.fish.caught) || 0, best = S.fish ? Math.max(0, ...Object.values(S.fish.records || {})) : 0;
+    side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
+      : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
+      : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    const hp = S.heartPieces || 0, songs = Object.keys(SONGS).filter((k) => S.songs[k]).length, songN = Object.keys(SONGS).length;
+    const col = [q(hp >= 8 ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, 8) + `<small>${hp}/8 trovati</small>`),
+      q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
+    const done = side.filter((h) => h.includes('q done')).length;
+    return `<h3 class="cz kbh">Missione principale</h3><div class="quests">${out.join('')}</div>
+      <h3 class="cz kbh">Missioni secondarie <small>${done}/3</small></h3><div class="quests">${side.join('')}</div>
+      <h3 class="cz kbh">Collezione</h3><div class="quests">${col.join('')}</div>`;
   }
   controlsHTML() {
     if (this.game.touch) {
@@ -417,6 +444,7 @@ export class UI {
     this.buildInventory();
     if (!$('p-map').classList.contains('hide')) this.drawWorldMap();
     if (!$('p-ach').classList.contains('hide')) $('p-ach').innerHTML = this.game.ach.html();
+    if (!$('p-quest').classList.contains('hide')) $('p-quest').innerHTML = this.journalHTML();
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
     this.show('pause');
