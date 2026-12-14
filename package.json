@@ -10,7 +10,8 @@
     "app": "npm run build && electron . --no-sandbox",
     "dist:win": "npm run build && electron-builder --win --x64 --publish never",
     "dist:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never",
-    "dist:mac": "npm run build && electron-builder --mac --publish never"
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "manifest": "node tools/update/manifest.mjs"
   },
   "keywords": [],
   "author": "Ventora",
@@ -45,7 +46,9 @@
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "desktop/icon.png",
-      "package.json"
+      "package.json",
+      "update-manifest.json",
+      "desktop/updater.cjs"
     ],
     "asar": true,
     "icon": "desktop/icon.png",

@@ -4,6 +4,7 @@
 const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { Updater } = require('./updater.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const SMOKE = process.argv.includes('--smoke-test');
@@ -15,6 +16,8 @@ protocol.registerSchemesAsPrivileged([
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.setName('Ventora');
+let updater = null, mainWin = null;
+const NO_UPDATE = process.argv.includes('--no-update');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -31,6 +34,10 @@ function createWindow() {
   ipcMain.on('ventora:quit', () => app.quit());
   ipcMain.on('ventora:fullscreen', (_e, on) => win.setFullScreen(!!on));
   ipcMain.on('ventora:is-fullscreen', (e) => { e.returnValue = win.isFullScreen(); });
+  ipcMain.removeAllListeners('ventora:version'); ipcMain.removeAllListeners('ventora:restart');
+  ipcMain.on('ventora:version', (e) => { e.returnValue = updater ? updater.version : ''; });
+  ipcMain.on('ventora:restart', () => { app.relaunch(); app.exit(0); });
+  mainWin = win;
   win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });
   // F11 / Alt+Invio: schermo intero · F12: strumenti di sviluppo
   win.webContents.on('before-input-event', (e, input) => {
@@ -51,7 +58,7 @@ function createWindow() {
       if (done || !(mode === 'title' || Date.now() - t0 > 120000)) return;
       done = true; clearInterval(poll);
       if (shotArg && mode === 'title') { await new Promise((r) => setTimeout(r, 5000)); const img = await win.webContents.capturePage(); require('fs').writeFileSync(shotArg.slice(13), img.toPNG()); }
-      const diag = await win.webContents.executeJavaScript("JSON.stringify({title:document.getElementById('title').className,len:document.querySelector('.t-logo text').getComputedTextLength(),anims:document.getAnimations().map(a=>a.animationName+':'+a.playState).join(','),bridge:typeof window.ventoraDesktop,exit:getComputedStyle(document.getElementById('b-exit')).display,fs:window.ventoraDesktop&&window.ventoraDesktop.isFullscreen()})").catch((e) => String(e));
+      const diag = await win.webContents.executeJavaScript("JSON.stringify({doc:document.title,ver:window.ventoraDesktop&&window.ventoraDesktop.version(),title:document.getElementById('title').className,len:document.querySelector('.t-logo text').getComputedTextLength(),anims:document.getAnimations().map(a=>a.animationName+':'+a.playState).join(','),bridge:typeof window.ventoraDesktop,exit:getComputedStyle(document.getElementById('b-exit')).display,fs:window.ventoraDesktop&&window.ventoraDesktop.isFullscreen()})").catch((e) => String(e));
       console.log('SMOKE mode=' + mode + ' ' + diag);
       if (process.argv.includes('--smoke-quit') && mode === 'title') { console.log('SMOKE clicking Esci'); win.webContents.executeJavaScript("document.getElementById('b-exit').click()"); setTimeout(() => { console.log('SMOKE quit did not happen'); app.exit(2); }, 5000); return; }
       app.exit(mode === 'title' ? 0 : 1);
@@ -66,9 +73,22 @@ app.whenReady().then(() => {
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const file = path.normalize(path.join(ROOT, rel));
     if (!file.startsWith(ROOT)) return new Response('no', { status: 403 });
+    const upd = updater && updater.resolve(rel.split(path.sep).join('/'));
+    if (upd) return net.fetch(pathToFileURL(upd).toString()).then((r) => new Response(r.body, { status: 200, headers: { 'Content-Type': mime(rel) } }));
     return net.fetch(pathToFileURL(file).toString());
   });
+  updater = new Updater({ root: ROOT, userData: app.getPath('userData'), log: (m) => console.log('[aggiornamenti]', m) });
   createWindow();
+  // look for a new version in the background; the page is told when it is ready to use
+  if (!SMOKE && !NO_UPDATE) setTimeout(() => {
+    updater.check((k) => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(k < 1 ? k : -1); })
+      .then((v) => { if (mainWin && !mainWin.isDestroyed()) mainWin.setProgressBar(-1); if (v && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ventora:update-ready', v); })
+      .catch((e) => console.log('[aggiornamenti] errore', e && e.message));
+  }, 4000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => app.quit());
+function mime(rel) {
+  const ext = path.extname(rel).toLowerCase();
+  return { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ktx2': 'image/ktx2', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.css': 'text/css' }[ext] || 'application/octet-stream';
+}

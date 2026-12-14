@@ -324,6 +324,12 @@ class Game {
       $('b-exit').style.display = ''; $('b-exitgame').style.display = '';
       $('b-exit').addEventListener('click', () => { this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.quit(), 280); });
       $('b-exitgame').addEventListener('click', () => { this.saveGame(); this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.quit(), 280); });
+      try { const v = window.ventoraDesktop.version && window.ventoraDesktop.version(); if (v) $('t-ver').textContent = 'Ventora · versione ' + v; } catch (e) { /* older app */ }
+      if (window.ventoraDesktop.onUpdateReady) window.ventoraDesktop.onUpdateReady((v) => {
+        $('t-updtxt').textContent = `Nuova versione ${v} scaricata`; this.ui.show('t-upd');
+        if (this.mode !== 'title') this.ui.toast('Nuova versione del gioco scaricata: sarà attiva al prossimo avvio.', 4000);
+      });
+      $('b-upd').addEventListener('click', () => { this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.restart(), 280); });
     }
     $('b-retry').addEventListener('click', () => this.retry());
     $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
