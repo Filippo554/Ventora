@@ -304,10 +304,20 @@ export class Strix extends Enemy {
     this.init();
   }
   build() {
-    const F = mat('#5a6c84', { r: 0.85, rim: 0.4 }), FL = mat('#a8b8cc', { r: 0.85 }), FD = mat('#34404f', { r: 0.9 }), horn = mat('#d8c89a', { r: 0.4 }), glow = mat('#c8f0ff', { e: '#40b8ff', ei: 2.4 });
+    const F = mat('#6c82a0', { r: 0.8, rim: 0.5 }), FL = mat('#c4d0dc', { r: 0.85 }), FD = mat('#3a4759', { r: 0.9 }), horn = mat('#d8c89a', { r: 0.4 }), glow = mat('#c8f0ff', { e: '#40b8ff', ei: 2.4 });
     const B = this.body = new THREE.Group(); B.position.y = 1.6; this.obj.add(B);
-    const torso = sphere(1.0, F, 0, 0, 0); torso.scale.set(1.05, 1.0, 1.55); B.add(torso);
-    const chest = sphere(0.85, FL, 0, -0.15, 0.45); chest.scale.set(0.95, 1.0, 0.9); B.add(chest);
+    // teardrop body (lathe along z): full breast in front, tapering to the tail
+    const prof = []; for (let i = 0; i <= 16; i++) { const t = i / 16; prof.push(new THREE.Vector2(Math.max(0.02, Math.sin(Math.PI * Math.pow(t, 0.8)) * (0.95 - t * 0.25)), (t - 0.5) * 2.8)); }
+    const torsoG = new THREE.LatheGeometry(prof, 20); torsoG.rotateX(-Math.PI / 2); torsoG.scale(1.1, 0.95, 1);
+    const torso = new THREE.Mesh(torsoG, F); torso.position.z = -0.1; torso.castShadow = true; B.add(torso);
+    const chest = sphere(0.8, FL, 0, -0.2, 0.55); chest.scale.set(0.95, 1.05, 0.8); B.add(chest);
+    // overlapping contour feathers on the back and flanks, lighter edged
+    const scaleG = new THREE.SphereGeometry(0.32, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2); scaleG.scale(1, 0.35, 1.5);
+    for (let r = 0; r < 5; r++) for (let c = -2; c <= 2; c++) {
+      const a2 = c * 0.38, z = 0.7 - r * 0.42, rad = 0.92 - r * 0.07;
+      const sc = new THREE.Mesh(scaleG, (r + c) % 2 ? F : FD); sc.position.set(Math.sin(a2) * rad, Math.cos(a2) * rad * 0.9 - 0.05, z); sc.rotation.set(-0.25, 0, -a2); B.add(sc);
+    }
+    for (let i = 0; i < 7; i++) { const sc = new THREE.Mesh(scaleG, i % 2 ? FL : mat('#aab8c8', { r: 0.85 })); sc.position.set((i - 3) * 0.2, -0.5 - Math.abs(i - 3) * 0.04, 0.95 - Math.abs(i - 3) * 0.08); sc.rotation.set(Math.PI - 0.6, 0, 0); sc.scale.setScalar(0.7); B.add(sc); }
     for (let i = 0; i < 5; i++) { const st = mesh(new THREE.TorusGeometry(0.55 - i * 0.05, 0.03, 4, 14, Math.PI), FD, 0, -0.1 - i * 0.18, 0.95 - i * 0.05); st.rotation.set(Math.PI / 2 + 0.3, 0, Math.PI); B.add(st); }
     const core = sphere(0.22, glow, 0, 0.05, 1.18); B.add(core); this.coreMesh = core;
     // head

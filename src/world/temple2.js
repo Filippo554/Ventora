@@ -272,10 +272,12 @@ export class WindTemple extends Dungeon {
     if (Math.abs(b.pos.x - this.socket[0]) < 0.1 && Math.abs(b.pos.z - this.socket[1]) < 0.1 && !this.ballDone) {
       const g = this.game; this.ballDone = true; b.locked = true; this.D.flags.ball = true;
       g.audio.play('switch'); this.socketGlow.material.color.set('#80ffc0');
-      setTimeout(() => { g.audio.play('secret'); this.setBridge(true); }, 400);
+      this.later(0.4, () => { g.audio.play('secret'); this.setBridge(true); });
       this.cutTo(new THREE.Vector3(-30, 8, 40), new THREE.Vector3(-40, 0, 33), 3);
     }
   }
+  // game-time delays (paused with the game, unlike setTimeout)
+  later(t, fn) { (this.timers || (this.timers = [])).push({ t, fn }); }
   resetBall() { const b = this.ball; if (!b || b.move || this.ballDone) return; b.fallT = 1.25; b.collider.enabled = false; }
   // ---------------------------------------------------------------- entities
   populate() {
@@ -332,7 +334,7 @@ export class WindTemple extends Dungeon {
   onSentinelDead() {
     const g = this.game, F = this.D.flags;
     F.sentinel = true; this.sentinel = null; this.sentinelOn = false;
-    setTimeout(() => { this.gauntletChest.reveal(); g.audio.play('secret'); this.doors.d1.setOpen(true); g.updateMusic(true); }, 1600);
+    this.later(1.6, () => { this.gauntletChest.reveal(); g.audio.play('secret'); this.doors.d1.setOpen(true); this.arenaOn = false; g.updateMusic(true); });
   }
   startSentinel() {
     if (this.sentinelOn || !this.sentinel) return;
@@ -400,6 +402,7 @@ export class WindTemple extends Dungeon {
   // ---------------------------------------------------------------- per-frame
   update(dt) {
     const g = this.game, p = g.player;
+    if (this.timers && this.timers.length) { for (const T of this.timers) T.t -= dt; const due = this.timers.filter((T) => T.t <= 0); this.timers = this.timers.filter((T) => T.t > 0); for (const T of due) T.fn(); }
     this.moon.target.position.set(p.pos.x, 0, p.pos.z); this.moon.position.set(p.pos.x + 8, 30, p.pos.z + 12);
     const ts = this.torches.slice().sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos));
     this.pool.forEach((l, i) => { const t = ts[i]; if (t) { l.position.copy(t.pos); l.intensity = 22 + Math.sin(g.time * 13 + i * 3) * 3 + Math.sin(g.time * 7.3 + i) * 2; } });

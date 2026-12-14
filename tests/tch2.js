@@ -73,7 +73,7 @@ fs.mkdirSync(OUT, { recursive: true });
       step(4); }
     await autoUntil(() => g.save.dungeon2.flags.bossDead && g.mode === 'play', 900); step(60);
     return ['strix', !s.alive, !!g.save.dungeon2.flags.bossDead, [...states].join(','), n]; }));
-  r.push(await E(async () => { const g = __game; for (const e of [...g.level.entities]) if (e.pickup && (e.type === 'windHeart' || e.type === 'heartContainer')) { tp(e.pos.x, e.pos.z + 0.2, Math.PI); step(10); await settle(800); }
+  r.push(await E(async () => { const g = __game; await autoUntil(() => g.level.entities.some((e) => e.pickup && e.type === 'windHeart'), 400); for (const e of [...g.level.entities]) if (e.pickup && (e.type === 'windHeart' || e.type === 'heartContainer')) { tp(e.pos.x, e.pos.z + 0.2, Math.PI); step(10); await settle(800); }
     return ['loot', !!g.save.items.windHeart, g.save.maxHp]; }));
   r.push(await E(async () => { const g = __game; tp(0, -14, Math.PI); step(10); await autoUntil(() => g.level.name === 'overworld' && g.mode === 'play', 600); return ['exit', g.level.name, st()]; }));
   // the finale at the mill
