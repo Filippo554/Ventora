@@ -6,7 +6,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
 const OUT = process.env.SHOTS || '/tmp/claude-0/s/390856239939/scratchpad/ch2';
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
-  const { b, p, logs } = await open({ settings: { quality: 'alta', voices: false } }); await auto(p);
+  const { b, p, logs } = await open({ settings: { quality: process.env.Q || 'bassa', voices: false } }); await auto(p);
   const E = (f, a) => p.evaluate(f, a);
   const snap = async (name) => { const d = await E(() => { const g = __game; g._render(); return g.renderer.domElement.toDataURL('image/jpeg', 0.85); }); fs.writeFileSync(`${OUT}/${name}.jpg`, Buffer.from(d.split(',')[1], 'base64')); };
   await E(() => { const g = __game; Object.assign(g.save.items, { sword: true, shield: true, flute: true, bow: true }); g.save.arrows = 30; g.save.songs.awake = true; g.save.songs.sun = true;
