@@ -6,10 +6,10 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const E = (f, a) => p.evaluate(f, a);
   const r = [], ok = (name, cond, extra) => r.push([cond ? 'OK  ' : 'FAIL', name, extra]);
   await E(() => { localStorage.removeItem('ventora-settings-v1'); __game.settings.keys = {}; __game.applySettings(); document.getElementById('b-new').click(); });
-  await E(() => autoUntil(() => __game.mode === 'play', 300));
+  await E(() => autoUntil(() => __game.mode === 'play' && /Orla/.test(__game.save.objective || ''), 600));
   await E(() => { const g = __game; g.save.items.sword = true; g.pause(); document.querySelector('#ptabs button[data-t="opt"]').click(); });
   const keyTxt = (a) => E((a) => document.querySelector(`#o-keys button[data-a="${a}"] kbd`).textContent, a);
-  ok('opt list', (await E(() => document.querySelectorAll('#o-keys .kb').length)) === 20);
+  ok('opt list', (await E(() => document.querySelectorAll('#o-keys .kb').length)) === 21);
   ok('default J', (await keyTxt('KeyJ')) === 'J');
   // bind sword to L
   await E(() => document.querySelector('#o-keys button[data-a="KeyJ"]').click());
@@ -46,7 +46,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   await E(() => step(40));
   // O pauses now, P no longer does
   await p.keyboard.press('p'); await E(() => step(1));
-  ok('P free', (await E(() => __game.mode)) === 'play', await E(() => [__game.mode, __game.player.state, JSON.stringify(__game.settings.keys)]));
+  ok('P free', (await E(() => __game.mode)) === 'play', await E(() => [__game.mode, __game.player.state, JSON.stringify(__game.settings.keys), document.getElementById('dlgname').textContent + ': ' + document.getElementById('dlgtxt').textContent]));
   await p.keyboard.press('o'); await E(() => step(1));
   ok('O pauses', (await E(() => __game.mode)) === 'pause', await E(() => [__game.mode, __game.player.state, document.pointerLockElement ? 1 : 0, __game.input.locked, __game.pauseOpenedAt]));
   ok('hud flute label', (await E(() => __game.glyphs().talk)) === '<kbd>L</kbd>');
@@ -56,7 +56,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   // reset
   await E(() => { __game.ui.openModal('Opzioni', __game.ui.optionsHTML(), (r) => __game.ui.bindOptions(r)); document.getElementById('o-keyreset').click(); });
   ok('reset', (await E(() => JSON.stringify(__game.settings.keys) + __game.input.label('KeyJ') + __game.input.norm({ code: 'KeyJ' }))) === '{}JKeyJ');
-  await p.screenshot({ path: 'keys_opt.png' });
+  await p.screenshot({ path: 'keys_opt.png', timeout: 120000 }).catch(() => {});
   console.log(r.map((x) => x.map((y) => (typeof y === 'string' ? y : JSON.stringify(y))).join(' ')).join('\n'));
   console.log(logs.filter((l) => !/GPU stall|log:/.test(l)).slice(0, 20).join('\n'));
   await b.close();

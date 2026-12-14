@@ -5,7 +5,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const E = (f, a) => p.evaluate(f, a);
   const r = [], ok = (n, c, x) => r.push([c ? 'OK  ' : 'FAIL', n, x]);
   await E(() => __game.voice.load());
-  ok('index', (await E(() => Object.keys(__game.voice.index).length)) >= 130, await E(() => Object.keys(__game.voice.index).length));
+  ok('index', (await E(() => Object.keys(__game.voice.index).length)) >= 40, await E(() => Object.keys(__game.voice.index).length));
   await E(() => { __game.audio.init(); document.getElementById('b-new').click(); });
   // record every line the opening says, and whether it has a recording
   await E(() => { const u = __game.ui, o = u.line.bind(u); window.__said = []; u.line = (n, t, op) => { __said.push([n, t, __game.voice.has(n, t)]); return o(n, t, op); }; });

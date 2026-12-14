@@ -368,6 +368,7 @@ class Game {
     await this.startPlaying('home');
     this.saveGame(); // claim the chosen slot right away
     await wait(600);
+    while (this.mode === 'pause' || this.mode === 'photo') await wait(200); // the opening never starts over a menu
     await this.story.intro();
   }
   async continueGame(slot) {
