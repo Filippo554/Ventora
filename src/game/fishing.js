@@ -66,6 +66,8 @@ export class Fishing {
     const sx = npc.pos.x + 0.6, sz = npc.pos.z - 1.7;
     p.setPos(sx, lv.collision.heightAt(sx, sz, 40), sz, Math.PI / 2);
     p.vel.set(0, 0, 0); p.state = 'fish'; g.mode = 'fishing';
+    for (const e of lv.entities) if (e.nightSkeleton) e.crumble();
+    if (p.lockTarget) p.setLock(null);
     this.origin = p.pos.clone(); this.baseYaw = Math.PI / 2;
     // props
     this.rod = makeRod();
@@ -191,7 +193,7 @@ export class Fishing {
     const g = this.g, inp = g.input, p = g.player;
     this.t += dt;
     const atkDown = inp.mDown(0) || inp.down('KeyJ'), atkHit = inp.mHit(0) || inp.hit('KeyJ');
-    if ((inp.hit('Escape') || inp.hit('Space') || inp.hit('KeyE') && this.phase === 'ready') && this.phase !== 'fight') { this.stop(); return; }
+    if ((inp.hit('Escape') || inp.hit('Space') || inp.hit('KeyE') && this.phase === 'ready') && this.phase !== 'fight' && this.phase !== 'landed') { this.stop(); return; }
     let turn = 0; if (inp.down('KeyA') || inp.down('ArrowLeft')) turn += 1; if (inp.down('KeyD') || inp.down('ArrowRight')) turn -= 1; if (inp.axis.on) turn -= inp.axis.x;
     const yaw = this.baseYaw + this.aim, fx = Math.sin(yaw), fz = Math.cos(yaw);
     p.yaw = yaw;
@@ -256,6 +258,7 @@ export class Fishing {
       this.lineGeo.attributes.position.needsUpdate = true;
     }
     this.updateFish(dt);
+    if (this.msgT > 0) this.msgT -= dt;
     this.render();
   }
   cast() {
@@ -336,13 +339,16 @@ export class Fishing {
     S.gems = Math.min(999, S.gems + gems); g.ui.updateHud();
     const lines = [{ s: '', t: `Hai pescato ${f.sp.legend ? 'il leggendario' : 'un esemplare di'} ${f.sp.name}: ${f.cm} cm!${isRec && rec ? ' È il tuo nuovo record!' : ''}\nMarta te lo scambia con ${gems} gemme.` }];
     await this.wait(900);
+    if (!this.active) return;
     g.mode = 'dialog'; await g.say(lines);
     if (f.legend) {
       await g.say([{ s: 'Marta', t: 'Il Baffo d\'Argento! Mio nonno ci ha provato per tutta la vita... Tieni, questo l\'ho trovato nella sua cassetta degli ami. Te lo sei guadagnato.' }]);
       S.flags[FISH_REWARD_FLAG] = true; p.hideItem();
       await g.itemGetAsync('heartPiece');
     }
-    p.hideItem(); p.state = 'fish'; g.mode = 'fishing';
+    p.hideItem();
+    if (!this.active) return;
+    p.state = 'fish'; g.mode = 'fishing';
     this.ui.classList.remove('hide');
     this.reset(this.fish.length < 4 ? 'I pesci si stanno allontanando. Riprova più tardi o cambia direzione.' : '');
     if (this.fish.length < 5) this.spawnMore();
@@ -362,7 +368,6 @@ export class Fishing {
     }[phase] || '';
     const pow = phase === 'ready' && this.charging ? this.power : null;
     const ten = phase === 'fight' ? this.tension : null;
-    if (this.msgT > 0) this.msgT -= 1 / 60;
     const best = S.fish ? Object.entries(S.fish.records).map(([id, cm]) => `${(SPECIES.find((s) => s.id === id) || LEGEND).name} ${cm} cm`).join(' · ') : '';
     const html = `<div class="fh">Pesca al Lago Specchio <small>${K.roll} o <kbd>Esc</kbd> per smettere</small></div>
       ${pow !== null ? `<div class="fbar pow"><i style="width:${(pow * 100).toFixed(1)}%"></i><span>Potenza</span></div>` : ''}

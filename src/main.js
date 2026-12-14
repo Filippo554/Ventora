@@ -295,6 +295,7 @@ class Game {
     if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
     for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
     await this.startPlaying('home');
+    this.saveGame(); // claim the chosen slot right away
     await wait(600);
     await this.story.intro();
   }
@@ -355,7 +356,7 @@ class Game {
       if (this.mode !== 'pause') return;
       this.ui.hide('pause'); this.mode = 'photo'; document.body.classList.add('photo');
       this.photo = { yaw: this.camRig.yaw, pitch: 0.25, dist: 6, h: 1.4, t: 0 };
-      ph.innerHTML = this.gamepad.active ? 'Modalità foto · <kbd>L</kbd><kbd>R</kbd> inquadra · <kbd>LB</kbd><kbd>RB</kbd> distanza · <kbd>A</kbd> scatta · <kbd>B</kbd> esci' : 'Modalità foto · Mouse (tieni premuto) per ruotare · Rotellina per la distanza · <kbd>Q</kbd><kbd>E</kbd> altezza · <kbd>Invio</kbd> scatta · <kbd>Esc</kbd> esci';
+      ph.innerHTML = this.gamepad.active ? 'Modalità foto · <kbd>L</kbd><kbd>R</kbd> inquadra · <kbd>LB</kbd><kbd>RB</kbd> distanza · <kbd>A</kbd> scatta · <kbd>B</kbd> o <kbd>Start</kbd> esci' : 'Modalità foto · Mouse (tieni premuto) per ruotare · Rotellina per la distanza · <kbd>Q</kbd><kbd>E</kbd> altezza · <kbd>Invio</kbd> scatta · <kbd>Esc</kbd> esci';
       ph.classList.remove('hide', 'dim'); clearTimeout(this.photoHintT); this.photoHintT = setTimeout(() => ph.classList.add('dim'), 4000);
       this.input.clearAll();
     } else {
@@ -366,7 +367,7 @@ class Game {
   updatePhoto(dt, mouse) {
     const P = this.photo, inp = this.input, p = this.player, gp = this.gamepad;
     P.t += dt;
-    if (inp.hit('Escape') || inp.hit('KeyP') || (gp.active && gp.hit(1))) { this.photoMode(false); return; }
+    if (inp.hit('Escape') || inp.hit('KeyP') || (gp.active && (gp.hit(1) || gp.hit(9)))) { this.photoMode(false); return; }
     const drag = inp.mDown(0) || inp.mDown(2) || this.input.locked;
     if (drag) { P.yaw -= mouse.dx * 0.004; P.pitch = Math.max(-0.4, Math.min(1.35, P.pitch + mouse.dy * 0.003)); }
     if (gp.active) { const pad = gp.pad(); if (pad) { const dz = (v) => (Math.abs(v) < 0.2 ? 0 : v); P.yaw -= (dz(pad.axes[2]) + dz(pad.axes[0])) * dt * 1.8; P.pitch = Math.max(-0.4, Math.min(1.35, P.pitch + (dz(pad.axes[3]) + dz(pad.axes[1])) * dt * 1.2)); if (gp.btn(4)) P.dist = Math.max(1.6, P.dist - dt * 5); if (gp.btn(5)) P.dist = Math.min(22, P.dist + dt * 5); } }
@@ -764,6 +765,7 @@ class Game {
     this.ach.update(dt);
     const mouse = inp.consumeMouse();
     if (this.mode === 'photo') this.updatePhoto(dt, mouse);
+    if (this.mode === 'pause' && this.time - (this.mapT || 0) > 0.1 && !document.getElementById('p-map').classList.contains('hide')) { this.mapT = this.time; this.ui.drawWorldMap(); }
     if (this.mode === 'title') this.updateTitle(dt);
     else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading' && this.mode !== 'photo') this.updateGame(dt, mouse);
     if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);

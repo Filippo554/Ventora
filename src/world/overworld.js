@@ -422,6 +422,7 @@ export class Overworld {
   // skeletons crawl out of the open fields after dark (never in the village), crumble at dawn
   updateNightFoes(dt, night) {
     const g = this.game, p = g.player, S = g.save;
+    if (g.mode === 'title') { if (this.entities.some((e) => e.nightSkeleton)) { for (const e of this.entities) if (e.nightSkeleton) this.scene.remove(e.obj); this.entities = this.entities.filter((e) => !e.nightSkeleton); } return; }
     const live = this.entities.filter((e) => e.nightSkeleton && e.alive && e.state !== 'sink');
     if (night < 0.5) { for (const e of live) e.crumble(); return; }
     for (const e of live) if (this.areaAt(e.pos.x, e.pos.z) === 'village') e.crumble();

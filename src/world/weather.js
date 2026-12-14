@@ -78,7 +78,7 @@ export class Weather {
         this.nextBolt = 7 + Math.random() * 16;
         this.flash = 1; this.flash2 = Math.random() < 0.6 ? 0.18 : 0;
         const near = Math.random();
-        setTimeout(() => g.audio.play('thunder', { near, pan: (Math.random() - 0.5) * 1.4 }), 300 + (1 - near) * 2600);
+        setTimeout(() => { if (g.level === g.overworld && g.mode !== 'title') g.audio.play('thunder', { near, pan: (Math.random() - 0.5) * 1.4 }); }, 300 + (1 - near) * 2600);
       }
     }
     if (this.flash2 > 0) { this.flash2 -= dt; if (this.flash2 <= 0) this.flash = Math.max(this.flash, 0.8); }

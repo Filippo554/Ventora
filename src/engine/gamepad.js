@@ -78,6 +78,8 @@ export class GamepadInput {
       return;
     }
     this.clearFocus();
+    // photo mode reads the pad directly (sticks, LB/RB, A, B/Start): no gameplay keys
+    if (g.mode === 'photo') { this.releaseAll(); return; }
     if (g.mode === 'fishing') {
       const a = inp.axis; a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05;
       this.hold('KeyJ', this.btn(B.X) || this.btn(B.A) || this.btn(B.RT));
