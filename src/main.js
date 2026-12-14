@@ -59,7 +59,33 @@ function defaultSave() {
 }
 function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, fov: 60, textSize: 1, shake: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+// Screen-space light shafts: sky pixels near the sun, marched towards it, leak warm light
+// through the gaps between leaves, roofs and rocks. Needs the depth from the AO pass.
+const RayShader = {
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uOn: { value: 0 }, uCol: { value: new THREE.Color(1, 0.85, 0.6) }, uNear: { value: 0.1 }, uFar: { value: 1600 }, uAspect: { value: 1.7 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform vec2 uSun; uniform float uOn; uniform vec3 uCol; uniform float uNear; uniform float uFar; uniform float uAspect; varying vec2 vUv;
+    float skyAt(vec2 uv) { if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0; float d = texture2D(tDepth, uv).x; float z = uNear * uFar / (uFar - d * (uFar - uNear)); return smoothstep(700.0, 950.0, z); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (uOn > 0.001) {
+        const int N = 56;
+        vec2 st = (uSun - vUv) * 0.62 / float(N);
+        float dith = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        vec2 uv = vUv + st * dith; float acc = 0.0, ag = 0.0, w = 1.0, ws = 0.0;
+        for (int i = 0; i < N; i++) { uv += st; vec2 d2 = (uv - uSun) * vec2(uAspect, 1.0); float gl = exp(-dot(d2, d2) * 4.0) * w; acc += skyAt(uv) * gl; ag += gl; ws += w; w *= 0.978; }
+        // f = share of open sky along the path: shafts live where it is partly blocked
+        float f = acc / max(ag, 1e-4), glow = ag / ws;
+        float shaft = pow(f * (1.0 - f) * 4.0, 1.5);
+        float r = length((vUv - uSun) * vec2(uAspect, 1.0));
+        c.rgb += uCol * glow * (shaft * 0.9 + f * 0.12) * uOn * (1.0 - smoothstep(0.1, 1.4, r)) * (1.0 - 0.75 * skyAt(vUv)) * smoothstep(7.0, 30.0, uNear * uFar / (uFar - texture2D(tDepth, vUv).x * (uFar - uNear)));
+      }
+      gl_FragColor = c;
+    }`,
+};
 
 const GradeShader = {
   uniforms: { tDiffuse: { value: null }, uVig: { value: 0.32 }, uSat: { value: 1.08 }, uTime: { value: 0 } },
@@ -127,6 +153,8 @@ class Game {
     this.aoPass.beautyRenderTarget.samples = 4;
     this.aoPass.enabled = false;
     this.composer.addPass(this.aoPass);
+    this.rays = new ShaderPass(RayShader); this.rays.enabled = false; this.composer.addPass(this.rays);
+    this.rays.uniforms.tDepth.value = this.aoPass.beautyRenderTarget.depthTexture;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.38, 0.55, 0.88);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader); this.composer.addPass(this.grade);
@@ -774,6 +802,24 @@ class Game {
     else P.good = 0;
     if (Math.abs(s - this.resScale) > 0.001) { this.resScale = s; this.renderer.setPixelRatio(this.basePR * s); this.resize(); }
   }
+  updateRays() {
+    const R = this.rays, lv = this.level, sky = lv && lv.sky;
+    let on = 0;
+    if (this.aoPass.enabled && sky && lv === this.overworld && sky.sunDir.y > 0.02) {
+      const cam = this.camera, v = this._rv || (this._rv = new THREE.Vector3());
+      v.copy(sky.sunDir).multiplyScalar(900).add(cam.position).project(cam);
+      const front = v.z < 1 && Math.abs(v.x) < 1.6 && Math.abs(v.y) < 1.6;
+      if (front) {
+        R.uniforms.uSun.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5);
+        const edge = 1 - smoothstep(1.0, 1.6, Math.max(Math.abs(v.x), Math.abs(v.y)));
+        // strongest low in the sky (morning, evening), dimmed by clouds and rain through the sun's intensity
+        on = edge * smoothstep(0.02, 0.1, sky.sunDir.y) * (0.55 + 0.45 * (1 - smoothstep(0.3, 0.8, sky.sunDir.y))) * Math.min(1, sky.sun.intensity / 2.5) * 0.85;
+        R.uniforms.uCol.value.copy(sky.sun.color).lerp(this._warm || (this._warm = new THREE.Color(1, 0.8, 0.55)), 0.4);
+      }
+    }
+    R.uniforms.uOn.value = on; R.enabled = on > 0.001;
+    R.uniforms.uNear.value = this.camera.near; R.uniforms.uFar.value = this.camera.far; R.uniforms.uAspect.value = this.camera.aspect;
+  }
   gpuInfo() {
     if (this._gpu) return this._gpu;
     let name = '';
@@ -796,6 +842,7 @@ class Game {
     else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading' && this.mode !== 'photo') this.updateGame(dt, mouse);
     if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);
     this.grade.uniforms.uTime.value = this.time;
+    this.updateRays();
     this.composer.render(dt);
     if (this.photoShot) this.takePhoto();
     inp.endFrame();
