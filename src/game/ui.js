@@ -254,6 +254,11 @@ export class UI {
     const kbH = '<h3 class="cz" style="margin:4px 0 10px;color:var(--gold)">Tastiera e mouse</h3>', padH = '<h3 class="cz" style="margin:18px 0 10px;color:var(--gold)">Controller</h3>';
     return padFirst ? padH.replace('18px', '4px') + grid(pad) + kbH.replace('4px', '18px') + grid(rows) : kbH + grid(rows) + padH + grid(pad);
   }
+  isFullscreen() { try { return window.ventoraDesktop ? window.ventoraDesktop.isFullscreen() : !!document.fullscreenElement; } catch (e) { return false; } }
+  setFullscreen(on) {
+    if (window.ventoraDesktop) { window.ventoraDesktop.setFullscreen(on); return; }
+    try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  }
   openPauseTab(t) { const b = document.querySelector(`#ptabs button[data-t="${t}"]`); if (b) b.click(); }
   noteGlyph(i) {
     const g = this.game.gamepad; if (!g || !g.active) return String(i + 1);
@@ -273,6 +278,7 @@ export class UI {
       <label class="opt"><span>Difficoltà</span><select id="o-diff"><option value="facile">Storia (danni dimezzati)</option><option value="normale">Normale</option><option value="difficile">Eroica (danni +50%)</option></select><span></span></label>
       <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
       <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Schermo intero</span><input type="checkbox" id="o-full" ${this.isFullscreen() ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Scheletri notturni</span><input type="checkbox" id="o-night" ${s.nightFoes !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
@@ -289,6 +295,7 @@ export class UI {
     root.querySelector('#o-inv').addEventListener('change', (e) => { s.invertY = e.target.checked; g.applySettings(); });
     root.querySelector('#o-quality').addEventListener('change', (e) => { s.quality = e.target.value; g.applySettings(true); });
     root.querySelector('#o-autores').addEventListener('change', (e) => { s.autoRes = e.target.checked; g.applySettings(true); });
+    root.querySelector('#o-full').addEventListener('change', (e) => this.setFullscreen(e.target.checked));
     root.querySelector('#o-weather').addEventListener('change', (e) => { s.weather = e.target.checked; g.applySettings(); });
     root.querySelector('#o-night').addEventListener('change', (e) => { s.nightFoes = e.target.checked; g.applySettings(); });
     root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });

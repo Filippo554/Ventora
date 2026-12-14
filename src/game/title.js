@@ -26,6 +26,7 @@ const DESC = {
   'b-options': 'Audio, grafica e telecamera.',
   'b-ach': 'Le imprese compiute nella valle, in tutte le partite.',
   'b-about': 'Chi ha reso possibile Ventora.',
+  'b-exit': 'Chiudi Ventora e torna al desktop.',
 };
 
 export class TitleScreen {

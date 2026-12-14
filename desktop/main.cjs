@@ -1,7 +1,7 @@
 // Ventora — applicazione desktop (Electron).
 // Serve i file del gioco tramite il protocollo app:// (così fetch e salvataggi
 // funzionano come sul web) e apre una finestra a schermo intero.
-const { app, BrowserWindow, protocol, net, Menu, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -24,9 +24,13 @@ function createWindow() {
     icon: path.join(ROOT, 'desktop', 'icon.png'),
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { autoplayPolicy: 'no-user-gesture-required', contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), autoplayPolicy: 'no-user-gesture-required', contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
   });
   Menu.setApplicationMenu(null);
+  ipcMain.removeAllListeners('ventora:quit'); ipcMain.removeAllListeners('ventora:fullscreen'); ipcMain.removeAllListeners('ventora:is-fullscreen');
+  ipcMain.on('ventora:quit', () => app.quit());
+  ipcMain.on('ventora:fullscreen', (_e, on) => win.setFullScreen(!!on));
+  ipcMain.on('ventora:is-fullscreen', (e) => { e.returnValue = win.isFullScreen(); });
   win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });
   // F11 / Alt+Invio: schermo intero · F12: strumenti di sviluppo
   win.webContents.on('before-input-event', (e, input) => {
@@ -47,8 +51,10 @@ function createWindow() {
       if (done || !(mode === 'title' || Date.now() - t0 > 120000)) return;
       done = true; clearInterval(poll);
       if (shotArg && mode === 'title') { await new Promise((r) => setTimeout(r, 5000)); const img = await win.webContents.capturePage(); require('fs').writeFileSync(shotArg.slice(13), img.toPNG()); }
-      const diag = await win.webContents.executeJavaScript("JSON.stringify({title:document.getElementById('title').className,len:document.querySelector('.t-logo text').getComputedTextLength(),anims:document.getAnimations().map(a=>a.animationName+':'+a.playState).join(',')})").catch((e) => String(e));
-      console.log('SMOKE mode=' + mode + ' ' + diag); app.exit(mode === 'title' ? 0 : 1);
+      const diag = await win.webContents.executeJavaScript("JSON.stringify({title:document.getElementById('title').className,len:document.querySelector('.t-logo text').getComputedTextLength(),anims:document.getAnimations().map(a=>a.animationName+':'+a.playState).join(','),bridge:typeof window.ventoraDesktop,exit:getComputedStyle(document.getElementById('b-exit')).display,fs:window.ventoraDesktop&&window.ventoraDesktop.isFullscreen()})").catch((e) => String(e));
+      console.log('SMOKE mode=' + mode + ' ' + diag);
+      if (process.argv.includes('--smoke-quit') && mode === 'title') { console.log('SMOKE clicking Esci'); win.webContents.executeJavaScript("document.getElementById('b-exit').click()"); setTimeout(() => { console.log('SMOKE quit did not happen'); app.exit(2); }, 5000); return; }
+      app.exit(mode === 'title' ? 0 : 1);
     }, 1000);
   }
   win.loadURL('app://ventora/index.html');

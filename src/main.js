@@ -264,6 +264,11 @@ class Game {
     $('b-photo').addEventListener('click', () => this.photoMode(true));
     $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? `Partita ${this.slot} salvata.` : 'Impossibile salvare in questo browser.'); });
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
+    if (window.ventoraDesktop) {
+      $('b-exit').style.display = ''; $('b-exitgame').style.display = '';
+      $('b-exit').addEventListener('click', () => { this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.quit(), 280); });
+      $('b-exitgame').addEventListener('click', () => { this.saveGame(); this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.quit(), 280); });
+    }
     $('b-retry').addEventListener('click', () => this.retry());
     $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
     $('b-credits').addEventListener('click', () => { this.ui.hide('credits'); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true); });
