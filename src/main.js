@@ -3,6 +3,7 @@ import { loadAssets } from './engine/assets.js';
 import { loadRigs } from './entities/rig.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { N8AOPass } from 'n8ao';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -119,6 +120,13 @@ class Game {
     this.composer = new EffectComposer(this.renderer, rt);
     this.renderPass = new RenderPass(new THREE.Scene(), this.camera);
     this.composer.addPass(this.renderPass);
+    // ambient occlusion (contact shadows in corners, under roofs, around stones): replaces the plain render pass
+    this.aoPass = new N8AOPass(new THREE.Scene(), this.camera, innerWidth, innerHeight);
+    Object.assign(this.aoPass.configuration, { aoRadius: 2.2, distanceFalloff: 1.2, intensity: 2.2, gammaCorrection: false, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10 });
+    this.aoPass.configuration.color.set('#0c1420');
+    this.aoPass.beautyRenderTarget.samples = 4;
+    this.aoPass.enabled = false;
+    this.composer.addPass(this.aoPass);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.38, 0.55, 0.88);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader); this.composer.addPass(this.grade);
@@ -138,6 +146,9 @@ class Game {
     this.renderer.setPixelRatio(this.basePR * this.resScale);
     document.getElementById('fps')?.classList.toggle('hide', !s.showFps);
     this.bloom.enabled = s.quality !== 'bassa';
+    const ao = s.quality === 'ultra' || s.quality === 'alta';
+    this.aoPass.enabled = ao; this.renderPass.enabled = !ao;
+    if (ao) { const c = this.aoPass.configuration; const half = s.quality !== 'ultra'; if (c.halfRes !== half) c.halfRes = half; const n = half ? 8 : 16; if (c.aoSamples !== n) c.aoSamples = n; }
     this.renderer.shadowMap.type = s.quality === 'bassa' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     if (this.overworld) { this.overworld.sky.setShadowQuality(s.quality); this.overworld.weather.enabled = s.weather !== false; }
     saveJSON(SET_KEY, s);
@@ -179,7 +190,7 @@ class Game {
   }
   setLevel(lv) {
     this.level = lv;
-    this.renderPass.scene = lv.scene;
+    this.renderPass.scene = lv.scene; this.aoPass.scene = lv.scene;
     this.player.attachTo(lv.scene);
     this.particles = lv.particles;
     lv.particles.setScale(innerHeight * this.renderer.getPixelRatio());
