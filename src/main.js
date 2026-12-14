@@ -35,8 +35,8 @@ const AREA_NAMES = {
 const ITEMS = {
   sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
   shield: { name: 'Scudo di Quercia', text: 'Hai ottenuto lo Scudo di Quercia!\nTieni premuto il tasto destro per parare. Uno scudo ben piantato respinge anche le palle di fuoco.', big: true, apply: (S) => (S.items.shield = true) },
-  flute: { name: 'Flauto del Vento', text: 'Hai ottenuto il Flauto del Vento!\nPremi F per suonarlo e usa i tasti da 1 a 5 per le note.', big: true, apply: (S) => (S.items.flute = true) },
-  bow: { name: 'Arco di Betulla', text: 'Hai trovato l\'Arco di Betulla!\nPremi R per mirare e clic sinistro per scoccare. Se hai agganciato un bersaglio con Q, R scocca subito verso di lui.\nHai 20 frecce.', big: true, apply: (S) => { S.items.bow = true; S.arrows = Math.max(S.arrows, 20); } },
+  flute: { name: 'Flauto del Vento', text: 'Hai ottenuto il Flauto del Vento!\nPremi {KeyF} per suonarlo e usa i tasti {Digit1} {Digit2} {Digit3} {Digit4} {Digit5} per le note.', big: true, apply: (S) => (S.items.flute = true) },
+  bow: { name: 'Arco di Betulla', text: 'Hai trovato l\'Arco di Betulla!\nPremi {KeyR} per mirare e clic sinistro per scoccare. Se hai agganciato un bersaglio con {KeyQ}, {KeyR} scocca subito verso di lui.\nHai 20 frecce.', big: true, apply: (S) => { S.items.bow = true; S.arrows = Math.max(S.arrows, 20); } },
   smallKey: { name: 'Piccola chiave', text: 'Hai trovato una piccola chiave!\nApre una porta chiusa a chiave in questo tempio.', apply: (S) => (S.dungeon.keys++) },
   bigKey: { name: 'Chiave del Custode', text: 'Hai trovato la Chiave del Custode!\nApre la grande porta che conduce al cuore del tempio.', big: true, apply: (S) => (S.dungeon.bigKey = true) },
   heartContainer: { name: 'Cuore Intero', text: 'Hai ottenuto un Cuore Intero!\nLa tua salute massima aumenta di un cuore.', big: true, apply: (S) => { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } },
@@ -98,6 +98,7 @@ class Game {
     this.setupComposer();
     this.applySettings();
     addEventListener('resize', () => this.resize());
+    addEventListener('ventora-layout', () => this.onInputStyle());
     this.resize();
     window.__game = this;
     this.input.onLockChange = (locked) => {
@@ -126,6 +127,7 @@ class Game {
     this.audio.volumes = { master: s.master, music: s.music, sfx: s.sfx };
     this.audio.setVolume('master', s.master); this.audio.setVolume('music', s.music); this.audio.setVolume('sfx', s.sfx);
     this.camRig.sens = 0.0024 * s.sens; this.camRig.invertY = s.invertY;
+    if (JSON.stringify(s.keys || {}) !== JSON.stringify(this.input.binds || {})) { this.input.setBindings(s.keys); this.onInputStyle(); }
     this.basePR = s.quality === 'alta' ? Math.min(devicePixelRatio, 1.5) : s.quality === 'media' ? Math.min(devicePixelRatio, 1.25) : 0.85;
     if (!this.resScale || !s.autoRes) this.resScale = 1;
     this.renderer.setPixelRatio(this.basePR * this.resScale);
@@ -281,8 +283,10 @@ class Game {
       if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
     addEventListener('keydown', (e) => {
-      if ((e.code === 'Escape' || e.code === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume();
-      else if (e.code === 'KeyP' && this.mode === 'play') this.pause();
+      const kc = this.input.norm(e);
+      if (this.ui.capturing) return; // the options screen is waiting for a key to bind
+      if ((e.code === 'Escape' || kc === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume();
+      else if (kc === 'KeyP' && this.mode === 'play') this.pause();
       else if (e.code === 'Escape' && this.mode === 'play' && (this.input.lockFailed || !this.input.locked)) this.pause();
       if (e.code === 'Escape' && !document.getElementById('menuModal').classList.contains('hide')) this.ui.hide('menuModal');
     });
@@ -467,7 +471,7 @@ class Game {
     this.ui.updateHud();
     await wait(info.big ? 1300 : 500);
     this.mode = 'dialog';
-    await this.say([{ s: '', t: typeof info.text === 'function' ? info.text(this.save) : info.text }]);
+    await this.say([{ s: '', t: this.keyText(typeof info.text === 'function' ? info.text(this.save) : info.text) }]);
     p.hideItem(); this.camRig.clearCut();
     this.mode = prev === 'cutscene' ? 'cutscene' : 'play';
     if (type === 'bigKey') this.ui.objective('Apri la grande porta a nord della Sala del Masso');
@@ -850,10 +854,15 @@ class Game {
   }
   glyphs() {
     const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
-    if (st === 'kb') return { move: k('WASD'), run: k('Shift'), talk: k('E'), atk: k('Clic sx'), shield: k('Clic dx'), lock: k('Q'), roll: k('Spazio'), next: k('Tab'), shoot: k('Clic sx'), bow: k('R'), flute: k('F'), pause: k('Esc'), potion: k('H') };
+    if (st === 'kb') {
+      const L = (c) => this.input.label(c), mv = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(L);
+      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), left: k(L('KeyA')), right: k(L('KeyD')) };
+    }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
-    return { move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k('◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
+    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k('◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
   }
+  // {KeyF} in a text becomes the key the player bound to that action
+  keyText(t) { return t.replace(/\{(Key[A-Z]|Digit\d|Space|ShiftLeft|Tab)\}/g, (m, c) => this.input.label(c)); }
   onInputStyle() {
     const K = this.glyphs(), strip = (h) => h.replace(/<[^>]+>/g, '');
     const set = (id, v) => { const b = document.querySelector('#' + id + ' b'); if (b) b.textContent = strip(v); };

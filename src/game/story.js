@@ -238,7 +238,7 @@ export class Story {
   async greatTree() {
     const g = this.game;
     if (this.F.ending) return g.say([{ s: '', t: 'L\'Albero Madre è in piena fioritura. I petali danzano nel vento.' }]);
-    if (this.F.bossDead) return g.say([{ s: '', t: 'Il Seme di Luce vibra nella tua borsa. Suona il Canto del Risveglio qui, davanti alle radici. (Premi F)' }]);
+    if (this.F.bossDead) return g.say([{ s: '', t: 'Il Seme di Luce vibra nella tua borsa. Suona il Canto del Risveglio qui, davanti alle radici. (Premi ' + g.input.label('KeyF') + ')' }]);
     return g.say([{ s: '', t: 'L\'Albero Madre. Le sue foglie sono grigie e secche, e il vento tra i rami non canta più.' }]);
   }
 }

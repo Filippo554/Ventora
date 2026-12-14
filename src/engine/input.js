@@ -1,4 +1,30 @@
-// Keyboard + mouse input with pointer lock and fallback
+// Keyboard + mouse input with pointer lock and fallback.
+// Game code reads canonical key codes (KeyJ = sword, Space = roll...). Rebinding maps the
+// physical key the player chose onto that canonical code, so gameplay code never changes.
+export const ACTIONS = [
+  ['KeyW', 'Avanti'], ['KeyS', 'Indietro'], ['KeyA', 'Sinistra'], ['KeyD', 'Destra'], ['ShiftLeft', 'Corri'],
+  ['KeyJ', 'Spada'], ['KeyK', 'Scudo'], ['Space', 'Capriola'], ['KeyE', 'Interagisci / parla'], ['KeyQ', 'Aggancia bersaglio'],
+  ['Tab', 'Cambia bersaglio'], ['KeyR', 'Arco'], ['KeyF', 'Flauto'], ['KeyH', 'Pozione'], ['KeyP', 'Pausa / mappa'],
+  ['Digit1', 'Nota 1'], ['Digit2', 'Nota 2'], ['Digit3', 'Nota 3'], ['Digit4', 'Nota 4'], ['Digit5', 'Nota 5'],
+];
+// keys that keep a fixed meaning (menus, system) and cannot be assigned
+export const RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'MetaLeft', 'MetaRight', 'ContextMenu', 'F5', 'F11', 'F12', 'PrintScreen']);
+const NAMES = { Space: 'Spazio', ShiftLeft: 'Shift', ShiftRight: 'Shift dx', ControlLeft: 'Ctrl', ControlRight: 'Ctrl dx', AltLeft: 'Alt', AltRight: 'Alt Gr',
+  Tab: 'Tab', CapsLock: 'Bloc Maiusc', Backspace: '⌫', Escape: 'Esc', Enter: 'Invio', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+  Backquote: '\\', Minus: "'", Equal: 'ì', BracketLeft: 'è', BracketRight: '+', Backslash: 'ù', Semicolon: 'ò', Quote: 'à', Comma: ',', Period: '.', Slash: '-',
+  IntlBackslash: '<', Insert: 'Ins', Delete: 'Canc', Home: 'Home', End: 'Fine', PageUp: 'Pag ↑', PageDown: 'Pag ↓' };
+let layout = null; // the real keyboard layout, when the browser exposes it
+try { navigator.keyboard?.getLayoutMap?.().then((m) => { layout = m; dispatchEvent(new Event('ventora-layout')); }).catch(() => {}); } catch (e) {}
+export function keyName(code) {
+  if (!code) return '—';
+  if (/^(Key|Digit)|^(Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|IntlBackslash)$/.test(code) && layout && layout.get(code)) return layout.get(code).toUpperCase();
+  if (NAMES[code]) return NAMES[code];
+  let m = /^Key([A-Z])$/.exec(code); if (m) return m[1];
+  m = /^Digit(\d)$/.exec(code); if (m) return m[1];
+  m = /^Numpad(.+)$/.exec(code); if (m) return 'Num ' + ({ Add: '+', Subtract: '-', Multiply: '*', Divide: '/', Decimal: '.' }[m[1]] || m[1]);
+  return code;
+}
+
 export class Input {
   constructor(canvas) {
     this.canvas = canvas;
@@ -52,7 +78,18 @@ export class Input {
     });
     document.addEventListener('pointerlockerror', () => { this.lockFailed = true; });
   }
-  norm(e) { return e.code; }
+  // binds: { canonicalCode: physicalCode } for the actions the player moved
+  setBindings(binds) {
+    const map = new Map();
+    for (const [canon] of ACTIONS) { const phys = (binds && binds[canon]) || canon; if (phys !== canon) map.set(phys, canon); }
+    // a default key whose action moved elsewhere goes dead, unless another action now uses it
+    for (const [canon] of ACTIONS) { const phys = (binds && binds[canon]) || canon; if (phys !== canon && !map.has(canon)) map.set(canon, '~' + canon); }
+    this.binds = { ...(binds || {}) }; this.remap = map;
+    this.keys.clear(); this.pressed.clear(); this.released.clear();
+  }
+  keyFor(canon) { return (this.binds && this.binds[canon]) || canon; }
+  label(canon) { return keyName(this.keyFor(canon)); }
+  norm(e) { const r = this.remap && this.remap.get(e.code); return r || e.code; }
   requestLock() {
     if (this.locked) return;
     try {

@@ -362,9 +362,9 @@ export class Fishing {
     const g = this.g, K = g.glyphs(), S = this.S;
     const phase = this.phase;
     const hint = {
-      ready: this.charging ? `Rilascia ${K.atk} per lanciare` : `Tieni premuto ${K.atk} per caricare il lancio · ${g.gamepad?.active ? '<kbd>L</kbd>' : '<kbd>A</kbd><kbd>D</kbd>'} per mirare`,
+      ready: this.charging ? `Rilascia ${K.atk} per lanciare` : `Tieni premuto ${K.atk} per caricare il lancio · ${g.gamepad?.active ? '<kbd>L</kbd>' : K.left + K.right} per mirare`,
       cast: '', wait: this.biteFish ? `<b class="fish-now">Ora! ${K.atk}</b>` : `Aspetta che il galleggiante affondi, poi ${K.atk} · Tieni premuto per recuperare piano`,
-      fight: `Tieni premuto ${K.atk} per riavvolgere · Molla quando il filo è teso · ${g.gamepad?.active ? '<kbd>L</kbd>' : '<kbd>A</kbd><kbd>D</kbd>'} asseconda il pesce`, landed: '',
+      fight: `Tieni premuto ${K.atk} per riavvolgere · Molla quando il filo è teso · ${g.gamepad?.active ? '<kbd>L</kbd>' : K.left + K.right} asseconda il pesce`, landed: '',
     }[phase] || '';
     const pow = phase === 'ready' && this.charging ? this.power : null;
     const ten = phase === 'fight' ? this.tension : null;

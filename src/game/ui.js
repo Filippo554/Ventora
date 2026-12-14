@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SONGS, NOTE_KEYS } from './flute.js';
+import { ACTIONS, RESERVED, keyName } from '../engine/input.js';
 
 const $ = (id) => document.getElementById(id);
 const NOTE_COL = ['#ff8a8a', '#ffd070', '#8aff8a', '#80d0ff', '#d090ff'];
@@ -141,7 +142,7 @@ export class UI {
     $('flutetitle').textContent = o.teaching ? o.teaching : 'Flauto del Vento';
     this.fluteRelabel();
     const pad = this.game.gamepad?.active;
-    $('flutemsg').textContent = o.teaching ? '' : pad ? `Suona con ${[0, 1, 2, 3, 4].map((i) => this.noteGlyph(i)).join(' ')} · ▲ per riporre` : 'Suona con i tasti 1–5 · Esc o F per riporre';
+    $('flutemsg').textContent = o.teaching ? '' : pad ? `Suona con ${[0, 1, 2, 3, 4].map((i) => this.noteGlyph(i)).join(' ')} · ▲ per riporre` : `Suona con ${NOTE_KEYS.map((k) => this.game.input.label(k)).join(' ')} · Esc o ${this.game.input.label('KeyF')} per riporre`;
     $('songs').innerHTML = Object.entries(SONGS).filter(([id]) => songs[id] && !o.teaching).map(([, s]) => `<span style="color:${s.color}"><b>${s.name}</b>  ${s.notes.map((n) => this.noteGlyph(n)).join(' ')}</span>`).join('') || (o.teaching ? '' : '<span>Non conosci ancora nessuna melodia.</span>');
   }
   fluteClose() { this.hide('flute'); }
@@ -233,12 +234,13 @@ export class UI {
       const t = [['Muoviti', 'Joystick: tocca e trascina nella metà sinistra'], ['Corri', 'Spingi il joystick fino al bordo'], ['Telecamera', 'Trascina nella metà destra'], ['Spada / combo', 'Pulsante Spada'], ['Fendente rotante', 'Tieni premuto Spada'], ['Scudo', 'Tieni premuto Scudo'], ['Capriola', 'Pulsante Capriola'], ['Aggancia bersaglio', 'Pulsante Mira'], ['Parla / interagisci', 'Pulsante Parla (si illumina vicino a persone e oggetti)'], ['Arco', 'Arco, trascina per mirare, Scocca per tirare'], ['Flauto', 'Flauto, poi tocca le cinque note'], ['Pausa', 'Pulsante in alto a destra']];
       return `<div class="grid2">${t.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
     }
+    const K = (c) => `<kbd>${this.game.input.label(c)}</kbd>`;
     const rows = [
-      ['Muoviti', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['Corri', '<kbd>Shift</kbd>'], ['Telecamera', 'Mouse · frecce · rotellina'],
-      ['Spada / combo', '<kbd>Clic sx</kbd> o <kbd>J</kbd>'], ['Fendente rotante', 'Tieni premuto <kbd>Clic sx</kbd>'], ['Scudo', '<kbd>Clic dx</kbd> o <kbd>K</kbd>'],
-      ['Capriola / schivata', '<kbd>Spazio</kbd>'], ['Aggancia bersaglio', '<kbd>Q</kbd> · <kbd>Tab</kbd> cambia'], ['Interagisci / parla', '<kbd>E</kbd>'],
-      ['Arco (mira)', '<kbd>R</kbd>, poi <kbd>Clic sx</kbd>'], ['Flauto', '<kbd>F</kbd>, note <kbd>1</kbd>–<kbd>5</kbd>'], ['Pozione', '<kbd>H</kbd>'],
-      ['Mappa / pausa', '<kbd>Esc</kbd> o <kbd>P</kbd>'],
+      ['Muoviti', K('KeyW') + K('KeyA') + K('KeyS') + K('KeyD')], ['Corri', K('ShiftLeft')], ['Telecamera', 'Mouse · frecce · rotellina'],
+      ['Spada / combo', `<kbd>Clic sx</kbd> o ${K('KeyJ')}`], ['Fendente rotante', 'Tieni premuto <kbd>Clic sx</kbd>'], ['Scudo', `<kbd>Clic dx</kbd> o ${K('KeyK')}`],
+      ['Capriola / schivata', K('Space')], ['Aggancia bersaglio', `${K('KeyQ')} · ${K('Tab')} cambia`], ['Interagisci / parla', K('KeyE')],
+      ['Arco (mira)', `${K('KeyR')}, poi <kbd>Clic sx</kbd>`], ['Flauto', `${K('KeyF')}, note ${NOTE_KEYS.map(K).join('')}`], ['Pozione', K('KeyH')],
+      ['Mappa / pausa', `<kbd>Esc</kbd> o ${K('KeyP')}`],
     ];
     const ps = this.game.gamepad?.style === 'ps', f = (x, p) => `<kbd class="pb">${ps ? p : x}</kbd>`, k = (t) => `<kbd>${t}</kbd>`;
     const pad = [
@@ -261,7 +263,7 @@ export class UI {
   }
   openPauseTab(t) { const b = document.querySelector(`#ptabs button[data-t="${t}"]`); if (b) b.click(); }
   noteGlyph(i) {
-    const g = this.game.gamepad; if (!g || !g.active) return String(i + 1);
+    const g = this.game.gamepad; if (!g || !g.active) return this.game.input.label(NOTE_KEYS[i]);
     return (g.style === 'ps' ? ['✕', '□', '△', '○', 'R1'] : ['A', 'X', 'Y', 'B', 'RB'])[i];
   }
   fluteRelabel() {
@@ -283,7 +285,9 @@ export class UI {
       <label class="opt"><span>Scheletri notturni</span><input type="checkbox" id="o-night" ${s.nightFoes !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Mostra FPS</span><input type="checkbox" id="o-fps" ${s.showFps ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <p style="opacity:.7;font-size:14px">La qualità cambia ombre, densità dell'erba, bagliore e risoluzione. La risoluzione automatica la abbassa da sola quando il gioco rallenta. Le modifiche all'erba si applicano alla prossima partita caricata.</p>
-      ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}`;
+      ${(() => { const gi = this.game.gpuInfo(); return gi.soft ? `<p class="gpuwarn"><b>Attenzione:</b> il browser sta disegnando la grafica con il processore (${gi.name.replace(/</g, '&lt;')}). Il gioco sarà lento: attiva l'accelerazione hardware nelle impostazioni del browser (Chrome: Impostazioni → Sistema) e riavvialo.</p>` : `<p style="opacity:.6;font-size:13px;margin:4px 0 0">Scheda video in uso: ${gi.name.replace(/</g, '&lt;')}</p>`; })()}
+      ${this.game.touch ? '' : `<h3 class="cz kbh">Tasti</h3><div class="keybinds" id="o-keys">${this.keysHTML()}</div>
+      <div class="row kbrow"><button class="btn small" id="o-keyreset">Ripristina tasti predefiniti</button><span id="o-keymsg"></span></div>`}`;
   }
   bindOptions(root) {
     const g = this.game, s = g.settings;
@@ -299,6 +303,50 @@ export class UI {
     root.querySelector('#o-weather').addEventListener('change', (e) => { s.weather = e.target.checked; g.applySettings(); });
     root.querySelector('#o-night').addEventListener('change', (e) => { s.nightFoes = e.target.checked; g.applySettings(); });
     root.querySelector('#o-fps').addEventListener('change', (e) => { s.showFps = e.target.checked; g.applySettings(); });
+    const keys = root.querySelector('#o-keys');
+    if (keys) {
+      keys.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) this.captureKey(b.dataset.a, root); });
+      root.querySelector('#o-keyreset').addEventListener('click', () => { this.stopCapture(root); s.keys = {}; g.applySettings(); this.refreshKeys(root, 'Tasti predefiniti ripristinati.'); });
+    }
+  }
+  keysHTML() {
+    const inp = this.game.input, cap = this.capturing;
+    return ACTIONS.map(([c, name]) => `<button class="kb${cap === c ? ' wait' : ''}${inp.keyFor(c) !== c ? ' moved' : ''}" data-a="${c}"><span>${name}</span><kbd>${cap === c ? 'Premi un tasto…' : keyName(inp.keyFor(c))}</kbd></button>`).join('');
+  }
+  refreshKeys(root, msg = '') {
+    const k = root.querySelector('#o-keys'); if (k) k.innerHTML = this.keysHTML();
+    const m = root.querySelector('#o-keymsg'); if (m) m.textContent = msg;
+    if (this.capturing) root.querySelector(`#o-keys button[data-a="${this.capturing}"]`)?.focus();
+  }
+  // wait for the next key and bind it to an action; a key already in use swaps places
+  captureKey(action, root) {
+    this.stopCapture(root, false);
+    this.capturing = action; this.refreshKeys(root, 'Premi il nuovo tasto, Esc per annullare.');
+    const g = this.game, s = g.settings;
+    const onKey = (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat) return;
+      if (e.code === 'Escape') { this.stopCapture(root); this.refreshKeys(root, ''); return; }
+      if (RESERVED.has(e.code) || !e.code) { this.refreshKeys(root, `${keyName(e.code)} è riservato: scegline un altro.`); return; }
+      const binds = { ...(s.keys || {}) }, cur = (c) => binds[c] || c, old = cur(action);
+      const other = ACTIONS.find(([c]) => c !== action && cur(c) === e.code);
+      binds[action] = e.code;
+      if (other) binds[other[0]] = old;
+      for (const k of Object.keys(binds)) if (binds[k] === k) delete binds[k];
+      s.keys = binds; this.stopCapture(root); g.applySettings();
+      const nm = ACTIONS.find(([c]) => c === action)[1];
+      this.refreshKeys(root, other ? `${nm}: ${keyName(e.code)} · ${other[1]} passa a ${keyName(old)}.` : `${nm}: ${keyName(e.code)}.`);
+      g.audio.play('menu');
+    };
+    const onUp = (e) => { e.stopImmediatePropagation(); };
+    const onDown = (e) => { if (!e.target.closest?.(`button[data-a="${action}"]`)) { this.stopCapture(root); this.refreshKeys(root, ''); } };
+    addEventListener('keydown', onKey, true); addEventListener('keyup', onUp, true); addEventListener('mousedown', onDown, true);
+    this.capOff = () => { removeEventListener('keydown', onKey, true); removeEventListener('keyup', onUp, true); removeEventListener('mousedown', onDown, true); };
+  }
+  stopCapture(root, redraw = true) {
+    if (this.capOff) { this.capOff(); this.capOff = null; }
+    const was = this.capturing; this.capturing = null;
+    if (was && redraw) this.refreshKeys(root);
   }
   // ---------------------------------------------------------------- full map (pause tab)
   drawWorldMap() {
