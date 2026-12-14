@@ -548,7 +548,8 @@ export class Dungeon {
     if (r === 'R7' && p.pos.z < -1) this.startBoss();
     this.shaftM.uniforms.uTime.value += dt;
     if (this.bossRoom && r === 'R7') this.bossRoom.update(dt, this.boss && this.boss.alive ? this.boss : null, !!g.save.dungeon.flags.bossDead);
-    if (this.arenaOn && this.arenaEnemies && this.arenaEnemies.every((e) => !e.alive)) { this.arenaEnemies = null; setTimeout(() => this.nextWave(), 900); }
+    if (this.arenaOn && this.arenaEnemies && this.arenaEnemies.every((e) => !e.alive)) { this.arenaEnemies = null; this.waveT = 0.9; }
+    if (this.waveT > 0) { this.waveT -= dt; if (this.waveT <= 0 && this.arenaOn) this.nextWave(); }
     // exit
     if (g.mode === 'play' && p.pos.z > 87.5) g.exitDungeon();
   }
