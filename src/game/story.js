@@ -104,8 +104,7 @@ export class Story {
         { s: 'Maestra Orla', t: 'Qualcuno deve andare. E il vento, da giorni, sussurra il tuo nome.' },
         { s: 'Maestra Orla', t: 'Prendi queste. Appartenevano a chi difendeva la valle prima di te.' },
       ], { npc });
-      await g.itemGetAsync('sword');
-      await g.itemGetAsync('shield');
+      await g.itemGetAsync('gear');
       await g.say([{ s: 'Maestra Orla', t: 'E questo è il Flauto del Vento. Le antiche porte della valle non si aprono con le chiavi, ma con le melodie.' }], { npc });
       await g.itemGetAsync('flute');
       await g.say([{ s: 'Maestra Orla', t: 'Ascolta con attenzione. Questo è il Canto del Risveglio. Poi suonalo tu, con i tasti da 1 a 5.' }], { npc });

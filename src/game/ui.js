@@ -57,9 +57,14 @@ export class UI {
     $('keyw').style.display = dun ? 'flex' : 'none';
     $('keys').textContent = DS.keys;
     $('bigkeyw').classList.toggle('hide', !(dun && DS.bigKey));
-    $('s-sword').classList.toggle('off', !S.items.sword);
-    $('s-bow').classList.toggle('off', !S.items.bow);
-    $('s-flute').classList.toggle('off', !S.items.flute);
+    // an item not found yet leaves no grey placeholder; its slot appears with a short glow
+    if (S.potions > 0) S.flags.hadPotion = true;
+    for (const [id, has] of [['s-sword', S.items.sword], ['s-bow', S.items.bow], ['s-flute', S.items.flute], ['s-potion', S.flags.hadPotion]]) {
+      const el = $(id), was = !el.classList.contains('none');
+      el.classList.toggle('none', !has);
+      if (has && !was && this.hudSeen) { el.classList.remove('new'); void el.offsetWidth; el.classList.add('new'); setTimeout(() => el.classList.remove('new'), 2200); }
+    }
+    this.hudSeen = true;
     $('s-potion').classList.toggle('off', !S.potions);
     $('arrows').textContent = S.arrows;
     $('arrows').style.display = S.items.bow ? '' : 'none';
@@ -151,10 +156,26 @@ export class UI {
     $('songs').innerHTML = Object.entries(SONGS).filter(([id]) => songs[id] && !o.teaching).map(([, s]) => `<span style="color:${s.color}"><b>${s.name}</b>  ${s.notes.map((n) => this.noteGlyph(n)).join(' ')}</span>`).join('') || (o.teaching ? '' : '<span>Non conosci ancora nessuna melodia.</span>');
   }
   fluteClose() { this.hide('flute'); }
-  fluteClear() { $('staff').innerHTML = ''; this.staffN = 0; }
+  fluteClear() { $('staff').innerHTML = ''; this.staffN = 0; this.ghost = 0; }
+  // a lesson: the melody to repeat drawn faintly on the staff
+  fluteGhost(notes) {
+    this.fluteClear(); const st = $('staff'); this.ghost = notes.length;
+    notes.forEach((i, k) => { const n = document.createElement('div'); n.className = 'n ghost'; n.style.left = (8 + k * 11.5) + '%'; n.style.top = NOTE_Y[i] - 12 + 'px'; n.style.background = NOTE_COL[i]; n.style.color = NOTE_COL[i]; st.appendChild(n); });
+  }
+  // the key (and the touch button) of the note expected next, or none
+  fluteNext(i) {
+    for (let k = 0; k < 5; k++) $('k5-' + k).classList.toggle('next', k === i);
+    document.querySelectorAll('#t-notes .tb').forEach((b, k) => b.classList.toggle('next', k === i));
+  }
   fluteMessage(m) { $('flutemsg').textContent = m; }
   fluteNote(i, kind) {
     const st = $('staff');
+    const gh = this.ghost && kind === 'ok' && st.children[this.staffN];
+    if (gh && gh.classList.contains('ghost')) {
+      gh.classList.remove('ghost'); gh.style.transform = 'scale(1.4)'; requestAnimationFrame(() => (gh.style.transform = 'scale(1)')); this.staffN++;
+      const k = $('k5-' + i); k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 160);
+      return;
+    }
     if (this.staffN >= 8) { st.innerHTML = ''; this.staffN = 0; }
     const n = document.createElement('div'); n.className = 'n';
     n.style.left = (8 + this.staffN * 11.5) + '%'; n.style.top = NOTE_Y[i] - 12 + 'px';

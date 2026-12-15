@@ -50,6 +50,8 @@ export class Achievements {
   }
   pump() {
     if (this.showing || !this.queue.length) return;
+    // never over a scene, a dialogue or the flute: the popup waits for the game to be playable again
+    if (!['play', 'fishing', 'credits'].includes(this.g.mode)) return;
     const a = this.queue.shift(), el = document.getElementById('achpop'); this.showing = true;
     el.innerHTML = `<svg viewBox="0 0 40 40"><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z" fill="#ffd24a" stroke="#7a4a10" stroke-width="1.6"/></svg><div><small>Traguardo sbloccato</small><b>${a.name}</b><span>${a.desc}</span></div>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');

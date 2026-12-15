@@ -73,6 +73,7 @@ export function makeItemModel(type) {
       break;
     }
     case 'sword': { const s = makeSword(); s.position.y = -0.5; g.add(s); break; }
+    case 'gear': { const s = makeSword(); s.position.set(-0.32, -0.5, 0); s.rotation.z = 0.25; g.add(s); const sh = makeShield(); sh.position.set(0.3, 0, 0.05); sh.rotation.y = -0.35; g.add(sh); break; }
     case 'shield': { const s = makeShield(); g.add(s); break; }
     case 'bow': { const b = makeBow(); b.rotation.y = Math.PI / 2; g.add(b); break; }
     case 'flute': { const f = makeFlute(); f.scale.setScalar(1.6); g.add(f); break; }

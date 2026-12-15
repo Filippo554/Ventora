@@ -65,6 +65,7 @@ export class Flute {
     g.mode = 'cutscene'; g.player.state = 'flute';
     g.ui.fluteOpen(g.save.songs, { teaching: s.name });
     g.audio.duck(0.15, 9999);
+    let missed = false;
     for (;;) {
       g.ui.fluteMessage(`${teacher} suona il ${s.name}…`);
       await wait(500);
@@ -72,11 +73,15 @@ export class Flute {
       g.ui.fluteReplay(s.notes, 550, true);
       await wait(d * 1000 + 700);
       g.ui.fluteMessage(g.gamepad?.active ? 'Ora tocca a te: ripeti la melodia con il controller.' : 'Ora tocca a te: ripeti la melodia con i tasti 1–5.');
-      g.ui.fluteClear();
-      const ok = await this.listen(s.notes);
+      // the melody stays on the staff, faint, and fills up note by note; after a mistake the right key lights up
+      g.ui.fluteGhost(s.notes);
+      if (missed) g.ui.fluteNext(s.notes[0]);
+      const ok = await this.listen(s.notes, missed);
+      g.ui.fluteNext(null);
       if (ok) break;
+      missed = true;
       g.audio.play('error');
-      g.ui.fluteMessage('Non proprio… ascolta di nuovo.');
+      g.ui.fluteMessage('Non proprio… ascolta di nuovo: questa volta il tasto giusto si illumina.');
       await wait(1200);
     }
     g.save.songs[id] = true;
@@ -93,7 +98,7 @@ export class Flute {
     await g.say([{ s: '', t: `Hai imparato il ${s.name}!\n${s.desc}` }]);
   }
   // the player's turn in a lesson: notes come from the keys, the pad (gamepad.js) or the touch buttons (touch.js)
-  listen(target) {
+  listen(target, guide) {
     const g = this.game;
     this.listening = true;
     return new Promise((res0) => {
@@ -106,6 +111,7 @@ export class Flute {
           g.particles.emit({ x: p.x, y: p.y + 1.7, z: p.z, count: 3, spread: 0.2, vy: 1, velSpread: 0.4, color: ['#ff9090', '#ffd070', '#90ff90', '#80d0ff', '#d090ff'][i], size: 0.2, size1: 0, life: 1 });
           if (target[got.length] !== i) { g.removeTicker(tick); res(false); return; }
           got.push(i);
+          if (guide) g.ui.fluteNext(got.length < target.length ? target[got.length] : null);
           if (got.length === target.length) { g.removeTicker(tick); setTimeout(() => res(true), 450); return; }
         }
       };
