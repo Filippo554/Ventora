@@ -632,12 +632,17 @@ class Game {
     }
     const ow = this.overworld;
     if (id === 'awake') {
-      if (!S.flags.templeOpen && p.pos.distanceTo(ow.templeDoor) < 16) { await this.openTemple(); return; }
-      if (S.flags.bossDead && !S.flags.ending && Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]) < 22) { await this.ending(); return; }
+      // anywhere on the temple plateau opens the seal; a little further out, the seal answers and asks to come closer
+      const dSeal = p.pos.distanceTo(ow.templeDoor), dTree = Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]);
+      if (!S.flags.templeOpen && dSeal < L.templeR) { await this.openTemple(); return; }
+      if (S.flags.bossDead && !S.flags.ending && dTree < 22) { await this.ending(); return; }
+      if (!S.flags.templeOpen && dSeal < 50) { this.ui.toast('Il sigillo del tempio vibra appena... Avvicinati alla porta e suona di nuovo.', 3400); return; }
+      if (S.flags.bossDead && !S.flags.ending && dTree < 50) { this.ui.toast('Le radici dell\'Albero Madre fremono... Avvicinati e suona di nuovo.', 3400); return; }
       this.ui.toast('Una brezza leggera ti accarezza... ma non accade nulla.'); return;
     }
     if (id === 'breeze') {
       if (S.flags.ch2 && !S.flags.windOpen && ow.windDoor && p.pos.distanceTo(ow.windDoor) < 18) { await this.openWindTemple(); return; }
+      if (S.flags.ch2 && !S.flags.windOpen && ow.windDoor && p.pos.distanceTo(ow.windDoor) < 48) { this.ui.toast('Il vortice risponde con un sibilo... Avvicinati alla porta del tempio e suona di nuovo.', 3400); return; }
       const nearMill = Math.hypot(p.pos.x - L.mill[0], p.pos.z - L.mill[1]) < 16;
       for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2; this.particles.emit({ x: p.pos.x + Math.cos(a) * 1.5, y: p.pos.y + 0.5 + Math.random() * 2, z: p.pos.z + Math.sin(a) * 1.5, count: 1, vx: -Math.sin(a) * 4, vy: 1.5, vz: Math.cos(a) * 4, velSpread: 0.4, color: '#e8fff0', alpha: 0.6, alpha2: 0, size: 0.14, size1: 0.03, life: 1.2, drag: 1 }); }
       if (nearMill && S.flags.ending && !S.flags.windDone) { this.ui.toast(S.flags.windBossDead ? 'Le pale del mulino fremono... Porta il Cuore dei Venti a Gino.' : 'Le pale del mulino fremono appena, poi si fermano di nuovo.', 3200); return; }
@@ -799,6 +804,7 @@ class Game {
     this.lastAreaShown = this.lastAreaShown || {};
     if (n && (!this.lastAreaShown[a] || this.time - this.lastAreaShown[a] > 90)) { this.ui.areaTitle(n[0], n[1]); this.lastAreaShown[a] = this.time; }
     if (a === 'temple') this.save.checkpoint = 'temple';
+    if (a === 'temple' && this.save.songs.awake && !this.save.flags.templeOpen) this.ui.objective('Sali i gradini e suona il Canto del Risveglio davanti al sigillo del tempio');
     if (a === 'cliffs') this.save.checkpoint = 'windTemple';
     if (a === 'village') this.save.checkpoint = 'village';
     this.updateMusic();

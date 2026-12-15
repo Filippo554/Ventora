@@ -372,6 +372,10 @@ export class Overworld {
     this.tabletEnt = new Readable(g, L.ruins[0], L.ruins[1] - 1.6, [], { label: 'Esamina' });
     this.tabletEnt.interact.do = () => g.story.tablet();
     this.staticEntities.push(this.tabletEnt);
+    // the seal on the temple door can be examined until it opens
+    this.sealEnt = new Readable(g, this.templeDoor.x, this.templeDoor.z + 1.6, [], { label: 'Esamina' });
+    this.sealEnt.interact.can = () => !g.save.flags.templeOpen; this.sealEnt.interact.do = () => g.story.seal();
+    this.staticEntities.push(this.sealEnt);
     this.treeEnt = new Readable(g, L.tree[0], L.tree[1] - 6.5, [], { label: 'Osserva' });
     this.treeEnt.interact.range = 4; this.treeEnt.interact.do = () => g.story.greatTree();
     this.staticEntities.push(this.treeEnt);

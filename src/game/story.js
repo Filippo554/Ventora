@@ -303,6 +303,12 @@ export class Story {
     await g.teachSong('sun', 'Tavola del Sole');
     g.saveGame();
   }
+  async seal() {
+    const g = this.game;
+    await g.say([{ s: '', t: 'Un sigillo di pietra, stretto da radici antiche, sbarra la porta del tempio. Al centro brilla una runa a forma di foglia.' }]);
+    if (!this.S.songs.awake) return g.say([{ s: '', t: 'La runa sembra attendere qualcosa... forse una melodia.' }]);
+    return g.say([{ s: '', t: 'La runa sembra attendere una melodia. Suona il Canto del Risveglio con il flauto. (Premi ' + g.input.label('KeyF') + ')' }]);
+  }
   async greatTree() {
     const g = this.game;
     if (this.F.ending) return g.say([{ s: '', t: 'L\'Albero Madre è in piena fioritura. I petali danzano nel vento.' }]);
