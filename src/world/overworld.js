@@ -408,7 +408,11 @@ export class Overworld {
   update(dt) {
     const g = this.game, p = g.player;
     const fp = g.mode === 'title' ? g.camera.position : p.pos;
-    this.sky.update(dt, fp, false);
+    // the clock stands still while someone talks or a scene plays; and before the first temple the valley keeps a long,
+    // golden afternoon: the sun stops low and warm at 0.67 until the temple opens or the Canto del Sole moves the day
+    const F = g.save && g.save.flags;
+    const hold = g.mode !== 'title' && F && !F.templeOpen && !F.usedSun && this.sky.time >= 0.665 && this.sky.time < 0.68;
+    this.sky.update(dt, fp, g.mode === 'dialog' || g.mode === 'cutscene' || hold);
     this.weather.update(dt, g.camera, g.mode !== 'title' && g.level === this);
     if (this.culler) this.culler.update(dt, g.camera);
     this.water.update(dt, this.sky);
@@ -487,7 +491,8 @@ export class Overworld {
     const live = this.entities.filter((e) => e.nightSkeleton && e.alive && e.state !== 'sink');
     if (night < 0.5) { for (const e of live) e.crumble(); return; }
     for (const e of live) if (this.areaAt(e.pos.x, e.pos.z) === 'village') e.crumble();
-    if (g.mode !== 'play' || !S || !S.items.sword || night < 0.85 || g.settings.nightFoes === false) return;
+    // no bones in the fields before the first temple: the first fights belong to the forest
+    if (g.mode !== 'play' || !S || !S.items.sword || !S.flags.dungeonVisited || night < 0.85 || g.settings.nightFoes === false) return;
     this.nightT = (this.nightT ?? 2.5) - dt;
     if (this.nightT > 0) return;
     this.nightT = 4 + Math.random() * 5;

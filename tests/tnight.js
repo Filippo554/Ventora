@@ -3,7 +3,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
 (async () => {
   const { b, p, logs, shot } = await open(); await auto(p);
   const E = (f, a) => p.evaluate(f, a);
-  await E(() => { const g = __game; Object.assign(g.save.items, { sword: true, shield: true }); g.save.flags.gotGear = true; g.startPlaying('home'); });
+  await E(() => { const g = __game; Object.assign(g.save.items, { sword: true, shield: true }); g.save.flags.gotGear = true; g.save.flags.dungeonVisited = true; g.startPlaying('home'); });
   await E(() => autoUntil(() => __game.mode === 'play', 100));
   const r = [];
   const sk = () => __game.level.entities.filter((e) => e.nightSkeleton && !e.remove);

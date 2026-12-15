@@ -106,7 +106,9 @@ export class Weather {
     else if (active) {
       this.timer -= dt;
       if (this.timer <= 0) {
-        if (this.state === 'clear') this.set(Math.random() < 0.3 ? 'storm' : 'rain');
+        // the first hour stays fair: no rain or storm until the first temple is open
+        if (this.state === 'clear' && g.save && !g.save.flags.templeOpen) this.timer = 60;
+        else if (this.state === 'clear') this.set(Math.random() < 0.3 ? 'storm' : 'rain');
         else this.set('clear');
       }
     }
