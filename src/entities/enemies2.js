@@ -153,9 +153,11 @@ export class StoneSentinel extends Enemy {
     this.init();
   }
   wake() { if (this.state === 'dormant') { this.setState('awaken'); this.game.audio.play('roar', { pitch: 0.7 }); this.game.camRig.shake(0.3, 0.6); } }
+  // stuck after a charge, dizzy or staggered: the front is open (the reticle turns gold)
+  get guardOpen() { return this.alive && ['stuck', 'dizzy', 'stagger'].includes(this.state); }
   hurt(dmg, info) {
     if (!this.alive || this.state === 'dormant' || this.state === 'awaken') return false;
-    const open = ['stuck', 'dizzy', 'stagger'].includes(this.state);
+    const open = this.guardOpen;
     if (info && info.dir && info.kind !== 'spin' && !open) {
       const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
       if (-(info.dir.x * fx + info.dir.z * fz) > 0.2) { this.blockT = 0.25; this.game.audio.play('hitMetal', { vol: 0.5 }); return 'blocked'; }

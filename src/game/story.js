@@ -67,7 +67,33 @@ const SHOP = [
   { id: 'arrows', name: 'Frecce ×10', price: 20, need: 'bow' },
   { id: 'potion', name: 'Pozione rossa', price: 40 },
   { id: 'gemBag', name: 'Borsa grande (frecce max 50)', price: 120, need: 'bow', once: 'bigQuiver' },
+  // new goods arrive with the story; each is bought once and kept among the items
+  { id: 'belt', name: 'Cintura da viaggio (2 pozioni)', price: 100, item: true, after: 'bossDead' },
+  { id: 'lure', name: 'Esca dorata (pesca)', price: 30, item: true, after: 'martaMet' },
+  { id: 'map', name: 'Mappa del cercatore', price: 150, item: true, after: 'windDone' },
 ];
+
+// What a villager says first when it rains, after the rain (a rainbow) or at night: one line per mood,
+// once per spell of that weather or night (save.flags.mood.seen, cleared when the mood changes).
+// Written as static literals so that the voice tools find them.
+function moodLine(who, m) {
+  if (who === 'pia') return { s: 'Pia', t: m === 'rain' ? 'Piove! Quando piove le lucciole si nascondono sotto le foglie. E io sotto la tettoia, guarda!'
+    : m === 'rainbow' ? 'Un arcobaleno! La nonna dice che dove tocca terra il vento lascia un regalo. Corri a vedere!'
+      : 'La mamma dice che di notte dovrei dormire... ma le lucciole dorate si vedono solo adesso!' };
+  if (who === 'bruno') return { s: 'Bruno', t: m === 'rain' ? 'Con questa pioggia la bottega si riempie di gente che non compra niente. Tu almeno qualcosa la prendi, vero?'
+    : m === 'rainbow' ? 'Hai visto l\'arcobaleno? Mia nonna diceva che porta fortuna ai mercanti. Speriamo che avesse ragione!'
+      : 'Sì, sì, la bottega è aperta anche di notte. Il sonno non paga le frecce!' };
+  if (who === 'lena') return { s: 'Lena', t: m === 'rain' ? 'Che acquazzone! E io che avevo steso il bucato proprio stamattina... vabbè, si lava due volte.'
+    : m === 'rainbow' ? 'Guarda che colori! Da bambini correvamo tutti a cercarne la fine, giù verso il lago.'
+      : 'Di notte il borgo è così tranquillo... ma nei campi tieni gli occhi aperti: le ossa non dormono.' };
+  if (who === 'gino') return { s: 'Gino', t: m === 'rain' ? 'Pioggia sul grano, pane sul tavolo, diceva mio padre. Speriamo che avesse ragione!'
+    : m === 'rainbow' ? 'Un arcobaleno! Mio padre diceva che il giorno dopo porta sempre il vento buono.'
+      : 'Di notte la valle è così quieta che si sentono le pecore dall\'altra parte del ponte.' };
+  if (who === 'marta') return { s: 'Marta', t: m === 'rain' ? 'Con la pioggia i pesci abboccano più spesso: guarda come bolle il lago! Prendi la canna, presto.'
+    : m === 'rainbow' ? 'Un arcobaleno sul Lago Specchio... il nonno giurava che proprio allora il Baffo d\'Argento sale a guardarlo.'
+      : 'Di notte esce il luccio, il più furbo del lago. Se vuoi prenderlo, questo è il momento.' };
+  return null;
+}
 
 export class Story {
   constructor(game) { this.game = game; }
@@ -110,6 +136,7 @@ export class Story {
       await g.say([{ s: 'Maestra Orla', t: 'Ascolta con attenzione. Questo è il Canto del Risveglio. Poi suonalo tu, con i tasti da 1 a 5.' }], { npc });
       await g.teachSong('awake', 'Maestra Orla');
       F.gotGear = true;
+      g.overworld.respawnEnemies(); g.attachMarkers(); // the two slimes on the path north appear now
       await g.say([
         { s: 'Maestra Orla', t: 'Perfetto. Il sigillo del tempio risponde a questo canto.' },
         { s: 'Maestra Orla', t: 'Va\' a nord, oltre il ponte e attraverso la Selva Antica. Tomas, al cancello, ti lascerà passare.' },
@@ -148,8 +175,32 @@ export class Story {
     return g.say([{ s: 'Maestra Orla', t: tips[this.tipI] }], { npc });
   }
 
+  // the current mood of the valley, for the villagers' first words
+  mood() {
+    const g = this.game, ow = g.overworld;
+    if (!ow || g.level !== ow) return null;
+    if (ow.weather && ow.weather.enabled !== false && ow.weather.rainbow > 0.25) return 'rainbow';
+    if (ow.weather && ow.weather.enabled !== false && ow.weather.raining) return 'rain';
+    if (ow.sky && ow.sky.isNight) return 'night';
+    return null;
+  }
+  // called a few times a second: a new spell of weather or night lets everyone comment on it again
+  trackMood() {
+    const m = this.mood(), M = this.F.mood || (this.F.mood = { cur: null, seen: {} });
+    if (m !== M.cur) { M.cur = m; M.seen = {}; }
+  }
+  async moodFirst(who, npc) {
+    const m = this.mood(); if (!m) return;
+    const M = this.F.mood || (this.F.mood = { cur: m, seen: {} });
+    if (M.cur !== m) { M.cur = m; M.seen = {}; }
+    if (M.seen[who]) return;
+    M.seen[who] = 1;
+    const line = moodLine(who, m);
+    if (line) await this.game.say([line], { npc });
+  }
   async pia(npc) {
     const g = this.game, F = this.F, S = this.S;
+    await this.moodFirst('pia', npc);
     if (F.fireflyReward) {
       return g.say([{ s: 'Pia', t: F.windDone ? 'Dal mulino arriva profumo di focacce! Gino dice che col vento buono la pasta lievita meglio.'
         : F.ch2 ? 'Il mulino si è fermato e Gino è tristissimo. Tu lo aiuti, vero? Io ti aspetto qui con le mie lucciole.'
@@ -174,38 +225,53 @@ export class Story {
 
   async shop(npc) {
     const g = this.game, S = this.S;
+    await this.moodFirst('bruno', npc);
     await g.say([{ s: 'Bruno', t: this.F.windDone ? 'Ecco chi ha rimesso in moto il mulino! La bottega è tutta per te: cosa ti serve?'
       : this.F.ch2 ? 'Senza il mulino di Gino niente farina, e senza farina niente pane. Almeno le frecce non mancano! Cosa ti serve?'
         : 'Ti do il benvenuto alla bottega di Bruno! Merce fresca, prezzi onesti. Cosa ti serve?' }], { npc });
+    // goods never seen on the counter are announced once, and marked in the list until bought
+    const seen = this.F.shopSeen || (this.F.shopSeen = {});
+    const fresh = SHOP.filter((i) => i.after && this.F[i.after] && !S.items[i.id] && !seen[i.id]);
+    if (fresh.length) {
+      await g.say([{ s: 'Bruno', t: 'Guarda qui: ho appena sistemato della merce nuova sul banco!' }], { npc });
+      for (const i of fresh) seen[i.id] = 1;
+    }
     for (;;) {
-      const opts = SHOP.filter((i) => !i.once || !this.F[i.once]).map((i) => `${i.name} — ${i.price} gemme`);
+      const list = SHOP.filter((i) => (!i.once || !this.F[i.once]) && (!i.item || !S.items[i.id]) && (!i.after || this.F[i.after]));
+      const opts = list.map((i) => `${fresh.includes(i) ? 'Novità! ' : ''}${i.name} — ${i.price} gemme`);
       opts.push('Niente, grazie');
       const c = await g.choose(opts, 'Bruno');
-      const list = SHOP.filter((i) => !i.once || !this.F[i.once]);
       if (c >= list.length || c < 0) { await g.say([{ s: 'Bruno', t: 'Torna quando vuoi!' }], { npc }); return; }
       const it = list[c];
       if (it.need && !S.items[it.need]) { g.audio.play('error'); await g.say([{ s: 'Bruno', t: 'Senza un arco, a cosa ti servirebbero?' }], { npc }); continue; }
       if (S.gems < it.price) { g.audio.play('error'); await g.say([{ s: 'Bruno', t: 'Mi dispiace, non hai abbastanza gemme.' }], { npc }); continue; }
-      if (it.id === 'potion' && S.potions >= 1) { await g.say([{ s: 'Bruno', t: 'Hai già una pozione. Una boccetta alla volta!' }], { npc }); continue; }
+      if (it.id === 'potion' && S.potions >= (S.maxPotions || 1)) { await g.say([{ s: 'Bruno', t: (S.maxPotions || 1) > 1 ? 'Hai già due pozioni: la cintura è piena!' : 'Hai già una pozione. Una boccetta alla volta!' }], { npc }); continue; }
       if (it.id === 'arrows' && S.arrows >= S.maxArrows) { await g.say([{ s: 'Bruno', t: 'La tua faretra è già piena!' }], { npc }); continue; }
       S.gems -= it.price; g.audio.play('buy');
       if (it.id === 'arrows') S.arrows = Math.min(S.maxArrows, S.arrows + 10);
-      if (it.id === 'potion') S.potions = 1;
+      if (it.id === 'potion') S.potions = Math.min(S.maxPotions || 1, (S.potions || 0) + 1);
       if (it.id === 'gemBag') { this.F.bigQuiver = true; S.maxArrows = 50; }
+      if (it.item) S.items[it.id] = true;
+      if (it.id === 'belt') S.maxPotions = 2;
       g.ui.updateHud();
-      await g.say([{ s: 'Bruno', t: 'Affare fatto! Grazie mille.' }], { npc });
+      if (it.id === 'belt') await g.say([{ s: 'Bruno', t: 'Una cintura con due tasche imbottite: adesso porti due pozioni alla volta. Comprane un\'altra, già che ci sei!' }], { npc });
+      else if (it.id === 'lure') await g.say([{ s: 'Bruno', t: 'L\'esca dorata: i pesci grossi la vedono da lontano. Non dirlo a Marta, ma funziona meglio della sua!' }], { npc });
+      else if (it.id === 'map') await g.say([{ s: 'Bruno', t: 'L\'ha disegnata un vecchio cercatore: segna i forzieri e i frammenti di cuore che la valle nasconde ancora. Guardala nel menu, alla voce Mappa.' }], { npc });
+      else await g.say([{ s: 'Bruno', t: 'Affare fatto! Grazie mille.' }], { npc });
     }
   }
 
   async tomas(npc) {
     const g = this.game;
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
+    if (!this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
     if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
     if (this.F.windDone) return g.say([{ s: 'Tomas', t: 'Le sfere di vento non scendono più dalle Rupi. Ma di notte, nei campi, gli scheletri si rialzano ancora: tieni lo scudo a portata di mano.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
     return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
   }
   async lena(npc) {
+    await this.moodFirst('lena', npc);
     if (this.F.ch2 && !this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Il mulino di Gino si è fermato. Non era mai successo, nemmeno nelle notti di tempesta. Il pane di domani lo impastiamo con le mani!' }], { npc });
     if (this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Hai sentito? Il mulino gira di nuovo! Stasera tutto il borgo festeggia con le focacce di Gino.' }], { npc });
     const lines = [
@@ -218,6 +284,7 @@ export class Story {
   }
   async gino(npc) {
     const g = this.game, F = this.F, S = this.S;
+    await this.moodFirst('gino', npc);
     const n = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
     if (F.ch2 && !F.windDone) {
       if (S.items.windHeart) {
@@ -268,6 +335,7 @@ export class Story {
   }
   async marta(npc) {
     const g = this.game, F = this.F, S = this.S;
+    if (F.martaMet) await this.moodFirst('marta', npc);
     if (!F.martaMet) {
       F.martaMet = true;
       await g.say([{ s: 'Marta', t: 'Ehi, piano con i passi: mi spaventi i pesci! Io sono Marta, e questo lago lo conosco meglio delle mie tasche.' },

@@ -24,6 +24,9 @@ export const ICONS = {
   windHeart: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#e8f8ff" stroke="#60c8ff" stroke-width="2"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(35 20 20)"/></svg>',
   seed: '<svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="9" fill="#ffe08a" stroke="#ffb030" stroke-width="2"/><path d="M20 15c-2-6-8-8-10-6 2 4 6 6 10 6zM20 15c2-6 8-8 10-6-2 4-6 6-10 6z" fill="#7ad050"/></svg>',
   firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
+  belt: '<svg viewBox="0 0 40 40"><path d="M3 16h34v9H3z" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><rect x="15" y="13" width="10" height="15" rx="2" fill="none" stroke="#e8c060" stroke-width="2.5"/><path d="M20 20.5h6" stroke="#e8c060" stroke-width="2.5"/><circle cx="8" cy="20.5" r="1.4" fill="#3a220e"/><circle cx="32" cy="20.5" r="1.4" fill="#3a220e"/></svg>',
+  lure: '<svg viewBox="0 0 40 40"><path d="M20 3v6" stroke="#c8ccd4" stroke-width="2"/><ellipse cx="20" cy="18" rx="7" ry="10" fill="#ffd24a" stroke="#a87010" stroke-width="1.5"/><ellipse cx="18" cy="15" rx="2.4" ry="4" fill="#fff6c8" opacity=".8"/><path d="M20 28v5a4 4 0 0 1-8 0" fill="none" stroke="#c8ccd4" stroke-width="2"/><path d="M12 33l-1.6-2.6" stroke="#c8ccd4" stroke-width="2"/></svg>',
+  map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
 };
 
 // map markers differ by shape as well as colour, for colour-blind eyes:
@@ -34,11 +37,12 @@ function markerPath(c, m, k) {
   if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = (i % 2 ? 6 : 13) * k; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
   else if (m.shape === 'square') { const h = (m.r || 7) * k * 0.95; c.rect(-h, -h, h * 2, h * 2); }
   else if (m.shape === 'tri') { const h = (m.r || 7) * k * 1.4; c.moveTo(0, -h); c.lineTo(h, h * 0.72); c.lineTo(-h, h * 0.72); }
+  else if (m.shape === 'heart') { const h = (m.r || 7) * k * 1.15; c.moveTo(0, h); c.bezierCurveTo(-h * 1.6, -h * 0.05, -h * 0.7, -h * 1.3, 0, -h * 0.45); c.bezierCurveTo(h * 0.7, -h * 1.3, h * 1.6, -h * 0.05, 0, h); }
   else c.arc(0, 0, (m.r || 7) * k, 0, Math.PI * 2);
   c.closePath();
 }
 function legendIcon(col, shape) {
-  const P = { star: 'M8 1 10 6h5l-4 3.5 1.5 5.5L8 11.8 3.5 15 5 9.5 1 6h5z', square: 'M3 3h10v10H3z', tri: 'M8 1.5l6.5 12H1.5z', arrow: 'M8 1l6 14-6-4-6 4z' }[shape];
+  const P = { star: 'M8 1 10 6h5l-4 3.5 1.5 5.5L8 11.8 3.5 15 5 9.5 1 6h5z', square: 'M3 3h10v10H3z', tri: 'M8 1.5l6.5 12H1.5z', arrow: 'M8 1l6 14-6-4-6 4z', heart: 'M8 14C2 9.6 1 6.4 2.7 4.2 4.3 2.2 7 2.7 8 4.7 9 2.7 11.7 2.2 13.3 4.2 15 6.4 14 9.6 8 14z' }[shape];
   const body = P ? `<path d="${P}" fill="${col}" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>` : `<circle cx="8" cy="8" r="5.5" fill="${col}" stroke="#000" stroke-width="1.5"/>`;
   return `<svg class="lg" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${body}</svg>`;
 }
@@ -83,6 +87,7 @@ export class UI {
     }
     this.hudSeen = true;
     $('s-potion').classList.toggle('off', !S.potions);
+    { const pc = $('potcount'); if (pc) { pc.textContent = S.potions || 0; pc.style.display = (S.maxPotions || 1) > 1 ? '' : 'none'; } }
     $('arrows').textContent = S.arrows;
     $('arrows').style.display = S.items.bow ? '' : 'none';
   }
@@ -131,7 +136,7 @@ export class UI {
   whiteout(on, ms = 600) { const f = $('flash'); f.style.transition = `opacity ${ms}ms`; f.style.background = '#fff'; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   fade(on, ms = 600) { const f = $('fade'); f.style.transition = `opacity ${ms}ms`; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   cinematic(on) { $('cine-bars').classList.toggle('on', on); document.body.classList.toggle('cine', on); }
-  lockTarget(t) { this.reticleTarget = t; $('reticle').classList.toggle('hide', !t); }
+  lockTarget(t) { this.reticleTarget = t; this.pipKey = null; $('reticle').classList.toggle('hide', !t); if (!t) $('reticle').classList.remove('open'); }
   crosshair(on) { $('crosshair').classList.toggle('hide', !on); }
   bossBar(frac, name) { if (frac === null) { this.hide('boss'); return; } this.show('boss'); if (name) $('bossname').textContent = name; $('bossbar').style.width = Math.max(0, frac * 100) + '%'; }
   hint(html) { $('hint').innerHTML = html; }
@@ -140,6 +145,11 @@ export class UI {
     const v = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.6), t.pos.z).project(camera);
     const r = $('reticle');
     r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px)`;
+    // health pips under the reticle (not for a boss: it has its bar) and a gold reticle while the guard is open
+    const max = Math.min(10, Math.round(t.maxHp || 0)), boss = t.boss || max >= 12 || !(max > 1);
+    const key = boss ? '' : Math.max(0, Math.ceil(t.hp || 0)) + '/' + max;
+    if (key !== this.pipKey) { this.pipKey = key; const hp = Math.max(0, Math.ceil(t.hp || 0)); $('rpips').innerHTML = key ? Array.from({ length: max }, (_, i) => `<i${i < hp ? '' : ' class="off"'}></i>`).join('') : ''; }
+    r.classList.toggle('open', !!t.guardOpen);
   }
 
   // ---------------------------------------------------------------- dialogue
@@ -262,7 +272,7 @@ export class UI {
     // markers
     if (level.mapMarkers) for (const m of level.mapMarkers()) {
       const x = (m.x - player.pos.x) * scale, y = (m.z - player.pos.z) * scale;
-      const d = Math.hypot(x, y); const k = d > R - 14 ? (R - 14) / d : 1;
+      const d = Math.hypot(x, y); if (m.near && d > R - 10) continue; const k = d > R - 14 ? (R - 14) / d : 1;
       c.save(); c.translate(x * k, y * k); c.rotate(-yaw);
       c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 3;
       markerPath(c, m, 1); c.stroke(); c.fill(); c.restore();
@@ -290,7 +300,10 @@ export class UI {
       ['shield', 'Scudo di Quercia', g.gamepad?.active ? 'Tasto ' + g.glyphs().shield.replace(/<[^>]+>/g, '') : 'Clic destro', ICONS.shield],
       ['flute', 'Flauto del Vento', 'Tasto ' + g.glyphs().flute.replace(/<[^>]+>/g, ''), ICONS.flute],
       ['bow', 'Arco di Betulla', `${S.arrows}/${S.maxArrows} frecce`, ICONS.bow],
-      ['potion', 'Pozione rossa', S.potions ? 'Tasto ' + g.glyphs().potion.replace(/<[^>]+>/g, '') : 'Vuota', ICONS.potion],
+      ['potion', 'Pozione rossa', S.potions ? ((S.maxPotions || 1) > 1 ? `${S.potions}/${S.maxPotions} · ` : '') + 'Tasto ' + g.glyphs().potion.replace(/<[^>]+>/g, '') : 'Vuota', ICONS.potion],
+      ['belt', 'Cintura da viaggio', 'Porta due pozioni', ICONS.belt],
+      ['lure', 'Esca dorata', 'I pesci grossi abboccano prima', ICONS.lure],
+      ['map', 'Mappa del cercatore', 'Forzieri e frammenti sulla mappa', ICONS.map],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
       ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
@@ -510,6 +523,7 @@ export class UI {
       markerPath(c, m, 1.45); c.stroke(); c.fill(); c.restore();
     };
     const leg = [['#ffd24a', 'Tu', 'arrow'], ['#ffe070', 'Obiettivo', 'star'], ['#ffd24a', 'Qualcuno ti cerca', 'dot']];
+    if (lv.name === 'overworld' && g.save.items.map) leg.push(['#ff6078', 'Frammento di cuore', 'heart'], ['#e8b04a', 'Forziere', 'square']);
     if (lv.name === 'overworld' && lv.mapImage) {
       const SPAN = 330, img = lv.mapImage, k = img.width / lv.mapSize, s = W / SPAN;
       const src0 = (lv.mapSize - SPAN) / 2 * k;

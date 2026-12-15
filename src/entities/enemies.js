@@ -246,10 +246,26 @@ export class BrambleKnight extends Enemy {
     const guardUp = this.guard && (st === 'approach' || st === 'idle');
     this.guardW = damp(this.guardW || 0, guardUp && this.distToPlayer() < 6 ? 1 : 0, 8, dt);
     R.overlay('Blocking@up', this.guardW);
+    // the shield glints for a moment when the guard drops: the cue to strike
+    const open = this.guardOpen;
+    if (open && !this.wasOpen) this.glint = 0.35;
+    this.wasOpen = open;
+    if (this.shield && (this.glint > 0 || this.glintOn) && !(this.flashT > 0)) {
+      this.glint = Math.max(0, (this.glint || 0) - dt);
+      const k = this.glint / 0.35;
+      this.shield.traverse((c) => {
+        const m = c.isMesh && c.material; if (!m || !m.emissive) return;
+        if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.clone(); m.userData.ei0 = m.emissiveIntensity; } // shared with the hit flash
+        if (k > 0) { m.emissive.setRGB(1, 0.8, 0.3); m.emissiveIntensity = k * 1.6; } else { m.emissive.copy(m.userData.e0); m.emissiveIntensity = m.userData.ei0; }
+      });
+      this.glintOn = k > 0;
+    }
     R.update(dt);
     this.eyeLight.intensity = 1.2 + Math.sin(this.t * 7) * 0.3;
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
   }
+  // the moments a frontal blow gets through: after its own blow was parried or missed, or while staggered
+  get guardOpen() { return this.alive && (!this.guard || ['recover', 'hurt', 'stagger'].includes(this.state)); }
   hurt(dmg, info) {
     if (!this.alive) return false;
     if (info && info.dir && info.kind !== 'spin' && this.guard && !['recover', 'hurt', 'stagger'].includes(this.state)) {
@@ -272,12 +288,14 @@ export class BrambleKnight extends Enemy {
     let speed = 0;
     switch (this.state) {
       case 'idle':
+        this.guard = true;
         if (this.st > 2) { this.st = 0; this.wander = Math.random() * 6.28; }
         if (this.wander !== undefined) { this.yaw = dampAngle(this.yaw, this.wander, 3, dt); speed = 1.2; this.vel.x = Math.sin(this.yaw) * speed; this.vel.z = Math.cos(this.yaw) * speed; }
         if (Math.hypot(this.home.x - this.pos.x, this.home.z - this.pos.z) > 6) this.wander = Math.atan2(this.home.x - this.pos.x, this.home.z - this.pos.z);
         if (d < this.aggro) this.setState('approach');
         break;
       case 'approach': {
+        this.guard = true;
         this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 5, dt);
         const want = d > 2.3 ? 2.8 : d < 1.6 ? -1.5 : 0;
         // circle strafe

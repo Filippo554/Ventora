@@ -62,7 +62,7 @@ const ITEMS = {
 function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.dungeon; }
 function defaultSave() {
   return {
-    v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0, heartPieces: 0,
+    v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, maxPotions: 1, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
     songs: { awake: false, sun: false, breeze: false },
     flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: { keys: 0, bigKey: false, flags: {}, visited: [] },
@@ -78,6 +78,8 @@ function migrateSave(S) {
     S.v = 2;
   }
   if (!(S.hp > 0)) S.hp = Math.min(S.maxHp, 12);
+  S.maxPotions = S.items && S.items.belt ? Math.max(2, S.maxPotions || 0) : Math.max(1, S.maxPotions || 1);
+  S.potions = Math.max(0, Math.min(S.maxPotions, S.potions || 0));
   return S;
 }
 function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, rumble: true, bright: 1, flashes: 'full', lowHpAlarm: 'loop', quality: wantsTouch() ? 'media' : 'alta' }; }
@@ -652,7 +654,7 @@ class Game {
     const S = this.save;
     if (!S.potions) { this.ui.toast('Non hai pozioni. Bruno, al villaggio, ne vende.'); return; }
     if (S.hp >= S.maxHp) { this.ui.toast('La tua salute è già al massimo.'); return; }
-    S.potions = 0; S.hp = S.maxHp; this.audio.play('potion'); this.player.did('potion');
+    S.potions = Math.max(0, S.potions - 1); S.hp = S.maxHp; this.audio.play('potion'); this.player.did('potion');
     const p = this.player.pos; this.particles.magic(p.x, p.y + 1, p.z, '#ff8090', 40); this.ui.updateHud();
   }
   async teachSong(id, teacher) { await this.flute.teach(id, teacher); }
@@ -1184,6 +1186,7 @@ class Game {
   // potion, the first hits taken, the first sight of each creature. A move the player already used is never explained.
   updateTips() {
     if (this.mode !== 'play' || this.time - (this.tipT || 0) < 0.25) return; this.tipT = this.time;
+    this.story.trackMood();
     const S = this.save, F = S.flags, did = F.did || {}, T = F.tips || {}, p = this.player, lv = this.level;
     if (!S.items.sword || p.state === 'dead') return;
     const K = this.tipKeys();

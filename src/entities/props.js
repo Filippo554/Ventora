@@ -412,3 +412,41 @@ export class Portal {
     if (!this.used && this.t > 1 && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.1) { this.used = true; this.onEnter(); }
   }
 }
+
+// ---------------------------------------------------------------- TRAINING DUMMY
+// The straw dummies by the village gate: they can be locked on, wobble and thud when hit and count the
+// combo above their head. They never break and never hit back.
+export class TrainingDummy {
+  constructor(game, obj) {
+    this.game = game; this.obj = obj; this.pos = obj.position.clone();
+    this.alive = true; this.targetable = true; this.radius = 0.45; this.height = 2.1; this.aimY = 1.4;
+    this.maxHp = 0; this.hp = 0; this.wob = new THREE.Vector2(); this.wobV = new THREE.Vector2(); this.combo = 0; this.comboT = 0;
+  }
+  hurt(dmg, info) {
+    const g = this.game, d = info && info.dir;
+    if (d) { const k = 4 + 2.5 * dmg; this.wobV.x += d.z * k; this.wobV.y -= d.x * k; }
+    this.combo = this.comboT > 0 ? this.combo + 1 : 1; this.comboT = 1.3;
+    g.audio.play('hit', { pitch: 0.62 + Math.random() * 0.08, vol: 0.8 });
+    g.particles.emit({ x: this.pos.x, y: this.pos.y + 1.4, z: this.pos.z, count: 8, spread: 0.2, velSpread: 2, vy: 1.5, color: '#e8d098', color2: '#a08048', size: 0.09, size1: 0.04, life: 0.6, gravity: 6, additive: false });
+    this.showCount();
+    return 'soft';
+  }
+  showCount() {
+    let el = document.getElementById('dummyhit');
+    if (!el) { el = document.createElement('div'); el.id = 'dummyhit'; document.body.appendChild(el); }
+    el.textContent = this.combo > 1 ? this.combo + ' colpi!' : '1 colpo'; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    this.labelT = 1.2; this.place(el);
+  }
+  place(el) {
+    const v = new THREE.Vector3(this.pos.x, this.pos.y + 2.6, this.pos.z).project(this.game.camera);
+    el.style.left = ((v.x * 0.5 + 0.5) * innerWidth) + 'px'; el.style.top = ((-v.y * 0.5 + 0.5) * innerHeight) + 'px';
+  }
+  update(dt) {
+    // a damped spring tips the dummy away from the blow and back
+    this.wobV.x += (-this.wob.x * 60 - this.wobV.x * 5) * dt; this.wobV.y += (-this.wob.y * 60 - this.wobV.y * 5) * dt;
+    this.wob.x += this.wobV.x * dt; this.wob.y += this.wobV.y * dt;
+    this.obj.rotation.x = Math.max(-0.45, Math.min(0.45, this.wob.x * 0.3)); this.obj.rotation.z = Math.max(-0.45, Math.min(0.45, this.wob.y * 0.3));
+    if (this.comboT > 0) this.comboT -= dt;
+    if (this.labelT > 0) { this.labelT -= dt; const el = document.getElementById('dummyhit'); if (el) { if (this.labelT > 0) this.place(el); else el.classList.remove('go'); } }
+  }
+}

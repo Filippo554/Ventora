@@ -11,7 +11,8 @@ const SPECIES = [
 ];
 const LEGEND = { id: 'baffo', name: 'Baffo d\'Argento', min: 84, max: 92, pull: 2.1, col: '#b8c8d4', belly: '#ffffff', fin: '#90a8c0', legend: true };
 export const FISH_REWARD_FLAG = 'hp7';
-const sizeOf = (sp) => Math.round(sp.min + Math.pow(Math.random(), 1.6) * (sp.max - sp.min));
+// the golden lure tips the odds toward the bigger fish of each kind
+const sizeOf = (sp, lure) => Math.round(sp.min + Math.pow(Math.random(), lure ? 1.1 : 1.6) * (sp.max - sp.min));
 
 export function makeFishModel(sp, cm) {
   const g = new THREE.Group(), k = cm / 40;
@@ -121,7 +122,7 @@ export class Fishing {
     for (let i = 0; i < n; i++) {
       const legend = i === 0 && legendFree;
       const sp = legend ? LEGEND : this.pickSpecies();
-      const cm = sizeOf(sp);
+      const cm = sizeOf(sp, !legend && !!this.S.items.lure);
       const f = { sp, cm, legend, state: 'roam', t: Math.random() * 10, interest: 0, speed: 0.6 + Math.random() * 0.5, cool: 0 };
       for (let k = 0; k < 40; k++) {
         const x = this.origin.x + 9 + Math.random() * 26, z = this.origin.z - 14 + Math.random() * 28;
@@ -138,8 +139,9 @@ export class Fishing {
   }
   pickSpecies() {
     const night = this.g.level.sky && this.g.level.sky.isNight;
-    const tot = SPECIES.reduce((a, s) => a + s.w * (night && s.id === 'luccio' ? 2.5 : 1), 0); let r = Math.random() * tot;
-    for (const s of SPECIES) { r -= s.w * (night && s.id === 'luccio' ? 2.5 : 1); if (r <= 0) return s; }
+    const lure = !!this.S.items.lure, wt = (s) => s.w * (s.id === 'luccio' ? (night ? 2.5 : 1) * (lure ? 1.8 : 1) : 1);
+    const tot = SPECIES.reduce((a, s) => a + wt(s), 0); let r = Math.random() * tot;
+    for (const s of SPECIES) { r -= wt(s); if (r <= 0) return s; }
     return SPECIES[0];
   }
   updateFish(dt) {
@@ -158,7 +160,7 @@ export class Fishing {
         const range = this.reeling ? 9 : 6;
         if (bobOn && toB < range && f.cool <= 0) {
           const rain = 1 + (this.g.overworld && this.g.overworld.weather ? this.g.overworld.weather.w * 0.7 : 0);
-          f.interest += dt * (this.reeling ? 0.9 : 0.45) * (f.legend ? 0.35 : 1) * rain * (1 - toB / range + 0.3);
+          f.interest += dt * (this.reeling ? 0.9 : 0.45) * (f.legend ? 0.35 : 1) * rain * (this.S.items.lure ? 1.6 : 1) * (1 - toB / range + 0.3);
           if (f.interest > 1 && !this.fish.some((o) => o !== f && (o.state === 'approach' || o.state === 'nibble'))) { f.state = 'approach'; f.interest = 0; }
         } else f.interest = Math.max(0, f.interest - dt * 0.2);
       } else if (f.state === 'approach') {
@@ -369,7 +371,7 @@ export class Fishing {
     const pow = phase === 'ready' && this.charging ? this.power : null;
     const ten = phase === 'fight' ? this.tension : null;
     const best = S.fish ? Object.entries(S.fish.records).map(([id, cm]) => `${(SPECIES.find((s) => s.id === id) || LEGEND).name} ${cm} cm`).join(' · ') : '';
-    const html = `<div class="fh">Pesca al Lago Specchio <small>${K.roll} o <kbd>Esc</kbd> per smettere</small></div>
+    const html = `<div class="fh">Pesca al Lago Specchio <small>${S.items.lure ? 'Esca dorata · ' : ''}${K.roll} o <kbd>Esc</kbd> per smettere</small></div>
       ${pow !== null ? `<div class="fbar pow"><i style="width:${(pow * 100).toFixed(1)}%"></i><span>Potenza</span></div>` : ''}
       ${ten !== null ? `<div class="fbar ten ${ten > 0.75 ? 'hot' : ''}"><i style="width:${(Math.min(1, ten) * 100).toFixed(1)}%"></i><span>Tensione del filo</span></div><div class="fdist">${this.fightD.toFixed(1)} m</div>` : ''}
       <div class="fhint">${hint}</div>${this.msgT > 0 && this.message ? `<div class="fmsg">${this.message}</div>` : ''}

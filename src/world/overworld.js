@@ -19,7 +19,7 @@ import { Weather } from './weather.js';
 import { Wisp } from '../entities/enemies2.js';
 import { Gusts, gustSound } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
-import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
+import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
 
 export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
@@ -120,6 +120,11 @@ export class Overworld {
     else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
+    // the prospector's map: heart pieces and chests still waiting (only shown on the minimap when close)
+    if (S.items.map) for (const e of this.entities) {
+      if (e.heartPiece && !S.flags['hp' + e.id]) out.push({ x: e.pos.x, z: e.pos.z, color: '#ff6078', shape: 'heart', r: 6, near: true });
+      else if (e.lid && e.flag && !S.flags[e.flag]) out.push({ x: e.pos.x, z: e.pos.z, color: '#e8b04a', shape: 'square', r: 5.5, near: true });
+    }
     return out;
   }
   // ---------------------------------------------------------------- queries
@@ -304,7 +309,8 @@ export class Overworld {
     const fences = [[[-36, 20], [-36, 8]], [[-36, 8], [-22, 2]], [[22, 2], [36, 8]], [[36, 8], [36, 22]], [[30, 70], [20, 78]], [[-20, 78], [-30, 70]]];
     for (const [a, b] of fences) V.add(B.fence(a[0], a[1], b[0], b[1], g, ctx));
     // training dummies
-    for (const [x, z] of [[10, 6], [14, 4]]) V.add(B.dummy(x, g(x, z), z, ctx));
+    // (the training dummies are entities of their own: they wobble when hit, so they stay out of the baked village)
+    this.dummyObjs = [[10, 6], [14, 4]].map(([x, z]) => B.dummy(x, g(x, z), z, ctx));
     // village gate arch north
     {
       const m = B.mats(); const gy = g(0, 4);
@@ -394,6 +400,7 @@ export class Overworld {
     FIREFLIES.forEach(([x, z], i) => this.staticEntities.push(new GoldenFirefly(g, x, z, i)));
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
+    for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
   respawnEnemies() {
@@ -406,6 +413,8 @@ export class Overworld {
     // ground spawns never start in water: step outward until dry land
     const dry = ([x, z]) => { for (let r = 0; r < 20; r += 1.5) for (let a = 0; a < 6.28; a += 0.8) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (this.terrain.heightAt(px, pz) > 0.6) return [px, pz]; } return [x, z]; };
     for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].map(dry)) list.push(new Slime(g, x, z));
+    // a first, easy fight on the way north, right after Orla's lesson
+    if (g.save && g.save.flags.gotGear) for (const [x, z] of [[3, -18], [-4, -31]].map(dry)) list.push(new Slime(g, x, z));
     for (const [x, z] of [[6, -62], [-16, -86], [12, -102], [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
     for (const [x, z] of [[-10, -72], [22, -84], [-30, -100]]) list.push(new Bat(g, x, z));
     // wind wisps drift down from the cliffs while Strix holds the wind

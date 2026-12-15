@@ -63,6 +63,8 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const r5 = await E(() => {
     const g = __game, n0 = __tips.length, T = g.save.flags.tips;
     for (const e of g.level.entities) if (e.enemy && e.alive) e.state = 'idle';
+    // a creature met for the first time has its own card: not what this check is about
+    const tip0 = g.ui.tip; g.ui.tip = function (k, h) { return /^beast:/.test(k) ? null : tip0.call(this, k, h); };
     tp(-4, 44, 0); for (let i = 0; i < 400 && g.ui.tipLeft > 0; i++) step(1, 1 / 30);
     g.player.iframes = 0; g.damagePlayer(1, g.player.pos.clone().add(new g.THREE.Vector3(1, 0, 0)), { projectile: true });
     for (let i = 0; i < 120 && __tips.length === n0; i++) step(1, 1 / 30);
@@ -70,6 +72,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     for (let i = 0; i < 400 && g.ui.tipLeft > 0; i++) step(1, 1 / 30);
     g.player.iframes = 0; g.damagePlayer(1, g.player.pos.clone().add(new g.THREE.Vector3(1, 0, 0)));
     for (let i = 0; i < 120 && __tips.length === n0 + 1; i++) step(1, 1 / 30);
+    g.ui.tip = tip0;
     return [shield, __tips.slice(n0 + 1), !!T.shield, !!T.roll];
   });
   ok('primi colpi subiti: scudo e capriola', /scudo/.test(r5[0][0] || '') && /capriola/.test(r5[1][0] || '') && r5[2] && r5[3], r5);
