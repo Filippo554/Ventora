@@ -415,6 +415,13 @@ export class Overworld {
     { const S = g.save; const still = S && S.flags.ending && !S.flags.windDone && g.mode !== 'title';
       this.millSpin = damp(this.millSpin ?? 0.6, still ? 0 : 0.6, 0.6, dt);
       if (this.mill.userData.hub) this.mill.userData.hub.rotation.z += dt * this.millSpin; }
+    // the temple's thorns wither once its Keeper is freed
+    if (this.temple && this.temple.userData.brambles) {
+      const T = this.temple.userData.brambles, gone = !!(g.save && g.save.flags.bossDead);
+      if (g.mode !== 'play' && g.mode !== 'cutscene' && g.mode !== 'dialog') T.scale.setScalar(gone ? 0.001 : 1);
+      else T.scale.setScalar(damp(T.scale.x, gone ? 0.001 : 1, 1.2, dt));
+      T.visible = T.scale.x > 0.01;
+    }
     // wind temple: vanes turn faster once the door is open, the whirlwind spins
     if (this.windTemple) {
       const U = this.windTemple.userData, open = g.save && g.save.flags.windOpen;

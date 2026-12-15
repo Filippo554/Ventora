@@ -430,6 +430,47 @@ export function greatTree(x, y, z, ctx) {
 }
 
 // ---------------------------------------------------------------- TEMPLE EXTERIOR
+// twisting thorn vines (one merged mesh): spirals up the pillars, arcs over the door and across the facade
+function templeBrambles() {
+  const rnd = mulberry32(77); const geos = [];
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const vine = (pts, r) => {
+    const curve = new THREE.CatmullRomCurve3(pts); const n = Math.max(12, Math.round(curve.getLength() * 5));
+    geos.push(new THREE.TubeGeometry(curve, n, r, 5, false));
+    const k = Math.round(curve.getLength() * 2.2);
+    for (let i = 1; i < k; i++) { // thorns
+      const t = i / k, p = curve.getPointAt(t), tg = curve.getTangentAt(t);
+      const side = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(tg).normalize();
+      const th = new THREE.ConeGeometry(r * 0.7, r * 3.2, 4); th.translate(0, r * 1.6, 0);
+      th.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), side.clone().addScaledVector(tg, -0.4).normalize()));
+      th.translate(p.x + side.x * r * 0.8, p.y + side.y * r * 0.8, p.z + side.z * r * 0.8); geos.push(th);
+    }
+  };
+  // spirals around the four front pillars
+  for (const sx of [-7, -4, 4, 7]) for (let w = 0; w < 2; w++) {
+    const pts = []; const a0 = rnd() * 6.28, turns = 1.6 + rnd() * 0.8, top = 7.5 + rnd() * 2.5;
+    for (let i = 0; i <= 14; i++) { const t = i / 14, a = a0 + t * turns * 6.28 * (w ? -1 : 1), r = 0.86 + Math.sin(t * 9) * 0.05; pts.push(V(sx + Math.cos(a) * r, 2.5 + t * (top - 2.5), -0.8 + Math.sin(a) * r)); }
+    vine(pts, 0.075 + rnd() * 0.03);
+  }
+  // heavy arcs across the sealed door
+  for (let i = 0; i < 5; i++) {
+    const y0 = 2.6 + rnd() * 0.4, sx = -5 + rnd() * 2, ex = 3 + rnd() * 2, peak = 5 + i * 0.8 + rnd();
+    vine([V(sx, y0, -1.1), V(sx * 0.5, peak - 1, -1.0 + rnd() * 0.3), V(0, peak, -0.95), V(ex * 0.5, peak - 1.2, -1.0), V(ex, y0 + rnd(), -1.1)], 0.1 + rnd() * 0.05);
+  }
+  // creepers over the facade and along the platform lip
+  for (let i = 0; i < 7; i++) {
+    const x0 = -9 + rnd() * 18, pts = [V(x0, 2.2, -1.9 - rnd() * 0.2)];
+    for (let k = 1; k <= 5; k++) pts.push(V(x0 + (rnd() - 0.5) * 3, 2.2 + k * (1.3 + rnd() * 0.6), -1.95 - rnd() * 0.15));
+    vine(pts, 0.06 + rnd() * 0.03);
+  }
+  for (const s of [-1, 1]) vine([V(s * 11.8, 0.3, 1.8), V(s * 10, 2.15, 1.9), V(s * 7, 2.25, 1.95), V(s * 4.5, 2.2, 1.9), V(s * 3.2, 1.2, 2.4)], 0.09);
+  const geo = mergeGeometries(geos.map((gg) => { gg.deleteAttribute('uv'); return gg.index ? gg.toNonIndexed() : gg; }), false);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#3b2622', roughness: 0.85, emissive: '#1c0814', emissiveIntensity: 0.6 }));
+  mesh.castShadow = true;
+  return mesh;
+}
+
 export function templeExterior(x, y, z, ctx) {
   const m = mats(); const g = new THREE.Group();
   // stairs (facing +z)
@@ -455,6 +496,8 @@ export function templeExterior(x, y, z, ctx) {
   g.userData.seal = seal; g.userData.rune = rune;
   // vines
   for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 0), m.vine); b.position.set(-9 + (i * 37 % 18), 3 + (i * 13 % 9), -1.95 - (i % 3) * 0.05); b.scale.set(1.4, 2.2, 0.4); g.add(b); }
+  // thorny brambles choking the temple until its Keeper is freed
+  const thorns = templeBrambles(); g.add(thorns); g.userData.brambles = thorns;
   // braziers
   for (const s of [-1, 1]) { const br = cyl(0.6, 0.3, 0.7, m.metal, 10, s * 5, 2.45, 3); g.add(br); g.add(box(0.3, 0.3, 0.3, m.stone, s * 5, 2.05, 3)); }
   g.userData.braziers = [new THREE.Vector3(x - 5, y + 3, z + 3), new THREE.Vector3(x + 5, y + 3, z + 3)];
