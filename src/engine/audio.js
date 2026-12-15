@@ -332,7 +332,7 @@ export class AudioEngine {
   update() {
     if (!this.ctx) return;
     const tr = this.track; if (!tr) return;
-    const c = this.ctx; const ahead = c.currentTime + 0.25;
+    const c = this.ctx; const ahead = c.currentTime + 0.6; // generous look-ahead: a frame hitch (shader compile, loading) never leaves the music with holes
     for (;;) {
       if (tr.evIdx >= tr.events.length) { tr.evIdx = 0; tr.loop++; }
       const e = tr.events[tr.evIdx];
@@ -478,6 +478,7 @@ export class AudioEngine {
       case 'blip': this.osc('square', 600 + Math.random() * 60, t, 0.015, o, 0.018, { d: 0.01, s: 0.1, r: 0.01 }); break;
       case 'grass': this.noise(t, 0.15, o, 0.18 * v, { type: 'highpass', f: 2500, f2: 5000 }, { d: 0.06, s: 0.3, r: 0.05 }); break;
       case 'pot': this.noise(t, 0.2, o, 0.3, { type: 'bandpass', f: 2000, q: 0.7 }, { d: 0.05, s: 0.3, r: 0.1 }); [1800, 2400, 1500].forEach((f, i) => this.osc('triangle', f, t + i * 0.03, 0.03, o, 0.05, { d: 0.03, s: 0, r: 0.04 })); break;
+      case 'wade': this.noise(t, 0.16, o, 0.1 * v, { type: 'bandpass', f: 1500 * p, f2: 600 * p, q: 0.9 }, { a: 0.008, d: 0.06, s: 0.35, r: 0.08 }); this.noise(t + 0.03, 0.12, o, 0.035 * v, { type: 'highpass', f: 3200 * p }, { a: 0.005, d: 0.04, s: 0.2, r: 0.05 }); this.osc('sine', 430 * p, t + 0.02, 0.05, o, 0.03 * v, { slide: 230 * p, slideT: 0.05, d: 0.04, s: 0.2, r: 0.05 }); break;
       case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
       case 'cluck': { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = (520 + Math.random() * 120) * p; this.osc('square', f, t + i * 0.11, 0.05, o, 0.022 * v, { slide: f * 1.6, slideT: 0.03, a: 0.003, d: 0.03, s: 0.3, r: 0.03 }); this.noise(t + i * 0.11, 0.04, o, 0.03 * v, { type: 'bandpass', f: 1800, q: 3 }); } break; }
       case 'thunder': {

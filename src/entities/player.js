@@ -291,7 +291,10 @@ export class Player {
     this.vel.y -= 28 * dt;
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= ground + 0.001) {
-      if (!this.onGround && this.vel.y < -9) { g.audio.play('step', { vol: 2 }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
+      if (!this.onGround && this.vel.y < -9) {
+        if (L.ripples && ground < -0.05) { g.audio.play('wade', { vol: 1.6, pitch: 0.8 }); g.particles.splash(this.pos.x, 0.05, this.pos.z); L.ripples.spawn(this.pos.x, 0, this.pos.z, 2.2, 1.3, 0.6); L.ripples.spawn(this.pos.x, 0, this.pos.z, 1.2, 0.9, 0.4); }
+        else { g.audio.play('step', { vol: 2 }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
+      }
       this.pos.y = ground; this.vel.y = 0; this.onGround = true;
     } else if (this.pos.y - ground > 0.35) this.onGround = false;
     else if (this.onGround && this.vel.y <= 0) { this.pos.y = ground; this.vel.y = 0; }
@@ -302,9 +305,23 @@ export class Player {
       this.safeTimer += dt;
       if (this.safeTimer > 0.25) { this.safeTimer = 0; this.safeHistory.push(this.pos.clone()); if (this.safeHistory.length > 6) this.safeHistory.shift(); this.lastSafe.copy(this.safeHistory[0]); }
     }
+    // standing in shallow water: slow rings around the legs
+    if (L.ripples && this.onGround && this.pos.y < -0.05 && g.mode === 'play') {
+      this.rippleT = (this.rippleT || 0) - dt;
+      if (this.rippleT <= 0) { this.rippleT = 1.0 + Math.random() * 0.7; if (Math.hypot(this.vel.x, this.vel.z) < 1) L.ripples.spawn(this.pos.x + (Math.random() - 0.5) * 0.2, 0, this.pos.z + (Math.random() - 0.5) * 0.2, 0.75, 1.6, 0.28); }
+    }
     // water entry (overworld deep water)
     if (L.waterAt && L.waterAt(this.pos.x, this.pos.z) && this.pos.y < -0.6 && this.state !== 'fall') { g.particles.splash(this.pos.x, 0, this.pos.z); g.audio.play('splash'); this.state = 'fall'; this.t2 = 0.4; }
     this.obj.position.copy(this.pos);
+  }
+  // feet in shallow water (overworld shores): a wet footstep with splash and ripples instead of a dry one
+  wading() { return !!this.game.level.ripples && this.onGround && this.pos.y < -0.05; }
+  stepFx(sp) {
+    const g = this.game, L = g.level;
+    if (!this.wading()) { g.audio.play('step', { vol: 0.6 + sp * 0.05, f: L.stepFreq || 700 }); return; }
+    g.audio.play('wade', { vol: 0.6 + sp * 0.05, pitch: 0.9 + Math.random() * 0.25 });
+    L.ripples.spawn(this.pos.x, 0, this.pos.z, 0.8 + sp * 0.07, 0.95, 0.42);
+    if (this.pos.y < -0.15) g.particles.emit({ x: this.pos.x, y: 0.06, z: this.pos.z, count: 4 + (sp > 6 ? 3 : 0), spread: 0.15, radial: 1.1, vy: 1.5, vyr: 1, color: '#e0f4ff', color2: '#ffffff', alpha: 0.8, alpha2: 0, size: 0.11, size1: 0.04, life: 0.45, gravity: 12, drag: 1, additive: false });
   }
   respawnSafe() {
     const g = this.game;
@@ -571,7 +588,7 @@ export class Player {
     // footsteps
     if (this.onGround && sp > 1.5 && ['normal', 'charge', 'aim'].includes(st)) {
       const ph = Math.floor(H.phase / Math.PI);
-      if (ph !== this.stepPhase) { this.stepPhase = ph; g.audio.play('step', { vol: 0.6 + sp * 0.05, f: g.level.stepFreq || 700 }); }
+      if (ph !== this.stepPhase) { this.stepPhase = ph; this.stepFx(sp); }
     }
     // trail
     if (this.trail) {
@@ -635,7 +652,7 @@ export class Player {
     // footsteps
     if (this.onGround && sp > 1.5 && ['normal', 'charge', 'aim'].includes(st)) {
       const ph = Math.floor(R.phase / Math.PI);
-      if (ph !== this.stepPhase) { this.stepPhase = ph; g.audio.play('step', { vol: 0.6 + sp * 0.05, f: g.level.stepFreq || 700 }); }
+      if (ph !== this.stepPhase) { this.stepPhase = ph; this.stepFx(sp); }
     }
     if (this.trail) { this.obj.updateMatrixWorld(true); this.trail.push(this.swordBase(), this.swordTip(), trailOn && this.sword.visible); }
   }

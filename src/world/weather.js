@@ -88,6 +88,7 @@ export class Weather {
     if (active && w > 0.4 && g.player && Math.random() < w * dt * 30) {
       const p = g.player.pos, x = p.x + (Math.random() - 0.5) * 14, z = p.z + (Math.random() - 0.5) * 14;
       const y = g.level.collision.heightAt(x, z, p.y + 6);
+      if (y < -0.02 && g.level.ripples && Math.random() < 0.6) g.level.ripples.spawn(x, 0, z, 0.3 + Math.random() * 0.25, 0.7, 0.32);
       g.particles.emit({ x, y: Math.max(y, 0) + 0.03, z, count: 2, spread: 0.05, radial: 0.8, vy: 1.2, vyr: 0.8, color: '#e0ecf8', alpha: 0.5, alpha2: 0, size: 0.06, size1: 0.02, life: 0.25, gravity: 9 });
     }
   }

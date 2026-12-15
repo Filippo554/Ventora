@@ -170,7 +170,7 @@ export class Fishing {
         f.speed = 0; f.nt -= dt;
         if (f.nt <= 0) {
           if (f.nibbles > 0) { f.nibbles--; f.nt = 0.5 + Math.random() * 0.9; this.dip = 0.35; this.g.audio.play('plop', { vol: 0.35, pitch: 1.4 }); }
-          else { f.state = 'bite'; f.nt = f.legend ? 0.5 : 0.75; this.dip = 1; this.biteFish = f; this.g.audio.play('bite'); const b = this.bobPos; this.g.particles.splash(b.x, WATER_Y, b.z); }
+          else { f.state = 'bite'; f.nt = f.legend ? 0.5 : 0.75; this.dip = 1; this.biteFish = f; this.g.audio.play('bite'); const b = this.bobPos; this.g.particles.splash(b.x, WATER_Y, b.z); this.g.level.ripples?.spawn(b.x, WATER_Y, b.z, 1.4, 1.1, 0.55); }
         }
       } else if (f.state === 'bite') {
         f.nt -= dt; this.dip = Math.max(this.dip, 0.8);
@@ -220,7 +220,7 @@ export class Fishing {
       this.bobPos.lerpVectors(this.castFrom, this.castTo, u); this.bobPos.y += Math.sin(u * Math.PI) * (2 + this.castD * 0.18) - (1 - u) * 0 ;
       bend = 0.35 * (1 - u);
       if (u >= 1) {
-        this.phase = 'wait'; this.bobPos.y = WATER_Y; g.audio.play('plop'); g.particles.splash(this.bobPos.x, WATER_Y, this.bobPos.z);
+        this.phase = 'wait'; this.bobPos.y = WATER_Y; g.audio.play('plop'); g.particles.splash(this.bobPos.x, WATER_Y, this.bobPos.z); g.level.ripples?.spawn(this.bobPos.x, WATER_Y, this.bobPos.z, 1.2, 1.2, 0.5);
         this.spook(this.bobPos.x, this.bobPos.z, 1.6);
         if (g.level.terrain.heightAt(this.bobPos.x, this.bobPos.z) > -0.6) { this.msg('Troppo vicino alla riva: qui non c\'è nulla.'); }
       }

@@ -6,6 +6,7 @@ import { mulberry32, distPolyline, smoothstep, clamp, damp } from '../engine/noi
 import { Terrain, L, WORLD, HALF, slopeAt } from './terrain.js';
 import { Sky } from './sky.js';
 import { createWater } from './water.js';
+import { Ripples } from './ripples.js';
 import { createGrass, createFlowers, createRocks, windUniforms } from './vegetation.js';
 import { createForest, foliageUniforms } from './trees.js';
 import { createDecor } from './decor.js';
@@ -43,6 +44,7 @@ export class Overworld {
     this.weather = new Weather(game, this.scene, this.sky);
     this.water = createWater(this.terrain, WORLD, 0);
     this.scene.add(this.water);
+    this.ripples = new Ripples(this.scene);
     onProgress(0.3, 'Erba e fiori');
     const q = game.settings.quality;
     this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'ultra' ? 0.2 : q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'ultra' ? 112 : q === 'bassa' ? 64 : 84 });
@@ -405,6 +407,7 @@ export class Overworld {
     this.weather.update(dt, g.camera, g.mode !== 'title' && g.level === this);
     if (this.culler) this.culler.update(dt, g.camera);
     this.water.update(dt, this.sky);
+    this.ripples.update(dt);
     windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);
     if (this.sky.lightDir) { foliageUniforms.uSunView.value.copy(this.sky.lightDir).transformDirection(g.camera.matrixWorldInverse); const k = this.sky.sun.intensity * (this.sky.isNight ? 0.25 : 0.55); foliageUniforms.uSunCol.value.copy(this.sky.sun.color).multiplyScalar(k); }
     this.grass.update(g.mode === 'title' || g.camRig.cut ? g.camera.position : p.pos);
