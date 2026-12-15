@@ -151,10 +151,10 @@ export class WindTemple extends Dungeon {
   get subtitle() { return 'Dove il vento impara a cantare'; }
   get bigKeyName() { return 'Chiave dei Venti'; }
   get exitSpawn() { return 'windTemple'; }
-  get music() { return 'dungeon'; }
+  get music() { return 'wind'; }
   constructor(game) {
     super(game);
-    this.name = 'dungeon2'; this.music = 'wind';
+    this.name = 'dungeon2';
     this.dustColor = '#b8b0a0'; this.stepFreq = 1300;
     this.pool.forEach((l) => l.color.set('#ffb070'));
   }
