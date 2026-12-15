@@ -130,6 +130,7 @@ export class AudioEngine {
     this.trackGain = c.createGain(); this.trackGain.gain.value = 1; this.trackGain.connect(this.musicBus); this.trackGain.connect(this.musicRev);
     this.ambGain = c.createGain(); this.ambGain.gain.value = 0; this.ambGain.connect(this.sfxBus);
     this.startAmbience();
+    if (this.ambKind) this.setAmbience(this.ambKind, this.ambVol);
     if (this.pendingTrack) { const t = this.pendingTrack; this.pendingTrack = null; this.playMusic(t); }
   }
   setVolume(k, v) {
@@ -139,7 +140,7 @@ export class AudioEngine {
     if (k === 'music') this.musicBus.gain.value = v;
     if (k === 'sfx') this.sfxBus.gain.value = v;
   }
-  setReverb(amount) { if (this.ctx) this.sfxRev.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.3); }
+  setReverb(amount) { this.reverbSend = amount; if (this.ctx) this.sfxRev.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.3); }
   impulse(sec, decay) {
     const c = this.ctx, len = Math.floor(c.sampleRate * sec);
     const b = c.createBuffer(2, len, c.sampleRate);
@@ -397,7 +398,7 @@ export class AudioEngine {
     this.rainGain.gain.setTargetAtTime(0.11 * v, t, 0.6); this.rainGain2.gain.setTargetAtTime(0.09 * v, t, 0.6);
   }
   setAmbience(kind, vol = 1) {
-    this.ambKind = kind;
+    this.ambKind = kind; this.ambVol = vol;
     if (!this.ctx) return;
     this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
     this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06, this.ctx.currentTime, 0.8);

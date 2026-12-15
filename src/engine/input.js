@@ -74,9 +74,10 @@ export class Input {
       const was = this.locked;
       this.locked = document.pointerLockElement === canvas;
       if (was && !this.locked) this.lastLockLoss = performance.now();
+      if (this.locked && !this.lockPermanent) this.lockFailed = false; // the mouse is captured again: back to normal
       this.onLockChange && this.onLockChange(this.locked);
     });
-    document.addEventListener('pointerlockerror', () => { this.lockFailed = true; });
+    document.addEventListener('pointerlockerror', () => this.lockRefused());
   }
   // binds: { canonicalCode: physicalCode } for the actions the player moved
   setBindings(binds) {
@@ -91,12 +92,16 @@ export class Input {
   label(canon) { return keyName(this.keyFor(canon)); }
   norm(e) { const r = this.remap && this.remap.get(e.code); return r || e.code; }
   requestLock() {
-    if (this.locked) return;
+    if (this.locked || this.lockPermanent) return;
+    this.lockAsked = navigator.userActivation ? navigator.userActivation.isActive : true;
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: false });
-      if (p && p.catch) p.catch(() => { this.lockFailed = true; });
-    } catch (err) { this.lockFailed = true; }
+      if (p && p.catch) p.catch(() => this.lockRefused());
+    } catch (err) { this.lockRefused(); }
   }
+  // refused without a click (resuming with Esc, right after a reload) is temporary: 'click to play' stays up;
+  // refused right after a click means this page cannot capture the mouse (an embedded frame): drag to look instead
+  lockRefused() { if (this.lockAsked) this.lockFailed = true; }
   exitLock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
   down(k) { return this.enabled && this.keys.has(k); }
   hit(k) { return this.enabled && this.pressed.has(k); }

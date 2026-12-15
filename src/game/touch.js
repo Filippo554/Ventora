@@ -111,7 +111,7 @@ export class TouchControls {
     c.addEventListener('touchcancel', (e) => this.onEnd(e), opt);
     // taps elsewhere (dialogue boxes) still advance text
     document.getElementById('dlg')?.addEventListener('touchstart', (e) => { if (e.target.closest('button')) return; e.preventDefault(); this.tap('Enter'); }, opt);
-    this.input.lockFailed = true; // never ask for pointer lock on touch screens
+    this.input.lockFailed = true; this.input.lockPermanent = true; // never ask for pointer lock on touch screens
     this.input.requestLock = () => {};
   }
   button(icon, label, key, hold, big) {

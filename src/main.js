@@ -265,7 +265,7 @@ class Game {
   titleScreen() {
     this.mode = 'title';
     this.ui.show('title'); this.ui.hide('hud');
-    this.audio.playMusic('title');
+    this.audio.muteMusic(false); this.audio.playMusic('title');
     this.camRig.clearCut();
     this.title.enter();
   }
@@ -370,7 +370,7 @@ class Game {
     addEventListener('keydown', (e) => {
       const kc = this.input.norm(e);
       if (this.ui.capturing) return; // the options screen is waiting for a key to bind
-      if ((e.code === 'Escape' || kc === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume();
+      if ((e.code === 'Escape' || kc === 'KeyP') && this.mode === 'pause' && this.pauseOpenedAt && performance.now() - this.pauseOpenedAt > 250) this.resume(e.code === 'Escape');
       else if (kc === 'KeyP' && this.mode === 'play') this.pause();
       else if (e.code === 'Escape' && this.mode === 'play' && (this.input.lockFailed || !this.input.locked)) this.pause();
       if (e.code === 'Escape' && !document.getElementById('menuModal').classList.contains('hide')) this.ui.hide('menuModal');
@@ -497,7 +497,7 @@ class Game {
     const cp = Math.cos(P.pitch), pos = new THREE.Vector3(look.x + Math.sin(P.yaw) * cp * P.dist, look.y + Math.sin(P.pitch) * P.dist, look.z + Math.cos(P.yaw) * cp * P.dist);
     const lv = this.level; if (lv.cameraFloor) pos.y = Math.max(pos.y, lv.cameraFloor(pos.x, pos.z) + 0.3);
     this.camRig.setCut(pos, look, 12); this.camRig.update(dt, this, { dx: 0, dy: 0, wheel: 0 });
-    if (inp.hit('Enter') || inp.hit('NumpadEnter') || (gp.active && gp.hit(0))) this.photoShot = true;
+    if (P.t > 0.3 && (inp.hit('Enter') || inp.hit('NumpadEnter') || (gp.active && gp.hit(0)))) this.photoShot = true;
   }
   takePhoto() {
     this.photoShot = false;
@@ -509,13 +509,13 @@ class Game {
         a.download = `Ventora_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`;
         document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
       }, 'image/png');
-      this.audio.play('select'); this.ui.flash('#ffffff', 0.18); this.ui.toast('Foto salvata nella cartella dei download.');
+      this.audio.play('select'); this.ui.flash('#ffffff', 0.18); this.ui.toast(window.ventoraDesktop ? 'Foto salvata in Immagini › Ventora.' : 'Foto salvata nella cartella dei download.');
     } catch (e) { this.ui.toast('Non è stato possibile salvare la foto.'); }
   }
-  resume() {
+  resume(byEsc) {
     if (this.mode !== 'pause') return;
     this.ui.hide('pause'); this.mode = 'play'; this.audio.muteMusic(false); this.audio.play('select');
-    if (!this.gamepad.active) this.input.requestLock();
+    if (!this.gamepad.active && !byEsc) this.input.requestLock();
     this.input.clearAll(); this.gamepad.releaseAll();
   }
   saveGame() {
@@ -1135,7 +1135,7 @@ class Game {
 }
 
 function start() {
-  const fail = (msg) => { const t = document.getElementById('loadtxt'); if (t) t.textContent = msg; const b = document.getElementById('loadbar'); if (b) b.style.background = '#c04050'; };
+  const fail = (msg) => { window.__bootError = msg; const t = document.getElementById('loadtxt'); if (t) t.textContent = msg; const b = document.getElementById('loadbar'); if (b) b.style.background = '#c04050'; };
   let game;
   try { game = new Game(); } catch (e) {
     console.error(e);

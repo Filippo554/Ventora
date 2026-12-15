@@ -19,6 +19,10 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 app.setName('Ventora');
 let updater = null, mainWin = null;
 const NO_UPDATE = process.argv.includes('--no-update');
+// one copy at a time: a second one could not open the saves (they are locked by the first) and would lose what it saved
+const FIRST = SMOKE || app.requestSingleInstanceLock();
+if (!FIRST) app.quit();
+app.on('second-instance', () => { if (mainWin && !mainWin.isDestroyed()) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); } });
 
 // localStorage is written to disk lazily: push the latest save out before the app goes away
 function flushSaves() {
@@ -93,21 +97,38 @@ function createWindow() {
 // chiude, gioco che non si avvia entro un minuto) l'app la mette da parte e riparte con i file installati.
 function watchStart(win) {
   if (SMOKE) return;
-  let ok = false, fell = false;
+  let ok = false, fell = false, reloads = 0, poll = null;
   const fallback = (why) => {
-    if (ok || fell || !updater || !updater.active) return;
+    if (ok || fell || !updater || !updater.active) return false;
     fell = true; log('Versione ' + updater.version + ' non partita (' + why + '): torno a quella installata');
     updater.discardActive();
-    if (!win.isDestroyed()) win.loadURL('app://ventora/index.html');
+    if (!win.isDestroyed()) { win.loadURL('app://ventora/index.html'); watch(); }
+    return true;
   };
-  const t0 = Date.now();
-  const poll = setInterval(async () => {
-    if (win.isDestroyed()) return clearInterval(poll);
-    const started = await win.webContents.executeJavaScript('!!(window.__game && window.__game.mode)').catch(() => false);
-    if (started) { ok = true; clearInterval(poll); log('Avvio riuscito, versione ' + (updater ? updater.version : '?')); return; }
-    if (Date.now() - t0 > 75000) { clearInterval(poll); fallback('troppo lento'); }
-  }, 1500);
-  win.webContents.on('render-process-gone', (_e, d) => { log('Pagina chiusa: ' + d.reason); if (!ok) { clearInterval(poll); fallback(d.reason); } else if (!win.isDestroyed() && d.reason !== 'clean-exit') win.reload(); });
+  // started = the title (or a game) is on screen, not merely 'loading'; an error while loading drops the version at once
+  let gen = 0;
+  const watch = () => {
+    clearInterval(poll); const t0 = Date.now(), my = ++gen; let busy = false;
+    poll = setInterval(async () => {
+      if (win.isDestroyed()) return clearInterval(poll);
+      if (busy) return; // the page is busy loading: one question at a time
+      busy = true;
+      const st = await win.webContents.executeJavaScript("window.__bootError ? 'errore' : (window.__game && window.__game.mode && window.__game.mode !== 'loading') ? 'ok' : ''").catch(() => '');
+      busy = false;
+      if (my !== gen || ok) return;
+      if (st === 'ok') { ok = true; clearInterval(poll); log('Avvio riuscito, versione ' + (updater ? updater.version : '?')); return; }
+      if (st === 'errore') { clearInterval(poll); log('Errore durante il caricamento'); fallback('errore di caricamento'); return; }
+      if (Date.now() - t0 > 120000) { clearInterval(poll); fallback('troppo lento'); }
+    }, 1500);
+  };
+  watch();
+  win.webContents.on('render-process-gone', (_e, d) => {
+    log('Pagina chiusa: ' + d.reason);
+    if (win.isDestroyed() || d.reason === 'clean-exit') return;
+    if (!ok) { clearInterval(poll); if (fallback(d.reason)) return; }
+    // a crash reloads the game, but never in an endless loop
+    if (++reloads <= 3) { win.reload(); if (!ok) watch(); } else log('Troppi riavvii: mi fermo');
+  });
   win.webContents.on('did-fail-load', (_e, code, desc, url, main) => { if (main) { log('Caricamento non riuscito: ' + desc); fallback(desc); } });
   win.webContents.on('unresponsive', () => log('La pagina non risponde'));
 }
@@ -122,6 +143,11 @@ function log(m) {
 }
 
 app.whenReady().then(() => {
+  if (!FIRST) return;
+  // photos go straight to Pictures\Ventora: no system dialog over a fullscreen game played with a controller
+  session.defaultSession.on('will-download', (_e, item) => {
+    try { const dir = path.join(app.getPath('pictures'), 'Ventora'); fs.mkdirSync(dir, { recursive: true }); item.setSavePath(path.join(dir, item.getFilename())); } catch (e) { log('Foto: ' + e.message); }
+  });
   protocol.handle('app', (req) => {
     const u = new URL(req.url);
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
