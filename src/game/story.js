@@ -73,12 +73,22 @@ export class Story {
   get F() { return this.game.save.flags; }
 
   async intro() {
-    const g = this.game;
+    const g = this.game, T = g.overworld.terrain, p = g.player, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const h = (x, z) => T.heightAt(x, z);
+    // the opening narration is told over the valley: the singing tree, the temple in thorns, then home
+    const shots = [
+      () => g.camRig.setCut(V(-34, h(-34, 18) + 20, 18), V(0, h(0, 92) + 14, 92), 3, { snap: true, drift: V(2.2, 0.15, 1.2), lookDrift: V(0.4, 0, 0) }),
+      () => g.camRig.setCut(V(9, h(9, -113) + 12, -113), V(0, h(0, -146) + 6, -146), 3, { snap: true, drift: V(-0.6, -0.1, -1.4), lookDrift: V(0, 0.05, 0) }),
+      () => { const s = Math.sin(p.yaw), c = Math.cos(p.yaw); g.camRig.setCut(V(p.pos.x + s * 9 - c * 3, p.pos.y + 4.5, p.pos.z + c * 9 + s * 3), V(p.pos.x, p.pos.y + 1.4, p.pos.z), 3, { snap: true, drift: V(-s * 1.1, -0.25, -c * 1.1) }); },
+    ];
     await g.say([
       { s: '', t: 'Nella Valle di Ventora il vento portava canzoni. Ogni mattina l\'Albero Madre rispondeva con un fruscio di foglie.' },
       { s: '', t: 'Ma da quando il Custode del Tempio delle Radici è stato avvolto dai rovi, l\'Albero tace e le sue foglie ingrigiscono.' },
       { s: '', t: 'Questa mattina, Arin, la Maestra Orla ti ha fatto chiamare.' },
-    ], { cinematic: true });
+    ], { cinematic: true, onLine: (i) => shots[i] && shots[i]() });
+    await g.ui.fade(true, 350);
+    g.camRig.clearCut(); g.camRig.snapBehind(p); g.camRig.pitch = 0.3; g.camRig.pivot.set(p.pos.x, p.pos.y + 1.5, p.pos.z);
+    await g.ui.fade(false, 600);
     g.ui.objective('Parla con la Maestra Orla nella casa dal tetto blu');
   }
 

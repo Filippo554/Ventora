@@ -18,7 +18,10 @@ export class CameraRig {
   }
   shake(a = 0.3, t = 0.25) { if (this.shakeScale === 0) return; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, t); }
   snapBehind(player) { this.yaw = player.yaw + Math.PI; }
-  setCut(pos, look, speed = 3) { this.cut = { pos: pos.clone(), look: look.clone(), speed }; }
+  setCut(pos, look, speed = 3, o = {}) {
+    this.cut = { pos: pos.clone(), look: look.clone(), speed, vp: o.drift ? o.drift.clone() : null, vl: o.lookDrift ? o.lookDrift.clone() : null };
+    if (o.snap) { this.pos.copy(pos); this.lookAt.copy(look); }
+  }
   clearCut() { this.cut = null; }
   update(dt, game, mouse) {
     const p = game.player;
@@ -26,6 +29,8 @@ export class CameraRig {
     const cam = this.cam;
     // cutscene camera
     if (this.cut) {
+      if (this.cut.vp) this.cut.pos.addScaledVector(this.cut.vp, dt);
+      if (this.cut.vl) this.cut.look.addScaledVector(this.cut.vl, dt);
       this.pos.lerp(this.cut.pos, 1 - Math.exp(-this.cut.speed * dt));
       this.lookAt.lerp(this.cut.look, 1 - Math.exp(-this.cut.speed * dt));
       cam.position.copy(this.pos); cam.lookAt(this.lookAt);

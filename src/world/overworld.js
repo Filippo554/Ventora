@@ -407,7 +407,7 @@ export class Overworld {
     this.water.update(dt, this.sky);
     windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);
     if (this.sky.lightDir) { foliageUniforms.uSunView.value.copy(this.sky.lightDir).transformDirection(g.camera.matrixWorldInverse); const k = this.sky.sun.intensity * (this.sky.isNight ? 0.25 : 0.55); foliageUniforms.uSunCol.value.copy(this.sky.sun.color).multiplyScalar(k); }
-    this.grass.update(g.mode === 'title' ? g.camera.position : p.pos);
+    this.grass.update(g.mode === 'title' || g.camRig.cut ? g.camera.position : p.pos);
     const tf = this.trees && this.trees.userData.fade;
     if (tf) { if (g.mode === 'title') tf.update(g.camera.position, g.camera.position, dt); else { this._head = this._head || { x: 0, y: 0, z: 0 }; this._head.x = p.pos.x; this._head.y = p.pos.y + 1.4; this._head.z = p.pos.z; tf.update(g.camera.position, this._head, dt); } }
     this.flowers.update(g.mode === 'title' ? g.camera.position : p.pos);

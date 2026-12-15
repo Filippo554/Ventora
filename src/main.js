@@ -491,7 +491,7 @@ class Game {
     if (opts.cinematic) this.ui.cinematic(true);
     document.body.classList.add('talking');
     this.ui.prompt(null);
-    for (const l of lines) await this.ui.line(l.s, l.t, opts);
+    for (let i = 0; i < lines.length; i++) { if (opts.onLine) opts.onLine(i); await this.ui.line(lines[i].s, lines[i].t, opts); }
     this.ui.closeDialogue(); document.body.classList.remove('talking');
     if (opts.cinematic) this.ui.cinematic(false);
     if (opts.npc) { opts.npc.talking = false; this.camRig.mode = 'free'; this.camRig.talkTarget = null; }
