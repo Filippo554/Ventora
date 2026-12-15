@@ -376,14 +376,19 @@ class Game {
       if (e.code === 'Escape' && !document.getElementById('menuModal').classList.contains('hide')) this.ui.hide('menuModal');
     });
   }
-  reloadFor(intent) {
+  async reloadFor(intent) {
     if (!this.sessionPlayed) return false;
     // the page is about to reload into another slot: no autosave from here on, or this game would land in that slot
-    try { sessionStorage.setItem('ventora-intent', intent); this.reloading = true; location.reload(); return true; } catch (e) { this.reloading = false; return false; }
+    try { sessionStorage.setItem('ventora-intent', intent); } catch (e) { return false; }
+    this.reloading = true;
+    // a short fade and the music going quiet, instead of a flash
+    this.audio.stopMusic(0.3);
+    await Promise.race([this.ui.fade(true, 350), wait(600)]);
+    location.reload(); return true;
   }
   async newGame(slot) {
     if (slot) this.setSlot(slot);
-    if (this.reloadFor('new')) return;
+    if (await this.reloadFor('new')) return;
     this.save = defaultSave();
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
     this.save.dungeon2 = { keys: 0, bigKey: false, flags: {}, visited: [] };
@@ -399,7 +404,7 @@ class Game {
   async continueGame(slot) {
     if (slot) this.setSlot(slot);
     const s = loadJSON(slotKey(this.slot)); if (!s) return;
-    if (this.reloadFor('continue')) return;
+    if (await this.reloadFor('continue')) return;
     this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) } };
     this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
     migrateSave(this.save);
@@ -668,7 +673,13 @@ class Game {
       this.ui.toast('Una brezza gentile si alza e ti scompiglia i capelli.'); return;
     }
     if (id === 'sun') {
-      const night = ow.sky.isNight; S.flags.usedSun = true;
+      const night = ow.sky.isNight, first = !S.flags.usedSun; S.flags.usedSun = true;
+      // after the first time the sky simply turns, without taking the controls away
+      if (!first) {
+        ow.sky.goTo(night ? 0.27 : 0.79, 1.6);
+        this.ui.toast(night ? 'Il sole sorge…' : 'Il sole cala…', 1800);
+        await wait(1800); this.updateMusic(true); return;
+      }
       await this.cutscene(async () => {
         this.camRig.setCut(new THREE.Vector3(p.pos.x + 6, p.pos.y + 3, p.pos.z + 6), new THREE.Vector3(p.pos.x, p.pos.y + 9, p.pos.z), 1.2);
         ow.sky.goTo(night ? 0.27 : 0.79, 4.5);
@@ -891,15 +902,17 @@ class Game {
 
   // ---------------------------------------------------------------- boss
   async bossIntro(b) {
+    // the full entrance once; after a game over the fight starts again in about a second
+    const F = this.save.flags, seen = !!F.morvathIntro; F.morvathIntro = true;
     this.player.setLock(null);
-    this.audio.stopMusic(0.8);
+    this.audio.stopMusic(seen ? 0.3 : 0.8);
     await this.cutscene(async () => {
-      this.camRig.setCut(new THREE.Vector3(0, 3, -4), new THREE.Vector3(0, 2.5, -18), 2.5);
-      await wait(1400);
-      this.audio.play('roar'); this.camRig.shake(0.5, 1.2);
+      this.camRig.setCut(new THREE.Vector3(0, 3, -4), new THREE.Vector3(0, 2.5, -18), 2.5, { snap: seen });
+      await wait(seen ? 300 : 1400);
+      this.audio.play('roar'); this.camRig.shake(0.5, seen ? 0.6 : 1.2);
       b.rearV = 1; this.particles.dust(0, 0.2, -16, 30, '#8a7a6a');
       this.ui.areaTitle('Morvath', 'Custode delle Radici, corrotto dai rovi');
-      await wait(2600);
+      await wait(seen ? 900 : 2600);
     });
     b.setState('idle');
     this.camRig.yaw = Math.atan2(this.player.pos.x - b.pos.x, this.player.pos.z - b.pos.z); this.camRig.pitch = 0.35;

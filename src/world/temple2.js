@@ -357,14 +357,16 @@ export class WindTemple extends Dungeon {
   }
   async bossIntro(b) {
     const g = this.game;
-    g.player.setLock(null); g.audio.stopMusic(0.8);
+    // the full entrance once; after a game over the fight starts again in about a second
+    const F = g.save.flags, seen = !!F.strixIntro; F.strixIntro = true;
+    g.player.setLock(null); g.audio.stopMusic(seen ? 0.3 : 0.8);
     await g.cutscene(async () => {
-      g.camRig.setCut(new THREE.Vector3(0, 3, -6), new THREE.Vector3(0, 3, -18), 2.5);
-      await new Promise((r) => setTimeout(r, 1300));
-      g.audio.play('screech'); g.camRig.shake(0.4, 1);
+      g.camRig.setCut(new THREE.Vector3(0, 3, -6), new THREE.Vector3(0, 3, -18), 2.5, { snap: seen });
+      await new Promise((r) => setTimeout(r, seen ? 300 : 1300));
+      g.audio.play('screech'); g.camRig.shake(0.4, seen ? 0.5 : 1);
       b.setState('takeoff');
       g.ui.areaTitle('Strix', 'Signora della Tempesta');
-      await new Promise((r) => setTimeout(r, 2400));
+      await new Promise((r) => setTimeout(r, seen ? 900 : 2400));
     });
     g.camRig.yaw = Math.atan2(g.player.pos.x - b.pos.x, g.player.pos.z - b.pos.z); g.camRig.pitch = 0.3;
     g.audio.playMusic('boss', 0.5);
