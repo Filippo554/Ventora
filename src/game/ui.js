@@ -1,3 +1,4 @@
+import { bestiaryHTML } from './bestiary.js';
 import * as THREE from 'three';
 import { SONGS, NOTE_KEYS } from './flute.js';
 import { ACTIONS, RESERVED, keyName } from '../engine/input.js';
@@ -475,6 +476,7 @@ export class UI {
     this.buildInventory();
     if (!$('p-map').classList.contains('hide')) this.drawWorldMap();
     if (!$('p-ach').classList.contains('hide')) $('p-ach').innerHTML = this.game.ach.html();
+    if (!$('p-beast').classList.contains('hide')) $('p-beast').innerHTML = bestiaryHTML(this.game.save);
     if (!$('p-quest').classList.contains('hide')) $('p-quest').innerHTML = this.journalHTML();
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));

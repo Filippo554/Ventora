@@ -181,7 +181,7 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 .card.narrow .row{justify-content:center}
 .card h2{margin:0 0 18px;padding-bottom:12px;font:400 30px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.12em;color:#f3d58f;text-align:center;background:linear-gradient(90deg,transparent,rgba(240,204,120,.6),transparent) bottom/70% 1px no-repeat}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;border-bottom:1px solid rgba(240,204,120,.16);padding-bottom:10px}
-.tabs button{min-height:42px;padding:6px 18px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:400 16px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.1em;color:rgba(255,244,220,.55)}
+.tabs button{min-height:42px;padding:6px 13px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:400 16px 'Marcellus SC',Cinzel,Georgia,serif;letter-spacing:.07em;color:rgba(255,244,220,.55)}
 .tabs button:hover{color:#fff4dc}
 .padfocus{outline:2px solid #ffd24a!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,210,74,.18),0 0 24px rgba(255,210,74,.35)!important}
 input[type=range].padfocus{outline-offset:6px}
@@ -213,6 +213,18 @@ body.photo #hud,body.photo #fps,body.photo #clickhint,body.photo #fishui{display
 #achpop small{display:block;font:700 11px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f0cc78}
 #achpop b{display:block;font:400 19px 'Marcellus SC',Cinzel,serif;margin:2px 0}
 #achpop span{display:block;font:500 13px Nunito,sans-serif;opacity:.75}
+.beasthead{margin:0 0 10px;font:600 14px Nunito,sans-serif;opacity:.85}
+.beastlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.beast{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(240,204,120,.14);background:rgba(255,255,255,.03);border-radius:3px;opacity:.6}
+.beast.ok{opacity:1;border-color:rgba(240,204,120,.35);background:rgba(240,204,120,.05)}
+.beast.boss.ok{border-color:rgba(255,140,100,.45);background:rgba(255,120,90,.06)}
+.beast img{flex:0 0 96px;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.beast img.sil{filter:brightness(0) opacity(.4)}
+.beast b{display:block;font:400 16px 'Marcellus SC',Cinzel,serif;color:#f4ecd8}
+.beast em{display:block;font:italic 500 12px Nunito,sans-serif;color:#f0cc78;opacity:.85;margin:1px 0 5px}
+.beast p{margin:0 0 5px;font:500 12.5px/1.38 Nunito,sans-serif;opacity:.88}
+.beast p.tip{color:#bfe6c8}
+.beast small{font:700 11px Nunito,sans-serif;opacity:.6;letter-spacing:.05em;text-transform:uppercase}
 .achlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .achlist div{position:relative;padding:10px 12px 10px 50px;border:1px solid rgba(240,204,120,.14);background:rgba(255,255,255,.03);border-radius:3px;opacity:.5}
 .achlist div.ok{opacity:1;border-color:rgba(240,204,120,.4);background:rgba(240,204,120,.07)}
@@ -388,11 +400,12 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 <div id="pause" class="modal hide">
   <div class="card">
     <h2>Pausa</h2>
-    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="quest">Diario</button><button data-t="map">Mappa</button><button data-t="ach">Traguardi</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
+    <div class="tabs" id="ptabs"><button data-t="inv" class="on">Inventario</button><button data-t="quest">Diario</button><button data-t="map">Mappa</button><button data-t="ach">Traguardi</button><button data-t="beast">Creature</button><button data-t="ctl">Comandi</button><button data-t="opt">Opzioni</button></div>
     <div id="p-inv"></div>
     <div id="p-quest" class="hide"></div>
     <div id="p-map" class="hide"><canvas id="pmap" width="1040" height="1040"></canvas><div id="pmap-leg"></div></div>
     <div id="p-ach" class="hide"></div>
+    <div id="p-beast" class="hide"></div>
     <div id="p-ctl" class="hide"></div>
     <div id="p-opt" class="hide"></div>
     <div class="row"><button class="btn small" id="b-resume">Riprendi</button><button class="btn small" id="b-save">Salva partita</button><button class="btn small" id="b-photo">Foto</button><button class="btn small" id="b-quit">Torna al titolo</button><button class="btn small" id="b-exitgame" style="display:none">Esci dal gioco</button></div>

@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
+import { recordKill, bestiaryHTML } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -342,8 +343,9 @@ class Game {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
       $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
-      for (const k of ['inv', 'quest', 'map', 'ach', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      for (const k of ['inv', 'quest', 'map', 'ach', 'beast', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
       if (t.dataset.t === 'ach') $('p-ach').innerHTML = this.ach.html();
+      if (t.dataset.t === 'beast') $('p-beast').innerHTML = bestiaryHTML(this.save);
       if (t.dataset.t === 'quest') $('p-quest').innerHTML = this.ui.journalHTML();
       if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
@@ -686,7 +688,7 @@ class Game {
   spawnGust(origin, dir) { return this.addEntity(new Gust(this, origin, dir)); }
   spawnFireball(origin, dir, owner) { return this.addEntity(new Fireball(this, origin, dir, owner)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
-  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; }
+  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); }
   hitStop(t) { this.hitStopT = Math.max(this.hitStopT, t); }
   findLockTargets() {
     const p = this.player, f = this.camRig.forward();

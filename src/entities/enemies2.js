@@ -43,6 +43,7 @@ export class WindPush {
 export class Wisp extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 2, radius: 0.55, height: 0.9, aggro: 16, drops: [['gem', 0.45], ['heart', 0.25], ['arrows', 0.15]], ...o });
+    this.bestiaryId = 'folletto';
     this.flying = true; this.flyH = o.flyH ?? 2.4; this.baseH = this.flyH; this.aimY = 0.45;
     this.deathColor = '#bfe8ff';
     const core = sphere(0.3, mat('#f2fbff', { e: '#8fd8ff', ei: 1.6, r: 0.3 }), 0, 0.45, 0); this.obj.add(core); this.core = core;
@@ -132,6 +133,7 @@ export class Wisp extends Enemy {
 export class StoneSentinel extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 12, radius: 1.0, height: 3.1, aggro: 30, drops: [], ...o });
+    this.bestiaryId = 'sentinella';
     this.deathColor = '#c8d8e8'; this.guard = true; this.boss = true; this.title = 'Sentinella di Pietra';
     if (rigsReady()) {
       const R = this.R = new Rig('Skeleton_Warrior', { scale: 1.55, eyeGlow: '#60d0ff', tint: '#c8ccd4' });
@@ -299,6 +301,7 @@ class Feather {
 export class Strix extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 16, radius: 2.0, height: 2.6, aggro: 80, drops: [], ...o });
+    this.bestiaryId = 'strix';
     this.flying = true; this.boss = true; this.arena = o.arena; this.center = new THREE.Vector3((o.arena.minX + o.arena.maxX) / 2, 0, (o.arena.minZ + o.arena.maxZ) / 2);
     this.deathColor = '#c8ecff'; this.title = 'Strix, Signora della Tempesta'; this.aimY = 1.3; this.arrowRadius = 1.6; this.gustRadius = 2.2;
     this.build();

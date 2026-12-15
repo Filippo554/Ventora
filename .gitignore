@@ -9,3 +9,5 @@ Thumbs.db
 release/
 campioni-voci/
 /*.png
+tools/beasts/bundle.js
+tools/beasts/index.html

@@ -86,3 +86,62 @@ export class Wildlife {
     }
   }
 }
+
+// Fish that now and then leap out of the river or the lake near Arin: arc, glint, splash, rings, plop.
+const _v = new THREE.Vector3(), _r = new THREE.Vector3();
+export class FishJumps {
+  constructor(level, game) {
+    this.L = level; this.g = game; this.next = 6; this.j = null;
+    const mat = new THREE.MeshStandardMaterial({ color: '#8fa6b4', metalness: 0.55, roughness: 0.3, emissive: '#1a2a33' });
+    const fin = new THREE.MeshStandardMaterial({ color: '#5d7584', metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
+    const body = new THREE.SphereGeometry(0.12, 12, 8); body.scale(0.55, 0.75, 2.3);
+    const tailG = new THREE.BufferGeometry();
+    tailG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.22, 0, 0.13, -0.42, 0, -0.13, -0.42], 3)); tailG.computeVertexNormals();
+    const dorsal = new THREE.BufferGeometry();
+    dorsal.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.08, 0.08, 0, 0.17, -0.04, 0, 0.07, -0.12], 3)); dorsal.computeVertexNormals();
+    this.fish = new THREE.Group(); this.fish.add(new THREE.Mesh(body, mat), new THREE.Mesh(tailG, fin), new THREE.Mesh(dorsal, fin));
+    this.fish.visible = false; level.scene.add(this.fish);
+  }
+  // deep enough water with a margin from the banks
+  okSpot(x, z) {
+    const L = this.L; if (!L.waterAt(x, z)) return false;
+    for (let a = 0; a < 6.28; a += 1.57) if (!L.waterAt(x + Math.cos(a) * 1.6, z + Math.sin(a) * 1.6)) return false;
+    return true;
+  }
+  sound(name, pos, vol, pitch) {
+    const g = this.g, cam = g.camera; _v.copy(pos).sub(cam.position); const d = _v.length(), v = vol * (1 - d / 40);
+    if (v < 0.04) return;
+    _r.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    g.audio.play(name, { vol: v, pitch, pan: Math.max(-1, Math.min(1, _v.dot(_r) / Math.max(4, d))) });
+  }
+  update(dt, night) {
+    const g = this.g, L = this.L, j = this.j;
+    if (j) {
+      j.t += dt; const u = Math.min(1, j.t / j.dur);
+      const x = j.x + j.dx * u * j.len, z = j.z + j.dz * u * j.len, y = 4 * j.h * u * (1 - u) - 0.15;
+      this.fish.position.set(x, y, z);
+      // nose follows the arc, a wriggle on the way
+      this.fish.rotation.set(-Math.atan2(4 * j.h * (1 - 2 * u), j.len), Math.atan2(j.dx, j.dz), Math.sin(j.t * 22) * 0.25, 'YXZ');
+      if (u >= 1) {
+        this.fish.visible = false; this.j = null;
+        L.particles.splash(x, 0.02, z); L.ripples.spawn(x, 0, z, 1.6, 1.4, 0.55); L.ripples.spawn(x, 0, z, 0.9, 1.0, 0.4);
+        this.sound('plop', this.fish.position, 0.9, 0.75 + Math.random() * 0.2);
+      }
+      return;
+    }
+    if (g.mode !== 'play' || night) return;
+    this.next -= dt; if (this.next > 0) return;
+    this.next = 5 + Math.random() * 9;
+    const p = g.player.pos;
+    for (let k = 0; k < 10; k++) {
+      const a = Math.random() * 6.28, r = 7 + Math.random() * 22, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+      if (!this.okSpot(x, z)) continue;
+      const d = Math.random() * 6.28;
+      this.j = { x, z, dx: Math.sin(d), dz: Math.cos(d), len: 1.2 + Math.random() * 0.8, h: 0.8 + Math.random() * 0.7, dur: 0.75 + Math.random() * 0.25, t: 0 };
+      this.fish.visible = true; this.fish.scale.setScalar(0.8 + Math.random() * 0.6);
+      L.particles.splash(x, 0.02, z); L.ripples.spawn(x, 0, z, 1.0, 1.0, 0.45);
+      this.sound('wade', _v.set(x, 0, z), 0.8, 1.2);
+      break;
+    }
+  }
+}

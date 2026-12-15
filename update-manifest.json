@@ -1,9 +1,45 @@
 {
- "version": "1.0.2612151421",
- "build": 1797344484,
+ "version": "1.0.2612151449",
+ "build": 1797346185,
  "app": 1,
  "minApp": 1,
  "files": {
+  "assets/beasts/cavaliere.webp": {
+   "sha256": "198d355f160c2be2fbaa14f8d8712bace62e5b98eb0a2973d522636e3c809beb",
+   "size": 6992
+  },
+  "assets/beasts/folletto.webp": {
+   "sha256": "4be79970575e9eb8821faea54d45b0ec3c28b7fcbe17826c52164fab128e0d67",
+   "size": 1790
+  },
+  "assets/beasts/gelatina.webp": {
+   "sha256": "624e83387ab9179b8a4296be7d2779daac1ff36c75c1737b1db203ffd1a3b139",
+   "size": 4750
+  },
+  "assets/beasts/morvath.webp": {
+   "sha256": "4d1a1bbe08aaf9fc2e9176e28be802c211f2fdc08a9d63ef20a86887a3995d5b",
+   "size": 4438
+  },
+  "assets/beasts/occhio.webp": {
+   "sha256": "eac1bba82ccdd46b190efc3ef4423379e1e51471f1b5e74d28b6eec07a864268",
+   "size": 2786
+  },
+  "assets/beasts/pipistrello.webp": {
+   "sha256": "5aa15cd7ac690de8c08306e10962150c1b869099f00271ca32c8c1b42ae1ebd0",
+   "size": 2772
+  },
+  "assets/beasts/scheletro.webp": {
+   "sha256": "ca9b3f3e09944ebea0c732b383ec4a3a5dfb59cedb3427770d0c400df6bdc919",
+   "size": 6392
+  },
+  "assets/beasts/sentinella.webp": {
+   "sha256": "14ecd53146f72a405859846da9bec620c4f46da8cfcc7b73b8e06f8dbb887b49",
+   "size": 6898
+  },
+  "assets/beasts/strix.webp": {
+   "sha256": "924761a238bd113400f51a25ee3a6daff4b24bb9aa7e3cf0227d89d6467af0f5",
+   "size": 4718
+  },
   "assets/chars/Barbarian.json": {
    "sha256": "fdba37ad66cc61a24bd820119a1117644a1648ba309f88661cf237150e60300c",
    "size": 208166
@@ -269,12 +305,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "b2c16e2fe1ab84924f3b979a3ab836de8c39fe4bd8ba9ac5972a3eaa01dd843e",
-   "size": 1504709
+   "sha256": "bd1b38e55688aebd3c5913af5b40f1738a59a75291395d9981207a7324a3b092",
+   "size": 1513889
   },
   "index.html": {
-   "sha256": "893cd4c6620ffb667f38a22379d39394a314b64babb1a2ddac5deec3da66c35e",
-   "size": 42148
+   "sha256": "bd956f7e532f07aa1aaf9e9a568553026e6db352c46984d22dcb5867753b77b3",
+   "size": 43295
   },
   "voices.json": {
    "sha256": "29dc10e2119a2d42dd986b9418db81e48897c7864f900536f0de83c68c38f04a",

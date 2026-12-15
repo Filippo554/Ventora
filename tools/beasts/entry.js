@@ -1,0 +1,62 @@
+// Renders a portrait of every creature for the Bestiary (assets/beasts/<id>.webp).
+// Built and driven by tools/beasts/render.cjs; never shipped with the game.
+import * as THREE from 'three';
+import { loadRigs } from '../../src/entities/rig.js';
+import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton } from '../../src/entities/enemies.js';
+import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
+
+const noop = () => {};
+const sink = new Proxy({}, { get: () => noop });
+function fakeGame(scene) {
+  const g = {
+    scene, time: 0, mode: 'play', settings: { difficulty: 'normale' }, save: { flags: {}, items: {}, dungeon2: { flags: {} } },
+    audio: sink, particles: sink, ui: sink, camRig: sink, hitStop: noop, spawnPickup: noop, spawnFireball: noop, addEntity: noop,
+    player: { pos: new THREE.Vector3(0, 0, 6), vel: new THREE.Vector3(), state: 'normal', lockTarget: null, setLock: noop, damage: noop },
+    level: { scene, entities: [], add: noop, collision: { heightAt: () => 0, addCircle: () => ({ enabled: true }), addBox: () => ({ enabled: true }), remove: noop } },
+  };
+  return g;
+}
+const LIST = [
+  ['gelatina', (g) => new Slime(g, 0, 0), { yaw: 0.5 }],
+  ['pipistrello', (g) => new Bat(g, 0, 0), { yaw: 0.3, zoom: 0.5, elev: 0.5 }],
+  ['cavaliere', (g) => new BrambleKnight(g, 0, 0), { yaw: 0.45, anim: 'Idle' }],
+  ['occhio', (g) => { const t = new Turret(g, 0, 0); t.open = 1; t.lid.rotation.x = Math.PI / 2 - 1.4; t.pupil.scale.setScalar(1.2); return t; }, { yaw: 0.35 }],
+  ['scheletro', (g) => new NightSkeleton(g, 0, 0), { yaw: 0.45, anim: 'Idle' }],
+  ['morvath', (g) => new Boss(g, 0, 0), { yaw: 0.55 }],
+  ['folletto', (g) => new Wisp(g, 0, 0), { yaw: 0.2 }],
+  ['sentinella', (g) => new StoneSentinel(g, 0, 0), { yaw: 0.5 }],
+  ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
+];
+
+window.renderBeasts = async (size = 256) => {
+  await loadRigs();
+  const { rigsReady } = await import('../../src/entities/rig.js');
+  if (!rigsReady()) throw new Error('modelli animati non caricati');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(size, size); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.setClearColor(0x000000, 0);
+  document.body.appendChild(renderer.domElement);
+  const out = {}, errors = {};
+  for (const [id, make, o] of LIST) {
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight('#dfe8ff', '#4a3a30', 1.4));
+    const key = new THREE.DirectionalLight('#fff2dc', 2.6); key.position.set(3, 5, 4); scene.add(key);
+    const rim = new THREE.DirectionalLight('#9fd0ff', 1.6); rim.position.set(-4, 3, -3); scene.add(rim);
+    try {
+      const g = fakeGame(scene), e = make(g);
+      const obj = e.obj; scene.add(obj); obj.position.set(0, 0, 0);
+      if (e.R && o.anim) { e.R.mixer.stopAllAction(); e.R.oneShot = null; e.R.base = null; e.R.play(o.anim, { fade: 0 }); e.R.mixer.update(0.5); }
+      obj.rotation.y = o.yaw || 0;
+      if (e.trail) e.trail.forEach && e.trail.forEach((s) => (s.visible = false));
+      obj.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+      const r = Math.max(s.x, s.y, s.z) * 0.62 * (o.zoom || 1);
+      const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
+      const dist = r / Math.sin(THREE.MathUtils.degToRad(15));
+      const el = o.elev ?? 0.22; cam.position.set(c.x + dist * 0.34, c.y + dist * el, c.z + dist * 0.91); cam.lookAt(c);
+      renderer.render(scene, cam);
+      out[id] = renderer.domElement.toDataURL('image/png');
+    } catch (err) { errors[id] = String(err && err.stack || err).slice(0, 400); }
+  }
+  return { out, errors };
+};

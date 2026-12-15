@@ -24,6 +24,31 @@ const rainFrag = `
 uniform float uOpacity; uniform vec3 uColor; varying float vA;
 void main(){ gl_FragColor = vec4(uColor, vA * uOpacity); }`;
 
+// Rainbow after a shower: a primary bow at 42° around the anti-solar point (red outside, violet inside),
+// a fainter secondary bow at 51° with the colours reversed, and the brighter sky inside the primary.
+// Drawn on a huge camera-facing quad far away, so hills and mountains hide its feet.
+const bowVert = `
+varying vec3 vW;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const bowFrag = `
+uniform vec3 uCam; uniform vec3 uAnti; uniform float uA;
+varying vec3 vW;
+vec3 spectrum(float t){ // 0 = violet (inner edge) .. 1 = red (outer edge)
+  return clamp(vec3(1.6 * t - 0.45, 1.25 - abs(t - 0.52) * 2.6, 1.2 - t * 2.0) + vec3(0.18 * (1.0 - t), 0.0, 0.0), 0.0, 1.0);
+}
+void main(){
+  vec3 d = normalize(vW - uCam);
+  float ang = degrees(acos(clamp(dot(d, uAnti), -1.0, 1.0)));
+  float t1 = (ang - 40.4) / 2.3, t2 = (53.4 - ang) / 2.8;
+  vec3 c = vec3(0.0); float a = 0.0;
+  if (t1 > 0.0 && t1 < 1.0) { float e = smoothstep(0.0, 0.16, t1) * smoothstep(1.0, 0.8, t1); c += spectrum(t1) * e; a += e; }
+  if (t2 > 0.0 && t2 < 1.0) { float e = 0.32 * smoothstep(0.0, 0.2, t2) * smoothstep(1.0, 0.8, t2); c += spectrum(t2) * e; a += e; }
+  float inside = 0.07 * smoothstep(40.6, 30.0, ang) * smoothstep(8.0, 30.0, ang);
+  c += vec3(inside); a += inside;
+  float up = smoothstep(-0.02, 0.06, d.y); // nothing below the horizon line
+  gl_FragColor = vec4(c * uA * up, 1.0);
+}`;
+
 export class Weather {
   constructor(game, scene, sky) {
     this.g = game; this.sky = sky; this.scene = scene;
@@ -42,13 +67,37 @@ export class Weather {
     this.mesh = new THREE.LineSegments(geo, new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: rainVert, fragmentShader: rainFrag, transparent: true, depthWrite: false, fog: false }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.mesh.visible = false;
     scene.add(this.mesh);
+    // rainbow
+    this.bowU = { uCam: { value: new THREE.Vector3() }, uAnti: { value: new THREE.Vector3(0, -1, 0) }, uA: { value: 0 } };
+    this.bow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: this.bowU, vertexShader: bowVert, fragmentShader: bowFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.bow.frustumCulled = false; this.bow.renderOrder = 4; this.bow.visible = false; this.bow.scale.setScalar(1500);
+    scene.add(this.bow);
+    this.bowT = -1; this.bowArmed = false; this.bowA = 0;
   }
+  // 0..1 strength of the rainbow right now (also used by the achievement)
+  get rainbow() { return this.bowA; }
   get raining() { return this.w > 0.35; }
   // force a state (debug / scripted moments)
   set(state, instant = false) {
+    if (state === 'clear' && this.state !== 'clear' && !instant && this.w > 0.5) this.bowArmed = true;
+    if (state !== 'clear') { this.bowArmed = false; if (this.bowT >= 0) this.bowT = Math.max(this.bowT, 70); }
     this.state = state; this.target = state === 'clear' ? 0 : 1; this.storm = state === 'storm' ? 1 : 0;
     this.timer = state === 'clear' ? 200 + Math.random() * 200 : 90 + Math.random() * 120;
     if (instant) this.w = this.target;
+  }
+  updateBow(dt, cam, active) {
+    const sun = this.sky.sunDir, low = sun.y > 0.03 && sun.y < 0.62;
+    if (this.bowArmed && this.w < 0.45 && low) { this.bowArmed = false; this.bowT = 0; }
+    if (this.bowT >= 0) { this.bowT += dt; if (this.bowT > 95 || !this.enabled) this.bowT = -1; }
+    const env = this.bowT < 0 ? 0 : Math.min(1, this.bowT / 12) * Math.min(1, (95 - this.bowT) / 25);
+    const sunK = Math.min(1, (sun.y - 0.03) / 0.06) * Math.min(1, (0.62 - sun.y) / 0.08);
+    const target = env * Math.max(0, sunK) * (1 - Math.min(1, this.w * 2.2)) * (this.g.mode === 'title' ? 0 : 1);
+    this.bowA += (target - this.bowA) * Math.min(1, dt * 1.5);
+    const vis = this.bowA > 0.005 && active;
+    this.bow.visible = vis; if (!vis) return;
+    const U = this.bowU; U.uCam.value.copy(cam.position); U.uAnti.value.copy(sun).multiplyScalar(-1); U.uA.value = this.bowA * 0.5;
+    this.bow.position.copy(cam.position).addScaledVector(U.uAnti.value, 600); this.bow.lookAt(cam.position);
+    if (this.bowA > 0.25 && this.g.save && this.g.mode === 'play' && !this.g.save.flags.rainbow) this.g.save.flags.rainbow = true;
   }
   update(dt, cam, active = true) {
     const g = this.g;
@@ -84,6 +133,7 @@ export class Weather {
     if (this.flash2 > 0) { this.flash2 -= dt; if (this.flash2 <= 0) this.flash = Math.max(this.flash, 0.8); }
     this.sky.lightning = this.flash;
     g.audio.setRain(w, !active);
+    this.updateBow(dt, cam, active);
     // a few splashes around the player
     if (active && w > 0.4 && g.player && Math.random() < w * dt * 30) {
       const p = g.player.pos, x = p.x + (Math.random() - 0.5) * 14, z = p.z + (Math.random() - 0.5) * 14;

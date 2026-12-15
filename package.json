@@ -43,6 +43,7 @@
       "assets/chars/*.json",
       "assets/tex/**",
       "assets/fonts/**",
+      "assets/beasts/**",
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "desktop/icon.png",

@@ -1,0 +1,58 @@
+// Bestiario ("Creature"): ogni specie che Arin ha sconfitto, con dove vive e come affrontarla.
+// Le voci si sbloccano alla prima vittoria (i boss dai flag della storia) e contano le vittorie.
+export const BEASTS = [
+  { id: 'gelatina', name: 'Gelatina', where: 'Prati della valle · Tempio delle Radici',
+    desc: 'Una goccia di linfa che ha preso vita. Saltella verso chi si avvicina e si scioglie al primo fendente deciso. Nel tempio ce ne sono di blu, di viola e d\'ambra.',
+    tip: 'Due colpi bastano. Quando si raccoglie per il balzo, fai un passo di lato.' },
+  { id: 'pipistrello', name: 'Pipistrello', where: 'Selva Antica · Tempio delle Radici',
+    desc: 'Dorme appeso nel buio finché non sente dei passi. Allora gira in tondo sopra la tua testa e si getta in picchiata.',
+    tip: 'Colpiscilo quando scende, o abbattilo con una freccia mentre gira.' },
+  { id: 'cavaliere', name: 'Cavaliere dei Rovi', where: 'Margini della Selva · Tempio delle Radici',
+    desc: 'Un\'armatura vuota tenuta insieme dai rovi. Para i colpi che arrivano da davanti con il suo scudo di corteccia.',
+    tip: 'Giragli intorno, oppure tieni premuto l\'attacco: il fendente rotante passa oltre lo scudo.' },
+  { id: 'occhio', name: 'Occhio di Pietra', where: 'Tempio delle Radici',
+    desc: 'Una torre di pietra con un occhio infuocato. Quando ti vede apre la palpebra e scaglia sfere di fuoco.',
+    tip: 'Colpisci l\'occhio quando è aperto, oppure para la sfera di fuoco con lo scudo: tornerà indietro e lo colpirà.' },
+  { id: 'scheletro', name: 'Scheletro dei Campi', where: 'Campi della valle, solo di notte',
+    desc: 'Quando cala il buio, le ossa dei soldati di un tempo risalgono dalla terra con l\'ascia in pugno. All\'alba tornano a dormire.',
+    tip: 'Para il colpo d\'ascia con lo scudo e rispondi subito, prima che rialzi l\'arma.' },
+  { id: 'morvath', name: 'Morvath, Cuore di Rovo', boss: true, where: 'Camera del Custode · Tempio delle Radici',
+    desc: 'Il Custode delle Radici, soffocato dai rovi fino a dimenticare chi era. Il suo guscio di corteccia respinge ogni lama.',
+    tip: 'Quando apre l\'occhio, colpiscilo con una freccia: stordito, non può difendersi dalla spada.' },
+  { id: 'folletto', name: 'Folletto del Vento', where: 'Rupi del Vento · Tempio dei Venti',
+    desc: 'Una sfera di vento con un occhio solo. Volteggia lontano dalle spade e soffia raffiche che spingono giù dalle rupi.',
+    tip: 'Le frecce lo prendono male: un colpo del Guanto del Vento lo butta a terra.' },
+  { id: 'sentinella', name: 'Sentinella di Pietra', boss: true, where: 'Sala della Sentinella · Tempio dei Venti',
+    desc: 'La guardiana della sala: un gigante di pietra che si sveglia quando qualcuno entra. Davanti è uno scudo che cammina.',
+    tip: 'Dopo un colpo a terra resta incastrata per un attimo: è lì che devi colpire. Alle spalle è scoperta.' },
+  { id: 'strix', name: 'Strix, Signora della Tempesta', boss: true, where: 'Nido della Tempesta · Tempio dei Venti',
+    desc: 'La custode del Cuore dei Venti. Qualcosa l\'ha svegliata, e da allora trattiene il vento buono tutto per sé.',
+    tip: 'Quando scende a raccogliere la tempesta, colpiscila con il Guanto del Vento o una freccia: a terra, la spada la raggiunge.' },
+];
+
+// which entry a defeated enemy belongs to (set by each enemy class as bestiaryId)
+export function recordKill(save, e) {
+  const id = e && e.bestiaryId; if (!id) return;
+  const b = save.bestiary || (save.bestiary = {});
+  b[id] = (b[id] || 0) + 1;
+}
+
+function count(S, id) {
+  const n = (S.bestiary && S.bestiary[id]) || 0;
+  if (n) return n;
+  const F = S.flags || {};
+  if (id === 'morvath' && F.bossDead) return 1;
+  if (id === 'strix' && F.windBossDead) return 1;
+  if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
+  return 0;
+}
+
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export function bestiaryHTML(S) {
+  const rows = BEASTS.map((b) => ({ b, n: count(S, b.id) }));
+  const known = rows.filter((r) => r.n).length;
+  const cards = rows.map(({ b, n }) => n
+    ? `<div class="beast ok${b.boss ? ' boss' : ''}"><img src="assets/beasts/${b.id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(b.name)}</b><em>${esc(b.where)}</em><p>${esc(b.desc)}</p><p class="tip">${esc(b.tip)}</p><small>${b.boss ? 'Sconfitto' : `Sconfitti: ${n}`}</small></div></div>`
+    : `<div class="beast"><img src="assets/beasts/${b.id}.webp" alt="" loading="lazy" class="sil" onerror="this.style.visibility='hidden'"><div><b>???</b><em>${b.boss ? 'Una presenza potente, ancora sconosciuta' : 'Creatura non ancora incontrata'}</em></div></div>`).join('');
+  return `<p class="beasthead">Creature conosciute: <b>${known}</b> su ${BEASTS.length}</p><div class="beastlist">${cards}</div>`;
+}

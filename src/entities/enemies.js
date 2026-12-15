@@ -102,6 +102,7 @@ export class Enemy {
 export class Slime extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 2, radius: 0.6, height: 0.9, ...o });
+    this.bestiaryId = 'gelatina';
     const color = o.color || '#62c85a';
     this.deathColor = color;
     const prof = [[0, 0.02], [0.42, 0], [0.62, 0.06], [0.72, 0.22], [0.7, 0.4], [0.6, 0.62], [0.44, 0.84], [0.26, 1.0], [0.12, 1.12], [0.03, 1.2], [0, 1.21]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -187,6 +188,7 @@ export class Slime extends Enemy {
 export class BrambleKnight extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 6, radius: 0.55, height: 2.0, aggro: 13, drops: [['gem5', 0.6], ['heart', 0.4]], ...o });
+    this.bestiaryId = 'cavaliere';
     this.deathColor = '#a040ff';
     if (rigsReady()) { this.buildRig(); this.guard = true; this.init(); return; }
     const H = new Humanoid({ skin: '#3a2a36', top: '#4a3a2a', bottom: '#2e2420', boots: '#1e1814', hair: '#2a3a1a', hairStyle: 'bald', belt: '#5a2a5a', cuff: '#5a2a5a', scale: 1.18, armor: '#5a4a52' });
@@ -320,6 +322,7 @@ export class BrambleKnight extends Enemy {
 export class Bat extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 1, radius: 0.5, height: 0.6, aggro: 15, drops: [['gem', 0.4], ['arrows', 0.25], ['heart', 0.2]], ...o });
+    this.bestiaryId = 'pipistrello';
     this.flying = true; this.flyH = o.flyH ?? 3.2;
     this.deathColor = '#6040a0';
     const fur = mat('#3b2a40', { r: 0.95, rim: 0.5 }), furL = mat('#5a4458', { r: 0.95 }), skin = mat('#2a1724', { r: 0.6 }), pink = mat('#a06070', { r: 0.6 });
@@ -414,6 +417,7 @@ export class Bat extends Enemy {
 export class Turret extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 3, radius: 0.9, height: 2.4, aggro: 24, drops: [['arrows', 0.5], ['heart', 0.5]], ...o });
+    this.bestiaryId = 'occhio';
     this.deathColor = '#ff8040';
     const st = mat('#6a6872', { r: 0.9 });
     this.obj.add(mesh(new THREE.CylinderGeometry(0.8, 1, 1.4, 8), st, 0, 0.7, 0));
@@ -460,6 +464,7 @@ export class Turret extends Enemy {
 export class Boss extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 14, radius: 2.3, height: 3.2, aggro: 60, drops: [], ...o });
+    this.bestiaryId = 'morvath';
     this.deathColor = '#c050ff';
     this.arena = o.arena; // {minX,maxX,minZ,maxZ}
     const shellM = new THREE.MeshStandardMaterial({ color: '#3a2440', roughness: 0.35, metalness: 0.25 });
@@ -702,6 +707,7 @@ export class Boss extends Enemy {
 export class NightSkeleton extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 3, radius: 0.5, height: 1.7, aggro: 30, drops: [['gem5', 0.35], ['gem', 0.4], ['heart', 0.25]], ...o });
+    this.bestiaryId = 'scheletro';
     this.deathColor = '#c8d8ff'; this.nightSkeleton = true;
     const R = this.R = new Rig('Skeleton_Minion', { scale: 0.82, eyeGlow: '#7fd8ff' });
     this.obj.add(R.root);

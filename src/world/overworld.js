@@ -10,7 +10,7 @@ import { Ripples } from './ripples.js';
 import { createGrass, createFlowers, createRocks, windUniforms } from './vegetation.js';
 import { createForest, foliageUniforms } from './trees.js';
 import { createDecor } from './decor.js';
-import { Wildlife } from './life.js';
+import { Wildlife, FishJumps } from './life.js';
 import * as B from './buildings.js';
 import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
@@ -57,6 +57,7 @@ export class Overworld {
     this.buildVillage();
     this.buildLandmarks();
     this.wildlife = new Wildlife(this.scene, (x, z) => this.terrain.heightAt(x, z), { meadows: [[-12, 30], [12, 50], [-24, 60], [30, 10], [-30, 8], [40, 30], [0, 84], [-50, 50], [60, 50], [8, 60]] });
+    this.fishJumps = new FishJumps(this, game);
     onProgress(0.8, 'Abitanti');
     this.spawnPeople();
     this.respawnEnemies();
@@ -449,6 +450,7 @@ export class Overworld {
     const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));
     this.lightPool.forEach((l, i) => { const s = ls[i]; if (s) { l.position.copy(s); l.intensity = night * 14; } });
     this.wildlife.update(dt, night > 0.5, focus);
+    this.fishJumps.update(dt, night > 0.5);
     this.updateNightFoes(dt, night);
     // chimney smoke
     for (const h of this.houses) if (Math.random() < dt * 3) { const s = h.userData.smokeWorld; if (s.distanceToSquared(focus) < 120 * 120) this.particles.smoke(s.x, s.y, s.z); }

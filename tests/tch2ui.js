@@ -18,7 +18,7 @@ const OUT = process.env.SHOTS || '/tmp/claude-0/s/390856239939/scratchpad/look';
   await E(() => { const g = __game; g.save.songs.breeze = true; g.save.flags.windOpen = true; g.save.items.gauntlet = true; g.save.dungeon2.flags.ball = true; g.save.flags.windBossDead = true; g.save.flags.windDone = true; for (let i = 0; i < 3; i++) g.ach.update(1.1); });
   const got = await E(() => ['brezza', 'venti', 'guanto', 'sfera', 'strix', 'mulino'].filter((k) => __game.ach.got[k]));
   ok('traguardi capitolo 2', got.length === 6, got);
-  ok('traguardi totali', await E(() => __game.ach.html().includes('su 26')));
+  ok('traguardi totali', await E(() => __game.ach.html().includes('su 27')));
   // music by area: cliffs and wind temple
   const mus = await E(async () => { const g = __game; const out = []; const orig = g.audio.playMusic.bind(g.audio); g.audio.playMusic = (n, f) => { out.push(n); return orig(n, f); };
     g.overworld.sky.time = 0.4; tp(118, -58, 0); for (let i = 0; i < 40; i++) step(3); g.updateMusic(true);
