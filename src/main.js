@@ -327,6 +327,8 @@ class Game {
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
     // leaving the page (closing the tab or the window, switching app on a phone) keeps the game as it is
     addEventListener('pagehide', () => this.autoSave('uscita'));
+    // switching to another window (Alt+Tab, a notification, the taskbar): the game waits in the pause menu
+    addEventListener('blur', () => { if (this.mode === 'play' || this.mode === 'flute') this.pause(); this.autoSave('uscita'); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.autoSave('uscita'); });
     if (window.ventoraDesktop) {
       $('b-exit').style.display = ''; $('b-exitgame').style.display = '';
@@ -948,6 +950,8 @@ class Game {
     const raw = (now - this.last) / 1000;
     let dt = Math.min(0.05, raw); this.last = now;
     if (document.hidden) return;
+    // in the background a still menu redraws at ~10 fps (the music keeps its own clock): no fans spinning for a paused game
+    if (!document.hasFocus() && ['pause', 'title', 'gameover', 'loading'].includes(this.mode)) { this.audio.update(); if (now - (this.bgT || 0) < 100) return; this.bgT = now; }
     this.frame(dt);
     this.perfTick(raw);
   }

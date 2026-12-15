@@ -60,7 +60,8 @@ export class GamepadInput {
   }
 
   update(dt) {
-    const p = this.pad();
+    // a pad pressed while another window has the focus does not play this game
+    const p = document.hasFocus() ? this.pad() : null;
     if (!p) { if (this.held.size) this.releaseAll(); return; }
     this.prev = this.cur.slice();
     for (let i = 0; i < 17; i++) { const b = p.buttons[i]; this.cur[i] = !!b && (b.pressed || b.value > 0.45); }
