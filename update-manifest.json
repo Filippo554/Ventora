@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612151449",
- "build": 1797346185,
+ "version": "1.0.2612151454",
+ "build": 1797346442,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -305,8 +305,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "bd1b38e55688aebd3c5913af5b40f1738a59a75291395d9981207a7324a3b092",
-   "size": 1513889
+   "sha256": "ac69476cecc375fa571a0872f7d1c63b33561ba4d611471ef7efdec4b8806cb9",
+   "size": 1513888
   },
   "index.html": {
    "sha256": "bd956f7e532f07aa1aaf9e9a568553026e6db352c46984d22dcb5867753b77b3",

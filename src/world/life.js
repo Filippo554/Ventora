@@ -137,8 +137,8 @@ export class FishJumps {
       const a = Math.random() * 6.28, r = 7 + Math.random() * 22, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
       if (!this.okSpot(x, z)) continue;
       const d = Math.random() * 6.28;
-      this.j = { x, z, dx: Math.sin(d), dz: Math.cos(d), len: 1.2 + Math.random() * 0.8, h: 0.8 + Math.random() * 0.7, dur: 0.75 + Math.random() * 0.25, t: 0 };
-      this.fish.visible = true; this.fish.scale.setScalar(0.8 + Math.random() * 0.6);
+      this.j = { x, z, dx: Math.sin(d), dz: Math.cos(d), len: 1.2 + Math.random() * 0.8, h: 1.0 + Math.random() * 0.8, dur: 0.8 + Math.random() * 0.25, t: 0 };
+      this.fish.visible = true; this.fish.scale.setScalar(1.2 + Math.random() * 0.6);
       L.particles.splash(x, 0.02, z); L.ripples.spawn(x, 0, z, 1.0, 1.0, 0.45);
       this.sound('wade', _v.set(x, 0, z), 0.8, 1.2);
       break;
