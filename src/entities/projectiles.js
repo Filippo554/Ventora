@@ -107,9 +107,10 @@ export class Fireball {
 // ---------------------------------------------------------------- wind gust (Guanto del Vento)
 const gustRingGeo = new THREE.TorusGeometry(0.5, 0.06, 6, 24);
 export class Gust {
-  constructor(game, origin, dir) {
+  constructor(game, origin, dir, o = {}) {
     this.game = game; this.projectile = true; this.alive = true;
-    this.pos = origin.clone(); this.dir = dir.clone().setY(0).normalize(); this.speed = 17; this.life = 0.8; this.age = 0;
+    // level by default; aimed at a locked target it may climb (or dip) towards it
+    this.pos = origin.clone(); this.dir = (o.free ? dir.clone() : dir.clone().setY(0)).normalize(); this.speed = 17; this.life = 0.8; this.age = 0;
     this.hitSet = new Set();
     this.obj = new THREE.Group(); this.obj.position.copy(this.pos);
     this.obj.lookAt(this.pos.clone().add(this.dir));

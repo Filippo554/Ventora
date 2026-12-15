@@ -315,7 +315,7 @@ export class WindTemple extends Dungeon {
     this.add(new Chest(g, -48, 45, Math.PI / 2, 'smallKey', 'wChestKey'));
     for (const [x, z] of [[-50, 20], [-50, 49]]) this.add(new Pot(g, x, z, { color: '#8a9aaa', drop: 'gem' }));
     // R7 pots
-    for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#8a9aaa', drop: 'heart' }));
+    for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#8a9aaa', drop: () => (g.save.items.bow && g.save.arrows < 10 ? 'arrows' : 'heart') }));
     this.spawnEnemies();
     if (F.bossDead) this.spawnExit();
   }

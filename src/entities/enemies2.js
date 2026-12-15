@@ -445,7 +445,7 @@ export class Strix extends Enemy {
       }
       case 'hover': {
         // gathers a storm at low height: the moment to strike her with the gust (or an arrow)
-        flap = 12; hgt = 3.4; turn = 6;
+        flap = 12; hgt = 2.1; turn = 6; // low enough for the gauntlet's gust (it flies about a metre above the ground)
         target = this.center.clone();
         if (Math.random() < 0.9) { const a = Math.random() * 6.28, r = 5 + Math.random() * 3; g.particles.emit({ x: this.pos.x + Math.cos(a) * r, y: this.pos.y + 1.5 + (Math.random() - 0.5) * 3, z: this.pos.z + Math.sin(a) * r, count: 1, vx: -Math.cos(a) * r * 1.6, vy: 0, vz: -Math.sin(a) * r * 1.6, velSpread: 0.1, color: '#ffffff', color2: '#80c8ff', alpha: 0.6, size: 0.2, size1: 0, life: 0.6, drag: 0 }); }
         if (this.st < dt * 1.5) { g.audio.play('gustCharge', { vol: 1 }); if (!g.save.flags.strixHint) { g.save.flags.strixHint = true; g.ui.toast('Strix raccoglie la tempesta: è il momento del Guanto del Vento!', 3000); } }
@@ -453,7 +453,7 @@ export class Strix extends Enemy {
         break;
       }
       case 'storm': {
-        flap = 14; hgt = 3.6; turn = 2;
+        flap = 14; hgt = 2.3; turn = 2;
         if (!this.blasted) {
           this.blasted = true; g.audio.play('gust', { vol: 1, pitch: 0.7 }); g.camRig.shake(0.4, 0.6);
           g.particles.ring && g.particles.ring(this.pos.x, 0.5, this.pos.z, '#c8ecff', 14, 90);

@@ -391,7 +391,8 @@ export class Overworld {
   respawnEnemies() {
     const g = this.game;
     // remove old enemies
-    for (const e of this.entities) if (e.enemy) { this.scene.remove(e.obj); e.remove = true; }
+    // enemies, their shots and loose drops all go (a dropped gem must not stay in the scene with no update)
+    for (const e of this.entities) if (e.enemy || e.projectile || e.pickup) { if (e.obj) this.scene.remove(e.obj); e.remove = true; }
     this.entities = this.entities.filter((e) => !e.enemy && !e.projectile && !e.pickup);
     const list = [];
     // ground spawns never start in water: step outward until dry land

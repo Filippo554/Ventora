@@ -252,6 +252,8 @@ class Game {
     this.attachMarkers();
   }
   attachMarkers() {
+    // the old markers are freed first: changing area many times must not pile up meshes
+    for (const { m } of this.markers || []) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); }
     this.markers = [];
     for (const e of this.level.entities) if (e instanceof NPC && e.marker) {
       const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffb020', emissiveIntensity: 1.5 }));
@@ -749,7 +751,7 @@ class Game {
   addEntity(e) { this.level.entities.push(e); if (e.obj) this.level.scene.add(e.obj); return e; }
   spawnPickup(type, pos, o) { return this.addEntity(new Pickup(this, type, pos, o)); }
   spawnArrow(origin, dir, owner) { return this.addEntity(new Arrow(this, origin, dir, owner)); }
-  spawnGust(origin, dir) { return this.addEntity(new Gust(this, origin, dir)); }
+  spawnGust(origin, dir, o) { return this.addEntity(new Gust(this, origin, dir, o)); }
   spawnFireball(origin, dir, owner) { return this.addEntity(new Fireball(this, origin, dir, owner)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
   onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); }

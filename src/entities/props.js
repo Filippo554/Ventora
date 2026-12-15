@@ -203,7 +203,7 @@ export class Pot {
     const g = this.game; this.alive = false; this.remove = true; this.collider.enabled = false;
     g.audio.play('pot'); g.particles.shards(this.pos.x, this.pos.y + 0.4, this.pos.z);
     const r = Math.random();
-    const drop = this.drop || (r < 0.3 ? 'gem' : r < 0.45 ? (g.save.hp < g.save.maxHp ? 'heart' : 'gem5') : r < 0.55 && g.save.items.bow ? 'arrows' : null);
+    const drop = (typeof this.drop === 'function' ? this.drop() : this.drop) || (r < 0.3 ? 'gem' : r < 0.45 ? (g.save.hp < g.save.maxHp ? 'heart' : 'gem5') : r < 0.55 && g.save.items.bow ? 'arrows' : null);
     if (drop) g.spawnPickup(drop, this.pos.clone().add(new THREE.Vector3(0, 0.4, 0)));
     return 'soft';
   }

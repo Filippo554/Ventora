@@ -438,7 +438,8 @@ export class Dungeon {
     this.add(new Chest(g, -45, -33, 0, 'bigKey', 'dChestBig', { big: true }));
     for (const [x, z] of [[-52, -37], [-38, -37], [-52, -23]]) this.add(new Pot(g, x, z, { color: '#7a6a9a' }));
     // R7 pots
-    for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#7a6a9a', drop: 'heart' }));
+    // the arena's pots: arrows when the quiver runs low (Morvath is only stunned by an arrow), a heart otherwise
+    for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#7a6a9a', drop: () => (g.save.items.bow && g.save.arrows < 10 ? 'arrows' : 'heart') }));
     this.spawnEnemies();
     if (F.bossDead) this.spawnExit();
   }
@@ -511,6 +512,18 @@ export class Dungeon {
     const bl = new THREE.PointLight('#ff8070', 18, 16, 1.4); bl.position.set(0, 4.5, 1.5); b.obj.add(bl);
     g.bossIntro(b);
   }
+  // never stuck in the closed arena: with an empty quiver a bundle of arrows appears on the player's side of the hall
+  quiverGuard(dt) {
+    const g = this.game, S = g.save, p = g.player;
+    if (!(this.bossOn && this.boss && this.boss.alive && S.items.bow && S.arrows <= 0)) { this.arrowT = 6; return; }
+    this.arrowT = (this.arrowT ?? 6) + dt;
+    if (this.arrowT < 8 || this.entities.some((e) => e.pickup && e.type === 'arrows' && !e.remove)) return;
+    this.arrowT = 0;
+    const x = p.pos.x < 0 ? -14 : 14;
+    g.spawnPickup('arrows', new THREE.Vector3(x, 1.2, 3));
+    g.particles.magic(x, 1, 3, '#ffe08a', 18); g.audio.play('smallItem');
+    if (!this.arrowHint) { this.arrowHint = true; g.ui.toast('Faretra vuota: un fascio di frecce è apparso in fondo alla sala.', 2800); }
+  }
   // the boss's rewards wait in the hall until they are picked up, even after leaving the temple, reloading or a game over
   spawnExit() {
     const g = this.game, S = g.save, D = this.D;
@@ -550,6 +563,7 @@ export class Dungeon {
   // ---------------------------------------------------------------- per-frame
   update(dt) {
     const g = this.game, p = g.player;
+    this.quiverGuard(dt);
     // moon light follows player
     this.moon.target.position.set(p.pos.x, 0, p.pos.z); this.moon.position.set(p.pos.x + 8, 30, p.pos.z + 12);
     // torch lights

@@ -66,7 +66,8 @@ export class Enemy {
     if (r.hit) this.bumped = true;
     this.pos.x = r.x; this.pos.z = r.z;
     const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.2);
-    if (this.flying) { this.pos.y = damp(this.pos.y, ground + (this.flyH ?? 3), 2.5, dt); }
+    // over a chasm a flyer keeps the height of the last floor it crossed instead of sinking into the dark
+    if (this.flying) { if (ground > -40) this.flyGround = ground; this.pos.y = damp(this.pos.y, (ground > -40 ? ground : this.flyGround ?? 0) + (this.flyH ?? 3), 2.5, dt); }
     else {
       this.vy = (this.vy || 0) - 25 * dt; this.pos.y += this.vy * dt;
       if (this.pos.y <= ground) { this.pos.y = ground; if (this.vy < -6 && this.onLand) this.onLand(); this.vy = 0; this.grounded = true; } else this.grounded = false;

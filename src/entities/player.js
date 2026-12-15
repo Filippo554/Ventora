@@ -140,6 +140,8 @@ export class Player {
     const atkDown = ctl && (inp.mDown(0) || inp.down('KeyJ'));
     const shieldDown = ctl && S.items.shield && (inp.mDown(2) || inp.down('KeyK'));
 
+    // leaving the aim any other way (a fall, deep water, a hit, a door) also takes the crosshair away
+    if (this.xhairOn && this.state !== 'aim') { g.ui.crosshair(false); this.xhairOn = false; }
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
     if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab'))) this.toggleLock();
@@ -352,11 +354,11 @@ export class Player {
     const g = this.game;
     if (!g.save.items.bow) { g.ui.toast('Non hai ancora un arco.'); return; }
     if (this.lockTarget) { this.quickShot(); return; }
-    this.state = 'aim'; g.camRig.mode = 'aim'; g.ui.crosshair(true); g.audio.play('bowDraw');
+    this.state = 'aim'; g.camRig.mode = 'aim'; g.ui.crosshair(true); this.xhairOn = true; g.audio.play('bowDraw');
     g.camRig.pitch = Math.min(g.camRig.pitch, 0.3);
     g.camRig.yaw = this.yaw + Math.PI;
   }
-  endAim() { this.state = 'normal'; this.game.ui.crosshair(false); this.game.camRig.mode = 'free'; this.game.camRig.snapBehind(this); }
+  endAim() { this.state = 'normal'; this.game.ui.crosshair(false); this.xhairOn = false; this.game.camRig.mode = 'free'; this.game.camRig.snapBehind(this); }
   quickShot() {
     const t = this.lockTarget;
     const aim = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1.2) * 0.6), t.pos.z);
@@ -409,6 +411,8 @@ export class Player {
     const dir = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     if (this.lockTarget) { const t = this.lockTarget; dir.set(t.pos.x - this.pos.x, 0, t.pos.z - this.pos.z).normalize(); }
     const origin = new THREE.Vector3(this.pos.x + dir.x * 0.7, this.pos.y + 1.15, this.pos.z + dir.z * 0.7);
+    // locked on: the gust flies straight at the target's middle, even a flying one
+    if (this.lockTarget) { const t = this.lockTarget; const aim = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.5), t.pos.z).sub(origin); if (aim.lengthSq() > 0.01) { g.spawnGust(origin, aim.normalize(), { free: true }); return; } }
     g.spawnGust(origin, dir);
     g.audio.play('gust');
   }
