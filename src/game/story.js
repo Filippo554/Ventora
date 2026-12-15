@@ -148,7 +148,12 @@ export class Story {
 
   async pia(npc) {
     const g = this.game, F = this.F, S = this.S;
-    if (F.fireflyReward) return g.say([{ s: 'Pia', t: 'Le lucciole dorate dormono nel mio barattolo. Di notte fanno più luce di una lanterna!' }], { npc });
+    if (F.fireflyReward) {
+      const t = F.windDone ? 'Dal mulino arriva profumo di focacce! Gino dice che col vento buono la pasta lievita meglio.'
+        : F.ch2 ? 'Il mulino si è fermato e Gino è tristissimo. Tu lo aiuti, vero? Io ti aspetto qui con le mie lucciole.'
+          : 'Le lucciole dorate dormono nel mio barattolo. Di notte fanno più luce di una lanterna!';
+      return g.say([{ s: 'Pia', t }], { npc });
+    }
     if (S.fireflies >= 5) {
       await g.say([{ s: 'Pia', t: 'Cinque! Le hai trovate tutte! Sono bellissime...' }, { s: 'Pia', t: 'Una promessa è una promessa. Ecco il mio tesoro: l\'ho trovato vicino all\'Albero Madre.' }], { npc });
       S.fireflies = 0; F.fireflyReward = true;
@@ -168,7 +173,10 @@ export class Story {
 
   async shop(npc) {
     const g = this.game, S = this.S;
-    await g.say([{ s: 'Bruno', t: 'Ti do il benvenuto alla bottega di Bruno! Merce fresca, prezzi onesti. Cosa ti serve?' }], { npc });
+    const hello = this.F.windDone ? 'Ecco chi ha rimesso in moto il mulino! La bottega è tutta per te: cosa ti serve?'
+      : this.F.ch2 ? 'Senza il mulino di Gino niente farina, e senza farina niente pane. Almeno le frecce non mancano! Cosa ti serve?'
+        : 'Ti do il benvenuto alla bottega di Bruno! Merce fresca, prezzi onesti. Cosa ti serve?';
+    await g.say([{ s: 'Bruno', t: hello }], { npc });
     for (;;) {
       const opts = SHOP.filter((i) => !i.once || !this.F[i.once]).map((i) => `${i.name} — ${i.price} gemme`);
       opts.push('Niente, grazie');
@@ -193,6 +201,7 @@ export class Story {
     const g = this.game;
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
     if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
+    if (this.F.windDone) return g.say([{ s: 'Tomas', t: 'Le sfere di vento non scendono più dalle Rupi. Ma di notte, nei campi, gli scheletri si rialzano ancora: tieni lo scudo a portata di mano.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
     return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
   }
@@ -232,6 +241,15 @@ export class Story {
       }
       return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
     }
+    if (F.windDone && F.ginoDone) {
+      const lines = [
+        'Senti come cantano le pale? Da quando il Cuore dei Venti è tornato, il mulino non si ferma più.',
+        'Le galline stanno benone. Col mulino che gira hanno ripreso a fare le uova, e io ho ripreso a fare le focacce!',
+        'Ah, i cavalieri di rovo! Si riparano sempre dietro quello scudo di corteccia. Para il colpo e, quando abbassano la guardia... zac!',
+      ];
+      this.ginoI = ((this.ginoI ?? -1) + 1) % lines.length;
+      return g.say([{ s: 'Gino', t: lines[this.ginoI] }], { npc });
+    }
     if (!F.ginoQuest) {
       await g.say([{ s: 'Gino', t: 'Arin! Proprio tu! Stamattina il vento ha spalancato il recinto e le mie cinque galline sono scappate sulla collina del mulino.' },
         { s: 'Gino', t: 'Sono veloci, ma si stancano presto: corri loro dietro finché non si fermano col fiato corto, poi acchiappale! Il recinto è qui accanto, a est.' }], { npc });
@@ -257,8 +275,9 @@ export class Story {
       await g.say([{ s: 'Marta', t: 'Ehi, piano con i passi: mi spaventi i pesci! Io sono Marta, e questo lago lo conosco meglio delle mie tasche.' },
         { s: 'Marta', t: 'Laggiù, dove l\'acqua si fa scura, nuota il Baffo d\'Argento. Mio nonno gli ha dato la caccia per tutta la vita. Vuoi provarci? La canna te la presto io.' }], { npc });
     } else {
-      const lines = F.bossDead
-        ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
+      const lines = F.windDone ? [{ s: 'Marta', t: 'Da quando il vento è tornato, il lago respira di nuovo. Lo vedi come luccica?' }]
+        : F.ch2 ? [{ s: 'Marta', t: 'Il lago è piatto come uno specchio: senza vento, nemmeno un\'increspatura. Non mi piace per niente.' }]
+          : F.bossDead ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
         : [{ s: 'Marta', t: Math.random() < 0.5 ? 'Mio nonno entrò nel tempio da giovane. Raccontava di occhi di pietra sulle pareti, che si aprivano solo con una freccia ben piazzata.' : 'E diceva che le palle di fuoco si possono rispedire indietro con uno scudo ben piantato!' }];
       await g.say(lines, { npc });
     }
