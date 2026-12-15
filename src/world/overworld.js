@@ -263,7 +263,7 @@ export class Overworld {
       { x: 22, z: 52, w: 6.5, d: 5.5, seed: 4 },
       { x: -26, z: 47, w: 6, d: 6, seed: 5, roof: 'roofMoss' },
       { x: 13, z: 66, w: 6, d: 5, seed: 6 },
-      { x: -13, z: 15, w: 6, d: 5.5, seed: 7, roof: 'roofBlue' },
+      { x: -13, z: 15, w: 6, d: 5.5, seed: 7 }, // only Orla's house has a blue roof (the first objective names it)
       { x: 14, z: 13, w: 6.5, d: 5, seed: 8 },
     ];
     for (const h of H) {

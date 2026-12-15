@@ -91,6 +91,7 @@ export class Story {
     await g.ui.fade(true, 350);
     g.camRig.clearCut(); g.camRig.snapBehind(p); g.camRig.pitch = 0.3; g.camRig.pivot.set(p.pos.x, p.pos.y + 1.5, p.pos.z);
     await g.ui.fade(false, 600);
+    if (g.mode === 'cutscene') { g.mode = 'play'; g.updateMusic(true); }
     g.ui.objective('Parla con la Maestra Orla nella casa dal tetto blu');
   }
 

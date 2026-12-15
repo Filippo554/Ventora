@@ -295,7 +295,7 @@ export class NPC {
     this.pos = new THREE.Vector3(x, y, z); this.yaw = o.yaw || 0; this.baseYaw = this.yaw;
     this.radius = 0.45; this.height = 1.8;
     this.collider = game.level.collision.addCircle(x, z, 0.45, y - 1, y + 2, { dynamic: true, owner: this });
-    this.interact = { label: o.label || 'Parla', range: 2.4, can: () => !o.can || o.can(), do: () => o.talk(this) };
+    this.interact = { label: o.label || (o.name ? 'Parla con ' + (/^Maestr/.test(o.name) ? 'la ' : '') + o.name : 'Parla'), range: 2.4, can: () => !o.can || o.can(), do: () => o.talk(this) };
     this.path = o.path; this.pathI = 0; this.wait = 0; this.speed = o.speed || 1.4;
     this.extra = o.extra; if (this.extra && !this.rigged) this.extra(this);
     this.obj.position.copy(this.pos);

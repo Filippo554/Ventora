@@ -152,6 +152,8 @@ export class Player {
       case 'normal': {
         if (ctl) {
           if (atkHit && S.items.sword) { this.startAttack(0); break; }
+          // an attack with empty hands says why (not for the click that captures the mouse)
+          if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
           if (inp.hit('Space')) { this.startRoll(wish); break; }
           if (inp.hit('KeyR')) { this.startAim(); break; }
           if (inp.hit('KeyG')) { this.startGust(); break; }

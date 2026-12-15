@@ -390,7 +390,7 @@ class Game {
     this.overworld.sky.time = 0.36;
     if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
     for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
-    await this.startPlaying('home');
+    await this.startPlaying('home', false, true);
     this.saveGame(); // claim the chosen slot right away
     await wait(600);
     while (this.mode === 'pause' || this.mode === 'photo') await wait(200); // the opening never starts over a menu
@@ -412,7 +412,7 @@ class Game {
     await this.startPlaying(s.pos ? 'saved' : 'home');
     this.ui.objective(this.save.objective);
   }
-  async startPlaying(spawn, skipFade) {
+  async startPlaying(spawn, skipFade, opening) {
     this.sessionPlayed = true;
     if (this.mode === 'title') this.title.leave();
     await this.ui.fade(true, 500);
@@ -420,7 +420,7 @@ class Game {
     if (this.level !== this.overworld) this.setLevel(this.overworld);
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
-    if (spawn === 'home') sp.yaw = 1.5;
+    if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
     const ow = this.overworld;
     // a save from deep water (older versions could store one) would drop Arin straight back into it
     if (spawn === 'saved' && ow.waterAt(sp.x, sp.z)) sp = ow.playerSpawn(this.save.checkpoint === 'temple' || this.save.checkpoint === 'windTemple' ? this.save.checkpoint : 'home');
@@ -433,7 +433,8 @@ class Game {
     this.attachMarkers();
     this.ui.show('hud'); this.ui.updateHud();
     this.ui.objective(this.save.objective);
-    this.mode = 'play'; this.overworld.area = null;
+    // the opening narration keeps the controls (and the area title) until it is over
+    this.mode = opening ? 'cutscene' : 'play'; this.overworld.area = null;
     this.input.requestLock();
     this.updateMusic(true);
     this.audio.setAmbience('outdoor');
@@ -1088,7 +1089,10 @@ class Game {
     if (this.markers) for (const { e, m } of this.markers) {
       const show = this.mode === 'play' && lv.entities.includes(e) && e.marker(this);
       m.visible = !!show;
-      if (show) { m.position.set(e.pos.x, e.pos.y + 2.35 + Math.sin(this.time * 3) * 0.1, e.pos.z); m.rotation.y += dt * 2; }
+      if (show) {
+        m.position.set(e.pos.x, e.pos.y + 2.35 + Math.sin(this.time * 3) * 0.1, e.pos.z); m.rotation.y += dt * 2;
+        const k = Math.min(3.5, Math.max(1, this.camera.position.distanceTo(m.position) / 12)); m.scale.set(k, k * 1.6, k); // readable from afar
+      }
     }
     // HUD
     this.ui.updateReticle(this.camera);
