@@ -373,7 +373,7 @@ export class UI {
       show();
       root.querySelector('#o-updsave').addEventListener('click', () => { const el = root.querySelector('#o-updkey'); const r = D.setUpdateKey(el.value); el.value = ''; show(r); });
       root.querySelector('#o-updcheck').addEventListener('click', async () => { show('Controllo in corso…'); const r = await D.checkUpdates(); show(r && r.status); });
-      root.querySelector('#o-updgo').addEventListener('click', () => D.restart());
+      root.querySelector('#o-updgo').addEventListener('click', () => { if (this.game.mode !== 'title') this.game.saveGame(); D.restart(); });
     }
     const keys = root.querySelector('#o-keys');
     if (keys) {
@@ -447,9 +447,9 @@ export class UI {
       const vg = c.createRadialGradient(W / 2, W / 2, W * 0.3, W / 2, W / 2, W * 0.72); vg.addColorStop(0, 'rgba(40,24,8,0)'); vg.addColorStop(1, 'rgba(30,18,6,0.55)');
       c.fillStyle = vg; c.fillRect(0, 0, W, W);
       // labels
-      const LBL = [['Borgo di Ventora', 0, 40], ['Albero Madre', 0, 104], ['Rovine del Sole', -98, -2], ['Lago Specchio', 100, 30], ['Tempio delle Radici', 0, -128], ['Mulino', -48, 74], ['Selva Antica', -40, -78], ['Piana dei Venti', 60, -20]];
+      const LBL = [['Borgo di Ventora', 0, 40], ['Albero Madre', 0, 104], ['Rovine del Sole', -98, -2], ['Lago Specchio', 100, 30], ['Tempio delle Radici', 0, -128], ['Mulino', -48, 74], ['Selva Antica', -40, -78], ['Piana dei Venti', 60, -20], ['Rupi del Vento', 130, -60]];
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 36px Cinzel, Georgia, serif';
-      for (const [n, x, z] of LBL) { const [mx, my] = toM(x, z); c.lineWidth = 8; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText(n, mx, my); c.fillStyle = '#fff1cf'; c.fillText(n, mx, my); }
+      for (const [n, x, z] of LBL) { let [mx, my] = toM(x, z); const hw = c.measureText(n).width / 2 + 12; mx = Math.max(hw, Math.min(W - hw, mx)); c.lineWidth = 8; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText(n, mx, my); c.fillStyle = '#fff1cf'; c.fillText(n, mx, my); }
       // compass
       c.save(); c.translate(W - 92, 122); c.fillStyle = 'rgba(20,14,8,.65)'; c.beginPath(); c.arc(0, 0, 58, 0, Math.PI * 2); c.fill();
       c.strokeStyle = 'rgba(240,204,120,.7)'; c.lineWidth = 2; c.stroke();
@@ -466,8 +466,8 @@ export class UI {
       if (lv.drawMap) lv.drawMap(c, sc, p);
       for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
       arrow(0, 0, p.yaw); c.restore();
-      c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText('Tempio delle Radici', W / 2, 50);
-      leg.splice(1, 2, ['#ffd24a', 'Forziere'], ['#d0d4dc', 'Porta chiusa a chiave'], ['#ff4060', 'Il custode']);
+      c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText(lv.title || '', W / 2, 50);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere'], ['#d0d4dc', 'Porta chiusa a chiave'], lv.name === 'dungeon2' ? ['#40c0ff', 'Strix'] : ['#ff4060', 'Il custode']);
     }
     c.restore();
     $('pmap-leg').innerHTML = leg.map(([col, n]) => `<span><i style="background:${col}"></i>${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
@@ -481,6 +481,12 @@ export class UI {
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
     this.show('pause');
+  }
+  // the small turning wind sign by the minimap while the game saves by itself
+  saveNote() {
+    const el = $('savenote'); if (!el) return;
+    el.classList.add('on'); clearTimeout(this.saveNoteT);
+    this.saveNoteT = setTimeout(() => el.classList.remove('on'), 1700);
   }
   openModal(title, html, onBind, narrow = false) { $('mmTitle').textContent = title; $('mmBody').innerHTML = html; $('menuModal').querySelector('.card').classList.toggle('narrow', narrow); onBind && onBind($('mmBody')); this.show('menuModal'); }
 }

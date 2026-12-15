@@ -325,6 +325,9 @@ class Game {
     $('b-photo').addEventListener('click', () => this.photoMode(true));
     $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? `Partita ${this.slot} salvata.` : 'Impossibile salvare in questo browser.'); });
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
+    // leaving the page (closing the tab or the window, switching app on a phone) keeps the game as it is
+    addEventListener('pagehide', () => this.autoSave('uscita'));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.autoSave('uscita'); });
     if (window.ventoraDesktop) {
       $('b-exit').style.display = ''; $('b-exitgame').style.display = '';
       $('b-exit').addEventListener('click', () => { this.audio.play('back'); this.ui.fade(true, 250); setTimeout(() => window.ventoraDesktop.quit(), 280); });
@@ -360,7 +363,8 @@ class Game {
   }
   reloadFor(intent) {
     if (!this.sessionPlayed) return false;
-    try { sessionStorage.setItem('ventora-intent', intent); location.reload(); return true; } catch (e) { return false; }
+    // the page is about to reload into another slot: no autosave from here on, or this game would land in that slot
+    try { sessionStorage.setItem('ventora-intent', intent); this.reloading = true; location.reload(); return true; } catch (e) { this.reloading = false; return false; }
   }
   async newGame(slot) {
     if (slot) this.setSlot(slot);
@@ -398,9 +402,13 @@ class Game {
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
-    if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
+    if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = 1.5;
-    this.player.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
+    const ow = this.overworld;
+    // a save from deep water (older versions could store one) would drop Arin straight back into it
+    if (spawn === 'saved' && ow.waterAt(sp.x, sp.z)) sp = ow.playerSpawn(this.save.checkpoint === 'temple' || this.save.checkpoint === 'windTemple' ? this.save.checkpoint : 'home');
+    const sy = Number.isFinite(sp.y) ? ow.collision.heightAt(sp.x, sp.z, sp.y + 0.05) : ow.terrain.heightAt(sp.x, sp.z);
+    this.player.setPos(sp.x, sy, sp.z, sp.yaw);
     this.player.state = 'normal'; this.player.obj.rotation.x = 0;
     this.camRig.snapBehind(this.player); this.camRig.pitch = 0.3;
     this.camRig.pivot.set(sp.x, this.player.pos.y + 1.5, sp.z); this.camRig.clearCut();
@@ -497,10 +505,45 @@ class Game {
     const S = this.save;
     S.time = this.overworld.sky.time;
     S.level = this.level.name;
-    if (this.level === this.overworld) S.pos = [this.player.pos.x, this.player.pos.y, this.player.pos.z, this.player.yaw];
+    if (this.level === this.overworld) {
+      // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
+      const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
+      S.pos = [q.x, q.y, q.z, p.yaw];
+    }
     S.savedAt = Date.now();
     this.lastSaveOk = saveJSON(slotKey(this.slot), S);
+    this.autoT = 0; this.autoSig = this.saveSig();
     return this.lastSaveOk;
+  }
+
+  // ---------------------------------------------------------------- autosave
+  // Besides the story checkpoints the game saves by itself: soon after anything worth keeping changes (a heart piece,
+  // a chest, a song, a reward, a purchase, a caught fish), every 90 s of play, and when the page is hidden or closed.
+  // Only from calm moments: never on the title, during a story scene, a transition, a fall or a game over.
+  canAutoSave() {
+    if (this.reloading || !this.sessionPlayed || this.transitioning || !this.save || !this.player) return false;
+    if (!['play', 'pause', 'photo', 'fishing', 'flute'].includes(this.mode)) return false;
+    return this.save.hp > 0 && this.player.state !== 'dead' && this.player.state !== 'fall';
+  }
+  autoSave(why = 'auto') {
+    if (!this.canAutoSave()) return false;
+    const ok = this.saveGame();
+    if (ok && why !== 'uscita' && why !== 'chiusura') this.ui.saveNote();
+    return ok;
+  }
+  // what a save must not lose: everything but the numbers that change all the time (position, clock, hearts, gems, arrows, kills)
+  saveSig() {
+    const { pos, time, playTime, hp, gems, arrows, savedAt, level, checkpoint, bestiary, flags, ...rest } = this.save || {};
+    const { kills, ...F } = flags || {};
+    return JSON.stringify([rest, F]);
+  }
+  updateAutoSave(dt) {
+    if (this.mode !== 'play') return;
+    this.autoT = (this.autoT || 0) + dt; this.sigT = (this.sigT || 0) + dt;
+    const p = this.player; if (!p.onGround || p.state !== 'normal') return;
+    let due = this.autoT > 90;
+    if (!due && this.sigT > 1 && this.autoT > 8) { this.sigT = 0; due = this.saveSig() !== this.autoSig; }
+    if (due) this.autoSave('auto');
   }
 
   // ---------------------------------------------------------------- dialogue helpers
@@ -973,6 +1016,7 @@ class Game {
   updateGame(dt, mouse) {
     const g = this, p = this.player, lv = this.level;
     if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying' || this.mode === 'fishing') this.save.playTime += dt;
+    this.updateAutoSave(dt);
     if (lv !== this.overworld) this.audio.setRain(0);
     let gdt = dt;
     if (this.hitStopT > 0) { this.hitStopT -= dt; gdt = dt * 0.05; }

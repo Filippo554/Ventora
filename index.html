@@ -125,6 +125,10 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 #boss .bb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b0204a,#ff5a8a);transition:width .3s}
 #flash{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:8}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .6s}
+#savenote{position:absolute;right:226px;bottom:30px;display:flex;align-items:center;gap:8px;font:700 calc(13px * var(--txt,1)) Nunito,sans-serif;letter-spacing:.08em;color:#f3e2b8;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s;pointer-events:none}
+#savenote.on{opacity:.92}
+#savenote svg{width:20px;height:20px;animation:spin 1.4s linear infinite;filter:drop-shadow(0 1px 2px #000)}
+body.cine #savenote,body.photo #savenote{display:none}
 #hint{position:absolute;right:22px;bottom:228px;text-align:right;font-size:calc(13px * var(--txt,1));line-height:1.9;opacity:.85;text-shadow:0 1px 3px #000}
 
 /* dialogue */
@@ -374,6 +378,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
     <div class="slot" id="s-potion"><svg viewBox="0 0 40 40"><path d="M16 6h8v8c6 2 9 6 9 12a13 13 0 0 1-26 0c0-6 3-10 9-12z" fill="#ff4a64" stroke="#fff" stroke-width="1.5" opacity=".95"/><rect x="15" y="3" width="10" height="5" rx="1.5" fill="#8a5a3a"/></svg><b>H</b></div>
   </div>
   <div id="minimap"><canvas id="mm" width="380" height="380"></canvas></div>
+  <div id="savenote" aria-hidden="true"><svg viewBox="-12 -12 24 24"><g fill="none" stroke="#f0cc78" stroke-width="2.4" stroke-linecap="round"><path d="M0-9a9 9 0 0 1 7.8 4.5"/><path d="M7.8 4.5A9 9 0 0 1 0 9"/><path d="M-7.8 4.5a9 9 0 0 1 0-9"/></g></svg>Salvataggio</div>
   <div id="hint"></div>
   <div id="objective"><small>Obiettivo</small><span id="objtxt"></span></div>
   <div id="area"><h2 id="areaname"></h2><hr><p id="areasub"></p></div>

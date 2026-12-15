@@ -1,7 +1,7 @@
 // Ventora — applicazione desktop (Electron).
 // Serve i file del gioco tramite il protocollo app:// (così fetch e salvataggi
 // funzionano come sul web) e apre una finestra a schermo intero.
-const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain, safeStorage } = require('electron');
+const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain, safeStorage, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -19,6 +19,13 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 app.setName('Ventora');
 let updater = null, mainWin = null;
 const NO_UPDATE = process.argv.includes('--no-update');
+
+// localStorage is written to disk lazily: push the latest save out before the app goes away
+function flushSaves() {
+  return new Promise((resolve) => {
+    setTimeout(() => { try { session.defaultSession.flushStorageData(); } catch (e) { /* older Electron */ } setTimeout(resolve, 150); }, 80);
+  });
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -40,8 +47,18 @@ function createWindow() {
   ipcMain.on('ventora:update-key', (e, k) => { e.returnValue = saveKey(String(k || '').trim()); });
   ipcMain.handle('ventora:update-check', () => runCheck());
   ipcMain.on('ventora:version', (e) => { e.returnValue = updater ? updater.version : ''; });
-  ipcMain.on('ventora:restart', () => { log('Riavvio per aggiornare'); app.relaunch(); app.exit(0); });
+  // app.exit skips the normal shutdown, so the game's last save is written to disk first
+  ipcMain.on('ventora:restart', () => { log('Riavvio per aggiornare'); flushSaves().then(() => { app.relaunch(); app.exit(0); }); });
   mainWin = win;
+  // closing the window (X, Alt+F4, Esci): the game saves where Arin stands, then the save is flushed to disk
+  let closing = false;
+  win.on('close', (e) => {
+    if (closing || SMOKE) return;
+    e.preventDefault(); closing = true;
+    const go = () => { if (!win.isDestroyed()) win.close(); };
+    const save = win.webContents.executeJavaScript("window.__game && window.__game.autoSave ? window.__game.autoSave('chiusura') : false").catch(() => false);
+    Promise.race([save, new Promise((r) => setTimeout(r, 1500))]).then(() => flushSaves()).then(go, go);
+  });
   win.once('ready-to-show', () => { win.show(); if (!SMOKE) win.setFullScreen(true); });
   // F11 / Alt+Invio: schermo intero · F12: strumenti di sviluppo
   win.webContents.on('before-input-event', (e, input) => {
