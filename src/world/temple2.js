@@ -8,6 +8,7 @@ import { Chest, Pot, CrystalSwitch, Pickup, Portal } from '../entities/props.js'
 import { Dungeon, Door, H } from './dungeon.js';
 import { Dresser, dressDungeon } from './dressing.js';
 import { buildTempleArchitecture } from './templearch.js';
+import { Gusts } from './gusts.js';
 import { Wisp, StoneSentinel, Strix, Tornado } from '../entities/enemies2.js';
 
 // Rooms (x0,x1,z0,z1) in metres, multiples of 3. Same footprint as the first temple where it suits, new content.
@@ -230,6 +231,7 @@ export class WindTemple extends Dungeon {
       for (let i = 0; i < 3; i++) { const b = mesh(new THREE.BoxGeometry(0.26, 0.8, 0.04), mat('#b8bcc0', { r: 0.6 }), 0, 0.42, 0); b.rotation.y = 0.4; const pv = new THREE.Group(); pv.rotation.z = i * 2.094; pv.add(b); rot.add(pv); }
       this.decoFans.push(rot);
     }
+    this.gusts = new Gusts(this.scene, 8);
     // exit light at the entrance
     const exitM = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.9, 3.2) })); exitM.position.set(0, 3.5, 90); exitM.rotation.y = Math.PI; this.scene.add(exitM);
     const el = new THREE.PointLight('#e0f0ff', 30, 20, 1.5); el.position.set(0, 3, 87); this.scene.add(el);
@@ -408,7 +410,8 @@ export class WindTemple extends Dungeon {
     this.pool.forEach((l, i) => { const t = ts[i]; if (t) { l.position.copy(t.pos); l.intensity = 22 + Math.sin(g.time * 13 + i * 3) * 3 + Math.sin(g.time * 7.3 + i) * 2; } });
     for (const t of ts.slice(0, 14)) { if (Math.random() < 0.7) this.particles.fire(t.pos.x, t.pos.y, t.pos.z, 0.7); t.flame.scale.y = 1.6 + Math.sin(g.time * 20 + t.pos.x) * 0.2; }
     // wind streaks drifting through the halls
-    if (Math.random() < dt * 14) { const a = g.time * 0.05; this.particles.emit({ x: p.pos.x + (Math.random() - 0.5) * 18, y: 0.4 + Math.random() * 5, z: p.pos.z + (Math.random() - 0.5) * 18, count: 1, vx: Math.cos(a) * 2.2, vy: 0.1, vz: Math.sin(a) * 2.2, velSpread: 0.15, color: '#e0f0ff', alpha: 0.35, alpha2: 0, size: 0.06, size1: 0.02, life: 3, drag: 0.05 }); }
+    if (this.gusts) this.gusts.update(dt, p.pos, (x, z) => { const r = this.roomOf({ x, z }); return r && !this.R[r].c; });
+    if (Math.random() < dt * 7) { const a = g.time * 0.05; this.particles.emit({ x: p.pos.x + (Math.random() - 0.5) * 18, y: 0.4 + Math.random() * 5, z: p.pos.z + (Math.random() - 0.5) * 18, count: 1, vx: Math.cos(a) * 2.2, vy: 0.1, vz: Math.sin(a) * 2.2, velSpread: 0.15, color: '#e0f0ff', alpha: 0.35, alpha2: 0, size: 0.06, size1: 0.02, life: 3, drag: 0.05 }); }
     for (const f of this.decoFans) f.rotation.z -= dt * 1.2;
     // bridge animation
     if (this.bridgeOut && this.bridgeT < 1) this.bridgeT = Math.min(1, this.bridgeT + dt * 0.8);

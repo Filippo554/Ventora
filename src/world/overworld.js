@@ -16,6 +16,7 @@ import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat, NightSkeleton } from '../entities/enemies.js';
 import { Weather } from './weather.js';
 import { Wisp } from '../entities/enemies2.js';
+import { Gusts } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
@@ -418,6 +419,10 @@ export class Overworld {
     if (this.windTemple) {
       const U = this.windTemple.userData, open = g.save && g.save.flags.windOpen;
       U.vanes.rotation.z -= dt * (open ? 0.9 : 0.25);
+      // gusts sweep the cliffs (only near them: elsewhere the ribbons stay hidden)
+      const near = Math.hypot(p.pos.x - L.windTemple[0], p.pos.z - L.windTemple[1]) < 75;
+      if (near && !this.gusts) this.gusts = new Gusts(this.scene, 7, { yMin: 0.6, yMax: 5, spread: 14, dir: -0.5, alpha: 0.85 });
+      if (this.gusts) { if (near) this.gusts.update(dt, p.pos); else for (const s of this.gusts.list) s.mesh.visible = false; }
       U.rune.rotation.z += dt * 0.3;
       if (U.whirl.visible) { const wm = U.whirl.userData.mat; wm.uniforms.uTime.value += dt; U.whirl.rotation.y += dt * 2.5;
         if (this.whirlAnim !== undefined) { this.whirlAnim += dt; wm.uniforms.uOp.value = Math.max(0, 1 - this.whirlAnim / 2.5); U.whirl.scale.setScalar(1 + this.whirlAnim * 0.5); if (this.whirlAnim > 2.5) { U.whirl.visible = false; this.whirlAnim = undefined; } }
