@@ -122,12 +122,14 @@ export class Weather {
     u.uColor.value.set(this.sky.isNight ? '#8090a8' : '#d4dee8');
     u.uWind.value.set(3 + this.storm * 4, 1 + this.storm * 2);
     // lightning
-    this.flash = Math.max(0, this.flash - dt * 5);
+    this.flash = Math.max(0, this.flash - dt * (g.settings.flashes === 'soft' ? 1.6 : 5));
     if (this.storm && w > 0.7 && active) {
       this.nextBolt -= dt;
       if (this.nextBolt <= 0) {
         this.nextBolt = 7 + Math.random() * 16;
-        this.flash = 1; this.flash2 = Math.random() < 0.6 ? 0.18 : 0;
+        // soft flashes: one dim glow, never the double strobe
+        const soft = g.settings.flashes === 'soft';
+        this.flash = soft ? 0.35 : 1; this.flash2 = !soft && Math.random() < 0.6 ? 0.18 : 0;
         const near = Math.random();
         setTimeout(() => { if (g.level === g.overworld && g.mode !== 'title') g.audio.play('thunder', { near, pan: (Math.random() - 0.5) * 1.4 }); }, 300 + (1 - near) * 2600);
       }

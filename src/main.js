@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { VLight, LightSlots } from './engine/vlights.js';
 import { loadAssets } from './engine/assets.js';
 import { loadRigs } from './entities/rig.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -10,7 +11,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
-import { recordKill, bestiaryHTML } from './game/bestiary.js';
+import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -78,7 +79,7 @@ function migrateSave(S) {
   if (!(S.hp > 0)) S.hp = Math.min(S.maxHp, 12);
   return S;
 }
-function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, rumble: true, quality: wantsTouch() ? 'media' : 'alta' }; }
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, rumble: true, bright: 1, flashes: 'full', lowHpAlarm: 'loop', quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -228,14 +229,19 @@ class Game {
     ]);
     await wait(30);
     this.player = new Player(this);
-    this.overworld = new Overworld(this, (p, t) => prog(0.22 + p * 0.76, t));
-    await wait(20);
+    this.overworld = new Overworld(this, (p, t) => prog(0.22 + p * 0.72, t));
+    await this.overworld.build();
     this.setLevel(this.overworld);
     this.overworld.sky.setShadowQuality(this.settings.quality);
-    // warm-up: compile shaders
-    prog(0.97, 'Compilazione degli shader');
+    // warm-up: the world's shaders, and those of every item a ceremony can show, compiled before the title
+    prog(0.95, 'Preparazione degli shader');
     await wait(20);
-    try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e) {}
+    const warm = new THREE.Group(); warm.position.set(0, -400, 0);
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    this.overworld.scene.add(warm);
+    try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
+    this.overworld.scene.remove(warm);
+    prog(0.99, 'Preparazione degli shader');
     this.titleScreen();
     this.ui.doneLoading();
     let intent = null; try { intent = sessionStorage.getItem('ventora-intent'); sessionStorage.removeItem('ventora-intent'); } catch (e) {}
@@ -245,6 +251,8 @@ class Game {
   }
   setLevel(lv) {
     this.level = lv;
+    // a fixed set of real lights for the things that come and go (see engine/vlights.js)
+    if (!lv.slots) lv.slots = new LightSlots(lv.scene, 4);
     this.renderPass.scene = lv.scene; this.aoPass.scene = lv.scene;
     this.player.attachTo(lv.scene);
     this.particles = lv.particles;
@@ -357,6 +365,12 @@ class Game {
     }
     $('b-retry').addEventListener('click', () => this.retry());
     $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
+    // Enter or Space retries from the game-over card without reaching for the mouse (a focused button keeps its own action)
+    addEventListener('keydown', (e) => {
+      if (this.mode !== 'gameover' || e.repeat || !['Enter', 'NumpadEnter', 'Space'].includes(e.code) || $('gameover').classList.contains('hide')) return;
+      if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#gameover button')) return;
+      e.preventDefault(); this.audio.play('select'); this.retry();
+    });
     $('b-credits').addEventListener('click', () => { this.ui.hide('credits'); this.ui.hide('pause'); this.audio.muteMusic(false); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true); });
     $('ptabs').addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
@@ -377,6 +391,7 @@ class Game {
       if (e.code === 'Escape' && !document.getElementById('menuModal').classList.contains('hide')) this.ui.hide('menuModal');
     });
   }
+  doReload() { location.reload(); } // (a test replaces it to look at the state right before the reload)
   async reloadFor(intent) {
     if (!this.sessionPlayed) return false;
     // the page is about to reload into another slot: no autosave from here on, or this game would land in that slot
@@ -385,7 +400,7 @@ class Game {
     // a short fade and the music going quiet, instead of a flash
     this.audio.stopMusic(0.3);
     await Promise.race([this.ui.fade(true, 350), wait(600)]);
-    location.reload(); return true;
+    this.doReload(); return true;
   }
   async newGame(slot) {
     if (slot) this.setSlot(slot);
@@ -419,7 +434,7 @@ class Game {
     this.ui.objective(this.save.objective);
   }
   async startPlaying(spawn, skipFade, opening) {
-    this.sessionPlayed = true;
+    this.sessionPlayed = true; this.ui.clearTips(); this.hurtNote = null;
     if (this.mode === 'title') this.title.leave();
     await this.ui.fade(true, 500);
     this.ui.hide('title');
@@ -636,7 +651,7 @@ class Game {
     const S = this.save;
     if (!S.potions) { this.ui.toast('Non hai pozioni. Bruno, al villaggio, ne vende.'); return; }
     if (S.hp >= S.maxHp) { this.ui.toast('La tua salute è già al massimo.'); return; }
-    S.potions = 0; S.hp = S.maxHp; this.audio.play('potion');
+    S.potions = 0; S.hp = S.maxHp; this.audio.play('potion'); this.player.did('potion');
     const p = this.player.pos; this.particles.magic(p.x, p.y + 1, p.z, '#ff8090', 40); this.ui.updateHud();
   }
   async teachSong(id, teacher) { await this.flute.teach(id, teacher); }
@@ -716,7 +731,7 @@ class Game {
       const H = new THREE.Vector3(); hub.getWorldPosition(H);
       this.camRig.setCut(new THREE.Vector3(H.x + 10, H.y - 3, H.z + 14), new THREE.Vector3(H.x, H.y - 1.5, H.z), 1.2);
       const heart = makeItemModel('windHeart'); heart.position.set(p.pos.x, p.pos.y + 1.8, p.pos.z); ow.scene.add(heart);
-      const light = new THREE.PointLight('#a8f0c8', 10, 12); heart.add(light);
+      const light = new VLight('#a8f0c8', 10, 12); heart.add(light);
       const start = heart.position.clone(), end = H.clone().add(new THREE.Vector3(0, 0, 0.8));
       const t0 = performance.now();
       await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 3200); heart.position.lerpVectors(start, end, k); heart.position.y += Math.sin(k * Math.PI) * 3; heart.rotation.y += 0.06; this.particles.emit({ x: heart.position.x, y: heart.position.y, z: heart.position.z, count: 2, velSpread: 0.5, color: '#d8fff0', size: 0.22, size1: 0, life: 1 }); if (k >= 1) { this.removeTicker(tick); res(); } }; this.addTicker(tick); });
@@ -810,7 +825,14 @@ class Game {
     this.camRig.snapBehind(p); this.camRig.pivot.copy(p.pos);
     this.ui.updateHud(); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true);
     this.ui.bossBar(null);
+    await this.warmLevel();
     await this.ui.fade(false, 600);
+  }
+  // the shaders of the level compiled while the screen is still black: no hitch on the first frames
+  async warmLevel() {
+    const lv = this.level; if (!lv) return;
+    try { await Promise.race([this.renderer.compileAsync(lv.scene, this.camera), wait(1500)]); } catch (e) { /* compiled at first sight instead */ }
+    try { this.level.slots?.update(0, this.player.pos); this.composer.render(0); } catch (e) {} // the post effects too
   }
   // interaction prompt
   findInteractable() {
@@ -875,6 +897,7 @@ class Game {
     const D = this.dungeon;
     if (!this.save.flags[D.visitFlag]) { this.save.flags[D.visitFlag] = true; this.ui.objective(D.firstObjective); }
     this.saveGame();
+    await this.warmLevel();
     await this.ui.fade(false, 700);
     this.ui.areaTitle(D.title, D.subtitle);
     this.transitioning = false;
@@ -897,6 +920,7 @@ class Game {
     this.mode = 'play'; this.overworld.area = null; this.save.level = 'overworld';
     { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); }
     this.saveGame();
+    await this.warmLevel();
     await this.ui.fade(false, 800);
     this.transitioning = false;
   }
@@ -951,7 +975,7 @@ class Game {
       this.camRig.setCut(new THREE.Vector3(T.x + 14, T.y + 6, T.z - 22), new THREE.Vector3(T.x, T.y + 10, T.z), 1.2);
       // seed rises from the player and flies to the trunk
       const seed = makeItemModel('seed'); seed.position.set(p.pos.x, p.pos.y + 1.8, p.pos.z); ow.scene.add(seed);
-      const light = new THREE.PointLight('#ffe8a0', 10, 12); seed.add(light);
+      const light = new VLight('#ffe8a0', 10, 12); seed.add(light);
       const start = seed.position.clone(), end = new THREE.Vector3(T.x, T.y + 6, T.z - 2.5);
       const t0 = performance.now();
       await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 3500); seed.position.lerpVectors(start, end, k); seed.position.y += Math.sin(k * Math.PI) * 4; seed.rotation.y += 0.05; this.particles.emit({ x: seed.position.x, y: seed.position.y, z: seed.position.z, count: 2, velSpread: 0.4, color: '#fff0b0', size: 0.25, size1: 0, life: 1 }); if (k >= 1) { this.removeTicker(tick); res(); } }; this.addTicker(tick); });
@@ -996,7 +1020,13 @@ class Game {
     const fps = P.n / P.sum; P.t = 0; P.n = 0; P.sum = 0;
     if (!this.settings.autoRes || !['play', 'title', 'dialog', 'cutscene', 'flute'].includes(this.mode)) return;
     let s = this.resScale;
-    if (fps < 50 && s > 0.5) { s = Math.max(0.5, s - (fps < 35 ? 0.15 : 0.08)); P.good = 0; }
+    if (P.hold > 0) P.hold -= 1.5;
+    // after a drop, the frame rate must rise; if it does not, the cap is the display or the browser (a 30 fps
+    // power-saving cap, a 50 Hz screen), not the GPU: the resolution goes back and drops pause for a while
+    if (P.drop) {
+      if (fps >= P.drop.fps * 1.07) P.drop = null;
+      else if (++P.drop.n >= 2) { s = P.drop.from; P.drop = null; P.holdN = (P.holdN || 0) + 1; P.hold = Math.min(600, 30 * 2 ** (P.holdN - 1)); }
+    } else if (fps < 50 && s > 0.5 && !(P.hold > 0)) { const from = s; s = Math.max(0.5, s - (fps < 35 ? 0.15 : 0.08)); P.good = 0; P.drop = { from, fps, n: 0 }; }
     else if (fps > 58) { if (++P.good >= 3 && s < 1) { s = Math.min(1, s + 0.06); P.good = 0; } }
     else P.good = 0;
     if (Math.abs(s - this.resScale) > 0.001) { this.resScale = s; this.renderer.setPixelRatio(this.basePR * s); this.resize(); }
@@ -1034,6 +1064,7 @@ class Game {
     this.gamepad.update(dt); // before the tickers: a flute lesson reads the pad's notes in one of them
     for (const f of [...this.tickers]) f(dt);
     this.ach.update(dt);
+    this.ui.tipTick(dt);
     const mouse = inp.consumeMouse();
     if (this.mode === 'photo') this.updatePhoto(dt, mouse);
     if (this.mode === 'pause' && this.time - (this.mapT || 0) > 0.1 && !document.getElementById('p-map').classList.contains('hide')) { this.mapT = this.time; this.ui.drawWorldMap(); }
@@ -1042,6 +1073,7 @@ class Game {
     if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);
     this.grade.uniforms.uTime.value = this.time;
     this.updateRays();
+    if (this.level && this.level.slots && this.player) this.level.slots.update(dt, this.player.pos);
     this.composer.render(dt);
     if (this.photoShot) this.takePhoto();
     inp.endFrame();
@@ -1053,6 +1085,8 @@ class Game {
     this.particles.update(dt);
     this.audio.ambienceTick(dt, ow.sky.isNight);
     this.title.update(dt);
+    // the brightness option previews live behind the title menu
+    this.renderer.toneMappingExposure += ((this.settings.bright || 1) - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
   }
   updateGame(dt, mouse) {
     const g = this, p = this.player, lv = this.level;
@@ -1090,7 +1124,7 @@ class Game {
       if (p.pos.distanceTo(new THREE.Vector3(x, p.pos.y, z)) < 70) this.particles.emit({ x, y: lv.terrain.heightAt(x, z) + 10 + Math.random() * 10, z, count: 1, velSpread: 0.5, vx: 0.8, vy: -0.6, color: '#ffc0d8', color2: '#ffe0ec', alpha: 1, alpha2: 0.6, size: 0.14, size1: 0.12, life: 8, drag: 0.3, gravity: 0.15, additive: false });
     }
     // eye adaptation: open up a little under the forest canopy and in the dungeon
-    { const ow = lv === this.overworld; const tgt = ow ? (lv.area === 'forest' && !lv.sky.isNight ? 1.28 : 1.0) : 1.12;
+    { const ow = lv === this.overworld; const tgt = (ow ? (lv.area === 'forest' && !lv.sky.isNight ? 1.28 : 1.0) : 1.12) * (this.settings.bright || 1);
       this.renderer.toneMappingExposure += (tgt - this.renderer.toneMappingExposure) * Math.min(1, dt * 1.2); }
     // camera
     this.camRig.update(dt, this, this.mode === 'play' || this.mode === 'flute' ? mouse : { dx: 0, dy: 0, wheel: 0 });
@@ -1117,6 +1151,7 @@ class Game {
     document.getElementById('clickhint').classList.toggle('hide', !needLock || performance.now() - this.input.lastLockLoss < 300);
     // contextual hints
     this.updateHints();
+    this.updateTips();
     if (this.touch) this.touch.update();
   }
   glyphs() {
@@ -1138,15 +1173,49 @@ class Game {
     this.hintT = -1; this.lastHint = null;
     if (this.ui.fluteRelabel) this.ui.fluteRelabel();
   }
+  // the keys a tip names: keyboard, pad or the touch buttons by their label
+  tipKeys() {
+    if (!this.touch) return this.glyphs();
+    const k = (t) => `<kbd>${t}</kbd>`;
+    return { move: k('joystick'), run: k('joystick'), talk: k('Parla'), atk: k('Spada'), shield: k('Scudo'), lock: k('Mira'), roll: k('Capriola'), next: k('Mira'), shoot: k('Spada'), bow: k('Arco'), gust: k('Vento'), flute: k('Flauto'), pause: k('❚❚'), potion: k('Pozione'), left: '', right: '' };
+  }
+  // one-time tips at the moment they help: the first chase, the first time surrounded, low health with a
+  // potion, the first hits taken, the first sight of each creature. A move the player already used is never explained.
+  updateTips() {
+    if (this.mode !== 'play' || this.time - (this.tipT || 0) < 0.25) return; this.tipT = this.time;
+    const S = this.save, F = S.flags, did = F.did || {}, T = F.tips || {}, p = this.player, lv = this.level;
+    if (!S.items.sword || p.state === 'dead') return;
+    const K = this.tipKeys();
+    let near = null, nd = 1e9, ring = 0;
+    for (const e of lv.entities) {
+      if (!e.enemy || !e.alive || e.targetable === false) continue;
+      const d = e.pos.distanceTo(p.pos);
+      if (d < 6 && e.state !== 'idle') ring++;
+      if (e.state !== 'idle' && d < nd) { nd = d; near = e; }
+      const id = e.bestiaryId;
+      if (id && d < 13 && !T['beast:' + id] && !(S.bestiary && S.bestiary[id])) {
+        const b = BEASTS.find((x) => x.id === id);
+        if (b && !b.boss) { this.ui.tip('beast:' + id, `<small>Nuova creatura · nel bestiario</small><b>${b.name}</b> ${b.tip}`); return; }
+      }
+    }
+    const H = this.hurtNote, fresh = H && this.time - H.t < 4;
+    if (fresh && H.proj && !did.shield) this.ui.tip('shield', `Tieni premuto ${K.shield} per alzare lo <b>scudo</b>: para i colpi da davanti e rimanda indietro le sfere di fuoco.`);
+    else if (fresh && !H.proj && !did.roll) this.ui.tip('roll', `Con ${K.roll} fai una <b>capriola</b>: per un attimo nessun colpo ti tocca.`);
+    else if (near && nd < 8 && !did.lock && !p.lockTarget) this.ui.tip('lock', `Premi ${K.lock} per <b>agganciare</b> il nemico: Arin lo tiene di fronte e i colpi vanno a segno anche mentre ti muovi.`);
+    else if (ring >= 3 && !did.spin) this.ui.tip('spin', `Sei circondato: tieni premuto ${K.atk} e rilascia per il <b>fendente rotante</b>, che colpisce tutto attorno.`);
+    else if (S.hp > 0 && S.hp <= 4 && S.potions > 0 && !did.potion) this.ui.tip('potion', `Salute bassa: premi ${K.potion} per bere la <b>pozione</b> e tornare in forze.`);
+  }
+  // the corner hints only say what fits the moment: walking early on, the fight keys while a foe is close
+  // (in the first half hour), the lock and bow keys while in use. Everything else is a one-time tip.
   updateHints() {
     if (this.time - (this.hintT || 0) < 0.5) return; this.hintT = this.time;
     const S = this.save, p = this.player; const h = [];
     const K = this.glyphs();
     if (this.save.playTime < 240) h.push(`${K.move} muoviti · ${K.run} corri`, `${K.talk} parla / interagisci`);
-    if (S.items.sword && S.playTime < 900) h.push(`${K.atk} spada · ${K.shield} scudo`, `${K.lock} aggancia · ${K.roll} capriola`);
-    if (p.lockTarget) h.push(`${K.lock} sgancia · ${K.next} cambia bersaglio`);
+    const foe = S.items.sword && S.playTime < 1800 && this.level.entities.some((e) => e.enemy && e.alive && e.state !== 'idle' && e.pos.distanceToSquared(p.pos) < 196);
+    if (foe && !p.lockTarget) h.push(`${K.atk} spada · ${K.shield} scudo`, `${K.lock} aggancia · ${K.roll} capriola`);
+    if (p.lockTarget) h.push(`${K.atk} spada · ${K.roll} capriola`, `${K.lock} sgancia · ${K.next} cambia bersaglio`);
     if (p.state === 'aim') h.push(`${K.shoot} scocca · ${K.bow} annulla`);
-    if (S.items.flute && S.playTime < 1500) h.push(`${K.flute} flauto · ${K.pause} pausa`);
     const html = h.join('<br>');
     if (html !== this.lastHint) { this.ui.hint(html); this.lastHint = html; }
   }

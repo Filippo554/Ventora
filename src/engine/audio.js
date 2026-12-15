@@ -474,6 +474,7 @@ export class AudioEngine {
       case 'lockOn': this.osc('sine', 880, t, 0.06, o, 0.07, { slide: 1320, d: 0.05, s: 0.3 }); break;
       case 'lockOff': this.osc('sine', 1320, t, 0.06, o, 0.05, { slide: 880, d: 0.05, s: 0.3 }); break;
       case 'menu': this.osc('triangle', 1046, t, 0.03, o, 0.06, { d: 0.03, s: 0.2, r: 0.04 }); break;
+      case 'tip': this.osc('sine', 988, t, 0.05, o, 0.045, { d: 0.06, s: 0.3, r: 0.18 }); this.osc('sine', 1480, t + 0.09, 0.06, o, 0.04, { d: 0.06, s: 0.3, r: 0.26 }); break;
       case 'select': this.osc('triangle', 1318, t, 0.04, o, 0.07, { d: 0.05, s: 0.2, r: 0.06 }); this.osc('triangle', 1760, t + 0.05, 0.05, o, 0.07, { d: 0.05, s: 0.2, r: 0.08 }); break;
       case 'back': this.osc('triangle', 880, t, 0.04, o, 0.06, { slide: 600, d: 0.05, s: 0.2 }); break;
       case 'blip': this.osc('square', 600 + Math.random() * 60, t, 0.015, o, 0.018, { d: 0.01, s: 0.1, r: 0.01 }); break;

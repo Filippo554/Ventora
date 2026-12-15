@@ -26,6 +26,22 @@ export const ICONS = {
   firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
 };
 
+// map markers differ by shape as well as colour, for colour-blind eyes:
+// circle someone or somewhere, square a chest, triangle a door, star the goal or the guardian
+function markerPath(c, m, k) {
+  c.beginPath();
+  if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = (i % 2 ? 6 : 13) * k; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
+  else if (m.shape === 'square') { const h = (m.r || 7) * k * 0.95; c.rect(-h, -h, h * 2, h * 2); }
+  else if (m.shape === 'tri') { const h = (m.r || 7) * k * 1.4; c.moveTo(0, -h); c.lineTo(h, h * 0.72); c.lineTo(-h, h * 0.72); }
+  else c.arc(0, 0, (m.r || 7) * k, 0, Math.PI * 2);
+  c.closePath();
+}
+function legendIcon(col, shape) {
+  const P = { star: 'M8 1 10 6h5l-4 3.5 1.5 5.5L8 11.8 3.5 15 5 9.5 1 6h5z', square: 'M3 3h10v10H3z', tri: 'M8 1.5l6.5 12H1.5z', arrow: 'M8 1l6 14-6-4-6 4z' }[shape];
+  const body = P ? `<path d="${P}" fill="${col}" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>` : `<circle cx="8" cy="8" r="5.5" fill="${col}" stroke="#000" stroke-width="1.5"/>`;
+  return `<svg class="lg" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${body}</svg>`;
+}
+
 export class UI {
   constructor(game) {
     this.game = game;
@@ -77,7 +93,40 @@ export class UI {
   }
   prompt(label) { if (label) { $('prompttxt').textContent = label; this.show('prompt'); } else this.hide('prompt'); }
   toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
-  flash(color, t = 0.25) { const f = $('flash'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = 0.45; requestAnimationFrame(() => { f.style.transition = `opacity ${t}s`; f.style.opacity = 0; }); }
+  // one-time tips (save.flags.tips): a small card under the objective. Its time only runs while playing,
+  // so a tip that falls into a dialogue waits; a second tip queues behind the first.
+  tip(id, html, secs = 7) {
+    const F = this.game.save.flags, T = F.tips || (F.tips = {});
+    if (T[id]) return false;
+    T[id] = 1;
+    (this.tipQ || (this.tipQ = [])).push([html, secs]);
+    return true;
+  }
+  tipTick(dt) {
+    const el = $('tipcard'); if (!el) return;
+    const g = this.game, live = g.mode === 'play' || g.mode === 'fishing';
+    if (this.tipLeft > 0) {
+      if (live) this.tipLeft -= dt;
+      if (this.tipLeft <= 0) { el.classList.remove('on'); this.tipGap = 0.8; }
+      return;
+    }
+    if (this.tipGap > 0) { this.tipGap -= dt; return; }
+    if (live && this.tipQ && this.tipQ.length) {
+      const [html, secs] = this.tipQ.shift();
+      el.innerHTML = (/^<small>/.test(html) ? '' : '<small>Consiglio</small>') + html;
+      // just above the objective, whatever its height
+      const ob = $('objective'), r = ob && !g.touch ? ob.getBoundingClientRect() : null;
+      el.style.bottom = r && r.height > 0 ? Math.round(innerHeight - r.top + 10) + 'px' : '';
+      el.classList.add('on'); this.tipLeft = secs; g.audio.play('tip');
+    }
+  }
+  clearTips() { this.tipQ = []; this.tipLeft = 0; this.tipGap = 0; $('tipcard')?.classList.remove('on'); }
+  // a full-screen tint: hits, photos. 'Lampi attenuati' keeps it faint and slow, for eyes that suffer bright flashes
+  flash(color, t = 0.25) {
+    const f = $('flash'), soft = this.game.settings.flashes === 'soft';
+    f.style.transition = 'none'; f.style.background = color; f.style.opacity = soft ? 0.15 : 0.45;
+    requestAnimationFrame(() => { f.style.transition = `opacity ${soft ? Math.max(t, 0.5) : t}s`; f.style.opacity = 0; });
+  }
   whiteout(on, ms = 600) { const f = $('flash'); f.style.transition = `opacity ${ms}ms`; f.style.background = '#fff'; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   fade(on, ms = 600) { const f = $('fade'); f.style.transition = `opacity ${ms}ms`; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   cinematic(on) { $('cine-bars').classList.toggle('on', on); document.body.classList.toggle('cine', on); }
@@ -215,10 +264,7 @@ export class UI {
       const d = Math.hypot(x, y); const k = d > R - 14 ? (R - 14) / d : 1;
       c.save(); c.translate(x * k, y * k); c.rotate(-yaw);
       c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 3;
-      c.beginPath();
-      if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = i % 2 ? 6 : 13; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
-      else c.arc(0, 0, m.r || 7, 0, Math.PI * 2);
-      c.closePath(); c.stroke(); c.fill(); c.restore();
+      markerPath(c, m, 1); c.stroke(); c.fill(); c.restore();
     }
     c.restore();
     // player arrow (always up)
@@ -353,6 +399,10 @@ export class UI {
       <h3 class="cz kbh">Testi</h3>
       <label class="opt"><span>Velocità del testo</span><select id="o-tspeed"><option value="28">Lenta</option><option value="55">Normale</option><option value="110">Veloce</option><option value="9999">Istantanea</option></select><span></span></label>
       <label class="opt"><span>Dimensione dei testi</span><select id="o-tsize"><option value="0.9">Piccola</option><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Molto grande</option></select><span></span></label>
+      <h3 class="cz kbh">Accessibilità</h3>
+      <label class="opt"><span>Luminosità</span><input type="range" id="o-bright" min="0.8" max="1.4" step="0.05" value="${s.bright ?? 1}"><output>${Math.round((s.bright ?? 1) * 100)}%</output></label>
+      <label class="opt"><span>Lampi sullo schermo</span><select id="o-flash"><option value="full">Normali</option><option value="soft">Attenuati</option></select><span></span></label>
+      <label class="opt"><span>Allarme salute bassa</span><select id="o-lowhp"><option value="loop">Continuo</option><option value="three">Tre volte</option><option value="off">Spento</option></select><span></span></label>
       <h3 class="cz kbh">Grafica</h3>
       <label class="opt"><span>Qualità grafica</span><select id="o-quality"><option value="ultra">Ultra (schede video potenti)</option><option value="alta">Alta</option><option value="media">Media</option><option value="bassa">Bassa</option></select><span></span></label>
       <label class="opt"><span>Risoluzione automatica</span><input type="checkbox" id="o-autores" ${s.autoRes ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
@@ -386,6 +436,9 @@ export class UI {
     bind('o-fov', 'fov', (v) => v + '°');
     const sel = (id, key, v) => { const el = root.querySelector('#' + id); el.value = String(v); if (el.selectedIndex < 0) el.selectedIndex = 1; el.addEventListener('change', () => { s[key] = +el.value; g.applySettings(); }); };
     sel('o-tspeed', 'textSpeed', s.textSpeed || 55); sel('o-tsize', 'textSize', s.textSize || 1);
+    const pick = (id, key, v) => { const el = root.querySelector('#' + id); el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; el.addEventListener('change', () => { s[key] = el.value; g.applySettings(); }); };
+    pick('o-flash', 'flashes', s.flashes || 'full'); pick('o-lowhp', 'lowHpAlarm', s.lowHpAlarm || 'loop');
+    bind('o-bright', 'bright', (v) => Math.round(v * 100) + '%');
     root.querySelector('#o-shake').addEventListener('change', (e) => { s.shake = e.target.checked; g.applySettings(); });
     root.querySelector('#o-rumble').addEventListener('change', (e) => { s.rumble = e.target.checked; g.applySettings(); if (s.rumble) g.gamepad.rumble(0.5, 0.7, 180); });
     const us = root.querySelector('#o-updst');
@@ -452,12 +505,10 @@ export class UI {
       c.beginPath(); c.moveTo(0, -24); c.lineTo(16, 18); c.lineTo(0, 8); c.lineTo(-16, 18); c.closePath(); c.stroke(); c.fill(); c.restore();
     };
     const marker = (m, x, y) => {
-      c.save(); c.translate(x, y); c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath();
-      if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = i % 2 ? 9 : 20; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
-      else c.arc(0, 0, (m.r || 7) * 1.4, 0, Math.PI * 2);
-      c.closePath(); c.stroke(); c.fill(); c.restore();
+      c.save(); c.translate(x, y); c.fillStyle = m.color; c.strokeStyle = '#000'; c.lineWidth = 4;
+      markerPath(c, m, 1.45); c.stroke(); c.fill(); c.restore();
     };
-    const leg = [['#ffd24a', 'Tu'], ['#ffe070', 'Obiettivo (stella)'], ['#ffd24a', 'Qualcuno ti cerca']];
+    const leg = [['#ffd24a', 'Tu', 'arrow'], ['#ffe070', 'Obiettivo', 'star'], ['#ffd24a', 'Qualcuno ti cerca', 'dot']];
     if (lv.name === 'overworld' && lv.mapImage) {
       const SPAN = 330, img = lv.mapImage, k = img.width / lv.mapSize, s = W / SPAN;
       const src0 = (lv.mapSize - SPAN) / 2 * k;
@@ -488,10 +539,10 @@ export class UI {
       for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
       arrow(0, 0, p.yaw); c.restore();
       c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText(lv.title || '', W / 2, 50);
-      leg.splice(1, 2, ['#ffd24a', 'Forziere'], ['#d0d4dc', 'Porta chiusa a chiave'], lv.name === 'dungeon2' ? ['#40c0ff', 'Strix'] : ['#ff4060', 'Il custode']);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
     }
     c.restore();
-    $('pmap-leg').innerHTML = leg.map(([col, n]) => `<span><i style="background:${col}"></i>${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
+    $('pmap-leg').innerHTML = leg.map(([col, n, shape]) => `<span>${legendIcon(col, shape)}${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
   }
   openPause() {
     this.buildInventory();

@@ -252,7 +252,13 @@ export class Player {
     this.physics(dt);
     this.animate(dt);
     // low health heartbeat
-    if (S.hp > 0 && S.hp <= 4 && g.mode === 'play') { this.lowHpTimer -= dt; if (this.lowHpTimer < 0) { g.audio.play('lowHp'); this.lowHpTimer = 1.6; } }
+    // low-health beeps: endless, three per spell of danger, or none (options); a heal above 4 ends the spell
+    if (S.hp > 4 || S.hp <= 0) this.lowHpN = 0;
+    else if (g.mode === 'play') {
+      const mode = g.settings.lowHpAlarm || 'loop';
+      this.lowHpTimer -= dt;
+      if (this.lowHpTimer < 0 && mode !== 'off' && (mode === 'loop' || (this.lowHpN || 0) < 3)) { g.audio.play('lowHp'); this.lowHpTimer = 1.6; this.lowHpN = (this.lowHpN || 0) + 1; }
+    }
   }
 
   locomotion(dt, wish, speed, turnRate) {
@@ -343,9 +349,9 @@ export class Player {
     g.audio.play(i === 2 ? 'swingBig' : 'swing', { pitch: 0.9 + Math.random() * 0.2 });
     if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
   }
-  startSpin() { this.state = 'spin'; this.t2 = 0; this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
+  startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
   startRoll(wish) {
-    this.state = 'roll'; this.t2 = 0;
+    this.did('roll'); this.state = 'roll'; this.t2 = 0;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
     if (!this.lockTarget) this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);
     this.iframes = Math.max(this.iframes, 0.32);
@@ -429,9 +435,12 @@ export class Player {
     if (cands.length) this.setLock(cands[0]);
     else { g.camRig.snapBehind(this); }
   }
+  // remembers that the player knows a move, so its tip is never shown (save.flags.did)
+  did(k) { const F = this.game.save.flags; (F.did || (F.did = {}))[k] = 1; }
   setLock(t) {
     const g = this.game;
     if (t === this.lockTarget) return;
+    if (t) this.did('lock');
     this.lockTarget = t;
     g.audio.play(t ? 'lockOn' : 'lockOff');
     g.ui.lockTarget(t);
@@ -480,6 +489,7 @@ export class Player {
       if ((dx * this.facing.x + dz * this.facing.z) / d > 0.35) {
         g.audio.play('block'); g.particles.spark(this.pos.x + this.facing.x * 0.5, this.pos.y + 1.1, this.pos.z + this.facing.z * 0.5);
         this.vel.x -= dx / d * 4; this.vel.z -= dz / d * 4; g.camRig.shake(0.08, 0.1);
+        this.did('shield');
         return 'blocked';
       }
     }
@@ -491,6 +501,7 @@ export class Player {
     if (this.state === 'aim') this.endAim();
     if (from) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z; const d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * (opts.knock ?? 8), 4, dz / d * (opts.knock ?? 8)); this.onGround = false; }
     if (this.state !== 'fall') { this.state = 'hurt'; this.t2 = 0; }
+    if (from) g.hurtNote = { t: g.time, proj: !!opts.projectile }; // read by the contextual tips
     if (g.save.hp <= 0) g.onPlayerDeath();
     return true;
   }

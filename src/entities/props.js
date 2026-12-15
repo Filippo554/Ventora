@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { VLight } from '../engine/vlights.js';
 import { bushModel } from '../world/trees.js';
 import { mat, mesh, sphere, makeSword, makeShield, makeBow, makeFlute, makeArrow, Humanoid } from './character.js';
 import { Rig, rigsReady } from './rig.js';
@@ -151,7 +152,7 @@ export class Chest {
     const lidM = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 1.1, 14, 1, false, 0, Math.PI), wood); lidM.rotation.z = Math.PI / 2; lidM.position.z = 0.375; lidM.castShadow = true; this.lid.add(lidM);
     for (const sx of [-0.5, 0.5]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.08, 14, 1, false, 0, Math.PI), trim); b.rotation.z = Math.PI / 2; b.position.set(sx, 0, 0.375); this.lid.add(b); }
     this.lid.add(mesh(new THREE.BoxGeometry(0.16, 0.2, 0.06), trim, 0, 0.0, 0.77));
-    this.glow = new THREE.PointLight('#ffd890', 0, 4); this.glow.position.set(0, 1, 0); this.obj.add(this.glow);
+    this.glow = new VLight('#ffd890', 0, 4); this.glow.position.set(0, 1, 0); this.obj.add(this.glow);
     this.opened = !!(flag && game.save.flags[flag]);
     if (this.opened) this.lid.rotation.x = -1.9;
     this.visible = o.hidden ? false : true; this.obj.visible = this.visible;
@@ -344,7 +345,7 @@ export class GoldenFirefly {
     const y = game.level.collision.heightAt(x, z) + 1.3;
     this.base = new THREE.Vector3(x, y, z); this.pos = this.base.clone();
     this.obj = makeItemModel('firefly'); this.t = Math.random() * 10;
-    this.light = new THREE.PointLight('#ffd060', 0, 6); this.obj.add(this.light);
+    this.light = new VLight('#ffd060', 0, 6); this.obj.add(this.light);
   }
   update(dt) {
     const g = this.game; this.t += dt;
@@ -370,7 +371,7 @@ export class HeartPiece {
     const gy = y ?? game.level.collision.heightAt(x, z, 40);
     this.pos = new THREE.Vector3(x, gy + 1.0, z); this.t = Math.random() * 6;
     this.obj = makeItemModel('heartPiece'); this.obj.position.copy(this.pos);
-    this.light = new THREE.PointLight('#ff6078', 1.6, 5, 1.6); this.light.position.y = 0.2; this.obj.add(this.light);
+    this.light = new VLight('#ff6078', 1.6, 5, 1.6); this.light.position.y = 0.2; this.obj.add(this.light);
   }
   update(dt) {
     const g = this.game;
@@ -400,7 +401,7 @@ export class Portal {
     cyl.position.y = 6; this.obj.add(cyl); this.cyl = cyl;
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2), transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; this.obj.add(ring);
-    this.light = new THREE.PointLight('#80e0ff', 8, 12); this.light.position.y = 2; this.obj.add(this.light);
+    this.light = new VLight('#80e0ff', 8, 12); this.light.position.y = 2; this.obj.add(this.light);
   }
   update(dt) {
     const g = this.game; this.t += dt;

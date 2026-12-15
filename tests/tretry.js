@@ -32,10 +32,10 @@ const open = require('./h.js'); const auto = require('./auto.js');
     const fade = document.getElementById('fade'); window.__maxFade = 0; const iv = setInterval(() => { window.__maxFade = Math.max(window.__maxFade, +getComputedStyle(fade).opacity); }, 20);
     const orig = location.reload.bind(location); let saves = 0; const as = g.autoSave.bind(g); g.autoSave = (w) => { saves++; return as(w); };
     // stop the real reload: check the state right before it
-    const proto = Object.getPrototypeOf(location); try { Object.defineProperty(location, 'reload', { value: () => { reloaded = true; }, configurable: true }); } catch (e) {}
+    g.doReload = () => { reloaded = true; };
     const r = await g.reloadFor('continue'); g.autoSave('uscita'); clearInterval(iv); sessionStorage.removeItem('ventora-intent');
     return [r, reloaded, +window.__maxFade.toFixed(2), g.reloading, !!localStorage.getItem('ventora-save-v1') ]; });
-  ok('cambio partita: dissolvenza prima della ricarica', r4[0] === true && (r4[1] === true || r4[1] === false) && r4[2] > 0.9 && r4[3] === true, r4);
+  ok('cambio partita: dissolvenza prima della ricarica', r4[0] === true && r4[1] === true && r4[2] > 0.9 && r4[3] === true, r4);
   const errs = logs.filter((l) => /PAGEERROR/.test(l));
   ok('nessun errore', errs.length === 0, errs.slice(0, 3));
   console.log(res.join('\n')); await b.close();

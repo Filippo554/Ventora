@@ -73,7 +73,7 @@ export class Fireball {
     if (!this.reflected) {
       const c = new THREE.Vector3(p.pos.x, p.pos.y + 1.0, p.pos.z);
       if (segPointDist(prev, this.pos, c) < 0.75) {
-        const r = g.damagePlayer(4, this.pos, { knock: 6 });
+        const r = g.damagePlayer(4, this.pos, { knock: 6, projectile: true });
         if (r === 'blocked') {
           // reflect back to owner
           this.reflected = true; g.audio.play('block');

@@ -1,5 +1,6 @@
 // Enemies of the Tempio dei Venti: wind wisps, the stone sentinel (mini-boss), tornadoes and Strix (boss).
 import * as THREE from 'three';
+import { VLight } from '../engine/vlights.js';
 import { Enemy } from './enemies.js';
 import { mat, mesh, sphere } from './character.js';
 import { Rig, rigsReady, prop } from './rig.js';
@@ -56,7 +57,7 @@ export class Wisp extends Enemy {
     // a curling trail of fading puffs instead of a solid tail
     this.tail = new THREE.Group(); this.obj.add(this.tail); this.trail = [];
     for (let i = 0; i < 5; i++) { const tp = new THREE.Mesh(new THREE.SphereGeometry(0.13 - i * 0.022, 10, 8), additive(new THREE.Color(0.75, 1.0, 1.25), 0.42 - i * 0.07)); this.tail.add(tp); this.trail.push(tp); }
-    this.light = new THREE.PointLight('#9fdcff', 1.2, 5); this.light.position.y = 0.45; this.obj.add(this.light);
+    this.light = new VLight('#9fdcff', 1.2, 5); this.light.position.y = 0.45; this.obj.add(this.light);
     this.orbitA = Math.random() * 6.28; this.blowT = 1.5 + Math.random() * 2;
     this.pos.y += this.flyH;
     this.init();
@@ -146,7 +147,7 @@ export class StoneSentinel extends Enemy {
     }
     // moss and runes: a carved stone guardian
     const rune = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), additive('#60d0ff', 0.8)); rune.position.set(0, 2.1, 0.42); this.obj.add(rune); this.rune = rune;
-    this.light = new THREE.PointLight('#60d0ff', 2, 6); this.light.position.set(0, 2.6, 0.5); this.obj.add(this.light);
+    this.light = new VLight('#60d0ff', 2, 6); this.light.position.set(0, 2.6, 0.5); this.obj.add(this.light);
     this.animKey = ''; this.setState('dormant');
     this.init();
   }
@@ -360,7 +361,7 @@ export class Strix extends Enemy {
       for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.35, 5), horn); c.position.set((i - 1) * 0.12, -0.8, 0.15); c.rotation.x = Math.PI / 2 + 0.6; leg.add(c); }
       B.add(leg); this.legs.push(leg);
     }
-    this.light = new THREE.PointLight('#80d0ff', 8, 16, 1.5); this.light.position.set(0, 2, 1); this.obj.add(this.light);
+    this.light = new VLight('#80d0ff', 8, 16, 1.5); this.light.position.set(0, 2, 1); this.obj.add(this.light);
     this.obj.scale.setScalar(1.15);
   }
   // ---- damage rules: armour of wind unless stunned; gust or arrow while she gathers the storm knocks her down

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { VLight } from '../engine/vlights.js';
 import { Humanoid, mat, mesh, sphere, capsule } from './character.js';
 import { Rig, rigsReady, prop } from './rig.js';
 import { bakeStatic } from '../world/bake.js';
@@ -224,7 +225,7 @@ export class BrambleKnight extends Enemy {
     this.club = prop('Skeleton_Blade'); R.attach('handslot.r', this.club);
     this.shield = prop('Skeleton_Shield_Large_A'); R.attach('handslot.l', this.shield);
     R.locoSpeeds = { walk: 1.6, run: 4.5 };
-    this.eyeLight = new THREE.PointLight('#ff5030', 1.2, 3); this.eyeLight.position.set(0, 1.9, 0.3); this.obj.add(this.eyeLight);
+    this.eyeLight = new VLight('#ff5030', 1.2, 3); this.eyeLight.position.set(0, 1.9, 0.3); this.obj.add(this.eyeLight);
     this.animKey = '';
   }
   die() {
@@ -254,7 +255,12 @@ export class BrambleKnight extends Enemy {
     if (info && info.dir && info.kind !== 'spin' && this.guard && !['recover', 'hurt', 'stagger'].includes(this.state)) {
       // frontal block
       const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
-      if (-(info.dir.x * fx + info.dir.z * fz) > 0.3) { this.blockFlash = 0.2; this.setState('counter'); return 'blocked'; }
+      if (-(info.dir.x * fx + info.dir.z * fz) > 0.3) {
+        this.blockFlash = 0.2; this.setState('counter');
+        const g = this.game, did = (g.save.flags && g.save.flags.did) || {};
+        if (!did.spin) { const K = g.tipKeys(); g.ui.tip('blocked', `<b>Parato!</b> Il cavaliere si difende da davanti: giragli attorno, oppure tieni premuto ${K.atk} e rilascia per il fendente rotante.`); }
+        return 'blocked';
+      }
     }
     const r = super.hurt(dmg, info);
     if (r && this.alive) this.setState('stagger');
@@ -714,7 +720,7 @@ export class NightSkeleton extends Enemy {
     this.obj.add(R.root);
     this.axe = prop('Skeleton_Axe'); if (this.axe) R.attach('handslot.r', this.axe);
     R.locoSpeeds = { walk: 1.5, run: 4.2 };
-    this.eyeLight = new THREE.PointLight('#7fd8ff', 0, 3.5); this.eyeLight.position.set(0, 1.6, 0.25); this.obj.add(this.eyeLight);
+    this.eyeLight = new VLight('#7fd8ff', 0, 3.5); this.eyeLight.position.set(0, 1.6, 0.25); this.obj.add(this.eyeLight);
     this.yaw = this.angleToPlayer();
     this.targetable = false; this.state = 'rise'; this.animKey = '';
     R.shot('Spawn_Ground_Skeletons', { dur: 1.9, fade: 0 });

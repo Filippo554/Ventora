@@ -400,8 +400,8 @@ export class WindTemple extends Dungeon {
   mapMarkers() {
     const out = [];
     for (const e of this.entities) {
-      if (e instanceof Chest && e.visible && !e.opened && this.visited.has(this.roomOf(e.pos))) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
-      if (e instanceof Door && !e.open) out.push({ x: e.pos.x, z: e.pos.z, color: e.kind === 'boss' ? '#40c0ff' : e.kind === 'locked' ? '#d0d4dc' : '#7a7f8c', r: 5 });
+      if (e instanceof Chest && e.visible && !e.opened && this.visited.has(this.roomOf(e.pos))) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6, shape: 'square' });
+      if (e instanceof Door && !e.open) out.push({ x: e.pos.x, z: e.pos.z, color: e.kind === 'boss' ? '#40c0ff' : e.kind === 'locked' ? '#d0d4dc' : '#7a7f8c', r: 5, shape: 'tri' });
     }
     if (!this.D.flags.bossDead) out.push({ x: 0, z: -12, color: '#40c0ff', shape: 'star' });
     return out;

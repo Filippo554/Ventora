@@ -27,49 +27,57 @@ export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
 // (the eighth is Marta's reward for landing the legendary fish at the lake)
 export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [17, -152], [-120, 60], [148, -50], [-60, -100]];
 
+// resolves once the page has painted a frame (or after 60 ms when the tab is hidden and frames do not come)
+const paintFrame = () => new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 60); });
+
 export class Overworld {
   constructor(game, onProgress = () => {}) {
-    this.game = game; this.name = 'overworld'; game.level = this;
+    this.game = game; this.name = 'overworld'; game.level = this; this.report = onProgress;
+  }
+  // built in steps: between them the page gets to paint, so the loading bar really moves
+  async build() {
+    const game = this.game;
+    const onProgress = async (k, label) => { this.report(k, label); await paintFrame(); };
     this.scene = new THREE.Scene();
     this.collision = new CollisionWorld(8);
-    onProgress(0.05, 'Modellazione del terreno');
+    await onProgress(0.05, 'Modellazione del terreno');
     this.terrain = new Terrain();
     this.collision.ground = (x, z) => this.terrain.heightAt(x, z);
     this.scene.add(this.terrain.mesh);
     this.dustColor = '#c8b48a'; this.stepFreq = 650;
     this.entities = [];
     this.particles = new Particles(this.scene);
-    onProgress(0.2, 'Cielo e acqua');
+    await onProgress(0.2, 'Cielo e acqua');
     this.sky = new Sky(this.scene, game.renderer);
     this.weather = new Weather(game, this.scene, this.sky);
     this.water = createWater(this.terrain, WORLD, 0);
     this.scene.add(this.water);
     this.ripples = new Ripples(this.scene);
-    onProgress(0.3, 'Erba e fiori');
+    await onProgress(0.3, 'Erba e fiori');
     const q = game.settings.quality;
     this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'ultra' ? 0.2 : q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'ultra' ? 112 : q === 'bassa' ? 64 : 84 });
     this.scene.add(this.grass);
     this.flowers = createFlowers(this.terrain, { world: WORLD });
     this.scene.add(this.flowers);
-    onProgress(0.45, 'Alberi e rocce');
+    await onProgress(0.45, 'Alberi e rocce');
     this.buildNature();
-    onProgress(0.65, 'Villaggio');
+    await onProgress(0.65, 'Villaggio');
     this.buildVillage();
     this.buildLandmarks();
     this.wildlife = new Wildlife(this.scene, (x, z) => this.terrain.heightAt(x, z), { meadows: [[-12, 30], [12, 50], [-24, 60], [30, 10], [-30, 8], [40, 30], [0, 84], [-50, 50], [60, 50], [8, 60]] });
     this.fishJumps = new FishJumps(this, game);
-    onProgress(0.8, 'Abitanti');
+    await onProgress(0.8, 'Abitanti');
     this.spawnPeople();
     this.respawnEnemies();
     this.lightPool = [];
     for (let i = 0; i < 6; i++) { const l = new THREE.PointLight('#ffb060', 0, 14, 1.6); this.scene.add(l); this.lightPool.push(l); }
     this.area = null;
     this.killY = -30;
-    onProgress(0.9, 'Erba attorno agli edifici');
+    await onProgress(0.9, 'Erba attorno agli edifici');
     this.clearGrassUnderStructures();
-    onProgress(0.92, 'Mappa');
+    await onProgress(0.92, 'Mappa');
     this.buildMapImage();
-    onProgress(0.95, 'Ultimi ritocchi');
+    await onProgress(0.95, 'Ultimi ritocchi');
     this.culler = chunkInstances(this.scene);
     if (q === 'ultra') this.culler.far = 160;
   }

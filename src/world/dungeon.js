@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { VLight } from '../engine/vlights.js';
 import { CollisionWorld } from '../engine/collision.js';
 import { Particles } from '../engine/particles.js';
 import { triplanarMaterial } from '../engine/triplanar.js';
@@ -509,7 +510,7 @@ export class Dungeon {
     this.bossOn = true; this.doors.d8.setOpen(false);
     const b = new Boss(g, 0, -18, { arena: { minX: -18, maxX: 18, minZ: -30, maxZ: 6 } });
     b.yaw = 0; b.buildShock(this.scene); this.boss = b; this.add(b);
-    const bl = new THREE.PointLight('#ff8070', 18, 16, 1.4); bl.position.set(0, 4.5, 1.5); b.obj.add(bl);
+    const bl = new VLight('#ff8070', 18, 16, 1.4); bl.position.set(0, 4.5, 1.5); b.obj.add(bl);
     g.bossIntro(b);
   }
   // never stuck in the closed arena: with an empty quiver a bundle of arrows appears on the player's side of the hall
@@ -520,7 +521,8 @@ export class Dungeon {
     if (this.arrowT < 8 || this.entities.some((e) => e.pickup && e.type === 'arrows' && !e.remove)) return;
     this.arrowT = 0;
     const x = p.pos.x < 0 ? -14 : 14;
-    g.spawnPickup('arrows', new THREE.Vector3(x, 1.2, 3));
+    // it waits in place (no bounce into the roots along the wall, no fading away) until Arin takes it
+    g.spawnPickup('arrows', new THREE.Vector3(x, 0.9, 3), { persistent: true });
     g.particles.magic(x, 1, 3, '#ffe08a', 18); g.audio.play('smallItem');
     if (!this.arrowHint) { this.arrowHint = true; g.ui.toast('Faretra vuota: un fascio di frecce è apparso in fondo alla sala.', 2800); }
   }
@@ -554,8 +556,8 @@ export class Dungeon {
   mapMarkers() {
     const out = [];
     for (const e of this.entities) {
-      if (e instanceof Chest && e.visible && !e.opened && this.visited.has(this.roomOf(e.pos))) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
-      if (e instanceof Door && !e.open) out.push({ x: e.pos.x, z: e.pos.z, color: e.kind === 'boss' ? '#ff4060' : e.kind === 'locked' ? '#d0d4dc' : '#7a7f8c', r: 5 });
+      if (e instanceof Chest && e.visible && !e.opened && this.visited.has(this.roomOf(e.pos))) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6, shape: 'square' });
+      if (e instanceof Door && !e.open) out.push({ x: e.pos.x, z: e.pos.z, color: e.kind === 'boss' ? '#ff4060' : e.kind === 'locked' ? '#d0d4dc' : '#7a7f8c', r: 5, shape: 'tri' });
     }
     if (!this.D.flags.bossDead) out.push({ x: 0, z: -12, color: '#ff4060', shape: 'star' });
     return out;
