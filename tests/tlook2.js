@@ -13,6 +13,9 @@ const OUT = process.env.SHOTS || '/tmp/claude-0/s/390856239939/scratchpad/look';
   await snap('ext-1');
   await E(() => { const g = __game, d = g.overworld.windDoor; tp(d.x - 2, d.z + 8, Math.PI); g.camRig.yaw = -0.35; g.camRig.pitch = 0.0; step(40); });
   await snap('ext-2');
+  // camera looking up from below the round platform: must stay out of the stone
+  await E(() => { const g = __game, d = g.overworld.windDoor; tp(d.x - 2, d.z + 8, Math.PI); g.camRig.yaw = Math.PI - 0.35; g.camRig.pitch = -0.5; step(40); });
+  await snap('ext-3');
   // Strix
   await E(() => { const g = __game; g.save.dungeon2.flags = { d1: true, sentinel: true, fanW: true, ball: true, keyDoor: true, cage: true, bossDoor: true }; g.save.dungeon2.bigKey = true; g.enterDungeon(false, 'dungeon2'); });
   await E(() => autoUntil(() => __game.level.name === 'dungeon2' && __game.mode === 'play', 300));
