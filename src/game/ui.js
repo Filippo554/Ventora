@@ -28,6 +28,7 @@ export const ICONS = {
 
 // map markers differ by shape as well as colour, for colour-blind eyes:
 // circle someone or somewhere, square a chest, triangle a door, star the goal or the guardian
+const shakeV = (s) => (s.shake === false ? 0 : s.shake === true || s.shake == null ? 1 : +s.shake);
 function markerPath(c, m, k) {
   c.beginPath();
   if (m.shape === 'star') { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const rr = (i % 2 ? 6 : 13) * k; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
@@ -390,7 +391,7 @@ export class UI {
       <label class="opt"><span>${this.game.touch ? "Sensibilità telecamera" : "Sensibilità mouse"}</span><input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="${s.sens}"><output>${s.sens.toFixed(1)}</output></label>
       <label class="opt"><span>Inverti asse Y</span><input type="checkbox" id="o-inv" ${s.invertY ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Campo visivo</span><input type="range" id="o-fov" min="50" max="80" step="1" value="${s.fov || 60}"><output>${s.fov || 60}°</output></label>
-      <label class="opt"><span>Scuotimento telecamera</span><input type="checkbox" id="o-shake" ${s.shake !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Scuotimento telecamera</span><input type="range" id="o-shake" min="0" max="1" step="0.1" value="${shakeV(s)}"><output>${Math.round(shakeV(s) * 100)}%</output></label>
       <label class="opt"><span>Vibrazione controller</span><input type="checkbox" id="o-rumble" ${s.rumble !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <h3 class="cz kbh">Gioco</h3>
       <label class="opt"><span>Difficoltà</span><select id="o-diff"><option value="facile">Storia (danni dimezzati)</option><option value="normale">Normale</option><option value="difficile">Eroica (danni +50%)</option></select><span></span></label>
@@ -439,7 +440,7 @@ export class UI {
     const pick = (id, key, v) => { const el = root.querySelector('#' + id); el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; el.addEventListener('change', () => { s[key] = el.value; g.applySettings(); }); };
     pick('o-flash', 'flashes', s.flashes || 'full'); pick('o-lowhp', 'lowHpAlarm', s.lowHpAlarm || 'loop');
     bind('o-bright', 'bright', (v) => Math.round(v * 100) + '%');
-    root.querySelector('#o-shake').addEventListener('change', (e) => { s.shake = e.target.checked; g.applySettings(); });
+    bind('o-shake', 'shake', (v) => Math.round(v * 100) + '%');
     root.querySelector('#o-rumble').addEventListener('change', (e) => { s.rumble = e.target.checked; g.applySettings(); if (s.rumble) g.gamepad.rumble(0.5, 0.7, 180); });
     const us = root.querySelector('#o-updst');
     if (us) {

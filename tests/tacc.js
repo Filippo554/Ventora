@@ -10,7 +10,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     const f = q('o-fov'); f.value = 72; f.dispatchEvent(new Event('input'));
     const sp = q('o-tspeed'); sp.value = '9999'; sp.dispatchEvent(new Event('change'));
     const sz = q('o-tsize'); sz.value = '1.3'; sz.dispatchEvent(new Event('change'));
-    const sh = q('o-shake'); sh.checked = false; sh.dispatchEvent(new Event('change'));
+    const sh = q('o-shake'); sh.value = '0'; sh.dispatchEvent(new Event('input'));
   });
   const S = await E(() => { const g = __game; return [g.camRig.fovBase, g.settings.textSpeed, getComputedStyle(document.documentElement).getPropertyValue('--txt').trim(), g.camRig.shakeScale, JSON.parse(localStorage.getItem('ventora-settings-v1')).fov]; });
   ok('applied', JSON.stringify(S) === '[72,9999,"1.3",0,72]', S);

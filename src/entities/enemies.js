@@ -35,7 +35,7 @@ export class Enemy {
   hurt(dmg, info) {
     if (!this.alive || this.invuln > 0) return false;
     this.hp -= dmg; this.flashT = 0.14; this.invuln = 0.18;
-    if (info && info.dir) { this.knock.set(info.dir.x, 0, info.dir.z).multiplyScalar(info.kind === 'arrow' ? 3 : 7); }
+    if (info && info.dir) { this.knock.set(info.dir.x, 0, info.dir.z).multiplyScalar(info.kind === 'arrow' ? 3 : (info.knock ?? 7)); }
     if (this.hp <= 0) this.die(); else this.onHurt && this.onHurt(info);
     return true;
   }

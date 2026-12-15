@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { VLight } from '../engine/vlights.js';
 import { CollisionWorld } from '../engine/collision.js';
-import { Particles } from '../engine/particles.js';
+import { Particles, rate } from '../engine/particles.js';
 import { triplanarMaterial } from '../engine/triplanar.js';
 import { stoneBricks, floorSlabs, runeTexture } from '../engine/textures.js';
 import { mulberry32, damp, clamp } from '../engine/noise.js';
@@ -91,7 +91,7 @@ export class Door {
     if (this.openT !== target) {
       const sp = this.open ? (this.kind === 'seal' ? 0.5 : 0.8) : 4;
       this.openT = clamp(this.openT + Math.sign(target - this.openT) * dt * sp, 0, 1);
-      if (Math.random() < 0.5 && this.open) this.game.particles.dust(this.pos.x + (Math.random() - 0.5) * 5, 0.2, this.pos.z, 1, '#8a8070');
+      if (rate(0.5, dt) && this.open) this.game.particles.dust(this.pos.x + (Math.random() - 0.5) * 5, 0.2, this.pos.z, 1, '#8a8070');
       this.apply();
       if (this.openT === target) this.opening = false;
     }
@@ -123,7 +123,7 @@ export class PushBlock {
       const k = Math.min(1, m.t);
       this.pos.x = m.fx + (m.tx - m.fx) * k; this.pos.z = m.fz + (m.tz - m.fz) * k;
       this.level.collision.setBox(this.collider, this.pos.x, this.pos.z);
-      if (Math.random() < 0.5) g.particles.dust(this.pos.x - m.dx * 1.4, 0.1, this.pos.z - m.dz * 1.4, 1, '#8a8070');
+      if (rate(0.5, dt)) g.particles.dust(this.pos.x - m.dx * 1.4, 0.1, this.pos.z - m.dz * 1.4, 1, '#8a8070');
       if (k >= 1) { this.moving = null; this.level.onBlockMoved(this); }
       this.obj.position.copy(this.pos);
       return;
@@ -571,7 +571,7 @@ export class Dungeon {
     // torch lights
     const ts = this.torches.slice().sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos));
     this.pool.forEach((l, i) => { const t = ts[i]; if (t) { l.position.copy(t.pos); l.intensity = 22 + Math.sin(g.time * 13 + i * 3) * 3 + Math.sin(g.time * 7.3 + i) * 2; } });
-    for (const t of ts.slice(0, 14)) { if (Math.random() < 0.7) this.particles.fire(t.pos.x, t.pos.y, t.pos.z, 0.7); t.flame.scale.y = 1.6 + Math.sin(g.time * 20 + t.pos.x) * 0.2; }
+    for (const t of ts.slice(0, 14)) { if (rate(0.7, dt)) this.particles.fire(t.pos.x, t.pos.y, t.pos.z, 0.7); t.flame.scale.y = 1.6 + Math.sin(g.time * 20 + t.pos.x) * 0.2; }
     // floating dust
     if (Math.random() < dt * 8) this.particles.emit({ x: p.pos.x + (Math.random() - 0.5) * 16, y: 0.5 + Math.random() * 5, z: p.pos.z + (Math.random() - 0.5) * 16, count: 1, velSpread: 0.08, color: '#d0d8ff', alpha: 0.5, alpha2: 0, size: 0.05, size1: 0.05, life: 5, drag: 0.1 });
     // bridge animation

@@ -1,3 +1,4 @@
+import { rate } from '../engine/particles.js';
 import * as THREE from 'three';
 import { VLight } from '../engine/vlights.js';
 import { bushModel } from '../world/trees.js';
@@ -181,7 +182,7 @@ export class Chest {
       this.opening += dt;
       this.lid.rotation.x = -Math.min(1.9, this.opening * 3);
       this.glow.intensity = Math.max(0, 6 - this.opening * 3);
-      if (this.opening < 1.2 && Math.random() < 0.5) this.game.particles.emit({ x: this.pos.x, y: this.pos.y + 0.7, z: this.pos.z, count: 1, spread: 0.3, vy: 1.5, velSpread: 0.3, color: '#ffe8a0', size: 0.2, size1: 0, life: 0.8 });
+      if (this.opening < 1.2 && rate(0.5, dt)) this.game.particles.emit({ x: this.pos.x, y: this.pos.y + 0.7, z: this.pos.z, count: 1, spread: 0.3, vy: 1.5, velSpread: 0.3, color: '#ffe8a0', size: 0.2, size1: 0, life: 0.8 });
       if (this.opening > 2) this.opening = undefined;
     }
   }
@@ -356,7 +357,7 @@ export class GoldenFirefly {
     this.pos.set(this.base.x + Math.sin(this.t * 0.9) * 1.2, this.base.y + Math.sin(this.t * 1.7) * 0.4, this.base.z + Math.cos(this.t * 0.7) * 1.2);
     this.obj.position.copy(this.pos);
     this.light.intensity = 2 + Math.sin(this.t * 6) * 0.8;
-    if (Math.random() < 0.3) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.05, velSpread: 0.2, color: '#ffe080', size: 0.12, size1: 0, life: 0.6 });
+    if (rate(0.3, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.05, velSpread: 0.2, color: '#ffe080', size: 0.12, size1: 0, life: 0.6 });
     const p = g.player;
     if (Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.2 && Math.abs(p.pos.y + 1 - this.pos.y) < 1.5) {
       g.save.flags['firefly' + this.id] = true; g.collectFirefly(this);
@@ -406,7 +407,7 @@ export class Portal {
   update(dt) {
     const g = this.game; this.t += dt;
     this.cyl.material.opacity = 0.2 + Math.sin(this.t * 3) * 0.06;
-    if (Math.random() < 0.6) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 2, y: this.pos.y + 0.2, z: this.pos.z + (Math.random() - 0.5) * 2, count: 1, vy: 3, velSpread: 0.2, color: '#a0f0ff', size: 0.2, size1: 0, life: 1.5 });
+    if (rate(0.6, dt)) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 2, y: this.pos.y + 0.2, z: this.pos.z + (Math.random() - 0.5) * 2, count: 1, vy: 3, velSpread: 0.2, color: '#a0f0ff', size: 0.2, size1: 0, life: 1.5 });
     const p = g.player;
     if (!this.used && this.t > 1 && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 1.1) { this.used = true; this.onEnter(); }
   }

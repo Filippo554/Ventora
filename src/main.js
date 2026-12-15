@@ -1,3 +1,4 @@
+import { rate } from './engine/particles.js';
 import * as THREE from 'three';
 import { VLight, LightSlots } from './engine/vlights.js';
 import { loadAssets } from './engine/assets.js';
@@ -193,7 +194,7 @@ class Game {
     this.audio.setVolume('master', s.master); this.audio.setVolume('music', s.music); this.audio.setVolume('sfx', s.sfx);
     this.voice.setVolume(s.voice ?? 0.9); this.voice.enabled = s.voices !== false;
     this.camRig.sens = 0.0024 * s.sens; this.camRig.invertY = s.invertY;
-    this.camRig.fovBase = s.fov || 60; this.camRig.shakeScale = s.shake === false ? 0 : 1;
+    this.camRig.fovBase = s.fov || 60; this.camRig.shakeScale = s.shake === false ? 0 : s.shake === true || s.shake == null ? 1 : Math.max(0, Math.min(1, +s.shake));
     document.documentElement.style.setProperty('--txt', String(s.textSize || 1));
     if (JSON.stringify(s.keys || {}) !== JSON.stringify(this.input.binds || {})) { this.input.setBindings(s.keys); this.onInputStyle(); }
     // ultra renders above screen resolution (supersampling); automatic resolution backs off if needed
@@ -1119,7 +1120,7 @@ class Game {
     }
     this.particles.update(gdt);
     // petals after ending
-    if (this.petals && lv === this.overworld && Math.random() < 0.8) {
+    if (this.petals && lv === this.overworld && rate(0.8, dt)) {
       const x = L.tree[0] + (Math.random() - 0.5) * 40, z = L.tree[1] + (Math.random() - 0.5) * 40;
       if (p.pos.distanceTo(new THREE.Vector3(x, p.pos.y, z)) < 70) this.particles.emit({ x, y: lv.terrain.heightAt(x, z) + 10 + Math.random() * 10, z, count: 1, velSpread: 0.5, vx: 0.8, vy: -0.6, color: '#ffc0d8', color2: '#ffe0ec', alpha: 1, alpha2: 0.6, size: 0.14, size1: 0.12, life: 8, drag: 0.3, gravity: 0.15, additive: false });
     }

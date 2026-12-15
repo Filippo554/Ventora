@@ -1,3 +1,4 @@
+import { rate } from '../engine/particles.js';
 // Tempio dei Venti — second temple (chapter 2). Reuses the temple shell (rooms, doors, walls) of the first one
 // with its own rooms, puzzles built around the Guanto del Vento, the Stone Sentinel and Strix.
 import * as THREE from 'three';
@@ -104,7 +105,7 @@ class WindBall {
     // roll the mesh about the axis perpendicular to motion
     const dist = (this.move ? 6.5 * dt : 0) * 3;
     if (this.move) { if (m.d[0]) this.ball.rotation.z -= m.d[0] * dist / 1.2; else this.ball.rotation.x += m.d[1] * dist / 1.2; }
-    if (Math.random() < 0.4 && this.move) g.particles.dust(this.pos.x, 0.1, this.pos.z, 1, '#b8b0a0');
+    if (rate(0.4, dt) && this.move) g.particles.dust(this.pos.x, 0.1, this.pos.z, 1, '#b8b0a0');
     this.obj.position.set(this.pos.x, 0, this.pos.z);
     this.collider.x = this.pos.x; this.collider.z = this.pos.z;
   }
@@ -413,7 +414,7 @@ export class WindTemple extends Dungeon {
     this.moon.target.position.set(p.pos.x, 0, p.pos.z); this.moon.position.set(p.pos.x + 8, 30, p.pos.z + 12);
     const ts = this.torches.slice().sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos));
     this.pool.forEach((l, i) => { const t = ts[i]; if (t) { l.position.copy(t.pos); l.intensity = 22 + Math.sin(g.time * 13 + i * 3) * 3 + Math.sin(g.time * 7.3 + i) * 2; } });
-    for (const t of ts.slice(0, 14)) { if (Math.random() < 0.7) this.particles.fire(t.pos.x, t.pos.y, t.pos.z, 0.7); t.flame.scale.y = 1.6 + Math.sin(g.time * 20 + t.pos.x) * 0.2; }
+    for (const t of ts.slice(0, 14)) { if (rate(0.7, dt)) this.particles.fire(t.pos.x, t.pos.y, t.pos.z, 0.7); t.flame.scale.y = 1.6 + Math.sin(g.time * 20 + t.pos.x) * 0.2; }
     // wind streaks drifting through the halls
     if (this.gusts) this.gusts.update(dt, p.pos, (x, z) => { const r = this.roomOf({ x, z }); return r && !this.R[r].c; });
     if (Math.random() < dt * 7) { const a = g.time * 0.05; this.particles.emit({ x: p.pos.x + (Math.random() - 0.5) * 18, y: 0.4 + Math.random() * 5, z: p.pos.z + (Math.random() - 0.5) * 18, count: 1, vx: Math.cos(a) * 2.2, vy: 0.1, vz: Math.sin(a) * 2.2, velSpread: 0.15, color: '#e0f0ff', alpha: 0.35, alpha2: 0, size: 0.06, size1: 0.02, life: 3, drag: 0.05 }); }

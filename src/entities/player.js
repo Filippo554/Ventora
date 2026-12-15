@@ -28,9 +28,16 @@ class SwordTrail {
     this.active = false;
   }
   attach(scene) { scene.add(this.mesh); }
-  push(base, tip, on) {
-    if (on) this.pts.unshift([base.clone(), tip.clone(), 1]);
-    for (const p of this.pts) p[2] -= 0.09;
+  // sampled at about 60 per second whatever the frame rate: between samples the newest point follows the blade,
+  // and points fade with time, so the trail is as long at 144 Hz as at 60
+  push(base, tip, on, dt = 1 / 60) {
+    for (const p of this.pts) p[2] -= dt * 5.4;
+    this.acc = (this.acc || 0) + dt;
+    if (on) {
+      if (!this.wasOn || !this.pts.length || this.acc >= 1 / 60) { this.pts.unshift([base.clone(), tip.clone(), 1]); this.acc = 0; }
+      else { const h = this.pts[0]; h[0].copy(base); h[1].copy(tip); h[2] = 1; }
+    }
+    this.wasOn = on;
     while (this.pts.length > this.n || (this.pts.length && this.pts[this.pts.length - 1][2] <= 0)) this.pts.pop();
     for (let i = 0; i < this.n; i++) {
       const p = this.pts[Math.min(i, this.pts.length - 1)];
@@ -44,10 +51,12 @@ class SwordTrail {
 }
 
 const ATTACKS = [
-  { name: 'slashA', dur: 0.34, hit: [0.12, 0.3], dmg: 1, lunge: 3.2, range: 2.35 },
-  { name: 'slashB', dur: 0.32, hit: [0.1, 0.28], dmg: 1, lunge: 3.2, range: 2.35 },
-  { name: 'slashC', dur: 0.46, hit: [0.18, 0.36], dmg: 2, lunge: 4.2, range: 2.5 },
+  { name: 'slashA', dur: 0.34, hit: [0.12, 0.3], dmg: 1, lunge: 3.2, range: 2.35, stop: 0.06, shake: 0.14, knock: 6 },
+  { name: 'slashB', dur: 0.32, hit: [0.1, 0.28], dmg: 1, lunge: 3.2, range: 2.35, stop: 0.065, shake: 0.17, knock: 7 },
+  // the finisher lands heavier: longer freeze, bigger shake, a real shove
+  { name: 'slashC', dur: 0.46, hit: [0.18, 0.36], dmg: 2, lunge: 4.2, range: 2.5, stop: 0.11, shake: 0.3, knock: 11 },
 ];
+const SPIN = { stop: 0.05, shake: 0.22, knock: 9 };
 
 export class Player {
   constructor(game) {
@@ -138,23 +147,27 @@ export class Player {
     if (wish.lengthSq() > 1) wish.normalize();
     const atkHit = ctl && (inp.mHit(0) || inp.hit('KeyJ'));
     const atkDown = ctl && (inp.mDown(0) || inp.down('KeyJ'));
+    // short input buffers: a press a moment too early is kept, not lost (the next hit of a combo, a roll
+    // at the end of a swing, an attack at the end of a roll or a stagger)
+    this.atkBuf = atkHit ? 0.2 : Math.max(0, (this.atkBuf || 0) - dt);
+    this.rollBuf = ctl && inp.hit('Space') ? 0.2 : Math.max(0, (this.rollBuf || 0) - dt);
     const shieldDown = ctl && S.items.shield && (inp.mDown(2) || inp.down('KeyK'));
 
     // leaving the aim any other way (a fall, deep water, a hit, a door) also takes the crosshair away
     if (this.xhairOn && this.state !== 'aim') { g.ui.crosshair(false); this.xhairOn = false; }
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
-    if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab'))) this.toggleLock();
+    if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
     g.camRig.mode = this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
 
     let speedTarget = 0;
     switch (this.state) {
       case 'normal': {
         if (ctl) {
-          if (atkHit && S.items.sword) { this.startAttack(0); break; }
+          if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
-          if (inp.hit('Space')) { this.startRoll(wish); break; }
+          if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
           if (inp.hit('KeyR')) { this.startAim(); break; }
           if (inp.hit('KeyG')) { this.startGust(); break; }
           if (inp.hit('KeyF')) { g.openFlute(); break; }
@@ -174,34 +187,36 @@ export class Player {
         const A = ATTACKS[this.attackIdx];
         this.t2 += dt;
         const u = this.t2 / A.dur;
-        if (atkHit && u > 0.35) this.queued = true;
+        if (this.atkBuf > 0 && u > 0.1) { this.queued = true; this.atkBuf = 0; }
+        // a roll pressed during the swing starts as soon as the blade has passed
+        if (this.rollBuf > 0 && u > 0.6) { this.rollBuf = 0; this.queued = false; this.startRoll(wish); break; }
         if (this.lockTarget) this.faceTarget(dt, 30);
         else if (u < 0.2 && wish.lengthSq() > 0.1) this.yaw = dampAngle(this.yaw, Math.atan2(wish.x, wish.z), 25, dt);
         const lunge = u < 0.45 ? A.lunge * (1 - u / 0.45) : 0;
         this.vel.x = damp(this.vel.x, this.facing.x * lunge, 20, dt); this.vel.z = damp(this.vel.z, this.facing.z * lunge, 20, dt);
-        if (this.t2 >= A.hit[0] && this.t2 <= A.hit[1]) this.swingHits(A.range, Math.cos(1.3), A.dmg, 'sword');
+        if (this.t2 >= A.hit[0] && this.t2 <= A.hit[1]) this.swingHits(A.range, Math.cos(1.3), A.dmg, 'sword', A);
         if (this.t2 >= A.dur) {
           if (this.queued && this.attackIdx < 2) this.startAttack(this.attackIdx + 1);
           else if (atkDown) { this.state = 'charge'; this.chargeT = 0; this.chargeReady = false; g.audio.play('charge'); }
-          else { this.state = 'normal'; this.comboCooldown = 0.12; }
+          else this.state = 'normal';
         }
         break;
       }
       case 'charge': {
         this.chargeT += dt;
         if (this.chargeT > 0.55 && !this.chargeReady) { this.chargeReady = true; g.audio.play('chargeReady'); }
-        if (this.chargeReady && Math.random() < 0.6) { const tip = this.swordTip(); g.particles.emit({ x: tip.x, y: tip.y, z: tip.z, count: 1, spread: 0.05, velSpread: 0.4, color: '#a0e0ff', color2: '#ffffff', size: 0.18, size1: 0, life: 0.35 }); }
+        if (this.chargeReady && rate(0.6, dt)) { const tip = this.swordTip(); g.particles.emit({ x: tip.x, y: tip.y, z: tip.z, count: 1, spread: 0.05, velSpread: 0.4, color: '#a0e0ff', color2: '#ffffff', size: 0.18, size1: 0, life: 0.35 }); }
         this.locomotion(dt, wish, 2.6, 0);
         if (this.lockTarget) this.faceTarget(dt, 12);
         if (!atkDown) { if (this.chargeReady) this.startSpin(); else this.state = 'normal'; }
-        if (ctl && inp.hit('Space')) this.startRoll(wish);
+        if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); }
         break;
       }
       case 'spin': {
         this.t2 += dt; const u = this.t2 / 0.5;
         this.spinAngle = easeOut(Math.min(1, u)) * Math.PI * 2;
         this.vel.x = damp(this.vel.x, wish.x * 2, 8, dt); this.vel.z = damp(this.vel.z, wish.z * 2, 8, dt);
-        if (u > 0.05 && u < 0.85) this.swingHits(2.9, -1.1, 2, 'spin');
+        if (u > 0.05 && u < 0.85) this.swingHits(2.9, -1.1, 2, 'spin', SPIN);
         if (u >= 1) { this.state = 'normal'; this.spinAngle = 0; }
         break;
       }
@@ -428,12 +443,22 @@ export class Player {
     const g = this.game;
     const cands = g.findLockTargets();
     if (this.lockTarget) {
-      const others = cands.filter((c) => c !== this.lockTarget);
-      if (others.length && g.input.hit('Tab')) { this.setLock(others[0]); return; }
+      // Tab (pad ▶) moves to the next target on the right, pad ◀ to the left, wrapping around
+      const dir = g.input.hit('Tab') ? 1 : g.input.hit('LockPrev') ? -1 : 0;
+      if (dir && this.cycleTarget(cands, dir)) return;
       this.setLock(null); return;
     }
     if (cands.length) this.setLock(cands[0]);
     else { g.camRig.snapBehind(this); }
+  }
+  cycleTarget(cands, dir) {
+    const cam = this.game.camera, v = new THREE.Vector3();
+    const list = cands.includes(this.lockTarget) ? cands.slice() : [...cands, this.lockTarget];
+    if (list.length < 2) return false;
+    const xs = list.map((e) => { v.set(e.pos.x, e.pos.y + (e.height || 1) * 0.5, e.pos.z).project(cam); return { e, x: v.z > 1 ? (v.x > 0 ? -9 : 9) : v.x }; }).sort((a, b) => a.x - b.x);
+    const i = xs.findIndex((o) => o.e === this.lockTarget);
+    this.setLock(xs[(i + dir + xs.length) % xs.length].e);
+    return true;
   }
   // remembers that the player knows a move, so its tip is never shown (save.flags.did)
   did(k) { const F = this.game.save.flags; (F.did || (F.did = {}))[k] = 1; }
@@ -447,7 +472,7 @@ export class Player {
   }
   swordTip() { const v = this.sword.userData.tipLocal.clone(); return this.sword.localToWorld(v); }
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
-  swingHits(range, arcCos, dmg, kind) {
+  swingHits(range, arcCos, dmg, kind, atk = SPIN) {
     const g = this.game; const fwd = this.facing.clone();
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;
@@ -458,7 +483,7 @@ export class Player {
       const dot = d > 0.01 ? (dx * fwd.x + dz * fwd.z) / d : 1;
       if (dot < arcCos && d > (e.radius || 0.5) + 0.4) continue;
       this.hitSet.add(e);
-      const res = e.hurt(dmg, { from: this.pos, kind, dir: new THREE.Vector3(dx, 0, dz).normalize() });
+      const res = e.hurt(dmg, { from: this.pos, kind, knock: atk.knock, dir: new THREE.Vector3(dx, 0, dz).normalize() });
       if (res === false) continue;
       const hp = new THREE.Vector3(e.pos.x - dx / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8, ey, e.pos.z - dz / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8);
       if (res === 'blocked') {
@@ -470,7 +495,7 @@ export class Player {
       } else {
         g.audio.play('hit', { pitch: 0.9 + Math.random() * 0.2 });
         g.particles.hit(hp.x, hp.y, hp.z);
-        g.hitStop(kind === 'spin' ? 0.05 : 0.07); g.camRig.shake(0.18, 0.15);
+        g.hitStop(atk.stop); g.camRig.shake(atk.shake, atk.shake > 0.2 ? 0.22 : 0.15);
       }
     }
     // cut grass in the overworld
@@ -610,7 +635,7 @@ export class Player {
     // trail
     if (this.trail) {
       this.obj.updateMatrixWorld(true);
-      this.trail.push(this.swordBase(), this.swordTip(), trailOn);
+      this.trail.push(this.swordBase(), this.swordTip(), trailOn, dt);
     }
   }
 
@@ -671,7 +696,7 @@ export class Player {
       const ph = Math.floor(R.phase / Math.PI);
       if (ph !== this.stepPhase) { this.stepPhase = ph; this.stepFx(sp); }
     }
-    if (this.trail) { this.obj.updateMatrixWorld(true); this.trail.push(this.swordBase(), this.swordTip(), trailOn && this.sword.visible); }
+    if (this.trail) { this.obj.updateMatrixWorld(true); this.trail.push(this.swordBase(), this.swordTip(), trailOn && this.sword.visible, dt); }
   }
   shieldInHand() { return !!this.game.save.items.shield; }
 }

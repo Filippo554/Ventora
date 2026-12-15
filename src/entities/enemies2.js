@@ -1,3 +1,4 @@
+import { rate } from '../engine/particles.js';
 // Enemies of the Tempio dei Venti: wind wisps, the stone sentinel (mini-boss), tornadoes and Strix (boss).
 import * as THREE from 'three';
 import { VLight } from '../engine/vlights.js';
@@ -27,7 +28,7 @@ export class WindPush {
     this.life -= dt; if (this.life <= 0) { this.remove = true; return; }
     const prev = this.pos.clone(); this.pos.addScaledVector(this.vel, dt);
     this.ring.rotation.z += dt * 9; this.ring.scale.setScalar(1 + (1.8 - this.life) * 0.5); this.ring.material.opacity = Math.min(0.55, this.life);
-    if (Math.random() < 0.6) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.3, velSpread: 0.4, color: '#ffffff', color2: '#a0d8ff', alpha: 0.4, size: 0.14, size1: 0, life: 0.4 });
+    if (rate(0.6, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.3, velSpread: 0.4, color: '#ffffff', color2: '#a0d8ff', alpha: 0.4, size: 0.14, size1: 0, life: 0.4 });
     const c = new THREE.Vector3(p.pos.x, p.pos.y + 1, p.pos.z);
     if (segPointDist(prev, this.pos, c) < 0.9) {
       const r = g.damagePlayer(this.dmg, this.pos.clone().sub(this.vel), { knock: this.knock });
@@ -103,7 +104,7 @@ export class Wisp extends Enemy {
       }
       case 'charge':
         this.vel.x = damp(this.vel.x, 0, 6, dt); this.vel.z = damp(this.vel.z, 0, 6, dt);
-        if (Math.random() < 0.7) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 2, y: this.pos.y + 0.45 + (Math.random() - 0.5) * 2, z: this.pos.z + (Math.random() - 0.5) * 2, count: 1, vx: 0, vy: 0, vz: 0, velSpread: 0.1, color: '#ffffff', color2: '#80d0ff', alpha: 0.6, size: 0.1, size1: 0, life: 0.35 });
+        if (rate(0.7, dt)) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 2, y: this.pos.y + 0.45 + (Math.random() - 0.5) * 2, z: this.pos.z + (Math.random() - 0.5) * 2, count: 1, vx: 0, vy: 0, vz: 0, velSpread: 0.1, color: '#ffffff', color2: '#80d0ff', alpha: 0.6, size: 0.1, size1: 0, life: 0.35 });
         if (this.st > 0.85) {
           const o = new THREE.Vector3(this.pos.x, this.pos.y + 0.45, this.pos.z);
           const dir = new THREE.Vector3(p.pos.x, p.pos.y + 1, p.pos.z).sub(o).normalize();
@@ -114,7 +115,7 @@ export class Wisp extends Enemy {
         break;
       case 'stunned':
         this.vel.x = damp(this.vel.x, 0, 3, dt); this.vel.z = damp(this.vel.z, 0, 3, dt);
-        if (Math.random() < 0.3) g.particles.emit({ x: this.pos.x, y: this.pos.y + 0.9, z: this.pos.z, count: 1, velSpread: 0.3, color: '#ffffa0', alpha: 0.8, size: 0.1, size1: 0, life: 0.5 });
+        if (rate(0.3, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y + 0.9, z: this.pos.z, count: 1, velSpread: 0.3, color: '#ffffa0', alpha: 0.8, size: 0.1, size1: 0, life: 0.5 });
         if (this.st > 2.6) { this.flyH = this.baseH; this.setState('drift'); }
         break;
       case 'flee': {
@@ -217,20 +218,20 @@ export class StoneSentinel extends Enemy {
         break;
       case 'stuck':
         this.vel.multiplyScalar(0.5);
-        if (Math.random() < 0.2) g.particles.dust(this.pos.x + Math.sin(this.yaw) * 2.4, 0.2, this.pos.z + Math.cos(this.yaw) * 2.4, 1, '#a8a49a');
+        if (rate(0.2, dt)) g.particles.dust(this.pos.x + Math.sin(this.yaw) * 2.4, 0.2, this.pos.z + Math.cos(this.yaw) * 2.4, 1, '#a8a49a');
         if (this.st > 1.9) this.setState('approach');
         break;
       case 'stagger': this.vel.multiplyScalar(0.7); if (this.st > 0.5) this.setState(d < 3 ? 'wind' : 'approach'); break;
       case 'spin': {
         face(1.6); speed = 3.2;
         this.vel.x = Math.sin(this.yaw) * speed; this.vel.z = Math.cos(this.yaw) * speed;
-        if (Math.random() < 0.5) g.particles.dust(this.pos.x, 0.2, this.pos.z, 1, '#a8a49a');
+        if (rate(0.5, dt)) g.particles.dust(this.pos.x, 0.2, this.pos.z, 1, '#a8a49a');
         if (this.st % 0.3 < dt) g.audio.play('swingBig', { vol: 0.6 });
         this.touchPlayer(2, 9);
         if (this.st > 2.6) this.setState('dizzy');
         break;
       }
-      case 'dizzy': this.vel.multiplyScalar(0.6); if (Math.random() < 0.15) g.particles.emit({ x: this.pos.x, y: this.pos.y + 3.4, z: this.pos.z, count: 1, velSpread: 0.4, color: '#ffffa0', size: 0.15, size1: 0, life: 0.6 }); if (this.st > 1.8) this.setState('approach'); break;
+      case 'dizzy': this.vel.multiplyScalar(0.6); if (rate(0.15, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y + 3.4, z: this.pos.z, count: 1, velSpread: 0.4, color: '#ffffa0', size: 0.15, size1: 0, life: 0.6 }); if (this.st > 1.8) this.setState('approach'); break;
     }
     if (this.state !== 'dormant' && this.state !== 'awaken') this.move(dt);
     this.rune.material.opacity = this.state === 'dormant' ? 0.2 : 0.6 + Math.sin(this.t * 4) * 0.2;
@@ -267,7 +268,7 @@ export class Tornado {
     this.pos.x += Math.sin(this.dir) * 2.6 * dt; this.pos.z += Math.cos(this.dir) * 2.6 * dt;
     const B = this.bounds; if (B) { this.pos.x = clamp(this.pos.x, B.minX + 2, B.maxX - 2); this.pos.z = clamp(this.pos.z, B.minZ + 2, B.maxZ - 2); }
     this.bands.forEach((b, i) => { b.rotation.y += dt * (5 + i); b.position.x = Math.sin(this.age * 3 + i * 0.6) * 0.15 * i; });
-    if (Math.random() < 0.9) g.particles.emit({ x: this.pos.x, y: 0.2, z: this.pos.z, count: 2, radial: 2.5, vy: 2.5, vyr: 2, color: '#d8d0c0', color2: '#ffffff', alpha: 0.4, size: 0.25, size1: 0.05, life: 0.9, drag: 1 });
+    if (rate(0.9, dt)) g.particles.emit({ x: this.pos.x, y: 0.2, z: this.pos.z, count: 2, radial: 2.5, vy: 2.5, vyr: 2, color: '#d8d0c0', color2: '#ffffff', alpha: 0.4, size: 0.25, size1: 0.05, life: 0.9, drag: 1 });
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
     if (d < 1.7 && this.cool <= 0 && p.pos.y < 3) { this.cool = 1; g.damagePlayer(2, this.pos.clone(), { knock: 13 }); }
     this.obj.position.copy(this.pos);
@@ -426,7 +427,7 @@ export class Strix extends Enemy {
         flap = 0; wingOpen = 0.55; turn = 0;
         const v = 21 * sp; this.pos.x += this.diveDir.x * v * dt; this.pos.z += this.diveDir.z * v * dt;
         this.pos.y = damp(this.pos.y, 1.0, 9, dt);
-        if (Math.random() < 0.8) g.particles.emit({ x: this.pos.x, y: this.pos.y + 1, z: this.pos.z, count: 2, spread: 1.2, velSpread: 0.5, color: '#ffffff', color2: '#a8d8ff', alpha: 0.4, size: 0.3, size1: 0, life: 0.5 });
+        if (rate(0.8, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y + 1, z: this.pos.z, count: 2, spread: 1.2, velSpread: 0.5, color: '#ffffff', color2: '#a8d8ff', alpha: 0.4, size: 0.3, size1: 0, life: 0.5 });
         if (!this.diveHit && Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) < 2.0 && Math.abs(p.pos.y + 1 - (this.pos.y + 1.5)) < 2) { this.diveHit = true; g.damagePlayer(4, this.pos.clone(), { knock: 12 }); }
         const A = this.arena, out = this.pos.x < A.minX + 2 || this.pos.x > A.maxX - 2 || this.pos.z < A.minZ + 2 || this.pos.z > A.maxZ - 2;
         if (this.st > 1.6 || out || this.pos.distanceTo(this.diveTo.clone().setY(this.pos.y)) < 1) { this.diveHit = false; this.setState('circle'); }
@@ -448,7 +449,7 @@ export class Strix extends Enemy {
         // gathers a storm at low height: the moment to strike her with the gust (or an arrow)
         flap = 12; hgt = 2.1; turn = 6; // low enough for the gauntlet's gust (it flies about a metre above the ground)
         target = this.center.clone();
-        if (Math.random() < 0.9) { const a = Math.random() * 6.28, r = 5 + Math.random() * 3; g.particles.emit({ x: this.pos.x + Math.cos(a) * r, y: this.pos.y + 1.5 + (Math.random() - 0.5) * 3, z: this.pos.z + Math.sin(a) * r, count: 1, vx: -Math.cos(a) * r * 1.6, vy: 0, vz: -Math.sin(a) * r * 1.6, velSpread: 0.1, color: '#ffffff', color2: '#80c8ff', alpha: 0.6, size: 0.2, size1: 0, life: 0.6, drag: 0 }); }
+        if (rate(0.9, dt)) { const a = Math.random() * 6.28, r = 5 + Math.random() * 3; g.particles.emit({ x: this.pos.x + Math.cos(a) * r, y: this.pos.y + 1.5 + (Math.random() - 0.5) * 3, z: this.pos.z + Math.sin(a) * r, count: 1, vx: -Math.cos(a) * r * 1.6, vy: 0, vz: -Math.sin(a) * r * 1.6, velSpread: 0.1, color: '#ffffff', color2: '#80c8ff', alpha: 0.6, size: 0.2, size1: 0, life: 0.6, drag: 0 }); }
         if (this.st < dt * 1.5) { g.audio.play('gustCharge', { vol: 1 }); if (!g.save.flags.strixHint) { g.save.flags.strixHint = true; g.ui.toast('Strix raccoglie la tempesta: è il momento del Guanto del Vento!', 3000); } }
         if (this.st > 3.6 / sp) this.setState('storm');
         break;
@@ -467,7 +468,7 @@ export class Strix extends Enemy {
       }
       case 'stunned': {
         flap = 0; wingOpen = 0.35; hgt = 0.15; turn = 0;
-        if (Math.random() < 0.2) g.particles.emit({ x: this.pos.x, y: this.pos.y + 3.6, z: this.pos.z, count: 1, velSpread: 0.5, color: '#ffffa0', size: 0.2, size1: 0, life: 0.6 });
+        if (rate(0.2, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y + 3.6, z: this.pos.z, count: 1, velSpread: 0.5, color: '#ffffa0', size: 0.2, size1: 0, life: 0.6 });
         if (this.st > 5) this.setState('recover');
         break;
       }
@@ -475,7 +476,7 @@ export class Strix extends Enemy {
       case 'dead': {
         flap = 0; wingOpen = 0.2; hgt = 0.1;
         this.body.rotation.z = damp(this.body.rotation.z, 1.2, 2, dt);
-        if (Math.random() < 0.6) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 4, y: this.pos.y + 1 + Math.random() * 2, z: this.pos.z + (Math.random() - 0.5) * 4, count: 2, velSpread: 1.5, vy: 2, color: '#ffffff', color2: '#80c8ff', size: 0.3, size1: 0, life: 1 });
+        if (rate(0.6, dt)) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 4, y: this.pos.y + 1 + Math.random() * 2, z: this.pos.z + (Math.random() - 0.5) * 4, count: 2, velSpread: 1.5, vy: 2, color: '#ffffff', color2: '#80c8ff', size: 0.3, size1: 0, life: 1 });
         if (this.st > 2.8 && !this.remove) { this.remove = true; g.particles.magic(this.pos.x, this.pos.y + 1.5, this.pos.z, '#c8f0ff', 90); g.audio.play('explode'); g.onBossGone && g.onBossGone(this); }
         break;
       }

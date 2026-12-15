@@ -103,3 +103,6 @@ export class Particles {
   smoke(x, y, z) { this.emit({ x, y, z, count: 1, spread: 0.1, velSpread: 0.15, vy: 0.9, vx: 0.3, color: '#cfcfcf', color2: '#9a9a9a', alpha: 0.35, alpha2: 0, size: 0.6, size1: 2.2, life: 3, drag: 0.3, additive: false }); }
   update(dt) { this.add.update(dt); this.norm.update(dt); }
 }
+
+// a per-frame chance tuned at 60 frames per second, scaled to the frame time: as many particles per second at 144 Hz as at 60
+export const rate = (p, dt) => Math.random() < p * dt * 60;

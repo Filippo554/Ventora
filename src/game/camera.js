@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { damp, dampAngle, clamp, angleDiff } from '../engine/noise.js';
+import { damp, dampAngle, clamp, angleDiff, Simplex2 } from '../engine/noise.js';
 
 export class CameraRig {
   constructor(camera) {
@@ -120,8 +120,10 @@ export class CameraRig {
   applyShake(dt) {
     if (this.shakeT > 0) {
       this.shakeT -= dt;
-      const a = this.shakeA * Math.min(1, this.shakeT * 4);
-      this.cam.position.x += (Math.random() - 0.5) * a; this.cam.position.y += (Math.random() - 0.5) * a; this.cam.position.z += (Math.random() - 0.5) * a * 0.5;
+      // continuous noise instead of a new random jolt per frame: the same shake at 30, 60 or 144 Hz
+      const a = this.shakeA * Math.min(1, this.shakeT * 4) * (this.shakeScale ?? 1), n = this.shakeN || (this.shakeN = new Simplex2(11));
+      const t = (this.shakeClock = (this.shakeClock || 0) + dt) * 25;
+      this.cam.position.x += n.noise(t, 0.5) * a * 0.55; this.cam.position.y += n.noise(t, 7.3) * a * 0.55; this.cam.position.z += n.noise(t, 13.1) * a * 0.28;
       if (this.shakeT <= 0) this.shakeA = 0;
     }
   }

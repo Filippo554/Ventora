@@ -1,3 +1,4 @@
+import { rate } from '../engine/particles.js';
 import * as THREE from 'three';
 import { makeArrow, mat } from './character.js';
 
@@ -48,7 +49,7 @@ export class Arrow {
     }
     this.obj.position.copy(this.pos);
     this.obj.lookAt(this.pos.clone().add(this.vel));
-    if (Math.random() < 0.5) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.02, velSpread: 0.05, color: '#ffffff', color2: '#80c0ff', alpha: 0.5, size: 0.08, size1: 0, life: 0.25 });
+    if (rate(0.5, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, spread: 0.02, velSpread: 0.05, color: '#ffffff', color2: '#80c0ff', alpha: 0.5, size: 0.08, size1: 0, life: 0.25 });
   }
 }
 
@@ -68,8 +69,8 @@ export class Fireball {
     this.life -= dt; if (this.life <= 0) { this.explode(); return; }
     const prev = this.pos.clone();
     this.pos.addScaledVector(this.vel, dt);
-    g.particles.fire(this.pos.x, this.pos.y, this.pos.z, 0.8);
-    if (this.reflected) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, color: '#80e0ff', color2: '#2040ff', size: 0.4, size1: 0, life: 0.3 });
+    if (rate(1, dt)) g.particles.fire(this.pos.x, this.pos.y, this.pos.z, 0.8);
+    if (this.reflected && rate(1, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, color: '#80e0ff', color2: '#2040ff', size: 0.4, size1: 0, life: 0.3 });
     if (!this.reflected) {
       const c = new THREE.Vector3(p.pos.x, p.pos.y + 1.0, p.pos.z);
       if (segPointDist(prev, this.pos, c) < 0.75) {
@@ -145,7 +146,7 @@ export class Gust {
     this.obj.position.copy(this.pos);
     const k = this.life / 0.8;
     this.rings.forEach((r, i) => { const s = 0.8 + this.age * 2.2 + i * 0.25; r.scale.setScalar(s); r.rotation.z += dt * (6 + i * 3); r.material.opacity = 0.45 * k * (1 - i * 0.25); });
-    if (Math.random() < 0.9) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 2, spread: this.radius * 0.6, velSpread: 0.6, vx: -this.dir.x * 2, vy: 0.2, vz: -this.dir.z * 2, color: '#ffffff', color2: '#b0e0ff', alpha: 0.45, size: 0.14, size1: 0.02, life: 0.5, drag: 2 });
+    if (rate(0.9, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 2, spread: this.radius * 0.6, velSpread: 0.6, vx: -this.dir.x * 2, vy: 0.2, vz: -this.dir.z * 2, color: '#ffffff', color2: '#b0e0ff', alpha: 0.45, size: 0.14, size1: 0.02, life: 0.5, drag: 2 });
   }
   puff() { const g = this.game; g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 14, spread: 0.4, velSpread: 2.5, color: '#ffffff', color2: '#a8d8ff', alpha: 0.6, size: 0.2, size1: 0, life: 0.5, drag: 3 }); }
 }
