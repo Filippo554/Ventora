@@ -432,7 +432,7 @@ export function greatTree(x, y, z, ctx) {
 // ---------------------------------------------------------------- TEMPLE EXTERIOR
 // twisting thorn vines (one merged mesh): spirals up the pillars, arcs over the door and across the facade
 function templeBrambles() {
-  const rnd = mulberry32(77); const geos = [];
+  const rnd = mulberry32(77); const sets = { door: [], rest: [] }; let geos = sets.rest;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const vine = (pts, r) => {
     const curve = new THREE.CatmullRomCurve3(pts); const n = Math.max(12, Math.round(curve.getLength() * 5));
@@ -452,11 +452,13 @@ function templeBrambles() {
     for (let i = 0; i <= 14; i++) { const t = i / 14, a = a0 + t * turns * 6.28 * (w ? -1 : 1), r = 0.86 + Math.sin(t * 9) * 0.05; pts.push(V(sx + Math.cos(a) * r, 2.5 + t * (top - 2.5), -0.8 + Math.sin(a) * r)); }
     vine(pts, 0.075 + rnd() * 0.03);
   }
-  // heavy arcs across the sealed door
+  // heavy arcs across the sealed door (they draw back when the seal opens)
+  geos = sets.door;
   for (let i = 0; i < 5; i++) {
     const y0 = 2.6 + rnd() * 0.4, sx = -5 + rnd() * 2, ex = 3 + rnd() * 2, peak = 5 + i * 0.8 + rnd();
     vine([V(sx, y0, -1.1), V(sx * 0.5, peak - 1, -1.0 + rnd() * 0.3), V(0, peak, -0.95), V(ex * 0.5, peak - 1.2, -1.0), V(ex, y0 + rnd(), -1.1)], 0.1 + rnd() * 0.05);
   }
+  geos = sets.rest;
   // creepers over the facade and along the platform lip
   for (let i = 0; i < 7; i++) {
     const x0 = -9 + rnd() * 18, pts = [V(x0, 2.2, -1.9 - rnd() * 0.2)];
@@ -464,11 +466,16 @@ function templeBrambles() {
     vine(pts, 0.06 + rnd() * 0.03);
   }
   for (const s of [-1, 1]) vine([V(s * 11.8, 0.3, 1.8), V(s * 10, 2.15, 1.9), V(s * 7, 2.25, 1.95), V(s * 4.5, 2.2, 1.9), V(s * 3.2, 1.2, 2.4)], 0.09);
-  const geo = mergeGeometries(geos.map((gg) => { gg.deleteAttribute('uv'); return gg.index ? gg.toNonIndexed() : gg; }), false);
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#3b2622', roughness: 0.85, emissive: '#1c0814', emissiveIntensity: 0.6 }));
-  mesh.castShadow = true;
-  return mesh;
+  const mat = new THREE.MeshStandardMaterial({ color: '#3b2622', roughness: 0.85, emissive: '#1c0814', emissiveIntensity: 0.6 });
+  const grp = new THREE.Group();
+  for (const k of ['rest', 'door']) {
+    const geo = mergeGeometries(sets[k].map((gg) => { gg.deleteAttribute('uv'); return gg.index ? gg.toNonIndexed() : gg; }), false);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; grp.add(mesh); grp.userData[k] = mesh;
+  }
+  // the door arcs are pivoted at the doorway so they can shrink into its sides
+  const d = grp.userData.door; d.geometry.translate(0, -2.6, 1.0); d.position.set(0, 2.6, -1.0);
+  return grp;
 }
 
 export function templeExterior(x, y, z, ctx) {

@@ -421,6 +421,10 @@ export class Overworld {
       if (g.mode !== 'play' && g.mode !== 'cutscene' && g.mode !== 'dialog') T.scale.setScalar(gone ? 0.001 : 1);
       else T.scale.setScalar(damp(T.scale.x, gone ? 0.001 : 1, 1.2, dt));
       T.visible = T.scale.x > 0.01;
+      const D = T.userData.door, shut = !(g.save && g.save.flags.templeOpen);
+      if (g.mode !== 'play' && g.mode !== 'cutscene' && g.mode !== 'dialog') D.scale.set(shut ? 1 : 0.001, 1, 1);
+      else D.scale.set(damp(D.scale.x, shut ? 1 : 0.001, 1.5, dt), 1, 1);
+      D.visible = D.scale.x > 0.01;
     }
     // wind temple: vanes turn faster once the door is open, the whirlwind spins
     if (this.windTemple) {
