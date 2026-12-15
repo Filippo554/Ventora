@@ -70,7 +70,7 @@ function stumpGeo(seed) {
   const bark = new THREE.Color('#6e5642');
   tube(B, [V(0, -0.15, 0), V(0, h * 0.5, 0), V(0, h, 0)], [r0 * 1.45, r0 * 1.05, r0], 12, () => bark, false);
   // roots
-  for (let k = 0; k < 4; k++) { const a = k * 1.6 + rnd(); const d = V(Math.cos(a), 0, Math.sin(a)); tube(B, [V(0, 0.15, 0).addScaledVector(d, r0 * 0.6), V(0, 0.02, 0).addScaledVector(d, r0 * 1.5), V(0, -0.1, 0).addScaledVector(d, r0 * 2.2)], [0.13, 0.09, 0.04], 6, () => bark, false); }
+  for (let k = 0; k < 4; k++) { const a = k * 1.6 + rnd(); const d = V(Math.cos(a), 0, Math.sin(a)); tube(B, [V(0, 0.15, 0).addScaledVector(d, r0 * 0.6), V(0, -0.02, 0).addScaledVector(d, r0 * 1.45), V(0, -0.32, 0).addScaledVector(d, r0 * 2.0)], [0.13, 0.09, 0.05], 6, () => bark, false); }
   // top with rings
   const c0 = B.count; const top = new THREE.Color('#cfa877'); B.vert(V(0, h, 0), V(0, 1, 0), [0.5, 0.5], top);
   for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI * 2; B.vert(V(Math.cos(a) * r0, h, Math.sin(a) * r0), V(0, 1, 0), [0.5 + Math.cos(a) * 0.08, 0.5 + Math.sin(a) * 0.08], top); }
@@ -117,7 +117,7 @@ export function createDecor(spots, heightAt, scene, collision) {
     q.setFromEuler(new THREE.Euler(0, rot, tilt, 'YXZ')); m4.compose(ps.set(x, (h0 + h1) / 2 + geo.userData.r * 0.6, z), q, sc.set(1, 1, 1));
     if (collision) collision.addBox(x, z, L / 2, geo.userData.r, rot, (h0 + h1) / 2 - 1, (h0 + h1) / 2 + geo.userData.r * 1.5, { top: true });
   });
-  inst([stumpGeo(4), stumpGeo(5)], bark, spots.stumps || [], ([x, z]) => { q.setFromAxisAngle(up, x * 1.7); const y = heightAt(x, z); m4.compose(ps.set(x, y, z), q, sc.set(1, 1, 1)); if (collision) collision.addCircle(x, z, 0.5, y - 1, y + 0.8, { top: true }); });
+  inst([stumpGeo(4), stumpGeo(5)], bark, spots.stumps || [], ([x, z]) => { q.setFromAxisAngle(up, x * 1.7); let y = heightAt(x, z); for (let k = 0; k < 6; k++) y = Math.min(y, heightAt(x + Math.cos(k * 1.05) * 0.9, z + Math.sin(k * 1.05) * 0.9) + 0.04); m4.compose(ps.set(x, y, z), q, sc.set(1, 1, 1)); if (collision) collision.addCircle(x, z, 0.5, y - 1, y + 0.8, { top: true }); });
   const shroomMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
   inst([mushroomGeo(7), mushroomGeo(8), mushroomGeo(9)], shroomMat, spots.shrooms || [], ([x, z]) => { q.setFromAxisAngle(up, z * 1.3); m4.compose(ps.set(x, heightAt(x, z) - 0.02, z), q, sc.set(1.3, 1.3, 1.3)); });
   scene.add(group);
