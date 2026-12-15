@@ -317,7 +317,7 @@ export class WindTemple extends Dungeon {
     // R7 pots
     for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#8a9aaa', drop: 'heart' }));
     this.spawnEnemies();
-    if (F.bossDead) this.spawnExit(true);
+    if (F.bossDead) this.spawnExit();
   }
   spawnEnemies() {
     const g = this.game;
@@ -377,17 +377,20 @@ export class WindTemple extends Dungeon {
     this.bossOn = false; this.doors.d8.setOpen(true);
     for (const e of this.entities) if (e instanceof Tornado) e.life = Math.min(e.life, 1);
     await g.ui.whiteout(true, 300); await g.ui.whiteout(false, 1200);
-    this.spawnExit(false);
+    this.spawnExit();
     g.audio.playMusic('title', 2);
     g.ui.objective('Raccogli il Cuore dei Venti e varca la luce per uscire');
     g.saveGame();
   }
-  spawnExit(already = false) {
-    const g = this.game;
+  // the boss's rewards wait in the hall until they are picked up, even after leaving the temple, reloading or a game over
+  spawnExit() {
+    const g = this.game, S = g.save, D = this.D;
     this.add(new Portal(g, 0, 0, -16, () => g.exitDungeon()));
-    if (!already) {
-      const hc = new Pickup(g, 'heartContainer', new THREE.Vector3(-5, 1.4, -12), { persistent: true, onPick: () => g.itemGetAsync('heartContainer', true) });
+    if (!D.flags.heartTaken) {
+      const hc = new Pickup(g, 'heartContainer', new THREE.Vector3(-5, 1.4, -12), { persistent: true, onPick: () => { D.flags.heartTaken = true; return g.itemGetAsync('heartContainer', true); } });
       hc.collect = () => { hc.remove = true; hc.onPick(); }; this.add(hc);
+    }
+    if (!S.items.windHeart && !S.flags.windDone) {
       const wh = new Pickup(g, 'windHeart', new THREE.Vector3(5, 1.4, -12), { persistent: true, onPick: () => g.itemGetAsync('windHeart', true) });
       wh.collect = () => { wh.remove = true; wh.onPick(); }; this.add(wh);
     }

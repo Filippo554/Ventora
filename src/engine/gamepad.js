@@ -99,8 +99,9 @@ export class GamepadInput {
       if (this.hit(B.B) || this.hit(B.START)) this.tap('Escape');
       return;
     }
-    const flute = g.mode === 'flute';
-    const dialog = g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve;
+    const teaching = !!g.flute?.listening; // a lesson: the player repeats the song during a scene
+    const flute = g.mode === 'flute' || teaching;
+    const dialog = !teaching && (g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve);
     // left stick → movement
     const a = inp.axis;
     if (!flute && !dialog) {
@@ -126,7 +127,7 @@ export class GamepadInput {
       // A ↓, X ←, Y ↑, B →, RB : five notes laid out like the on-screen staff (1..5)
       const notes = [B.A, B.X, B.Y, B.B, B.RB];
       notes.forEach((bi, i) => { if (this.hit(bi)) this.tap('Digit' + (i + 1)); });
-      if (this.hit(B.UP) || this.hit(B.LB) || this.hit(B.LT)) this.tap('Escape');
+      if (!teaching && (this.hit(B.UP) || this.hit(B.LB) || this.hit(B.LT))) this.tap('Escape');
       return;
     }
     // gameplay

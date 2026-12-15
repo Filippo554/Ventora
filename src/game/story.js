@@ -49,7 +49,9 @@ export const NPCS = [
     rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, scale: 0.78, idle: 'Idle_B' },
     look: { skin: '#e8b890', hair: '#8a8a8a', hairStyle: 'short', top: '#b8a060', bottom: '#5a5a7a', hat: 'straw', beard: '#9a9a9a' },
     talk: (npc) => npc.game.story.gino(npc),
-    marker: (g) => (g.save.flags.ch2 && !g.save.songs.breeze) || (g.save.items.windHeart && !g.save.flags.windDone) || g.save.flags.gotGear && (!g.save.flags.ginoQuest || (!g.save.flags.ginoDone && [0, 1, 2, 3, 4].every((i) => g.save.flags['chick' + i]))),
+    // the hens' errand starts outside chapter 2 (Gino has other worries then), but the hens can be handed in any time
+    marker: (g) => { const S = g.save, F = S.flags, busy = F.ch2 && !F.windDone;
+      return (F.ch2 && !S.songs.breeze) || (S.items.windHeart && !F.windDone) || (F.gotGear && ((!F.ginoQuest && !busy) || (F.ginoQuest && !F.ginoDone && [0, 1, 2, 3, 4].every((i) => F['chick' + i])))); },
   },
   {
     id: 'marta', name: 'Marta', x: 74.6, z: 31.0, yaw: 1.6,
@@ -237,7 +239,8 @@ export class Story {
         g.saveGame();
         return;
       }
-      return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
+      // all five hens back in the pen: the reward below still waits for Arin, chapter or not
+      if (!(F.ginoQuest && !F.ginoDone && n === 5)) return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
     }
     if (F.windDone && F.ginoDone) {
       const i = this.ginoI = ((this.ginoI ?? -1) + 1) % 3;

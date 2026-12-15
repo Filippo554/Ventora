@@ -440,7 +440,7 @@ export class Dungeon {
     // R7 pots
     for (const [x, z] of [[-16, 4], [16, 4]]) this.add(new Pot(g, x, z, { color: '#7a6a9a', drop: 'heart' }));
     this.spawnEnemies();
-    if (F.bossDead) this.spawnExit(true);
+    if (F.bossDead) this.spawnExit();
   }
   spawnEnemies() {
     const g = this.game, F = this.D.flags;
@@ -511,13 +511,16 @@ export class Dungeon {
     const bl = new THREE.PointLight('#ff8070', 18, 16, 1.4); bl.position.set(0, 4.5, 1.5); b.obj.add(bl);
     g.bossIntro(b);
   }
-  spawnExit(already = false) {
-    const g = this.game;
+  // the boss's rewards wait in the hall until they are picked up, even after leaving the temple, reloading or a game over
+  spawnExit() {
+    const g = this.game, S = g.save, D = this.D;
     this.add(new Portal(g, 0, 0, -16, () => g.exitDungeon()));
-    if (!already) {
-      const hc = new Pickup(g, 'heartContainer', new THREE.Vector3(-5, 1.4, -12), { persistent: true, onPick: () => g.itemGetAsync('heartContainer', true) });
+    if (!D.flags.heartTaken) {
+      const hc = new Pickup(g, 'heartContainer', new THREE.Vector3(-5, 1.4, -12), { persistent: true, onPick: () => { D.flags.heartTaken = true; return g.itemGetAsync('heartContainer', true); } });
       hc.collect = () => { hc.remove = true; hc.onPick(); };
       this.add(hc);
+    }
+    if (!S.items.seed && !S.flags.ending) {
       const seed = new Pickup(g, 'seed', new THREE.Vector3(5, 1.4, -12), { persistent: true, onPick: () => g.itemGetAsync('seed', true) });
       seed.collect = () => { seed.remove = true; seed.onPick(); };
       this.add(seed);

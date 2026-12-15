@@ -89,6 +89,8 @@ export class TouchControls {
     const pz = this.button('pause', '', null, false); pz.el.style.cssText += ';width:46px;height:46px;right:12px;top:12px';
     pz.el.addEventListener('touchstart', (e) => { e.preventDefault(); if (this.game.mode === 'play') this.game.pause(); else if (this.game.mode === 'pause') this.game.resume(); }, { passive: false });
     this.pauseBtn = pz;
+    // fishing: the sword button casts and reels, this one puts the rod away
+    this.fishExit = this.button('close', 'Esci', 'Escape', false);
     // flute notes
     const notes = root.querySelector('#t-notes'); const col = ['#ff9090', '#ffd070', '#90ff90', '#80d0ff', '#d090ff'];
     for (let i = 0; i < 5; i++) { const b = document.createElement('div'); b.className = 'tb'; b.innerHTML = `<i style="display:block;width:22px;height:22px;border-radius:50%;background:${col[i]};pointer-events:none"></i>`; this.tapKey(b, 'Digit' + (i + 1)); notes.appendChild(b); }
@@ -97,6 +99,7 @@ export class TouchControls {
     this.place = () => {
       const m = vmin();
       for (const [id, , , , , rx, by, sz] of layout) { const b = this.btns[id].el; const s = Math.round(Math.max(52, Math.min(120, m * sz))); b.style.width = b.style.height = s + 'px'; b.style.right = Math.round(innerWidth * rx * (innerWidth > innerHeight ? 0.62 : 1) + 8) + 'px'; b.style.bottom = Math.round(innerHeight * by + 8) + 'px'; b.classList.toggle('big', id === 'sword'); }
+      const t = this.btns.talk.el, x = this.fishExit.el; x.style.width = t.style.width; x.style.height = t.style.height; x.style.right = t.style.right; x.style.bottom = t.style.bottom;
     };
     addEventListener('resize', this.place); this.place();
     // joystick + camera drag on the canvas
@@ -128,7 +131,7 @@ export class TouchControls {
     const mode = this.game.mode;
     if (mode === 'dialog' || mode === 'cutscene') { this.tap('Enter'); return; }
     for (const t of e.changedTouches) {
-      if (t.clientX < innerWidth * 0.42 && !this.stick && mode === 'play') {
+      if (t.clientX < innerWidth * 0.42 && !this.stick && (mode === 'play' || mode === 'fishing')) {
         this.stick = { id: t.identifier, x: t.clientX, y: t.clientY };
         this.stickEl.style.display = 'block'; this.stickEl.style.left = t.clientX + 'px'; this.stickEl.style.top = t.clientY + 'px'; this.knob.style.transform = '';
       } else if (!this.look) this.look = { id: t.identifier, x: t.clientX, y: t.clientY, t: performance.now(), moved: 0 };
@@ -163,13 +166,16 @@ export class TouchControls {
   }
   update() {
     const g = this.game, m = g.mode, S = g.save;
-    const show = ['play', 'flute', 'pause'].includes(m) || m === 'dialog';
+    const fishing = m === 'fishing', teaching = !!g.flute?.listening;
+    const show = ['play', 'flute', 'pause'].includes(m) || m === 'dialog' || fishing || teaching;
     this.root.style.display = show ? 'block' : 'none';
     const playing = m === 'play';
     const fl = m === 'flute';
-    this.notes.style.display = fl ? 'flex' : 'none';
+    this.notes.style.display = fl || teaching ? 'flex' : 'none';
+    this.notes.lastChild.style.display = teaching ? 'none' : ''; // no "put away" during a lesson
+    this.fishExit.el.style.display = fishing ? 'flex' : 'none';
     for (const [id, b] of Object.entries(this.btns)) {
-      let vis = playing;
+      let vis = playing || (fishing && id === 'sword');
       if (id === 'bow') vis = playing && S.items.bow;
       if (id === 'gust') vis = playing && S.items.gauntlet;
       if (id === 'shield') vis = playing && S.items.shield;
@@ -181,11 +187,11 @@ export class TouchControls {
     }
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
     this.btns.talk.el.classList.toggle('off', !canTalk);
-    this.btns.sword.el.querySelector('span').textContent = g.player?.state === 'aim' ? 'Scocca' : 'Spada';
+    this.btns.sword.el.querySelector('span').textContent = fishing ? 'Lancia' : g.player?.state === 'aim' ? 'Scocca' : 'Spada';
     if (g.player?.state === 'aim') this.btns.sword.el.style.display = 'flex';
     this.pauseBtn.el.style.display = playing || m === 'pause' ? 'flex' : 'none';
     root_hint(this.root, playing && !this.stick && (S.playTime || 0) < 120);
-    if (!playing && this.stick) { this.stick = null; this.stickEl.style.display = 'none'; this.input.axis.x = this.input.axis.y = 0; this.input.axis.on = false; }
+    if (!playing && !fishing && this.stick) { this.stick = null; this.stickEl.style.display = 'none'; this.input.axis.x = this.input.axis.y = 0; this.input.axis.on = false; }
   }
 }
 function root_hint(root, on) { const h = root.querySelector('#t-stickhint'); if (h) h.style.display = on ? 'block' : 'none'; }

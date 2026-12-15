@@ -54,6 +54,8 @@ export class Flute {
     const p = g.player.pos;
     for (let k = 0; k < 8; k++) setTimeout(() => g.particles.ring(p.x, p.y + 0.3, p.z, s.color, 2 + k * 0.3, 30), k * 300);
     await wait(d * 1000 + 600);
+    // paused (or put away) during the jingle: the song's effect would play out under the pause menu, so it is dropped
+    if (!this.active || g.mode !== 'flute') { this.busy = false; return; }
     this.close();
     g.onSong(id);
   }
@@ -90,9 +92,12 @@ export class Flute {
     g.player.state = 'normal'; g.mode = 'play';
     await g.say([{ s: '', t: `Hai imparato il ${s.name}!\n${s.desc}` }]);
   }
+  // the player's turn in a lesson: notes come from the keys, the pad (gamepad.js) or the touch buttons (touch.js)
   listen(target) {
     const g = this.game;
-    return new Promise((res) => {
+    this.listening = true;
+    return new Promise((res0) => {
+      const res = (v) => { this.listening = false; res0(v); };
       const got = [];
       const tick = () => {
         for (let i = 0; i < 5; i++) if (g.input.pressed.has(NOTE_KEYS[i]) || g.input.pressed.has(NOTE_ALT[i])) {

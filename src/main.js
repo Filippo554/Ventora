@@ -59,12 +59,23 @@ const ITEMS = {
 function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.dungeon; }
 function defaultSave() {
   return {
-    v: 1, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0, heartPieces: 0,
+    v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
     songs: { awake: false, sun: false, breeze: false },
     flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: { keys: 0, bigKey: false, flags: {}, visited: [] },
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
+}
+// older saves, read once at load. v2: boss hearts are remembered (deduced from the hearts the save already has);
+// the heart bar is never empty
+function migrateSave(S) {
+  if (!(S.v >= 2)) {
+    let left = Math.max(0, Math.round((S.maxHp - 12) / 4) - Math.floor((S.heartPieces || 0) / 4) - (S.flags.fireflyReward ? 1 : 0));
+    for (const D of [S.dungeon, S.dungeon2]) if (D && D.flags && D.flags.bossDead && D.flags.heartTaken === undefined) { D.flags.heartTaken = left > 0; if (left > 0) left--; }
+    S.v = 2;
+  }
+  if (!(S.hp > 0)) S.hp = Math.min(S.maxHp, 12);
+  return S;
 }
 function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, rumble: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
@@ -343,7 +354,7 @@ class Game {
     }
     $('b-retry').addEventListener('click', () => this.retry());
     $('b-gotitle').addEventListener('click', () => { this.ui.hide('gameover'); this.quitToTitle(); });
-    $('b-credits').addEventListener('click', () => { this.ui.hide('credits'); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true); });
+    $('b-credits').addEventListener('click', () => { this.ui.hide('credits'); this.ui.hide('pause'); this.audio.muteMusic(false); this.mode = 'play'; this.input.requestLock(); this.updateMusic(true); });
     $('ptabs').addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
@@ -389,9 +400,11 @@ class Game {
     if (this.reloadFor('continue')) return;
     this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) } };
     this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
+    migrateSave(this.save);
     this.overworld.sky.time = s.time ?? 0.36;
     if (this.save.flags.templeOpen) this.overworld.openSeal(true);
     if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
+    if (this.save.flags.windOpen) this.overworld.openWhirl(true);
     for (const e of this.overworld.entities) if (e.flag && e.lid) { e.opened = !!this.save.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
     if (s.level === 'dungeon' || s.level === 'dungeon2') { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
     await this.startPlaying(s.pos ? 'saved' : 'home');
@@ -513,7 +526,8 @@ class Game {
       S.pos = [q.x, q.y, q.z, p.yaw];
     }
     S.savedAt = Date.now();
-    this.lastSaveOk = saveJSON(slotKey(this.slot), S);
+    // a save made while Arin falls (a boss's last tornado can still strike) keeps a few hearts, never an empty bar
+    this.lastSaveOk = saveJSON(slotKey(this.slot), S.hp > 0 ? S : { ...S, hp: Math.min(S.maxHp, 12) });
     this.autoT = 0; this.autoSig = this.saveSig();
     return this.lastSaveOk;
   }
@@ -904,7 +918,7 @@ class Game {
     this.dungeon.bossOn = false;
     this.dungeon.doors.d8.setOpen(true);
     await this.ui.whiteout(true, 300); await this.ui.whiteout(false, 1200);
-    this.dungeon.spawnExit(false);
+    this.dungeon.spawnExit();
     this.audio.playMusic('title', 2);
     this.ui.objective('Raccogli il Seme di Luce e varca la luce per uscire');
     this.saveGame();
@@ -1000,8 +1014,8 @@ class Game {
     const inp = this.input;
     this.time += dt;
     this.audio.update();
+    this.gamepad.update(dt); // before the tickers: a flute lesson reads the pad's notes in one of them
     for (const f of [...this.tickers]) f(dt);
-    this.gamepad.update(dt);
     this.ach.update(dt);
     const mouse = inp.consumeMouse();
     if (this.mode === 'photo') this.updatePhoto(dt, mouse);
