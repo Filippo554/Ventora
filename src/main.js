@@ -65,7 +65,7 @@ function defaultSave() {
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
-function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, quality: wantsTouch() ? 'media' : 'alta' }; }
+function defaultSettings() { return { master: 0.8, music: 0.55, sfx: 0.85, sens: 1, invertY: false, autoRes: true, showFps: false, difficulty: 'normale', weather: true, textSpeed: 55, voice: 0.9, voices: true, fov: 60, textSize: 1, shake: true, rumble: true, quality: wantsTouch() ? 'media' : 'alta' }; }
 function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -124,6 +124,9 @@ class Game {
     this.audio = new AudioEngine();
     this.voice = new VoicePlayer(this.audio); this.voice.load();
     this.camRig = new CameraRig(this.camera);
+    // every camera jolt also rumbles the controller (even with camera shake turned off)
+    const shake = this.camRig.shake.bind(this.camRig);
+    this.camRig.shake = (a = 0.3, t = 0.25) => { shake(a, t); this.gamepad.rumble(a * 1.5 * (t > 1 ? 0.6 : 1), a * 2.2 * (t > 1 ? 0.7 : 1), t * 1000); };
     this.ui = new UI(this);
     this.flute = new Flute(this);
     this.story = new Story(this);

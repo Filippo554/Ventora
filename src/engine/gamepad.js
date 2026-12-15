@@ -11,7 +11,7 @@ export class GamepadInput {
   constructor(game) {
     this.g = game; this.prev = new Array(17).fill(false); this.cur = new Array(17).fill(false);
     this.active = false; this.held = new Set(); this.navT = 0; this.navDir = null; this.focusEl = null;
-    this.style = 'xbox';
+    this.style = 'xbox'; this.rumbleUntil = 0; this.rumbleS = 0;
     addEventListener('gamepadconnected', (e) => {
       this.style = /054c|playstation|dualshock|dualsense/i.test(e.gamepad.id) ? 'ps' : 'xbox';
       game.ui?.toast?.('Controller collegato');
@@ -31,6 +31,17 @@ export class GamepadInput {
     this.active = on; document.body.classList.toggle('pad', on);
     if (!on) { this.clearFocus(); }
     this.g.onInputStyle && this.g.onInputStyle(on ? this.style : 'kb');
+  }
+  // force feedback (dual-rumble on Xbox / PlayStation pads in Chromium): strong = low motor, weak = high motor
+  rumble(strong, weak = strong, ms = 120) {
+    if (!this.active || this.g.settings?.rumble === false) return;
+    const p = this.pad(), v = p && p.vibrationActuator;
+    if (!v || !v.playEffect) return;
+    const now = performance.now();
+    if (now < this.rumbleUntil && strong < this.rumbleS) return; // a light tick never cuts a big rumble short
+    ms = Math.min(2500, Math.max(40, ms)); this.rumbleUntil = now + ms; this.rumbleS = strong;
+    const c = (x) => Math.min(1, Math.max(0, x));
+    try { const r = v.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: c(strong), weakMagnitude: c(weak) }); r && r.catch && r.catch(() => {}); } catch (e) { /* unsupported pad */ }
   }
   btn(i) { return this.cur[i]; }
   hit(i) { return this.cur[i] && !this.prev[i]; }

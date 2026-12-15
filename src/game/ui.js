@@ -323,6 +323,7 @@ export class UI {
       <label class="opt"><span>Inverti asse Y</span><input type="checkbox" id="o-inv" ${s.invertY ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <label class="opt"><span>Campo visivo</span><input type="range" id="o-fov" min="50" max="80" step="1" value="${s.fov || 60}"><output>${s.fov || 60}°</output></label>
       <label class="opt"><span>Scuotimento telecamera</span><input type="checkbox" id="o-shake" ${s.shake !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      <label class="opt"><span>Vibrazione controller</span><input type="checkbox" id="o-rumble" ${s.rumble !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
       <h3 class="cz kbh">Gioco</h3>
       <label class="opt"><span>Difficoltà</span><select id="o-diff"><option value="facile">Storia (danni dimezzati)</option><option value="normale">Normale</option><option value="difficile">Eroica (danni +50%)</option></select><span></span></label>
       <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
@@ -364,6 +365,7 @@ export class UI {
     const sel = (id, key, v) => { const el = root.querySelector('#' + id); el.value = String(v); if (el.selectedIndex < 0) el.selectedIndex = 1; el.addEventListener('change', () => { s[key] = +el.value; g.applySettings(); }); };
     sel('o-tspeed', 'textSpeed', s.textSpeed || 55); sel('o-tsize', 'textSize', s.textSize || 1);
     root.querySelector('#o-shake').addEventListener('change', (e) => { s.shake = e.target.checked; g.applySettings(); });
+    root.querySelector('#o-rumble').addEventListener('change', (e) => { s.rumble = e.target.checked; g.applySettings(); if (s.rumble) g.gamepad.rumble(0.5, 0.7, 180); });
     const us = root.querySelector('#o-updst');
     if (us) {
       const D = window.ventoraDesktop, show = (msg) => { const st = D.updateStatus() || {}; us.textContent = `Versione ${st.version || '?'} · ${msg || st.status || ''}${st.key ? ' · chiave salvata' : ''}`; root.querySelector('#o-updgo').style.display = /riavvia/i.test(msg || st.status || '') ? '' : 'none'; };
