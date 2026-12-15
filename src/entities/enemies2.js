@@ -52,7 +52,9 @@ export class Wisp extends Enemy {
     this.puffs = [];
     const puffM = mat('#dff3ff', { e: '#6fc0f0', ei: 0.5, r: 0.9 });
     for (let i = 0; i < 6; i++) { const pf = sphere(0.14 + (i % 3) * 0.03, puffM, 0, 0.45, 0); this.obj.add(pf); this.puffs.push(pf); }
-    this.tail = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.7, 8, 1, true), additive(new THREE.Color(0.8, 1.1, 1.3), 0.35)); this.tail.position.set(0, 0.05, 0); this.tail.rotation.x = Math.PI; this.obj.add(this.tail);
+    // a curling trail of fading puffs instead of a solid tail
+    this.tail = new THREE.Group(); this.obj.add(this.tail); this.trail = [];
+    for (let i = 0; i < 5; i++) { const tp = new THREE.Mesh(new THREE.SphereGeometry(0.13 - i * 0.022, 10, 8), additive(new THREE.Color(0.75, 1.0, 1.25), 0.42 - i * 0.07)); this.tail.add(tp); this.trail.push(tp); }
     this.light = new THREE.PointLight('#9fdcff', 1.2, 5); this.light.position.y = 0.45; this.obj.add(this.light);
     this.orbitA = Math.random() * 6.28; this.blowT = 1.5 + Math.random() * 2;
     this.pos.y += this.flyH;
@@ -76,7 +78,7 @@ export class Wisp extends Enemy {
     this.puffs.forEach((pf, i) => { const a = this.t * spin + i * 1.047; const r = 0.32 + Math.sin(this.t * 2 + i) * 0.05; pf.position.set(Math.cos(a) * r, 0.45 + Math.sin(a * 2 + i) * 0.12, Math.sin(a) * r); });
     this.core.scale.setScalar(this.state === 'charge' ? 1 + this.st * 0.35 : 1);
     this.light.intensity = this.state === 'charge' ? 2 + this.st * 3 : 1.2;
-    this.tail.rotation.y += dt * 4;
+    this.trail.forEach((tp, i) => { const a = this.t * 5 - i * 0.9, r = 0.05 + i * 0.035; tp.position.set(Math.cos(a) * r, 0.22 - i * 0.12, Math.sin(a) * r); });
     switch (this.state) {
       case 'idle': {
         this.orbitA += dt * 0.7;

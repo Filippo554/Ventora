@@ -276,6 +276,7 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:3px;background:#1c1
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,body.cine #items,body.cine #minimap,body.cine #wallet,body.cine #hearts{opacity:0!important;transition:opacity .4s}
 #objective,#hint,#items,#minimap{transition:opacity .4s}
+#errnote{position:fixed;left:12px;bottom:12px;max-width:46vw;padding:8px 12px;background:rgba(60,10,10,.86);color:#ffd9d0;font:12px/1.35 system-ui,sans-serif;border:1px solid rgba(255,120,100,.5);border-radius:6px;z-index:90;opacity:0;transition:opacity .4s;pointer-events:none}#errnote.on{opacity:1}#errnote b{color:#fff}
 </style>
 </head>
 <body>
@@ -409,6 +410,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
 <div id="photohint" class="hide"></div>
 <div id="fps" class="hide"></div>
 <div id="clickhint" class="hide">Clicca per giocare</div>
+<div id="errnote"></div>
 
 <script src="game.js"></script>
 </body>

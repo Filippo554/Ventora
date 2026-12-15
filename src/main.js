@@ -139,6 +139,7 @@ class Game {
     addEventListener('ventora-layout', () => this.onInputStyle());
     this.resize();
     window.__game = this; this.THREE = THREE;
+    this.watchErrors();
     this.input.onLockChange = (locked) => {
       if (!locked && ['play', 'flute'].includes(this.mode) && !this.input.lockFailed) this.pause();
       document.getElementById('clickhint').classList.add('hide');
@@ -407,6 +408,22 @@ class Game {
     this.updateMusic(true);
     this.audio.setAmbience('outdoor');
     if (!skipFade) await this.ui.fade(false, 700);
+  }
+  // unexpected errors: kept in a short list (and in localStorage) and shown discreetly, so a player can send a photo of it
+  watchErrors() {
+    const benign = /ResizeObserver|play\(\) (request|failed)|AbortError|NotAllowedError|The user aborted|Load failed|NetworkError|Failed to fetch/i;
+    let last = 0; window.__errors = [];
+    const note = (msg) => {
+      msg = String(msg || '').slice(0, 300); if (!msg || benign.test(msg)) return;
+      window.__errors.push(msg); if (window.__errors.length > 20) window.__errors.shift();
+      try { localStorage.setItem('ventora-errori', JSON.stringify(window.__errors)); } catch (e) { /* full */ }
+      const now = performance.now(); if (now - last < 8000) return; last = now;
+      const el = document.getElementById('errnote'); if (!el) return;
+      el.innerHTML = '<b>Si è verificato un errore</b> (il gioco prova a continuare). Se succede ancora, fai una foto a questo messaggio:<br>' + msg.replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
+      el.classList.add('on'); clearTimeout(this.errT); this.errT = setTimeout(() => el.classList.remove('on'), 12000);
+    };
+    addEventListener('error', (e) => note(e.message + (e.filename ? ` (${String(e.filename).split('/').pop()}:${e.lineno})` : '')));
+    addEventListener('unhandledrejection', (e) => note('Promessa: ' + (e.reason && (e.reason.message || e.reason))));
   }
   quitToTitle() {
     this.input.exitLock();
@@ -744,7 +761,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : 'field';
+      t = a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }

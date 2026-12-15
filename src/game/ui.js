@@ -241,7 +241,14 @@ export class UI {
     const bar = (n, of) => `<div class="qbar"><i style="width:${Math.round(100 * Math.min(1, n / of))}%"></i></div>`;
     const q = (state, title, text, extra = '') => `<div class="q ${state}"><div class="qh"><b>${title}</b><span class="qs">${{ done: 'Completata', on: 'In corso', new: 'Da scoprire' }[state]}</span></div><p>${text}</p>${extra}</div>`;
     const out = [];
-    out.push(q(F.ending ? 'done' : 'on', 'Il Canto della Valle', F.ending ? 'Il vento canta di nuovo sulla valle di Ventora. Puoi esplorarla in libertà.' : esc(S.objective) || 'Esplora il villaggio di Ventora.'));
+    // chapters, the current one first
+    const ch1 = q(F.ending ? 'done' : 'on', 'Capitolo 1 · Il Canto della Valle', F.ending ? 'L\'Albero Madre è di nuovo in fiore: il Custode del Tempio delle Radici è libero dai rovi.' : esc(S.objective) || 'Esplora il villaggio di Ventora.');
+    if (F.ending) {
+      out.push(F.windDone ? q('done', 'Capitolo 2 · Il Cuore dei Venti', 'Il mulino di Gino gira di nuovo e il vento buono soffia su tutta la valle. Puoi esplorarla in libertà.')
+        : F.ch2 ? q('on', 'Capitolo 2 · Il Cuore dei Venti', esc(S.objective) || 'Raggiungi le Rupi del Vento, a est.')
+        : q('new', 'Capitolo 2 · ???', 'Da est soffia un vento inquieto. La Maestra Orla ha qualcosa da dirti.'));
+    }
+    out.push(ch1);
     const side = [];
     const chicks = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
     side.push(F.ginoDone ? q('done', 'Le galline di Gino', 'Tutte e cinque le galline sono tornate nel recinto.')
@@ -258,7 +265,7 @@ export class UI {
     const col = [q(hp >= 8 ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, 8) + `<small>${hp}/8 trovati</small>`),
       q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
     const done = side.filter((h) => h.includes('q done')).length;
-    return `<h3 class="cz kbh">Missione principale</h3><div class="quests">${out.join('')}</div>
+    return `<h3 class="cz kbh">Storia</h3><div class="quests">${out.join('')}</div>
       <h3 class="cz kbh">Missioni secondarie <small>${done}/3</small></h3><div class="quests">${side.join('')}</div>
       <h3 class="cz kbh">Collezione</h3><div class="quests">${col.join('')}</div>`;
   }

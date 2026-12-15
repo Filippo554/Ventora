@@ -12,6 +12,18 @@ void main(){ float head = uK * 1.5 - 0.2;
   float edge = pow(1.0 - abs(vUv.y - 0.5) * 2.0, 1.5);
   gl_FragColor = vec4(vec3(0.86, 0.94, 1.0) * a * edge * uA, 1.0); }`;
 
+// a soft whoosh for a gust that starts near the listener: panned by where it is on screen, quieter when far
+const _r = new THREE.Vector3(), _d = new THREE.Vector3();
+let lastWhoosh = -9;
+export function gustSound(game, pos) {
+  if (!game.audio || game.time - lastWhoosh < 0.6) return;
+  const cam = game.camera; _d.copy(pos).sub(cam.position); const dist = _d.length();
+  const vol = 1 - dist / 16; if (vol < 0.08) return;
+  _r.set(1, 0, 0).applyQuaternion(cam.quaternion);
+  lastWhoosh = game.time;
+  game.audio.play('breeze', { pan: Math.max(-1, Math.min(1, _d.dot(_r) / Math.max(4, dist))), vol: vol * 0.9, pitch: 0.85 + Math.random() * 0.3 });
+}
+
 export class Gusts {
   constructor(scene, n = 9, o = {}) {
     this.list = []; this.o = { yMin: 0.8, yMax: 4.6, spread: 11, dir: null, alpha: 0.95, ...o };
@@ -34,6 +46,7 @@ export class Gusts {
         if (ok && !ok(x, z)) { s.t = 1 + Math.random() * 0.5; continue; }
         s.t = 0; s.dur = 1.3 + Math.random() * 1.1; s.mesh.visible = true;
         s.mesh.position.set(x, (center.y || 0) + O.yMin + Math.random() * (O.yMax - O.yMin), z);
+        if (O.onSpawn) O.onSpawn(s.mesh.position);
         s.mesh.rotation.set(0, O.dir !== null ? O.dir + (Math.random() - 0.5) * 0.7 : Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.25);
         u.uLen.value = 4.5 + Math.random() * 4.5; u.uCurl.value = 0.15 + Math.random() * 0.45; u.uPh.value = Math.random() * 6.28;
       }

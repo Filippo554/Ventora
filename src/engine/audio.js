@@ -75,6 +75,19 @@ const TRACKS = {
     lead: 'A5:3 F5:1 E5:2 D5:2 F5:3 D5:1 C#5:4 D6:2 A5:2 Bb5:2 A5:2 G5:2 F5:2 E5:2 C#5:2',
     leadInst: 'bell', pad: 'dark', arp: [0, 2, 1, 0], arpInst: 'harp', arpRate: 1, bass: 'drone', drums: 'pulse',
   },
+  // chapter 2: the Wind Temple (airy, mysterious, in three) and the Cliffs of Wind (open, climbing)
+  wind: {
+    bpm: 96, bar: 3,
+    chords: 'Am:3 Bm:3 C:3 D:3 Am:3 Bm:3 Em:3 Em:3 F:3 G:3 Am:3 Em:3 F:3 G:3 Esus4:3 E:3',
+    lead: 'E5:1.5 A5:.5 B5:1 D6:2 B5:1 C6:1.5 B5:.5 G5:1 A5:3 E5:1 A5:1 C6:1 B5:1.5 A5:.5 F#5:1 G5:3 r:3 A5:1.5 C6:.5 F6:1 E6:1.5 D6:.5 B5:1 C6:1 B5:1 A5:1 G5:2 E5:1 F5:1 A5:1 C6:1 B5:1.5 D6:.5 G6:1 E6:3 G#5:3',
+    leadInst: 'bell', pad: 'pad', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'pulse',
+  },
+  cliffs: {
+    bpm: 108, bar: 4,
+    chords: 'D:4 C:4 G:4 D:4 D:4 C:4 Em:4 A:4 Bm:4 G:4 D:4 A:4 Bm:4 G:4 Asus4:2 A:2 D:4',
+    lead: 'A5:1 D6:1 F#6:1.5 E6:.5 E6:1 C6:1 G5:2 B5:1.5 A5:.5 G5:1 D6:1 A5:4 F#5:1 A5:1 D6:1 E6:1 G6:2 E6:1 C6:1 B5:1.5 G5:.5 E5:2 C#6:2 A5:2 D6:1.5 C#6:.5 B5:1 F#5:1 G5:1 B5:1 D6:2 F#6:1.5 E6:.5 D6:1 A5:1 E6:3 r:1 B5:1 D6:1 F#6:2 G6:1.5 F#6:.5 E6:1 D6:1 E6:2 C#6:2 D6:4',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 3], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   boss: {
     bpm: 152, bar: 4,
     chords: 'Em:4 C:4 D:4 B:4 Em:4 C:4 D:4 B:4',
@@ -450,6 +463,7 @@ export class AudioEngine {
       case 'unlock': this.osc('square', 1600, t, 0.03, o, 0.05, { d: 0.02, s: 0, r: 0.03 }); this.osc('square', 1200, t + 0.12, 0.03, o, 0.06, { d: 0.02, s: 0, r: 0.03 }); this.noise(t + 0.12, 0.08, o, 0.1, { type: 'highpass', f: 2500 }); break;
       case 'bow': this.osc('triangle', 220, t, 0.12, o, 0.1, { slide: 110, d: 0.05, s: 0.2 }); this.noise(t, 0.15, o, 0.1, { type: 'highpass', f: 2500, f2: 6000 }); break;
       case 'gustCharge': this.noise(t, 0.2, o, 0.07 * v, { type: 'bandpass', f: 400, f2: 1400, q: 2 }, { a: 0.12, d: 0.05, s: 0.6, r: 0.05 }); break;
+      case 'breeze': this.noise(t, 1.3, o, 0.07 * v, { type: 'bandpass', f: 420 * p, f2: 1300 * p, q: 1.4 }, { a: 0.45, d: 0.4, s: 0.5, r: 0.45 }); this.noise(t + 0.15, 0.9, o, 0.025 * v, { type: 'highpass', f: 2600 * p, f2: 4200 * p }, { a: 0.35, d: 0.3, s: 0.4, r: 0.3 }); break;
       case 'gust': this.noise(t, 0.7, o, 0.3 * v, { type: 'bandpass', f: 1800, f2: 350, q: 0.9 }, { a: 0.02, d: 0.25, s: 0.45, r: 0.35 }); this.noise(t, 0.4, o, 0.12 * v, { type: 'highpass', f: 3000, f2: 1200 }, { a: 0.01, d: 0.15, s: 0.3, r: 0.2 }); this.osc('sine', 180, t, 0.3, o, 0.06, { slide: 90 }); break;
       case 'fan': this.noise(t, 0.5, o, 0.12 * v, { type: 'bandpass', f: 600, f2: 1800, q: 4 }, { a: 0.05, d: 0.2, s: 0.5, r: 0.2 }); [523, 659].forEach((f, i) => this.osc('triangle', f, t + i * 0.08, 0.1, o, 0.05, { d: 0.1, s: 0.2, r: 0.15 })); break;
       case 'roll2': this.noise(t, 0.9, o, 0.18 * v, { type: 'lowpass', f: 260, f2: 160 }, { a: 0.05, d: 0.2, s: 0.7, r: 0.3 }); break;

@@ -16,7 +16,7 @@ import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat, NightSkeleton } from '../entities/enemies.js';
 import { Weather } from './weather.js';
 import { Wisp } from '../entities/enemies2.js';
-import { Gusts } from './gusts.js';
+import { Gusts, gustSound } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
@@ -142,7 +142,7 @@ export class Overworld {
     if (d(L.ruins) < L.ruinsR + 8) return 'ruins';
     if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 10) return 'lake';
     if (z < -122) return 'temple';
-    if (Math.hypot(x - L.windTemple[0], z - L.windTemple[1]) < L.windR + 14) return 'cliffs';
+    if (Math.hypot(x - L.windTemple[0], z - L.windTemple[1]) < L.windR + 34) return 'cliffs';
     if (z < -38) return 'forest';
     return 'field';
   }
@@ -432,7 +432,7 @@ export class Overworld {
       U.vanes.rotation.z -= dt * (open ? 0.9 : 0.25);
       // gusts sweep the cliffs (only near them: elsewhere the ribbons stay hidden)
       const near = Math.hypot(p.pos.x - L.windTemple[0], p.pos.z - L.windTemple[1]) < 75;
-      if (near && !this.gusts) this.gusts = new Gusts(this.scene, 7, { yMin: 0.6, yMax: 5, spread: 14, dir: -0.5, alpha: 0.85 });
+      if (near && !this.gusts) this.gusts = new Gusts(this.scene, 7, { yMin: 0.6, yMax: 5, spread: 14, dir: -0.5, alpha: 0.85, onSpawn: (pos) => gustSound(g, pos) });
       if (this.gusts) { if (near) this.gusts.update(dt, p.pos); else for (const s of this.gusts.list) s.mesh.visible = false; }
       U.rune.rotation.z += dt * 0.3;
       if (U.whirl.visible) { const wm = U.whirl.userData.mat; wm.uniforms.uTime.value += dt; U.whirl.rotation.y += dt * 2.5;

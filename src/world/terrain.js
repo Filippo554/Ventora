@@ -65,8 +65,13 @@ export function terrainHeight(x, z) {
     h += smoothstep(-86, -100, z) * smoothstep(34, 14, Math.abs(x - L.windTemple[0])) * 14;
     h = lerp(h, L.windY, 1 - smoothstep(L.windR, L.windR + 9, d));
     const dp = distPolyline(x, z, L.pathWind);
+    // the last stretch climbs a broad hill, not a narrow embankment: the rise fades out over ~20 m on both sides
+    if (d < L.windR + 30) {
+      const m = smoothstep(L.windR + 30, L.windR + 4, d), w = 1 - smoothstep(3, 20, dp);
+      h = lerp(h, Math.max(h, lerp(h, L.windY, m)), w);
+    }
     const k = 1 - smoothstep(2.2, 5.5, dp);
-    if (k > 0) h = lerp(h, d < L.windR + 26 ? lerp(h, L.windY, smoothstep(L.windR + 26, L.windR + 4, d)) : h * 0.85 + 0.3, k * (d < L.windR + 26 ? 1 : 0.5));
+    if (k > 0 && d >= L.windR + 30) h = lerp(h, h * 0.85 + 0.3, k * 0.5);
   }
   // path: flatten + ramp to temple
   {

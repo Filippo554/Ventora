@@ -8,7 +8,7 @@ import { Chest, Pot, CrystalSwitch, Pickup, Portal } from '../entities/props.js'
 import { Dungeon, Door, H } from './dungeon.js';
 import { Dresser, dressDungeon } from './dressing.js';
 import { buildTempleArchitecture } from './templearch.js';
-import { Gusts } from './gusts.js';
+import { Gusts, gustSound } from './gusts.js';
 import { Wisp, StoneSentinel, Strix, Tornado } from '../entities/enemies2.js';
 
 // Rooms (x0,x1,z0,z1) in metres, multiples of 3. Same footprint as the first temple where it suits, new content.
@@ -154,7 +154,7 @@ export class WindTemple extends Dungeon {
   get music() { return 'dungeon'; }
   constructor(game) {
     super(game);
-    this.name = 'dungeon2';
+    this.name = 'dungeon2'; this.music = 'wind';
     this.dustColor = '#b8b0a0'; this.stepFreq = 1300;
     this.pool.forEach((l) => l.color.set('#ffb070'));
   }
@@ -231,7 +231,7 @@ export class WindTemple extends Dungeon {
       for (let i = 0; i < 3; i++) { const b = mesh(new THREE.BoxGeometry(0.26, 0.8, 0.04), mat('#b8bcc0', { r: 0.6 }), 0, 0.42, 0); b.rotation.y = 0.4; const pv = new THREE.Group(); pv.rotation.z = i * 2.094; pv.add(b); rot.add(pv); }
       this.decoFans.push(rot);
     }
-    this.gusts = new Gusts(this.scene, 8);
+    this.gusts = new Gusts(this.scene, 8, { onSpawn: (pos) => gustSound(this.game, pos) });
     // exit light at the entrance
     const exitM = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.9, 3.2) })); exitM.position.set(0, 3.5, 90); exitM.rotation.y = Math.PI; this.scene.add(exitM);
     const el = new THREE.PointLight('#e0f0ff', 30, 20, 1.5); el.position.set(0, 3, 87); this.scene.add(el);
