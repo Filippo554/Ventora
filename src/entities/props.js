@@ -74,6 +74,16 @@ export function makeItemModel(type) {
       for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.34 + i * 0.05, 0.015, 6, 28), mat('#c8ecff', { e: '#80d0ff', ei: 1.4 })); r.rotation.set(i * 1.1, i * 0.7, 0); g.add(r); }
       break;
     }
+    case 'postBag': {
+      // a leather satchel with its flap, buckle and strap, and a letter peeking out
+      const lea = mat('#8a5a32'), dark = mat('#5a3a20'), bag = new THREE.Group(); bag.scale.setScalar(0.62); g.add(bag);
+      bag.add(mesh(new THREE.BoxGeometry(0.62, 0.46, 0.22), lea, 0, 0, 0));
+      const flap = mesh(new THREE.BoxGeometry(0.64, 0.3, 0.04), dark, 0, 0.1, 0.12); flap.rotation.x = -0.12; bag.add(flap);
+      bag.add(mesh(new THREE.BoxGeometry(0.1, 0.08, 0.02), mat('#d8b040', { e: '#806010', ei: 0.3 }), 0, -0.02, 0.15));
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 6, 20, Math.PI), dark); strap.position.y = 0.2; bag.add(strap);
+      bag.add(mesh(new THREE.BoxGeometry(0.4, 0.26, 0.012), mat('#f4ead2'), 0.04, 0.26, -0.03));
+      break;
+    }
     case 'sword': { const s = makeSword(); s.position.y = -0.5; g.add(s); break; }
     case 'gear': { const s = makeSword(); s.position.set(-0.32, -0.5, 0); s.rotation.z = 0.25; g.add(s); const sh = makeShield(); sh.position.set(0.3, 0, 0.05); sh.rotation.y = -0.35; g.add(sh); break; }
     case 'shield': { const s = makeShield(); g.add(s); break; }

@@ -53,6 +53,7 @@ const ITEMS = {
     apply: (S) => { S.heartPieces = (S.heartPieces || 0) + 1; if (S.heartPieces % 4 === 0) { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } } },
   gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
+  postBag: { name: 'Borsa della postina', text: 'Hai ottenuto la Borsa della postina!\nPuoi portare 20 frecce in più, e Lena te l\'ha riempita fino all\'orlo.', apply: (S) => { S.items.postBag = true; S.maxArrows += 20; if (S.items.bow) S.arrows = S.maxArrows; } },
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },

@@ -1,5 +1,6 @@
 import { bestiaryHTML } from './bestiary.js';
 import { HEART_TOTAL } from './achievements.js';
+import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
 import { SONGS, NOTE_KEYS } from './flute.js';
 import { ACTIONS, RESERVED, keyName } from '../engine/input.js';
@@ -27,6 +28,7 @@ export const ICONS = {
   firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
   belt: '<svg viewBox="0 0 40 40"><path d="M3 16h34v9H3z" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><rect x="15" y="13" width="10" height="15" rx="2" fill="none" stroke="#e8c060" stroke-width="2.5"/><path d="M20 20.5h6" stroke="#e8c060" stroke-width="2.5"/><circle cx="8" cy="20.5" r="1.4" fill="#3a220e"/><circle cx="32" cy="20.5" r="1.4" fill="#3a220e"/></svg>',
   lure: '<svg viewBox="0 0 40 40"><path d="M20 3v6" stroke="#c8ccd4" stroke-width="2"/><ellipse cx="20" cy="18" rx="7" ry="10" fill="#ffd24a" stroke="#a87010" stroke-width="1.5"/><ellipse cx="18" cy="15" rx="2.4" ry="4" fill="#fff6c8" opacity=".8"/><path d="M20 28v5a4 4 0 0 1-8 0" fill="none" stroke="#c8ccd4" stroke-width="2"/><path d="M12 33l-1.6-2.6" stroke="#c8ccd4" stroke-width="2"/></svg>',
+  postBag: '<svg viewBox="0 0 40 40"><path d="M9 12a11 9 0 0 1 22 0" fill="none" stroke="#5a3a20" stroke-width="2.5"/><rect x="6" y="9" width="17" height="11" rx="1" transform="rotate(-8 14 14)" fill="#f4ead2" stroke="#9a8a6a" stroke-width="1"/><rect x="5" y="14" width="30" height="20" rx="3" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><path d="M5 17h30v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#5a3a20"/><rect x="17" y="23" width="6" height="5" rx="1" fill="#e8c060"/></svg>',
   map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
 };
 
@@ -339,6 +341,7 @@ export class UI {
       ['potion', 'Pozione rossa', S.potions ? ((S.maxPotions || 1) > 1 ? `${S.potions}/${S.maxPotions} · ` : '') + 'Tasto ' + g.glyphs().potion.replace(/<[^>]+>/g, '') : 'Vuota', ICONS.potion],
       ['belt', 'Cintura da viaggio', 'Porta due pozioni', ICONS.belt],
       ['lure', 'Esca dorata', 'I pesci grossi abboccano prima', ICONS.lure],
+      ['postBag', 'Borsa della postina', 'Venti frecce in più', ICONS.postBag],
       ['map', 'Mappa del cercatore', 'Forzieri e frammenti sulla mappa', ICONS.map],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
@@ -375,6 +378,12 @@ export class UI {
     side.push(F.fireflyReward ? q('done', 'Le lucciole di Pia', 'Pia custodisce le cinque lucciole dorate nel suo barattolo.')
       : F.fireflyQuest ? q('on', 'Le lucciole di Pia', S.fireflies >= 5 ? 'Hai tutte le lucciole: portale a Pia.' : 'Cerca le lucciole dorate nella valle. Si fanno vedere solo di notte.', bar(S.fireflies, 5) + `<small>${S.fireflies}/5 lucciole</small>`)
       : q('new', '???', 'Una bambina del villaggio guarda il cielo ogni sera.'));
+    if (F.ch2 || F.lenaQuest) {
+      const n = lettersFound(F), list = LETTER_HINTS.map((h, i) => `<li class="${F['letter' + i] ? 'ok' : ''}">${F['letter' + i] ? '✓ ' : ''}${h}</li>`).join('');
+      side.push(F.lenaDone ? q('done', 'Le lettere di Lena', 'Tutte e quattro le lettere sono tornate nella borsa della postina.')
+        : F.lenaQuest ? q('on', 'Le lettere di Lena', n >= LETTER_N ? 'Hai tutte le lettere: riportale a Lena, al villaggio.' : 'Il vento ha sparso per la valle le lettere di Lena, la postina. Quelle in alto si fanno cadere con una freccia o una raffica.', bar(n, LETTER_N) + `<small>${n}/${LETTER_N} lettere</small><ul class="qlist">${list}</ul>`)
+        : q('new', '???', 'Al villaggio la postina cerca qualcuno, con la borsa vuota.'));
+    }
     const caught = (S.fish && S.fish.caught) || 0, best = S.fish ? Math.max(0, ...Object.values(S.fish.records || {})) : 0;
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
@@ -384,7 +393,7 @@ export class UI {
       q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
     const done = side.filter((h) => h.includes('q done')).length;
     return `<h3 class="cz kbh">Storia</h3><div class="quests">${out.join('')}</div>
-      <h3 class="cz kbh">Missioni secondarie <small>${done}/3</small></h3><div class="quests">${side.join('')}</div>
+      <h3 class="cz kbh">Missioni secondarie <small>${done}/${side.length}</small></h3><div class="quests">${side.join('')}</div>
       <h3 class="cz kbh">Collezione</h3><div class="quests">${col.join('')}</div>`;
   }
   controlsHTML() {

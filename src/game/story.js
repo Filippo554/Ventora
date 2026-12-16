@@ -2,6 +2,7 @@ import { MAGE_ON } from './features.js';
 import * as THREE from 'three';
 import { L } from '../world/terrain.js';
 import { SONGS } from './flute.js';
+import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
 export const NPCS = [
@@ -44,6 +45,8 @@ export const NPCS = [
     path: [[-6, 30], [-8, 46], [6, 50], [9, 30]],
     look: { skin: '#c89070', hair: '#1a1a1a', hairStyle: 'long', top: '#3a8a8a', bottom: '#2a5a6a', dress: true, scale: 0.98, eyes: '#3a2a1a' },
     talk: (npc) => npc.game.story.lena(npc),
+    // from chapter two she has lost her letters to the wind; the marker comes back when all four are found
+    marker: (g) => { const F = g.save.flags; return !!F.ch2 && (!F.lenaQuest || (!F.lenaDone && lettersFound(F) >= LETTER_N)); },
   },
   {
     id: 'gino', name: 'Gino', x: -38, z: 56, yaw: 1.2,
@@ -67,7 +70,7 @@ export const NPCS = [
 const SHOP = [
   { id: 'arrows', name: 'Frecce ×10', price: 20, need: 'bow' },
   { id: 'potion', name: 'Pozione rossa', price: 40 },
-  { id: 'gemBag', name: 'Borsa grande (frecce max 50)', price: 120, need: 'bow', once: 'bigQuiver' },
+  { id: 'gemBag', name: 'Borsa grande (+20 frecce)', price: 120, need: 'bow', once: 'bigQuiver' },
   // new goods arrive with the story; each is bought once and kept among the items
   { id: 'belt', name: 'Cintura da viaggio (2 pozioni)', price: 100, item: true, after: 'bossDead' },
   { id: 'lure', name: 'Esca dorata (pesca)', price: 30, item: true, after: 'martaMet' },
@@ -252,7 +255,7 @@ export class Story {
       S.gems -= it.price; g.audio.play('buy');
       if (it.id === 'arrows') S.arrows = Math.min(S.maxArrows, S.arrows + 10);
       if (it.id === 'potion') S.potions = Math.min(S.maxPotions || 1, (S.potions || 0) + 1);
-      if (it.id === 'gemBag') { this.F.bigQuiver = true; S.maxArrows = 50; }
+      if (it.id === 'gemBag') { this.F.bigQuiver = true; S.maxArrows += 20; }
       if (it.item) S.items[it.id] = true;
       if (it.id === 'belt') S.maxPotions = 2;
       g.ui.updateHud();
@@ -274,16 +277,41 @@ export class Story {
     return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
   }
   async lena(npc) {
+    const g = this.game, F = this.F;
     await this.moodFirst('lena', npc);
-    if (this.F.ch2 && !this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Il mulino di Gino si è fermato. Non era mai successo, nemmeno nelle notti di tempesta. Il pane di domani lo impastiamo con le mani!' }], { npc });
-    if (this.F.windDone) return this.game.say([{ s: 'Lena', t: 'Hai sentito? Il mulino gira di nuovo! Stasera tutto il borgo festeggia con le focacce di Gino.' }], { npc });
+    // chapter two: the wild wind has torn four letters out of her bag
+    if (F.ch2 && !F.lenaQuest) {
+      await g.say([
+        { s: 'Lena', t: 'Arin, aiuto! Stamattina il vento impazzito mi ha strappato la borsa della posta e ha sparpagliato le lettere per tutta la valle!' },
+        { s: 'Lena', t: 'Una è volata verso il mulino di Gino, una è finita sul grande albero a est del villaggio, una fino alle Rovine del Sole e l\'ultima... è caduta nel Lago Specchio, vicino al pontile di Marta!' },
+        { s: 'Lena', t: 'Quelle rimaste impigliate in alto io non le raggiungo di certo. Con il tuo arco, forse... Me le riporti? Sono lettere importanti!' },
+      ], { npc });
+      F.lenaQuest = true; g.audio.play('tip'); g.ui.toast('Nuova missione: Le lettere di Lena');
+      return;
+    }
+    if (F.lenaQuest && !F.lenaDone) {
+      if (lettersFound(F) < LETTER_N) {
+        return g.say([{ s: 'Lena', t: lettersFound(F) ? 'Ne hai già trovata qualcuna? Grazie, Arin! Le altre sono ancora là fuori: guarda bene anche in alto, tra i rami e sulle pietre.'
+          : 'Ricordi? Una verso il mulino, una sul grande albero a est del villaggio, una alle Rovine del Sole e una nel Lago Specchio.' }], { npc });
+      }
+      await g.say([
+        { s: 'Lena', t: 'Le mie lettere! Tutte e quattro, e nemmeno tanto bagnate... Quella del lago la metto ad asciugare al sole.' },
+        { s: 'Lena', t: 'Tieni, prendi la mia borsa di scorta. È robusta e capiente: ci stanno un bel po\' di frecce in più. Una persona come te ne ha più bisogno di me!' },
+      ], { npc });
+      F.lenaDone = true;
+      await g.itemGetAsync('postBag');
+      return g.say([{ s: 'Lena', t: 'Adesso corro a consegnarle. La Maestra Orla aspetta la sua da una settimana!' }], { npc });
+    }
+    if (F.lenaDone && !F.lenaThanks) { F.lenaThanks = true; return g.say([{ s: 'Lena', t: 'Sai cosa c\'era nella lettera per Orla? La ricetta delle focacce di Gino. Ha riso per mezz\'ora!' }], { npc }); }
+    if (F.ch2 && !F.windDone) return g.say([{ s: 'Lena', t: 'Il mulino di Gino si è fermato. Non era mai successo, nemmeno nelle notti di tempesta. Il pane di domani lo impastiamo con le mani!' }], { npc });
+    if (F.windDone) return g.say([{ s: 'Lena', t: 'Hai sentito? Il mulino gira di nuovo! Stasera tutto il borgo festeggia con le focacce di Gino.' }], { npc });
     const lines = [
       'Il mulino di Gino non si è mai fermato, nemmeno nelle notti di tempesta.',
       'Dicono che i cespugli della valle nascondano gemme. Prova a tagliarli con la spada!',
       'Hai visto l\'Albero Madre? Una volta i suoi fiori coprivano tutto il villaggio di rosa.',
     ];
     this.lenaI = ((this.lenaI ?? -1) + 1) % lines.length;
-    return this.game.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
+    return g.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
   }
   async gino(npc) {
     const g = this.game, F = this.F, S = this.S;

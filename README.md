@@ -80,8 +80,12 @@ del controller.
 - **Meteo dinamico**: schiarite, piogge e temporali con lampi e tuoni. Si può
   disattivare nelle Opzioni.
 - **Le galline di Gino**: una piccola missione al mulino.
+- **Le lettere di Lena**: dal secondo capitolo il vento ha sparso per la valle quattro lettere della postina.
+  Una scappa col vento quando ti avvicini, due sono impigliate in alto (si fanno cadere con una freccia
+  o una raffica), una galleggia sul lago e solo il Guanto del Vento la riporta a riva. Premio: la borsa
+  della postina, con venti frecce in più.
 - **Tre slot di salvataggio**: "Nuova partita" sceglie lo slot, "Carica partita" elenca ed elimina, "Continua" riprende la più recente.
-- **Traguardi**: 29 imprese, consultabili dal menu del titolo e dalla pausa.
+- **Traguardi**: 30 imprese, consultabili dal menu del titolo e dalla pausa.
   Restano anche se inizi una nuova partita.
 - **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).
 

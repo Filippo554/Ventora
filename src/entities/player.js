@@ -454,10 +454,10 @@ export class Player {
     const dir = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     if (this.lockTarget) { const t = this.lockTarget; dir.set(t.pos.x - this.pos.x, 0, t.pos.z - this.pos.z).normalize(); }
     const origin = new THREE.Vector3(this.pos.x + dir.x * 0.7, this.pos.y + 1.15, this.pos.z + dir.z * 0.7);
+    g.audio.play('gust');
     // locked on: the gust flies straight at the target's middle, even a flying one
     if (this.lockTarget) { const t = this.lockTarget; const aim = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.5), t.pos.z).sub(origin); if (aim.lengthSq() > 0.01) { g.spawnGust(origin, aim.normalize(), { free: true }); return; } }
     g.spawnGust(origin, dir);
-    g.audio.play('gust');
   }
   toggleLock() {
     const g = this.game;
