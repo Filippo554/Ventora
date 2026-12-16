@@ -5,6 +5,7 @@ import { Rig, rigsReady, prop } from './rig.js';
 export const HERO_LOOK = { recolor: { '0,1': '#3d63c0', '1,1': '#d0383c', '1,0': '#6e3c22', '3,2': '#e0d4b8' }, scale: 0.8 };
 const ATK_CLIPS = [['1H_Melee_Attack_Slice_Diagonal', 0.12], ['1H_Melee_Attack_Slice_Horizontal', 0.14], ['1H_Melee_Attack_Chop', 0.12]];
 import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/noise.js';
+import { rate } from '../engine/particles.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
