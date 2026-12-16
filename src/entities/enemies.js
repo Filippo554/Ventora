@@ -910,9 +910,11 @@ export class SkeletonMage extends NightSkeleton {
         if (d > 5) { vx += lx * this.side * 1.2; vz += lz * this.side * 1.2; }
         const n = Math.hypot(vx, vz);
         if (n > 0.1 && !this.stepOk(vx / n, vz / n)) {
-          // cornered: try sliding sideways instead, else turn the strafe round
-          if (this.stepOk(lx * this.side, lz * this.side)) { vx = lx * this.side * 2.4; vz = lz * this.side * 2.4; }
-          else { this.side = -this.side; vx = 0; vz = 0; }
+          // something in the way: back off at an angle, else slide sideways, else turn the strafe round
+          const bx = vx / n, bz = vz / n, s = this.side, k = Math.SQRT1_2;
+          const ways = [[(bx + lx * s) * k, (bz + lz * s) * k], [(bx - lx * s) * k, (bz - lz * s) * k], [lx * s, lz * s], [-lx * s, -lz * s]];
+          const w = ways.find(([x, z]) => this.stepOk(x, z)), sp = Math.max(2.4, n);
+          if (w) { vx = w[0] * sp; vz = w[1] * sp; if (w === ways[3]) this.side = -s; } else { this.side = -s; vx = 0; vz = 0; }
         }
         this.vel.x = vx; this.vel.z = vz;
         this.castCd -= dt;

@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612161007",
- "build": 1797415653,
+ "version": "1.0.2612161041",
+ "build": 1797417710,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -35,6 +35,10 @@
   "assets/beasts/sentinella.webp": {
    "sha256": "14ecd53146f72a405859846da9bec620c4f46da8cfcc7b73b8e06f8dbb887b49",
    "size": 6898
+  },
+  "assets/beasts/stregone.webp": {
+   "sha256": "56c2c427609fbda146620c7382033c64bb350d68fbd8c3a599529dec65ed670f",
+   "size": 5064
   },
   "assets/beasts/strix.webp": {
    "sha256": "924761a238bd113400f51a25ee3a6daff4b24bb9aa7e3cf0227d89d6467af0f5",
@@ -305,8 +309,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "65e6fb83ba6d6a5b6d486240b4f290e52ec5ffe1166392551b7ca9aeb7ade6a7",
-   "size": 1566112
+   "sha256": "31ec88040a07ccc4e57d5e6039f08846be28ff67c1d61c1b3809fed3a06b8660",
+   "size": 1566525
   },
   "index.html": {
    "sha256": "e15e05b2a9892d926b257f76d0545284455d07ef9791ba5ea055dee66191b5b0",

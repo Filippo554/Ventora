@@ -74,12 +74,14 @@ del controller.
   - Riavvolgi senza tendere troppo il filo.
   - Si pescano cinque specie, ognuna con il suo record. Il Baffo d'Argento è leggendario.
   - Di notte escono i lucci; con la pioggia i pesci abboccano di più.
+- **Di notte nei campi**: gli scheletri risalgono dalla terra. Dal secondo capitolo può comparire
+  lo Scheletro Stregone, che resta lontano e lancia sfere viola: si respingono con lo scudo.
 - **Lucciole dorate**: 5, compaiono solo di notte.
 - **Meteo dinamico**: schiarite, piogge e temporali con lampi e tuoni. Si può
   disattivare nelle Opzioni.
 - **Le galline di Gino**: una piccola missione al mulino.
 - **Tre slot di salvataggio**: "Nuova partita" sceglie lo slot, "Carica partita" elenca ed elimina, "Continua" riprende la più recente.
-- **Traguardi**: 28 imprese, consultabili dal menu del titolo e dalla pausa.
+- **Traguardi**: 29 imprese, consultabili dal menu del titolo e dalla pausa.
   Restano anche se inizi una nuova partita.
 - **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).
 

@@ -69,7 +69,8 @@ const open = require('./h.js'); const auto = require('./auto.js');
   ok('prepara l\'incantesimo: la sfera cresce e si illumina sul bastone', r3[0] >= 0 && r3[1] && r3[2] > 0.6 && r3[3] > 0.5, r3.slice(0, 4));
   ok('lancia una sfera viola più lenta della palla di fuoco (danno 2)', r3[4] >= 0 && r3[5] && r3[5][0] === 9 && r3[5][1] === 2 && r3[5][2], r3[5]);
   ok('la sfera colpisce Arin se non para', r3[7] === r3[6] - 2, [r3[6], r3[7]]);
-  await E(() => { __norender = false; }); await E(() => { const g = __game, m = __m; m.setState('cast'); face(m); step(45, 1 / 60); }); await shot('mage_cast'); await E(() => { __norender = true; });
+  // only the screenshot frame is drawn: many drawn steps in one go pile up in the software renderer of the test browser
+  await E(() => { const g = __game, m = __m; m.setState('cast'); face(m); step(45, 1 / 60); __norender = false; }); await shot('mage_cast'); await E(() => { __norender = true; });
 
   // 4. shield up: the orb goes back and hurts it; a second one finishes it -> achievement
   const r4 = await E(() => {
