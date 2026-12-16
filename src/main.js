@@ -1,6 +1,6 @@
 import { rate } from './engine/particles.js';
 import * as THREE from 'three';
-import { VLight, LightSlots } from './engine/vlights.js';
+import { VLight, LightSlots, VLIGHTS } from './engine/vlights.js';
 import { loadAssets } from './engine/assets.js';
 import { loadRigs } from './entities/rig.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -147,6 +147,7 @@ class Game {
     this.ui = new UI(this);
     this.flute = new Flute(this);
     this.story = new Story(this);
+    this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
@@ -218,7 +219,7 @@ class Game {
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
-    for (const lv of [this.overworld, this.dungeon]) if (lv) lv.particles.setScale(h * this.renderer.getPixelRatio());
+    for (const lv of [this.overworld, this.dungeon]) if (lv && lv.particles) lv.particles.setScale(h * this.renderer.getPixelRatio());
   }
   snapshot() { return { save: this.save }; }
 
@@ -437,7 +438,7 @@ class Game {
     this.ui.objective(this.save.objective);
   }
   async startPlaying(spawn, skipFade, opening) {
-    this.sessionPlayed = true; this.ui.clearTips(); this.hurtNote = null;
+    this.sessionPlayed = true; this.ui.clearTips(); this.ui.resetHudAnim(); this.hurtNote = null;
     if (this.mode === 'title') this.title.leave();
     await this.ui.fade(true, 500);
     this.ui.hide('title');
@@ -595,6 +596,8 @@ class Game {
     if (this.mode === 'play') this.mode = 'dialog';
     const p = this.player; const prevState = p.state;
     if (['normal', 'charge'].includes(p.state)) p.state = 'talk';
+    // a training dummy left locked would hold the camera on itself for the whole talk: a villager comes first
+    if (opts.npc && p.lockTarget && !p.lockTarget.enemy) p.setLock(null);
     if (opts.npc) { opts.npc.talking = true; this.camRig.mode = 'talk'; this.camRig.talkTarget = opts.npc.pos; p.yaw = Math.atan2(opts.npc.pos.x - p.pos.x, opts.npc.pos.z - p.pos.z); }
     if (opts.cinematic) this.ui.cinematic(true);
     document.body.classList.add('talking');
@@ -697,7 +700,7 @@ class Game {
       if (!first) {
         ow.sky.goTo(night ? 0.27 : 0.79, 1.6);
         this.ui.toast(night ? 'Il sole sorge…' : 'Il sole cala…', 1800);
-        await wait(1800); this.updateMusic(true); return;
+        await wait(1800); if (this.mode === 'play' && this.level === this.overworld) this.updateMusic(true); return;
       }
       await this.cutscene(async () => {
         this.camRig.setCut(new THREE.Vector3(p.pos.x + 6, p.pos.y + 3, p.pos.z + 6), new THREE.Vector3(p.pos.x, p.pos.y + 9, p.pos.z), 1.2);
@@ -884,7 +887,12 @@ class Game {
     this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : new Dungeon(this);
     this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon;
   }
-  disposeScene(scene) { scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  // a temple left behind is freed for good: its geometry on the GPU, and its virtual lights, which would otherwise
+  // keep the whole old scene alive through the global light set (Arin's own, if any, stay)
+  disposeScene(scene) {
+    const keep = new Set(); if (this.player && this.player.obj) this.player.obj.traverse((o) => keep.add(o));
+    scene.traverse((o) => { if (o.geometry && !keep.has(o)) o.geometry.dispose(); if (o.isVLight && !keep.has(o)) VLIGHTS.delete(o); });
+  }
   async enterDungeon(fromLoad = false, kind = 'dungeon') {
     if (this.transitioning) return; this.transitioning = true;
     this.mode = 'cutscene';
@@ -1086,7 +1094,7 @@ class Game {
     ow.update(dt);
     for (const e of ow.entities) if (e.npc) e.update(dt);
     this.particles.update(dt);
-    this.audio.ambienceTick(dt, ow.sky.isNight);
+    this.audio.ambienceTick(dt, ow.sky.isNight, ow.area);
     this.title.update(dt);
     // the brightness option previews live behind the title menu
     this.renderer.toneMappingExposure += ((this.settings.bright || 1) - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
@@ -1148,7 +1156,7 @@ class Game {
     // HUD
     this.ui.updateReticle(this.camera);
     this.ui.drawMinimap(lv, p);
-    this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false);
+    this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false, lv.area);
     // click hint
     const needLock = this.mode === 'play' && !this.input.locked && !this.input.lockFailed && !this.gamepad.active;
     document.getElementById('clickhint').classList.toggle('hide', !needLock || performance.now() - this.input.lastLockLoss < 300);
@@ -1203,11 +1211,11 @@ class Game {
       }
     }
     const H = this.hurtNote, fresh = H && this.time - H.t < 4;
-    if (fresh && H.proj && !did.shield) this.ui.tip('shield', `Tieni premuto ${K.shield} per alzare lo <b>scudo</b>: para i colpi da davanti e rimanda indietro le sfere di fuoco.`);
-    else if (fresh && !H.proj && !did.roll) this.ui.tip('roll', `Con ${K.roll} fai una <b>capriola</b>: per un attimo nessun colpo ti tocca.`);
-    else if (near && nd < 8 && !did.lock && !p.lockTarget) this.ui.tip('lock', `Premi ${K.lock} per <b>agganciare</b> il nemico: Arin lo tiene di fronte e i colpi vanno a segno anche mentre ti muovi.`);
-    else if (ring >= 3 && !did.spin) this.ui.tip('spin', `Sei circondato: tieni premuto ${K.atk} e rilascia per il <b>fendente rotante</b>, che colpisce tutto attorno.`);
-    else if (S.hp > 0 && S.hp <= 4 && S.potions > 0 && !did.potion) this.ui.tip('potion', `Salute bassa: premi ${K.potion} per bere la <b>pozione</b> e tornare in forze.`);
+    if (fresh && H.proj && !did.shield) this.ui.tip('shield', `Tieni premuto ${K.shield} per alzare lo <b>scudo</b>: para i colpi da davanti e rimanda indietro le sfere di fuoco.`, 7, () => !(this.save.flags.did || {}).shield);
+    else if (fresh && !H.proj && !did.roll) this.ui.tip('roll', `Con ${K.roll} fai una <b>capriola</b>: per un attimo nessun colpo ti tocca.`, 7, () => !(this.save.flags.did || {}).roll);
+    else if (near && nd < 8 && !did.lock && !p.lockTarget) this.ui.tip('lock', `Premi ${K.lock} per <b>agganciare</b> il nemico: Arin lo tiene di fronte e i colpi vanno a segno anche mentre ti muovi.`, 7, () => !(this.save.flags.did || {}).lock && !p.lockTarget);
+    else if (ring >= 3 && !did.spin) this.ui.tip('spin', `Sei circondato: tieni premuto ${K.atk} e rilascia per il <b>fendente rotante</b>, che colpisce tutto attorno.`, 7, () => !(this.save.flags.did || {}).spin);
+    else if (S.hp > 0 && S.hp <= 4 && S.potions > 0 && !did.potion) this.ui.tip('potion', `Salute bassa: premi ${K.potion} per bere la <b>pozione</b> e tornare in forze.`, 7, () => !(this.save.flags.did || {}).potion && S.hp > 0 && S.hp <= 6 && S.potions > 0);
   }
   // the corner hints only say what fits the moment: walking early on, the fight keys while a foe is close
   // (in the first half hour), the lock and bow keys while in use. Everything else is a one-time tip.

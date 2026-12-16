@@ -197,6 +197,24 @@ export class Rig {
     else this.play(o.run || 'Running_A', { speed: Math.max(0.7, Math.min(1.6, sp / S.run)) });
     this.phase += dt * Math.PI * 2 * (sp < 0.25 ? 0 : sp < (S.walk + S.run) * 0.5 ? sp / S.walk / 1.07 : sp / S.run / 0.8 * 2) * 0.5;
   }
+  // with a lock-on the body keeps facing the target while the feet go sideways or back: strafe and backpedal
+  // clips instead of a forward run that slides (a little hysteresis so the clips do not flicker on diagonals)
+  locomoteDir(dt, vx, vz, yaw, o = {}) {
+    const S = this.locoSpeeds, sp = Math.hypot(vx, vz);
+    if (sp > 0.8) {
+      const f = vx * Math.sin(yaw) + vz * Math.cos(yaw), l = -vx * Math.cos(yaw) + vz * Math.sin(yaw);
+      const side = /Strafe/.test(this.base || '') ? 0.55 : 0.7, back = this.base === 'Walking_Backwards' ? -0.35 : -0.5;
+      if (Math.abs(l) > side * sp) {
+        this.play(l > 0 ? 'Running_Strafe_Right' : 'Running_Strafe_Left', { speed: Math.max(0.55, Math.min(1.4, sp / S.run)), fade: 0.18 });
+        this.phase += dt * Math.PI * 2 * (sp / S.run / 0.8 * 2) * 0.5; return;
+      }
+      if (f < back * sp) {
+        this.play('Walking_Backwards', { speed: Math.max(0.6, Math.min(1.5, sp / S.walk)), fade: 0.18 });
+        this.phase += dt * Math.PI * 2 * (sp / S.walk / 1.07) * 0.5; return;
+      }
+    }
+    this.locomote(dt, sp, o);
+  }
   talk(dt, on) { this.talkT = on ? this.talkT + dt : 0; }
   update(dt) {
     this.mixer.update(dt);

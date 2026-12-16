@@ -321,7 +321,7 @@ export function bridge(x, y, z, len, width, rot, ctx) {
   for (let i = 0; i < segs; i++) {
     const t = (i + 0.5) / segs - 0.5; const arch = (1 - (t * 2) ** 2) * 0.9;
     const lz = t * len; const wx = x + lz * Math.sin(rot), wz = z + lz * Math.cos(rot);
-    ctx.collision.addBox(wx, wz, width / 2, len / segs / 2 + 0.05, rot, y - 3, y + arch + 0.07, { top: true });
+    ctx.collision.addBox(wx, wz, width / 2, len / segs / 2 + 0.05, rot, y - 3, y + arch + 0.07, { top: true, surf: 'wood' });
   }
   for (const s of [-1, 1]) {
     const lx = s * (width / 2 + 0.1);
@@ -351,7 +351,7 @@ export function pier(x0, x1, z, y, width, ctx) {
   g.add(box(0.36, 0.22, 0.3, m.darkWood, x1 - 2.05, y + 0.11, width / 2 - 0.4));
   g.position.z = z;
   if (ctx) {
-    ctx.collision.addBox(x0 + len / 2, z, len / 2, width / 2, 0, y - 4, y, { top: true });
+    ctx.collision.addBox(x0 + len / 2, z, len / 2, width / 2, 0, y - 4, y, { top: true, surf: 'wood' });
     // keep people on the planks: low invisible rails on the sides and at the far end
     for (const s of [-1, 1]) ctx.collision.addBox(x0 + 2 + (len - 2) / 2, z + s * (width / 2 + 0.12), (len - 2) / 2, 0.12, 0, y - 3, y + 2);
     ctx.collision.addBox(x1 + 0.15, z, 0.15, width / 2, 0, y - 3, y + 2);

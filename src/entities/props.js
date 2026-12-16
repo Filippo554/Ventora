@@ -111,21 +111,29 @@ export class Pickup {
       if (this.pos.y < ground + 0.3) { this.pos.y = ground + 0.3; this.vel.y = Math.abs(this.vel.y) > 2 ? -this.vel.y * 0.4 : 0; this.vel.x *= 0.6; this.vel.z *= 0.6; }
     }
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z), dy = p.pos.y + 0.8 - this.pos.y;
+    let pull = false;
     if (this.t > 0.35 && d < 1.6 && Math.abs(dy) < 1.8 && p.state !== 'dead') {
-      // magnet
+      // magnet: it spins up, hops toward Arin's chest and shrinks into the pickup
+      pull = true;
       this.pos.x += (p.pos.x - this.pos.x) * Math.min(1, dt * 10); this.pos.z += (p.pos.z - this.pos.z) * Math.min(1, dt * 10);
+      if (!this.persistent) { this.vel.y = Math.max(0, this.vel.y); this.pos.y += (p.pos.y + 1.0 - this.pos.y) * Math.min(1, dt * 8); }
       if (d < 0.7) { this.collect(); return; }
     }
     this.obj.position.copy(this.pos); this.obj.position.y += Math.sin(this.t * 3) * 0.08 + this.float;
-    this.obj.rotation.y += dt * 2.5;
+    this.obj.rotation.y += dt * (pull ? 10 : 2.5);
+    if (this.scale0 === undefined) this.scale0 = this.obj.scale.x;
+    this.obj.scale.setScalar(this.scale0 * (pull ? 0.4 + 0.6 * Math.max(0, Math.min(1, (d - 0.7) / 0.6)) : 1));
     this.obj.visible = this.life > 3 || Math.floor(this.t * 10) % 2 === 0;
   }
   collect() {
     const g = this.game, S = g.save; this.remove = true;
+    // gems picked up in a row climb a semitone each (up to seven), like a little scale
+    if (/^gem/.test(this.type)) { g.gemChain = g.time - (g.gemChainT ?? -9) < 1.2 ? Math.min(7, (g.gemChain || 0) + 1) : 0; g.gemChainT = g.time; }
+    const up = 2 ** ((g.gemChain || 0) / 12);
     switch (this.type) {
-      case 'gem': S.gems = Math.min(999, S.gems + 1); g.audio.play('gem'); break;
-      case 'gem5': S.gems = Math.min(999, S.gems + 5); g.audio.play('gem', { pitch: 1.12 }); break;
-      case 'gem20': S.gems = Math.min(999, S.gems + 20); g.audio.play('gem', { pitch: 1.25 }); break;
+      case 'gem': S.gems = Math.min(999, S.gems + 1); g.audio.play('gem', { pitch: up }); break;
+      case 'gem5': S.gems = Math.min(999, S.gems + 5); g.audio.play('gem', { pitch: 1.12 * up }); g.ui.gemPlus(5); break;
+      case 'gem20': S.gems = Math.min(999, S.gems + 20); g.audio.play('gem', { pitch: 1.25 * up }); g.ui.gemPlus(20); break;
       case 'heart': S.hp = Math.min(S.maxHp, S.hp + 4); g.audio.play('heart'); break;
       case 'arrows': if (S.items.bow) { S.arrows = Math.min(S.maxArrows, S.arrows + 5); } g.audio.play('pickup'); break;
       case 'firefly': g.collectFirefly(this); break;

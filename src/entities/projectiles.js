@@ -34,6 +34,7 @@ export class Arrow {
         if (res === false) continue;
         if (res === 'blocked') { g.audio.play('hitMetal', { vol: 0.6 }); g.particles.spark(this.pos.x, this.pos.y, this.pos.z); this.vel.multiplyScalar(-0.2); this.vel.y = 4; this.stuck = false; this.life = Math.min(this.life, 0.6); this.deflected = true; return; }
         g.audio.play('arrowHit'); g.particles.hit(this.pos.x, this.pos.y, this.pos.z, '#ffe0a0');
+        if (res !== 'soft' && !e.alive && !e.boss) { g.audio.play('kill', { vol: 0.8 }); g.hitStop(0.05); }
         this.remove = true; return;
       }
     }

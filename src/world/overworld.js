@@ -22,6 +22,7 @@ import { Chicken, PEN } from '../entities/chicken.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy } from '../entities/props.js';
 import { NPCS } from '../game/story.js';
 
+const _pr = new THREE.Vector3();
 export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
 // heart pieces hidden around the valley: four make a full heart
 // (the eighth is Marta's reward for landing the legendary fish at the lake)
@@ -137,6 +138,8 @@ export class Overworld {
   onBridge(x, z) { return Math.abs(x - this.bridgePos[0]) < 1.8 && Math.abs(z - this.bridgePos[1]) < 11.5; }
   waterAt(x, z) { return this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z); }
   cameraFloor(x, z) { return Math.max(this.terrain.heightAt(x, z), 0.2); }
+  // what Arin walks on, for the footsteps: planks of the bridges and the pier, stone steps, else the terrain's layers
+  surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : this.terrain.surfaceAt(x, z); }
   cutGrassAt(x, z, g) {
     const N = this.terrain.N, s = this.terrain.step;
     const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
@@ -150,6 +153,33 @@ export class Overworld {
     const r = Math.random();
     if (r < 0.12) g.spawnPickup('gem', new THREE.Vector3(x, y + 0.4, z));
     else if (r < 0.16 && g.save.hp < g.save.maxHp) g.spawnPickup('heart', new THREE.Vector3(x, y + 0.4, z));
+  }
+  // the places Arin can hear: the river's babble along its course, the lake lapping at its shore, the mill's sails
+  // sweeping past, the wind blowing harder up high and by the cliffs; each panned to where it lies on screen
+  placeSounds(dt, lp) {
+    const g = this.game, A = g.audio; if (!A) return;
+    const cam = g.camera; _pr.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    const pan = (x, z) => { const vx = x - cam.position.x, vz = z - cam.position.z; return clamp((vx * _pr.x + vz * _pr.z) / Math.max(6, Math.hypot(vx, vz)), -0.85, 0.85); };
+    let best = 1e9, bx = 0, bz = 0; const R = L.river;
+    for (let i = 0; i < R.length - 1; i++) {
+      const [ax, az] = R[i], [cx, cz] = R[i + 1], dx = cx - ax, dz = cz - az;
+      const u = clamp(((lp.x - ax) * dx + (lp.z - az) * dz) / (dx * dx + dz * dz), 0, 1), px = ax + dx * u, pz = az + dz * u, d = Math.hypot(lp.x - px, lp.z - pz);
+      if (d < best) { best = d; bx = px; bz = pz; }
+    }
+    const rk = clamp(1 - (best - 5) / 32, 0, 1), rv = rk * rk * 0.16;
+    const ex = (lp.x - L.lake[0]) * 0.85, ez = lp.z - L.lake[1], de = Math.hypot(ex, ez) || 1, shore = de - L.lakeR;
+    const lk = clamp(1 - Math.max(0, shore) / 30, 0, 1), lv = lk * lk * 0.12;
+    const sx = L.lake[0] + ex / de * L.lakeR / 0.85, sz = L.lake[1] + ez / de * L.lakeR;
+    const cliff = Math.hypot(lp.x - L.windTemple[0], lp.z - L.windTemple[1]);
+    const w = clamp(Math.max((lp.y - 7) / 10, 1 - (cliff - 25) / 45), 0, 1);
+    A.setPlaces({ river: [rv, pan(bx, bz)], lake: [lv, shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
+    if (rv > 0.03 && Math.random() < dt * 4 * rv / 0.16) A.play('gurgle', { vol: rv / 0.16, pan: pan(bx + (Math.random() - 0.5) * 6, bz + (Math.random() - 0.5) * 6), pitch: 0.8 + Math.random() * 0.5 });
+    // a sail sweeps down every quarter turn of the hub; the timber creaks now and then
+    const md = Math.hypot(lp.x - L.mill[0], lp.z - L.mill[1]), mk = clamp(1 - md / 38, 0, 1);
+    this.millPh = (this.millPh || 0) + dt * (this.millSpin || 0);
+    if (this.millPh > Math.PI / 2) { this.millPh -= Math.PI / 2; if (mk > 0.05) A.play('sail', { vol: mk * mk * 1.4, pan: pan(L.mill[0], L.mill[1]) }); }
+    if (mk > 0.15 && this.millSpin > 0.1 && Math.random() < dt * 0.15) A.play('creak', { vol: mk * mk * 1.5, pan: pan(L.mill[0], L.mill[1]), pitch: 0.85 + Math.random() * 0.3 });
+    this.placeVol = { river: rv, lake: lv, wind: w, mill: mk };
   }
   areaAt(x, z) {
     const d = (p) => Math.hypot(x - p[0], z - p[1]);
@@ -445,6 +475,7 @@ export class Overworld {
     { const S = g.save; const still = S && S.flags.ending && !S.flags.windDone && g.mode !== 'title';
       this.millSpin = damp(this.millSpin ?? 0.6, still ? 0 : 0.6, 0.6, dt);
       if (this.mill.userData.hub) this.mill.userData.hub.rotation.z += dt * this.millSpin; }
+    this.placeSounds(dt, fp);
     // the temple's thorns wither once its Keeper is freed
     if (this.temple && this.temple.userData.brambles) {
       const T = this.temple.userData.brambles, gone = !!(g.save && g.save.flags.bossDead);

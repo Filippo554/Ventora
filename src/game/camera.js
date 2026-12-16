@@ -118,6 +118,8 @@ export class CameraRig {
     this.applyShake(dt);
   }
   applyShake(dt) {
+    // a heavy landing dips the view for a moment
+    if (this.dip > 0.001) { this.cam.position.y -= this.dip; this.dip = damp(this.dip, 0, 9, dt); }
     if (this.shakeT > 0) {
       this.shakeT -= dt;
       // continuous noise instead of a new random jolt per frame: the same shake at 30, 60 or 144 Hz

@@ -178,7 +178,7 @@ export class Player {
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
         const base = this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2;
-        speedTarget = base * (1 - this.shieldT * 0.65);
+        speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1);
         this.locomotion(dt, wish, speedTarget, this.lockTarget ? 0 : 14);
         g.camRig.fovKick = damp(g.camRig.fovKick, sprint && wish.lengthSq() > 0.1 ? 6 : 0, 4, dt);
         if (sprint && wish.lengthSq() > 0.1 && Math.random() < dt * 10 && this.onGround) g.particles.dust(this.pos.x, this.pos.y + 0.05, this.pos.z, 1, g.level.dustColor);
@@ -278,7 +278,9 @@ export class Player {
   }
 
   locomotion(dt, wish, speed, turnRate) {
-    const tx = wish.x * speed, tz = wish.z * speed;
+    let tx = wish.x * speed, tz = wish.z * speed;
+    // locked on, backing away is a walk: the backpedal clip would look like a moonwalk at full speed
+    if (this.lockTarget) { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), f = tx * fx + tz * fz; if (f < -3) { tx -= (f + 3) * fx; tz -= (f + 3) * fz; } }
     const acc = wish.lengthSq() > 0.01 ? 12 : 14;
     this.vel.x = damp(this.vel.x, tx, acc, dt); this.vel.z = damp(this.vel.z, tz, acc, dt);
     if (this.lockTarget) this.faceTarget(dt, 14);
@@ -318,8 +320,11 @@ export class Player {
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= ground + 0.001) {
       if (!this.onGround && this.vel.y < -9) {
+        const impact = -this.vel.y;
         if (L.ripples && ground < -0.05) { g.audio.play('wade', { vol: 1.6, pitch: 0.8 }); g.particles.splash(this.pos.x, 0.05, this.pos.z); L.ripples.spawn(this.pos.x, 0, this.pos.z, 2.2, 1.3, 0.6); L.ripples.spawn(this.pos.x, 0, this.pos.z, 1.2, 0.9, 0.4); }
-        else { g.audio.play('step', { vol: 2 }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
+        else { g.audio.play('land', { vol: Math.min(1.6, 0.4 + impact * 0.07), s: L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, ground) : 'stone' }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
+        // a real drop (about two metres) bends the knees: a short landing that slows Arin down
+        if (impact > 11 && this.state === 'normal') { this.landT = 0.22; g.camRig.dip = Math.min(0.25, (impact - 9) * 0.03); }
       }
       this.pos.y = ground; this.vel.y = 0; this.onGround = true;
     } else if (this.pos.y - ground > 0.35) this.onGround = false;
@@ -344,7 +349,14 @@ export class Player {
   wading() { return !!this.game.level.ripples && this.onGround && this.pos.y < -0.05; }
   stepFx(sp) {
     const g = this.game, L = g.level;
-    if (!this.wading()) { g.audio.play('step', { vol: 0.6 + sp * 0.05, f: L.stepFreq || 700 }); return; }
+    if (!this.wading()) {
+      const surf = L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, this.pos.y) : 'stone';
+      this.stepSide = -(this.stepSide || 1);
+      g.audio.play('step', { vol: 0.6 + sp * 0.05, f: L.stepFreq || 700, s: surf, pan: this.stepSide * 0.08 });
+      // running kicks up a little of the ground: pale sand, green bits of grass
+      if (sp > 7 && (surf === 'sand' || surf === 'grass') && Math.random() < 0.5) g.particles.emit({ x: this.pos.x, y: this.pos.y + 0.05, z: this.pos.z, count: 2, spread: 0.15, velSpread: 0.8, vy: 1.2, color: surf === 'sand' ? '#e8d8a8' : '#6aa040', color2: surf === 'sand' ? '#d0c090' : '#8ac050', size: 0.06, size1: 0.02, life: 0.45, gravity: 8, additive: false });
+      return;
+    }
     g.audio.play('wade', { vol: 0.6 + sp * 0.05, pitch: 0.9 + Math.random() * 0.25 });
     L.ripples.spawn(this.pos.x, 0, this.pos.z, 0.8 + sp * 0.07, 0.95, 0.42);
     if (this.pos.y < -0.15) g.particles.emit({ x: this.pos.x, y: 0.06, z: this.pos.z, count: 4 + (sp > 6 ? 3 : 0), spread: 0.15, radial: 1.1, vy: 1.5, vyr: 1, color: '#e0f4ff', color2: '#ffffff', alpha: 0.8, alpha2: 0, size: 0.11, size1: 0.04, life: 0.45, gravity: 12, drag: 1, additive: false });
@@ -370,6 +382,13 @@ export class Player {
     this.did('roll'); this.state = 'roll'; this.t2 = 0;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
     if (!this.lockTarget) this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);
+    // locked on, the body keeps facing the target: a roll back is a back-dodge, a roll aside turns the body for its length
+    this.rollAnim = 'fwd';
+    if (this.lockTarget) {
+      const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), d = this.rollDir.x * fx + this.rollDir.z * fz, l = -this.rollDir.x * fz + this.rollDir.z * fx;
+      this.rollAnim = d < -0.5 ? 'back' : Math.abs(l) > 0.6 ? 'side' : 'fwd';
+      this.rollYaw = Math.atan2(this.rollDir.x, this.rollDir.z);
+    }
     this.iframes = Math.max(this.iframes, 0.32);
     this.game.audio.play('roll');
     this.game.particles.dust(this.pos.x, this.pos.y + 0.05, this.pos.z, 5, this.game.level.dustColor);
@@ -496,7 +515,10 @@ export class Player {
       } else {
         g.audio.play('hit', { pitch: 0.9 + Math.random() * 0.2 });
         g.particles.hit(hp.x, hp.y, hp.z);
-        g.hitStop(atk.stop); g.camRig.shake(atk.shake, atk.shake > 0.2 ? 0.22 : 0.15);
+        // the blow that ends a fight weighs more: a longer freeze, a deeper thud, a harder shake
+        const kill = !e.alive && !e.boss;
+        if (kill) g.audio.play('kill');
+        g.hitStop(kill ? atk.stop + 0.06 : atk.stop); g.camRig.shake(atk.shake + (kill ? 0.1 : 0), atk.shake > 0.2 || kill ? 0.22 : 0.15);
       }
     }
     // cut grass in the overworld
@@ -528,6 +550,7 @@ export class Player {
     if (from) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z; const d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * (opts.knock ?? 8), 4, dz / d * (opts.knock ?? 8)); this.onGround = false; }
     if (this.state !== 'fall') { this.state = 'hurt'; this.t2 = 0; }
     if (from) g.hurtNote = { t: g.time, proj: !!opts.projectile }; // read by the contextual tips
+    if (from) g.hitStop(0.06); // a real blow (not a fall into water or a pit) lands with a short freeze
     if (g.save.hp <= 0) g.onPlayerDeath();
     return true;
   }
@@ -645,7 +668,7 @@ export class Player {
     const R = this.model, g = this.game, S = g.save;
     const sp = Math.hypot(this.vel.x, this.vel.z);
     const st = this.state;
-    this.obj.rotation.set(0, this.yaw, 0);
+    this.obj.rotation.set(0, st === 'roll' && this.rollAnim === 'side' ? this.rollYaw : this.yaw, 0);
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
     const restarted = key === this.animKey && this.t2 !== undefined && this.t2 < this.animT2 - 1e-4;
@@ -653,7 +676,7 @@ export class Player {
       const prev = this.animKey; this.animKey = key;
       if (st === 'attack') { const [c, from] = ATK_CLIPS[this.attackIdx]; R.shot(c, { from, dur: ATTACKS[this.attackIdx].dur * 1.6, fade: 0.05 }); }
       else if (st === 'spin') R.shot('2H_Melee_Attack_Spin', { from: 0.75, dur: 0.6, fade: 0.05 });
-      else if (st === 'roll') R.shot('Dodge_Forward', { dur: 0.5, fade: 0.04 });
+      else if (st === 'roll') R.shot(this.rollAnim === 'back' ? 'Dodge_Backward' : 'Dodge_Forward', { dur: 0.5, fade: 0.04 });
       else if (st === 'hurt' || st === 'bonk') R.shot(st === 'bonk' ? 'Hit_B' : 'Hit_A', { dur: 0.42, fade: 0.04 });
       else if (st === 'dead') R.shot('Death_A', { dur: 0.9, fade: 0.1 });
       else if (st === 'item') R.shot('Cheer', { from: 0.25, dur: 0.6, fade: 0.15, clampEnd: true });
@@ -665,10 +688,12 @@ export class Player {
       else R.stopShot(0.15);
     }
     this.animT2 = this.t2 ?? 0;
+    if (this.landT > 0) { if (!this.landShot && st === 'normal' && !R.oneShot) { R.shot('Jump_Land', { dur: 0.3, fade: 0.05 }); this.landShot = true; } this.landT -= dt; if (this.landT <= 0) this.landShot = false; }
     // base layer
     if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish'].includes(st)) R.play('Idle');
-    else if (st === 'charge' || st === 'aim') R.locomote(dt, sp, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
+    else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
+    else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);
     // overlays
     const shieldW = (st === 'normal') ? this.shieldT : 0;

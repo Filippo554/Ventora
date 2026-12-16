@@ -136,7 +136,7 @@ export class StoneSentinel extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 12, radius: 1.0, height: 3.1, aggro: 30, drops: [], ...o });
     this.bestiaryId = 'sentinella';
-    this.deathColor = '#c8d8e8'; this.guard = true; this.boss = true; this.title = 'Sentinella di Pietra';
+    this.deathColor = '#c8d8e8'; this.noFling = true; this.guard = true; this.boss = true; this.title = 'Sentinella di Pietra';
     if (rigsReady()) {
       const R = this.R = new Rig('Skeleton_Warrior', { scale: 1.55, eyeGlow: '#60d0ff', tint: '#c8ccd4' });
       this.obj.add(R.root);

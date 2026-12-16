@@ -257,6 +257,8 @@ export class AudioEngine {
     const c = this.ctx;
     const def = TRACKS[name];
     const old = this.track;
+    // a theme left recently picks up where it was (at the start of that bar) instead of from the top
+    if (old && old.def) { this.resumeAt = this.resumeAt || {}; this.resumeAt[old.name] = { beats: (c.currentTime - old.start) / old.spb, at: c.currentTime }; }
     if (old) {
       old.gain.gain.cancelScheduledValues(c.currentTime);
       old.gain.gain.setValueAtTime(old.gain.gain.value, c.currentTime);
@@ -276,6 +278,14 @@ export class AudioEngine {
     this.track.loopLen = this.track.ch.len;
     this.track.events = this.buildEvents(this.track);
     this.track.evIdx = 0; this.track.loop = 0;
+    const R = this.resumeAt && this.resumeAt[name], tr = this.track;
+    if (R && c.currentTime - R.at < 150 && R.beats > 0 && !['boss', 'ending', 'title'].includes(name)) {
+      const bar = def.bar || 4, total = Math.floor(R.beats / bar) * bar;
+      tr.loop = Math.floor(total / tr.loopLen); const b = total - tr.loop * tr.loopLen;
+      tr.start = c.currentTime + 0.1 - total * spb;
+      tr.evIdx = tr.events.findIndex((e) => e.t >= b - 1e-6); if (tr.evIdx < 0) { tr.evIdx = 0; tr.loop++; }
+      tr.resumed = true;
+    }
   }
   stopMusic(fade = 1.5) { this.playMusic(null, fade); }
   buildEvents(tr) {
@@ -388,7 +398,38 @@ export class AudioEngine {
     r2.connect(bf); bf.connect(rg2); rg2.connect(this.ambGain);
     r.start(); r2.start();
     this.rainGain = rg; this.rainGain2 = rg2; this.rainLevel = 0;
+    // place beds: the river's babble and the lake's lapping, silent until the overworld says how near they are
+    const river = this.bed(0.85, [['highpass', 320, 0.5], ['bandpass', 1050, 0.55], ['lowpass', 3400, 0.7]]);
+    { const l = c.createOscillator(); l.frequency.value = 0.31; const lg2 = c.createGain(); lg2.gain.value = 240; l.connect(lg2); lg2.connect(river.f[1].frequency); l.start(); }
+    const lake = this.bed(0.5, [['lowpass', 440, 0.6]]);
+    { const l = c.createOscillator(); l.frequency.value = 0.13; const lg2 = c.createGain(); lg2.gain.value = 0.45; l.connect(lg2); lg2.connect(lake.swell.gain); l.start(); }
+    this.beds = { river, lake };
     this.ambTimer = 0;
+  }
+  // a looping noise layer through a filter chain, a swell stage, its volume and a panner
+  bed(rate, chain) {
+    const c = this.ctx; const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; s.playbackRate.value = rate;
+    let node = s; const f = [];
+    for (const [type, fr, q] of chain) { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = fr; b.Q.value = q; node.connect(b); node = b; f.push(b); }
+    const swell = c.createGain(); swell.gain.value = 0.55; const g = c.createGain(); g.gain.value = 0;
+    node.connect(swell); swell.connect(g);
+    const p = c.createStereoPanner ? c.createStereoPanner() : null;
+    if (p) { g.connect(p); p.connect(this.ambGain); } else g.connect(this.ambGain);
+    s.start(0, Math.random() * 1.5);
+    return { s, f, swell, g, p, vol: 0, pan: 0 };
+  }
+  // how loud each place is where Arin stands (0 = silent) and where it lies (pan -1..1); wind 0..1 blows harder up high
+  setPlaces(o = {}) {
+    this.places = o;
+    if (!this.ctx || !this.beds) return;
+    const t = this.ctx.currentTime, inside = this.ambKind === 'dungeon';
+    for (const k of ['river', 'lake']) {
+      const b = this.beds[k]; const [v, p] = inside ? [0, 0] : o[k] || [0, 0];
+      if (Math.abs(v - b.vol) > 0.002) { b.vol = v; b.g.gain.setTargetAtTime(v, t, 0.35); }
+      if (b.p && Math.abs(p - b.pan) > 0.02) { b.pan = p; b.p.pan.setTargetAtTime(p, t, 0.2); }
+    }
+    const w = inside ? 0 : o.wind || 0;
+    if (Math.abs(w - (this.windHi || 0)) > 0.01) { this.windHi = w; if (!inside) this.windGain.gain.setTargetAtTime(0.06 + 0.1 * w, t, 0.8); }
   }
   setRain(w, indoor = false) {
     if (!this.ctx || !this.rainGain) return;
@@ -401,9 +442,10 @@ export class AudioEngine {
     this.ambKind = kind; this.ambVol = vol;
     if (!this.ctx) return;
     this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
-    this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06, this.ctx.currentTime, 0.8);
+    this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
+    if (kind === 'dungeon') { this.windHi = 0; this.setPlaces({}); }
   }
-  ambienceTick(dt, isNight) {
+  ambienceTick(dt, isNight, area) {
     if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
     this.ambTimer -= dt;
     if (this.ambTimer > 0) return;
@@ -414,10 +456,24 @@ export class AudioEngine {
       // water drip
       const f = 1400 + Math.random() * 1200;
       this.osc('sine', f, t, 0.05, out, 0.05, { slide: f * 0.5, slideT: 0.06, a: 0.001, d: 0.05, s: 0, r: 0.05 });
+    } else if (isNight && area === 'lake' && Math.random() < 0.5) {
+      this.ambTimer = 0.6 + Math.random() * 2;
+      // frogs by the water
+      const f = 150 + Math.random() * 60, n = 2 + (Math.random() * 3 | 0);
+      for (let i = 0; i < n; i++) { this.osc('square', f, t + i * 0.17, 0.08, out, 0.014, { slide: f * 0.72, slideT: 0.08, a: 0.006, d: 0.05, s: 0.4, r: 0.04 }); this.noise(t + i * 0.17, 0.06, out, 0.02, { type: 'bandpass', f: 700, q: 3 }); }
+    } else if (isNight && area === 'forest' && Math.random() < 0.2) {
+      this.ambTimer = 4 + Math.random() * 6;
+      // an owl: hoo... hoo-hoo
+      [[0, 0.42], [0.75, 0.16], [0.98, 0.5]].forEach(([d, len]) => this.osc('sine', 392, t + d, len, out, 0.03, { slide: 350, slideT: len, a: 0.06, d: 0.1, s: 0.8, r: 0.12 }));
     } else if (isNight) {
       this.ambTimer = 0.4 + Math.random() * 1.6;
       // crickets
       for (let i = 0; i < 3; i++) this.osc('sine', 4200 + Math.random() * 300, t + i * 0.05, 0.025, out, 0.012, { a: 0.003, d: 0.01, s: 0.5, r: 0.01 });
+    } else if (area === 'forest' && Math.random() < 0.15) {
+      this.ambTimer = 5 + Math.random() * 6;
+      // a woodpecker drumming on a far trunk
+      const n = 10 + (Math.random() * 6 | 0);
+      for (let i = 0; i < n; i++) this.noise(t + i * 0.048, 0.012, out, 0.07 * (1 - i / n * 0.6), { type: 'bandpass', f: 1500, q: 4 }, { a: 0.001, d: 0.01, s: 0.1, r: 0.01 });
     } else {
       this.ambTimer = 1.5 + Math.random() * 4;
       // bird chirp
@@ -441,11 +497,22 @@ export class AudioEngine {
       case 'hit': this.noise(t, 0.08, o, 0.35 * v, { type: 'lowpass', f: 2500 }, { d: 0.04, s: 0.2, r: 0.05 }); this.osc('square', 180 * p, t, 0.08, o, 0.12 * v, { slide: 70, d: 0.05, s: 0.2 }); break;
       case 'hitMetal': this.osc('square', 1200 * p, t, 0.05, o, 0.08 * v, { d: 0.1, s: 0.1, r: 0.2 }); this.osc('sine', 2400 * p, t, 0.05, o, 0.08 * v, { d: 0.2, s: 0.1, r: 0.3 }); this.noise(t, 0.05, o, 0.2 * v, { type: 'highpass', f: 3000 }); break;
       case 'block': this.osc('triangle', 900, t, 0.05, o, 0.12 * v, { d: 0.08, s: 0.1, r: 0.25 }); this.osc('sine', 1350, t, 0.05, o, 0.08 * v, { d: 0.1, s: 0.1, r: 0.3 }); this.noise(t, 0.06, o, 0.15, { type: 'highpass', f: 2000 }); break;
+      case 'kill': this.osc('sine', 110 * p, t, 0.18, o, 0.55 * v, { slide: 40, d: 0.12, s: 0.2 }); this.noise(t, 0.12, o, 0.25 * v, { type: 'lowpass', f: 700 }, { d: 0.08, s: 0.1, r: 0.04 }); break;
       case 'enemyDie': this.noise(t, 0.4, o, 0.25 * v, { type: 'lowpass', f: 3000, f2: 200 }, { d: 0.2, s: 0.4, r: 0.2 }); [880, 660, 440].forEach((f, i) => this.osc('triangle', f, t + i * 0.05, 0.08, o, 0.06, { d: 0.05, s: 0.3 })); break;
       case 'slime': this.osc('sine', 220 * p, t, 0.12, o, 0.1 * v, { slide: 500 * p, slideT: 0.1 }); break;
       case 'hurt': this.osc('square', 330, t, 0.15, o, 0.1, { slide: 160, d: 0.05, s: 0.4 }); this.noise(t, 0.1, o, 0.25, { type: 'lowpass', f: 1500 }); this.osc('sine', 520, t + 0.05, 0.1, o, 0.06, { slide: 260 }); break;
       case 'roll': this.noise(t, 0.3, o, 0.14 * v, { type: 'lowpass', f: 900, f2: 300 }, { a: 0.03, d: 0.1, s: 0.5, r: 0.1 }); break;
-      case 'step': this.noise(t, 0.04, o, 0.05 * v, { type: 'lowpass', f: opts.f || 700 }, { d: 0.02, s: 0.1, r: 0.02 }); break;
+      // footsteps by surface, each a little different in pitch
+      case 'step': case 'land': {
+        const r = 1 + (Math.random() - 0.5) * 0.12, sv = opts.s, w = name === 'land' ? 1.8 : 1, L = name === 'land' ? 1.6 : 1;
+        if (sv === 'grass') { this.noise(t, 0.06 * L, o, 0.05 * v * w, { type: 'highpass', f: 2500 * r, f2: 5000 }, { d: 0.03, s: 0.15, r: 0.03 }); this.noise(t, 0.04 * L, o, 0.04 * v * w, { type: 'lowpass', f: 300 * r }, { d: 0.02, s: 0.1, r: 0.02 }); }
+        else if (sv === 'stone') { this.noise(t, 0.025 * L, o, 0.07 * v * w, { type: 'bandpass', f: 1800 * r, q: 2 }, { d: 0.015, s: 0.1, r: 0.02 }); this.osc('triangle', 320 * r, t, 0.03 * L, o, 0.03 * v * w, { d: 0.02, s: 0.1, r: 0.02 }); }
+        else if (sv === 'wood') { this.osc('sine', 190 * r, t, 0.07 * L, o, 0.11 * v * w, { slide: 140 * r, d: 0.05, s: 0.15, r: 0.04 }); this.noise(t, 0.05 * L, o, 0.04 * v * w, { type: 'bandpass', f: 800 * r, q: 1.5 }, { d: 0.03, s: 0.1, r: 0.03 }); }
+        else if (sv === 'sand') this.noise(t, 0.09 * L, o, 0.06 * v * w, { type: 'lowpass', f: 500 * r }, { d: 0.05, s: 0.2, r: 0.04 });
+        else this.noise(t, 0.04 * L, o, 0.05 * v * w, { type: 'lowpass', f: (opts.f || 700) * r }, { d: 0.02, s: 0.1, r: 0.02 });
+        if (name === 'land') this.osc('sine', 90, t, 0.12, o, 0.12 * v, { slide: 45, d: 0.08, s: 0.1 });
+        break;
+      }
       case 'gem': [1568, 2093, 2637].forEach((f, i) => this.osc('sine', f * p, t + i * 0.05, 0.06, o, 0.08, { d: 0.08, s: 0.3, r: 0.2 })); break;
       case 'heart': [784, 988, 1175, 1568].forEach((f, i) => this.osc('triangle', f, t + i * 0.06, 0.07, o, 0.07, { d: 0.1, s: 0.3, r: 0.15 })); break;
       case 'pickup': [659, 988].forEach((f, i) => this.osc('triangle', f, t + i * 0.07, 0.07, o, 0.07, { d: 0.1, s: 0.3, r: 0.15 })); break;
@@ -482,6 +549,9 @@ export class AudioEngine {
       case 'pot': this.noise(t, 0.2, o, 0.3, { type: 'bandpass', f: 2000, q: 0.7 }, { d: 0.05, s: 0.3, r: 0.1 }); [1800, 2400, 1500].forEach((f, i) => this.osc('triangle', f, t + i * 0.03, 0.03, o, 0.05, { d: 0.03, s: 0, r: 0.04 })); break;
       case 'wade': this.noise(t, 0.16, o, 0.1 * v, { type: 'bandpass', f: 1500 * p, f2: 600 * p, q: 0.9 }, { a: 0.008, d: 0.06, s: 0.35, r: 0.08 }); this.noise(t + 0.03, 0.12, o, 0.035 * v, { type: 'highpass', f: 3200 * p }, { a: 0.005, d: 0.04, s: 0.2, r: 0.05 }); this.osc('sine', 430 * p, t + 0.02, 0.05, o, 0.03 * v, { slide: 230 * p, slideT: 0.05, d: 0.04, s: 0.2, r: 0.05 }); break;
       case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
+      case 'sail': this.noise(t, 0.7, o, 0.09 * v, { type: 'bandpass', f: 240, f2: 520, q: 0.9 }, { a: 0.28, d: 0.2, s: 0.5, r: 0.2 }); break;
+      case 'creak': this.osc('sawtooth', 92 * p, t, 0.42, o, 0.012 * v, { slide: 124 * p, slideT: 0.42, a: 0.06, d: 0.2, s: 0.6, r: 0.1 }); this.noise(t, 0.4, o, 0.018 * v, { type: 'bandpass', f: 900 * p, q: 7 }, { a: 0.05, d: 0.2, s: 0.5, r: 0.1 }); break;
+      case 'gurgle': { const f = (320 + Math.random() * 480) * p; this.osc('sine', f, t, 0.05, o, 0.03 * v, { slide: f * 1.7, slideT: 0.05, a: 0.003, d: 0.04, s: 0.2, r: 0.03 }); break; }
       case 'cluck': { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = (520 + Math.random() * 120) * p; this.osc('square', f, t + i * 0.11, 0.05, o, 0.022 * v, { slide: f * 1.6, slideT: 0.03, a: 0.003, d: 0.03, s: 0.3, r: 0.03 }); this.noise(t + i * 0.11, 0.04, o, 0.03 * v, { type: 'bandpass', f: 1800, q: 3 }); } break; }
       case 'thunder': {
         const near = opts.near ?? 0.5;

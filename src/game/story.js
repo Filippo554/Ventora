@@ -238,7 +238,7 @@ export class Story {
     }
     for (;;) {
       const list = SHOP.filter((i) => (!i.once || !this.F[i.once]) && (!i.item || !S.items[i.id]) && (!i.after || this.F[i.after]));
-      const opts = list.map((i) => `${fresh.includes(i) ? 'Novità! ' : ''}${i.name} — ${i.price} gemme`);
+      const opts = list.map((i) => `${i.after && !S.items[i.id] ? 'Novità! ' : ''}${i.name} — ${i.price} gemme`);
       opts.push('Niente, grazie');
       const c = await g.choose(opts, 'Bruno');
       if (c >= list.length || c < 0) { await g.say([{ s: 'Bruno', t: 'Torna quando vuoi!' }], { npc }); return; }
@@ -264,7 +264,7 @@ export class Story {
   async tomas(npc) {
     const g = this.game;
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
-    if (!this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
+    if (!this.F.templeOpen && !this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
     if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
     if (this.F.windDone) return g.say([{ s: 'Tomas', t: 'Le sfere di vento non scendono più dalle Rupi. Ma di notte, nei campi, gli scheletri si rialzano ancora: tieni lo scudo a portata di mano.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });

@@ -71,9 +71,15 @@ export class UI {
     const S = this.game.save;
     const n = S.maxHp / 4; let html = '';
     for (let i = 0; i < n; i++) { const q = Math.max(0, Math.min(4, S.hp - i * 4)); html += heartSVG(q, q > 0 && (i === n - 1 || S.hp - (i + 1) * 4 <= 0)); }
-    if (this._hk !== html.length + ':' + S.hp + ':' + S.maxHp) { this.hearts.innerHTML = html; this._hk = html.length + ':' + S.hp + ':' + S.maxHp; }
+    if (this._hk !== html.length + ':' + S.hp + ':' + S.maxHp) {
+      this.hearts.innerHTML = html; this._hk = html.length + ':' + S.hp + ':' + S.maxHp;
+      // a heart that fills pops with a glow, one that empties shakes (not on a load: hearts only react to play)
+      const qs = Array.from({ length: n }, (_, i) => Math.max(0, Math.min(4, S.hp - i * 4)));
+      if (this.heartQ && this.hudSeen) qs.forEach((q, i) => { const was = this.heartQ[i] ?? -1, el = this.hearts.children[i]; if (el && q !== was) el.classList.add(q > was ? 'gain' : 'hit'); });
+      this.heartQ = qs;
+    }
     this.hearts.classList.toggle('low', S.hp <= 4);
-    $('gems').textContent = S.gems;
+    this.showGems(S.gems);
     const dun = !!(this.game.level && this.game.level.indoor), DS = (dun && this.game.level.D) || S.dungeon;
     $('keyw').style.display = dun ? 'flex' : 'none';
     $('keys').textContent = DS.keys;
@@ -91,6 +97,30 @@ export class UI {
     $('arrows').textContent = S.arrows;
     $('arrows').style.display = S.items.bow ? '' : 'none';
   }
+  // the gem counter climbs to a new total with a soft tick instead of jumping (a purchase or a load shows at once)
+  showGems(total) {
+    const el = $('gems'), g = this.game;
+    if (this.gemShown === undefined || !this.hudSeen || total < this.gemShown || total - this.gemShown > 500) { this.gemShown = total; el.textContent = total; return; }
+    if (total === this.gemShown || this.gemTick) return;
+    const w = $('wallet'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+    this.gemAcc = 0;
+    this.gemTick = (dt) => {
+      const goal = g.save.gems, diff = goal - this.gemShown;
+      if (diff <= 0) { this.gemShown = goal; el.textContent = goal; g.removeTicker(this.gemTick); this.gemTick = null; return; }
+      this.gemAcc += dt * Math.max(25, diff * 2.5);
+      const k = Math.floor(this.gemAcc); if (k <= 0) return; this.gemAcc -= k;
+      const prev = this.gemShown; this.gemShown = Math.min(goal, prev + k); el.textContent = this.gemShown;
+      if (Math.floor(this.gemShown / 2) !== Math.floor(prev / 2)) g.audio.play('blip');
+    };
+    g.addTicker(this.gemTick);
+  }
+  // '+5' / '+20' rising beside the counter for the big gems
+  gemPlus(n) {
+    const t = document.createElement('i'); t.className = 'gemplus'; t.textContent = '+' + n;
+    $('wallet').appendChild(t); setTimeout(() => t.remove(), 1000);
+  }
+  // a new game or a loaded save starts with still counters and hearts
+  resetHudAnim() { if (this.gemTick) { this.game.removeTicker(this.gemTick); this.gemTick = null; } this.gemShown = undefined; this.heartQ = null; this._hk = null; this.hudSeen = false; }
   objective(text) { this.game.save.objective = text || ''; $('objtxt').textContent = text || ''; $('objective').style.opacity = text ? 1 : 0; }
   areaTitle(name, sub = '') {
     $('areaname').textContent = name; $('areasub').textContent = sub;
@@ -101,11 +131,12 @@ export class UI {
   toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
   // one-time tips (save.flags.tips): a small card under the objective. Its time only runs while playing,
   // so a tip that falls into a dialogue waits; a second tip queues behind the first.
-  tip(id, html, secs = 7) {
-    const F = this.game.save.flags, T = F.tips || (F.tips = {});
-    if (T[id]) return false;
-    T[id] = 1;
-    (this.tipQ || (this.tipQ = [])).push([html, secs]);
+  // A tip counts as seen only once it is on screen (a queued one lost to a reload comes back), and 'still' is asked
+  // again when its turn comes: advice that no longer fits by then (the move was learnt meanwhile) is dropped.
+  tip(id, html, secs = 7, still = null) {
+    const F = this.game.save.flags, T = F.tips || (F.tips = {}), Q = this.tipQ || (this.tipQ = []);
+    if (T[id] || Q.some((q) => q[0] === id)) return false;
+    Q.push([id, html, secs, still]);
     return true;
   }
   tipTick(dt) {
@@ -117,13 +148,17 @@ export class UI {
       return;
     }
     if (this.tipGap > 0) { this.tipGap -= dt; return; }
-    if (live && this.tipQ && this.tipQ.length) {
-      const [html, secs] = this.tipQ.shift();
+    while (live && this.tipQ && this.tipQ.length) {
+      const [id, html, secs, still] = this.tipQ.shift();
+      const T = g.save.flags.tips || (g.save.flags.tips = {});
+      if (T[id] || (still && !still())) continue;
+      T[id] = 1;
       el.innerHTML = (/^<small>/.test(html) ? '' : '<small>Consiglio</small>') + html;
       // just above the objective, whatever its height
       const ob = $('objective'), r = ob && !g.touch ? ob.getBoundingClientRect() : null;
       el.style.bottom = r && r.height > 0 ? Math.round(innerHeight - r.top + 10) + 'px' : '';
       el.classList.add('on'); this.tipLeft = secs; g.audio.play('tip');
+      break;
     }
   }
   clearTips() { this.tipQ = []; this.tipLeft = 0; this.tipGap = 0; $('tipcard')?.classList.remove('on'); }
@@ -133,7 +168,7 @@ export class UI {
     f.style.transition = 'none'; f.style.background = color; f.style.opacity = soft ? 0.15 : 0.45;
     requestAnimationFrame(() => { f.style.transition = `opacity ${soft ? Math.max(t, 0.5) : t}s`; f.style.opacity = 0; });
   }
-  whiteout(on, ms = 600) { const f = $('flash'); f.style.transition = `opacity ${ms}ms`; f.style.background = '#fff'; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
+  whiteout(on, ms = 600) { if (on && this.game.settings.flashes === 'soft') ms = Math.max(ms, 1000); const f = $('flash'); f.style.transition = `opacity ${ms}ms`; f.style.background = '#fff'; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   fade(on, ms = 600) { const f = $('fade'); f.style.transition = `opacity ${ms}ms`; f.style.opacity = on ? 1 : 0; return new Promise((r) => setTimeout(r, ms)); }
   cinematic(on) { $('cine-bars').classList.toggle('on', on); document.body.classList.toggle('cine', on); }
   lockTarget(t) { this.reticleTarget = t; this.pipKey = null; $('reticle').classList.toggle('hide', !t); if (!t) $('reticle').classList.remove('open'); }
@@ -146,7 +181,7 @@ export class UI {
     const r = $('reticle');
     r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px)`;
     // health pips under the reticle (not for a boss: it has its bar) and a gold reticle while the guard is open
-    const max = Math.min(10, Math.round(t.maxHp || 0)), boss = t.boss || max >= 12 || !(max > 1);
+    const mh = Math.round(t.maxHp || 0), max = Math.min(10, mh), boss = t.boss || mh >= 12 || !(mh > 1);
     const key = boss ? '' : Math.max(0, Math.ceil(t.hp || 0)) + '/' + max;
     if (key !== this.pipKey) { this.pipKey = key; const hp = Math.max(0, Math.ceil(t.hp || 0)); $('rpips').innerHTML = key ? Array.from({ length: max }, (_, i) => `<i${i < hp ? '' : ' class="off"'}></i>`).join('') : ''; }
     r.classList.toggle('open', !!t.guardOpen);
@@ -179,7 +214,7 @@ export class UI {
       c.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.pickChoice(+b.dataset.i)));
     });
   }
-  markChoice() { $('choices').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i === this.choiceSel)); }
+  markChoice() { $('choices').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('sel', i === this.choiceSel); if (i === this.choiceSel && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); }); }
   pickChoice(i) { const r = this.choiceResolve; this.choiceResolve = null; $('choices').innerHTML = ''; this.game.audio.play('select'); r && r(i); }
   updateDialogue(dt) {
     const inp = this.game.input;

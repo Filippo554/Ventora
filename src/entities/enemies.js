@@ -42,12 +42,37 @@ export class Enemy {
   die() {
     const g = this.game;
     this.alive = false; this.dying = 0.35;
-    g.particles.death(this.pos.x, this.pos.y + this.height * 0.5, this.pos.z, this.deathColor || '#b070ff');
-    g.audio.play('enemyDie'); g.save.kills = (g.save.kills || 0) + 1;
+    g.save.kills = (g.save.kills || 0) + 1;
     if (g.player.lockTarget === this) g.player.setLock(null);
-    // drops
-    for (const [type, p] of this.dropTable) if (Math.random() < p) { g.spawnPickup(type, this.pos.clone().add(new THREE.Vector3((Math.random() - 0.5), 0.5, (Math.random() - 0.5)))); break; }
+    // the finishing blow throws the body back with a white flash; the puff, the sound and the drop come where it
+    // lands (stone eyes and the big foes keep their own deaths)
+    if (this.noFling) this.popDeath();
+    else {
+      const k = this.knock, h = this.R ? 0.55 : 0.9;
+      this.dying = this.R ? 1.1 : 0.6; this.flashT = 0.12;
+      this.deathVel = new THREE.Vector3(k.x * h, this.flying ? 0.5 : this.R ? 1.2 : 3.4, k.z * h);
+      this.deathSpin = this.R ? null : [(Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8];
+    }
     g.onEnemyKilled && g.onEnemyKilled(this);
+  }
+  popDeath() {
+    if (this.popped) return; this.popped = true;
+    const g = this.game;
+    g.particles.death(this.pos.x, this.pos.y + this.height * 0.5, this.pos.z, this.deathColor || '#b070ff');
+    g.audio.play('enemyDie');
+    for (const [type, p] of this.dropTable) if (Math.random() < p) { g.spawnPickup(type, this.pos.clone().add(new THREE.Vector3((Math.random() - 0.5), 0.5, (Math.random() - 0.5)))); break; }
+  }
+  // the body flies along the blow, falls, slides to a stop; never over a pit, into water or through a wall
+  deathFlight(dt) {
+    const dv = this.deathVel, L = this.game.level, C = L.collision;
+    let nx = this.pos.x + dv.x * dt, nz = this.pos.z + dv.z * dt;
+    const h = C.heightAt(nx, nz, this.pos.y + 0.3);
+    if (h < -40 || (h < this.pos.y - 1.2 && !this.flying) || h - this.pos.y > 0.6 || (L.waterAt && L.waterAt(nx, nz))) { nx = this.pos.x; nz = this.pos.z; dv.x = 0; dv.z = 0; }
+    const r = C.resolve(nx, nz, this.radius, this.pos.y, this.height, this); this.pos.x = r.x; this.pos.z = r.z;
+    const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.3);
+    if (ground < -40) dv.y = 0; else { dv.y -= 22 * dt; this.pos.y += dv.y * dt; }
+    if (ground > -40 && this.pos.y <= ground) { this.pos.y = ground; dv.y = 0; const f = Math.max(0, 1 - 9 * dt); dv.x *= f; dv.z *= f; }
+    if (this.deathSpin) { this.obj.rotation.x += this.deathSpin[0] * dt; this.obj.rotation.z += this.deathSpin[1] * dt; }
   }
   move(dt, speed = null) {
     const L = this.game.level, C = L.collision;
@@ -77,17 +102,20 @@ export class Enemy {
   }
   baseUpdate(dt) {
     this.t += dt; this.st += dt; this.invuln -= dt;
-    if (this.dying !== undefined) {
-      this.dying -= dt; const s = Math.max(0, Math.min(1, this.dying / 0.35));
-      if (this.R) this.R.update(dt);
-      this.obj.scale.setScalar(s); this.obj.position.copy(this.pos);
-      if (this.dying <= 0) { this.remove = true; }
-      return false;
-    }
     if (this.flashT > 0) {
       this.flashT -= dt;
       const on = this.flashT > 0;
       for (const m of this.mats) { if (m.emissive) { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.clone(); m.userData.ei0 = m.emissiveIntensity; } if (on) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 1.5; } else { m.emissive.copy(m.userData.e0); m.emissiveIntensity = m.userData.ei0; } } }
+    }
+    if (this.dying !== undefined) {
+      this.dying -= dt;
+      if (this.deathVel) this.deathFlight(dt);
+      // full size while it flies, then a quick shrink into the puff
+      const win = this.R ? 0.35 : 0.15, s = Math.max(0, Math.min(1, this.dying / win));
+      if (this.R) this.R.update(dt);
+      this.obj.scale.setScalar(s); this.obj.position.copy(this.pos);
+      if (this.dying <= 0) { this.popDeath(); this.remove = true; }
+      return false;
     }
     return true;
   }
@@ -242,7 +270,7 @@ export class BrambleKnight extends Enemy {
       else if (st === 'swing') { /* continue chop */ }
       else R.stopShot(0.25);
     }
-    R.locomote(dt, speed, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
+    R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
     const guardUp = this.guard && (st === 'approach' || st === 'idle');
     this.guardW = damp(this.guardW || 0, guardUp && this.distToPlayer() < 6 ? 1 : 0, 8, dt);
     R.overlay('Blocking@up', this.guardW);
@@ -443,7 +471,7 @@ export class Turret extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 3, radius: 0.9, height: 2.4, aggro: 24, drops: [['arrows', 0.5], ['heart', 0.5]], ...o });
     this.bestiaryId = 'occhio';
-    this.deathColor = '#ff8040';
+    this.deathColor = '#ff8040'; this.noFling = true;
     const st = mat('#6a6872', { r: 0.9 });
     this.obj.add(mesh(new THREE.CylinderGeometry(0.8, 1, 1.4, 8), st, 0, 0.7, 0));
     this.head = new THREE.Group(); this.head.position.y = 1.75; this.obj.add(this.head);
@@ -807,7 +835,7 @@ export class NightSkeleton extends Enemy {
       else if (st === 'stagger') R.shot('Hit_A', { dur: 0.45, fade: 0.05 });
       else if (st === 'chase' || st === 'recover') R.stopShot(0.25);
     }
-    R.locomote(dt, speed, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
+    R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
     R.update(dt);
     this.eyeLight.intensity = this.state === 'rise' ? Math.min(1, this.st) * 1.4 : this.state === 'sink' ? Math.max(0, 1.4 - this.st) : 1.3 + Math.sin(this.t * 6) * 0.3;
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;

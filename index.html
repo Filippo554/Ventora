@@ -94,6 +94,14 @@ kbd{display:inline-block;min-width:28px;padding:2px 7px;border:1px solid rgba(25
 #hearts{position:absolute;left:24px;top:20px;display:flex;flex-wrap:wrap;gap:3px;max-width:330px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 #hearts svg{width:30px;height:28px}
 #hearts.low svg.last{animation:pulse .8s infinite}
+#hearts svg.gain{animation:heartGain .4s ease-out}
+#hearts svg.hit{animation:heartHit .32s ease-out}
+@keyframes heartGain{0%{transform:scale(1.4);filter:brightness(2.4) drop-shadow(0 0 6px #fff)}100%{transform:scale(1);filter:none}}
+@keyframes heartHit{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-7deg)}45%{transform:translateX(3px) rotate(6deg);filter:brightness(1.6) saturate(1.4)}70%{transform:translateX(-2px)}}
+#wallet.pop span:first-child svg{animation:walletPop .3s ease-out}
+@keyframes walletPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#wallet .gemplus{position:absolute;left:58px;top:-4px;font-style:normal;color:#9affb0;font-size:16px;pointer-events:none;animation:gemPlus 1s ease-out forwards}
+@keyframes gemPlus{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
 @keyframes pulse{50%{transform:scale(1.18)}}
 #wallet{position:absolute;left:26px;top:64px;display:flex;gap:16px;align-items:center;font-weight:800;font-size:19px;text-shadow:0 2px 3px #000}
 #wallet span{display:flex;align-items:center;gap:6px}
@@ -158,7 +166,7 @@ body.cine #savenote,body.photo #savenote{display:none}
 @keyframes bob{50%{transform:translateY(4px)}}
 #dlg.cine{background:transparent;border:0;box-shadow:none;bottom:12vh;text-align:center}
 #dlg.cine .txt{font-family:Cinzel,Georgia,serif;font-size:calc(24px * var(--txt,1));text-shadow:0 2px 8px #000}
-#choices{margin-top:10px;display:grid;gap:6px}
+#choices{margin-top:10px;display:grid;gap:6px;max-height:calc(88vh - 140px);overflow-y:auto;overscroll-behavior:contain}
 #choices button{pointer-events:auto;text-align:left;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font-size:calc(18px * var(--txt,1));cursor:pointer}
 #choices button.sel,#choices button:hover{border-color:var(--gold);background:rgba(240,204,120,.15)}
 #cine-bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .6s}

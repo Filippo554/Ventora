@@ -246,6 +246,7 @@ export class Dungeon {
     for (const p of this.pits) if (x > p[0] && x < p[1] && z > p[2] && z < p[3]) return !this.bridged(x, z);
     return false;
   }
+  surfaceAt(x, z) { for (const p of this.pits) if (x > p[0] && x < p[1] && z > p[2] && z < p[3] && this.bridged(x, z)) return 'wood'; return 'stone'; }
   groundAt(x, z) {
     for (const R of Object.values(this.R)) if (this.inRect(R.r, x, z)) return this.inPit(x, z) ? -100 : 0;
     return -100;

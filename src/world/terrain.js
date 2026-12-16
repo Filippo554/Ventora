@@ -140,6 +140,17 @@ export class Terrain {
     const dz = this.heightAt(x, z + e) - this.heightAt(x, z - e);
     return new THREE.Vector3(-dx, 2 * e, -dz).normalize();
   }
+  // what the ground is made of at a point, from the same layer weights that paint it: 'grass' (meadow or forest
+  // floor), 'dirt' (paths), 'stone' (rock and cobbles) or 'sand' (shores)
+  surfaceAt(x, z) {
+    const A = this.splA, B = this.splB, N = this.N, s = this.step; if (!A) return 'grass';
+    const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
+    if (i < 0 || j < 0 || i >= N || j >= N) return 'grass';
+    const k = j * N + i, forest = A[k * 4], dirt = A[k * 4 + 1], stone = A[k * 4 + 2] + B[k], sand = A[k * 4 + 3];
+    const grass = Math.max(0, 1 - forest - dirt - stone - sand) + forest;
+    const m = Math.max(grass, dirt, stone, sand);
+    return m === sand ? 'sand' : m === stone ? 'stone' : m === dirt ? 'dirt' : 'grass';
+  }
   // classify surface (0 grass,1 path,2 rock,3 sand,4 forest,5 plaza, 6 stone)
   surface(x, z, h, slope) {
     const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins), distPolyline(x, z, L.pathLake), distPolyline(x, z, L.pathMill), distPolyline(x, z, L.pathWind));
@@ -154,6 +165,7 @@ export class Terrain {
     const sand = new THREE.Color('#d8c48e'), mud = new THREE.Color('#6c6248'), snow = new THREE.Color('#f2f4f7'), plaza = new THREE.Color('#b8a585'), stone = new THREE.Color('#a8a296');
     this.grassMask = new Uint8Array(N * N * 4);
     const splA = new Float32Array(N * N * 4), splB = new Float32Array(N * N);
+    this.splA = splA; this.splB = splB; // kept for the footsteps (surfaceAt)
     // layer weights: 0 grass 1 forest 2 dirt 3 rock 4 sand 5 cobble (sequential lerps, like the colours)
     const w = [0, 0, 0, 0, 0, 0];
     const W = (layer, t) => { if (t <= 0) return; for (let q = 0; q < 6; q++) w[q] *= 1 - t; w[layer] += t; };
