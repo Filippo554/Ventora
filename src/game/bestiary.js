@@ -1,5 +1,6 @@
 // Bestiario ("Creature"): ogni specie che Arin ha sconfitto, con dove vive e come affrontarla.
 // Le voci si sbloccano alla prima vittoria (i boss dai flag della storia) e contano le vittorie.
+import { MAGE_ON } from './features.js';
 export const BEASTS = [
   { id: 'gelatina', name: 'Gelatina', where: 'Prati della valle · Tempio delle Radici',
     desc: 'Una goccia di linfa che ha preso vita. Saltella verso chi si avvicina e si scioglie al primo fendente deciso. Nel tempio ce ne sono di blu, di viola e d\'ambra.',
@@ -16,6 +17,9 @@ export const BEASTS = [
   { id: 'scheletro', name: 'Scheletro dei Campi', where: 'Campi della valle, solo di notte',
     desc: 'Quando cala il buio, le ossa dei soldati di un tempo risalgono dalla terra con l\'ascia in pugno. All\'alba tornano a dormire.',
     tip: 'Para il colpo d\'ascia con lo scudo e rispondi subito, prima che rialzi l\'arma.' },
+  { id: 'stregone', name: 'Scheletro Stregone', where: 'Campi e Rovine della valle, solo di notte',
+    desc: 'Uno scheletro che ricorda ancora qualche incantesimo. Resta lontano, arretra se ti avvicini e raccoglie sulla punta del bastone una sfera di fuoco viola.',
+    tip: 'Alza lo scudo quando la sfera parte: tornerà dritta verso di lui. Se lo raggiungi mentre prepara l\'incantesimo, non fa in tempo a difendersi.' },
   { id: 'morvath', name: 'Morvath, Cuore di Rovo', boss: true, where: 'Camera del Custode · Tempio delle Radici',
     desc: 'Il Custode delle Radici, soffocato dai rovi fino a dimenticare chi era. Il suo guscio di corteccia respinge ogni lama.',
     tip: 'Quando apre l\'occhio, colpiscilo con una freccia: stordito, non può difendersi dalla spada.' },
@@ -29,6 +33,7 @@ export const BEASTS = [
     desc: 'La custode del Cuore dei Venti. Qualcosa l\'ha svegliata, e da allora trattiene il vento buono tutto per sé.',
     tip: 'Quando scende a raccogliere la tempesta, colpiscila con il Guanto del Vento o una freccia: a terra, la spada la raggiunge.' },
 ];
+if (!MAGE_ON) BEASTS.splice(BEASTS.findIndex((b) => b.id === 'stregone'), 1);
 
 // which entry a defeated enemy belongs to (set by each enemy class as bestiaryId)
 export function recordKill(save, e) {

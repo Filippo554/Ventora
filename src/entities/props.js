@@ -168,10 +168,17 @@ export class Chest {
     this.collider = game.level.collision.addBox(x, z, 0.6 * s, 0.42 * s, yaw, y - 1, y + 0.9 * s, { dynamic: true, top: false });
     this.collider.enabled = this.visible;
     this.interact = { label: 'Apri', range: 2.0, front: true, can: () => this.visible && !this.opened, do: () => this.open() };
-    this.t = 0;
+    this.t = 0; this.revealFlag = o.revealFlag || null;
+    if (this.revealFlag) this.syncReveal();
+  }
+  // a secret chest stands where its secret has been found: shown at once after a load, hidden again in a new game
+  syncReveal() {
+    const on = !!this.game.save.flags[this.revealFlag];
+    if (on === this.visible || this.revealT !== undefined) return;
+    this.visible = on; this.obj.visible = on; this.collider.enabled = on; if (on) this.obj.scale.setScalar(this.big ? 1.35 : 1);
   }
   reveal() {
-    const g = this.game;
+    const g = this.game; if (this.revealFlag) g.save.flags[this.revealFlag] = true;
     this.visible = true; this.obj.visible = true; this.collider.enabled = true; this.obj.scale.setScalar(0.01); this.revealT = 0;
     g.audio.play('secret'); g.particles.magic(this.pos.x, this.pos.y + 0.5, this.pos.z, '#ffe0a0', 40);
   }
@@ -185,6 +192,7 @@ export class Chest {
   }
   update(dt) {
     this.t += dt;
+    if (this.revealFlag) this.syncReveal();
     if (this.revealT !== undefined) { this.revealT += dt; const s = (this.big ? 1.35 : 1) * Math.min(1, this.revealT / 0.5); this.obj.scale.setScalar(Math.max(0.01, s)); if (this.revealT > 0.5) this.revealT = undefined; }
     if (this.opening !== undefined) {
       this.opening += dt;
@@ -292,6 +300,70 @@ export class EyeSwitch {
     return true;
   }
   update(dt) { this.t += dt; if (!this.open) this.pupil.position.x = Math.sin(this.t * 1.3) * 0.15; else this.pupil.position.x = 0; this.lidT.rotation.x = this.open ? Math.PI / 2 - 1.5 : Math.PI / 2 - 0.4 - Math.max(0, Math.sin(this.t * 0.7)) * 0.2; }
+}
+
+// a found secret shows its chest a moment later (game time, so a pause waits); a secret found but whose chest never
+// showed (the game closed in between) shows it at once
+function revealLater(o, on, dt) {
+  if (!o.chest) return;
+  if (o.revealIn !== undefined) { o.revealIn -= dt; if (o.revealIn <= 0) { o.revealIn = undefined; o.chest.reveal(); } }
+  else if (on && !o.game.save.flags[o.chest.revealFlag]) o.chest.reveal();
+}
+// a stone eye out in the valley: an arrow opens it for good (its flag), and it reveals a secret chest
+export class ValleyEye extends EyeSwitch {
+  constructor(game, x, y, z, yaw, flag, chest) {
+    super(game, x, y, z, yaw, null);
+    this.flag = flag; this.chest = chest; this.secret = true; this.yaw = yaw;
+    this.onOpen = () => { game.save.flags[flag] = true; this.revealIn = 0.6; };
+    if (game.save.flags[flag]) this.setOpen(true);
+  }
+  setOpen(on) {
+    this.open = on; this.pupil.material = on ? mat('#103020', { e: '#40ff80', ei: 2 }) : mat('#201008', { e: '#ff4000', ei: 0.8 });
+  }
+  update(dt) { const on = !!this.game.save.flags[this.flag]; if (on !== this.open) this.setOpen(on); super.update(dt); revealLater(this, on, dt); }
+}
+
+// a carved standing stone that remembers a melody: its notes are cut in the stone, and the right song played
+// close by wakes it (its rune lights up) and reveals a secret chest
+export class SongStone {
+  constructor(game, x, z, yaw, song, flag, chest, lines, SONGS) {
+    this.game = game; this.alive = true; this.song = song; this.flag = flag; this.chest = chest; this.secret = true;
+    const y = game.level.collision.heightAt(x, z); this.pos = new THREE.Vector3(x, y, z); this.yaw = yaw;
+    const M = mats(), def = SONGS[song], col = new THREE.Color(def.color);
+    this.obj = new THREE.Group(); this.obj.position.copy(this.pos); this.obj.rotation.y = yaw;
+    this.obj.add(mesh(new THREE.BoxGeometry(1.6, 0.32, 1.0), M.stone, 0, 0.1, 0));
+    const st = mesh(new THREE.BoxGeometry(1.15, 2.2, 0.46), M.stoneMoss, 0, 1.36, 0); st.rotation.z = 0.03; this.obj.add(st);
+    const cap = mesh(new THREE.BoxGeometry(1.25, 0.22, 0.56), M.stone, 0, 2.52, 0); cap.rotation.z = 0.03; this.obj.add(cap);
+    this.runeMat = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(0.45), emissive: col, emissiveIntensity: 0.08, roughness: 0.6 });
+    const rune = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.27, 24), this.runeMat); rune.position.set(0, 1.85, 0.235); this.obj.add(rune);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.07, 12), this.runeMat); dot.position.set(0, 1.85, 0.236); this.obj.add(dot);
+    // the melody cut into the stone, one notch per note, higher notes higher up (as on the ruins' tablet)
+    this.notes = [];
+    def.notes.forEach((n, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.065, 10), this.runeMat); m.position.set(-0.4 + i * 0.16, 0.78 + n * 0.1, 0.236); this.obj.add(m); this.notes.push(m); });
+    this.light = new VLight(def.color, 0, 6); this.light.position.set(0, 1.9, 0.8); this.obj.add(this.light);
+    this.collider = game.level.collision.addBox(x, z, 0.62, 0.3, yaw, y - 1, y + 2.7, { cam: true });
+    this.interact = { label: 'Esamina', range: 2.4, front: true, can: () => true, do: () => game.say(game.save.flags[flag] ? [{ s: 'Pietra del canto', t: 'La runa brilla ancora: la pietra ricorda la melodia che le hai suonato.' }]
+      : game.save.songs[song] ? [...lines, { s: '', t: song === 'sun' ? 'Quelle note le conosci: è il Canto del Sole.' : 'Quelle note le conosci: è il Canto della Brezza.' }] : lines) };
+    this.glow = game.save.flags[flag] ? 1 : 0; this.t = 0;
+  }
+  // played close by: the right song wakes the stone (and is not heard elsewhere), any other leaves it silent
+  onSong(id) {
+    const g = this.game, p = g.player; if (Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) > 7) return false;
+    if (id !== this.song || g.save.flags[this.flag]) return false;
+    g.save.flags[this.flag] = true; this.waking = 0;
+    g.audio.play('secret'); g.particles.magic(this.pos.x, this.pos.y + 1.9, this.pos.z, '#' + this.runeMat.emissive.getHexString(), 36);
+    g.ui.toast('La pietra riconosce la melodia: la runa si accende.', 2600);
+    this.revealIn = 1.0;
+    return true;
+  }
+  update(dt) {
+    this.t += dt; const on = !!this.game.save.flags[this.flag];
+    this.glow = damp(this.glow, on ? 1 : 0, this.waking !== undefined ? 1.5 : 8, dt);
+    const pulse = on ? 0.85 + Math.sin(this.t * 1.6) * 0.15 : 1;
+    this.runeMat.emissiveIntensity = 0.08 + this.glow * 1.6 * pulse; this.light.intensity = this.glow * 1.8 * pulse;
+    revealLater(this, on, dt);
+    if (this.waking !== undefined) { this.waking += dt; if (this.waking > 3) this.waking = undefined; else if (rate(0.6, dt)) this.game.particles.emit({ x: this.pos.x + (Math.random() - 0.5) * 1.2, y: this.pos.y + 0.6 + Math.random() * 1.8, z: this.pos.z + (Math.random() - 0.5) * 1.2, count: 1, vy: 1.1, velSpread: 0.2, color: '#' + this.runeMat.emissive.getHexString(), color2: '#ffffff', size: 0.14, size1: 0, life: 1.1 }); }
+  }
 }
 
 // ---------------------------------------------------------------- NPC

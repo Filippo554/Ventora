@@ -1,5 +1,9 @@
 // Achievements ("Traguardi"): checked against the save once a second, kept across games.
+import { MAGE_ON } from './features.js';
 const KEY = 'ventora-ach-v1';
+// heart pieces in the whole game: seven loose in the valley, Marta's, and four behind the valley's secrets
+export const HEART_TOTAL = 12;
+export const SECRET_FLAGS = ['eyeRuins', 'eyeCliffs', 'stoneSun', 'stoneBreeze'];
 export const ACH = [
   { id: 'spada', name: 'La prima lama', desc: 'Ricevi la Spada di Frassino da Maestra Orla.', ok: (S) => S.items.sword },
   { id: 'flauto', name: 'Il vento ha una voce', desc: 'Ottieni il Flauto del Vento.', ok: (S) => S.items.flute },
@@ -16,7 +20,8 @@ export const ACH = [
   { id: 'mulino', name: 'Il vento buono', desc: 'Riporta il Cuore dei Venti al mulino di Gino.', ok: (S) => S.flags.windDone },
   { id: 'lucciole', name: 'Barattolo di stelle', desc: 'Trova le 5 lucciole dorate.', ok: (S) => S.fireflies >= 5 || S.flags.fireflyReward },
   { id: 'cuori', name: 'Cuore intero', desc: 'Raccogli i primi 4 frammenti di cuore.', ok: (S) => (S.heartPieces || 0) >= 4 },
-  { id: 'cuori8', name: 'Cuore di Ventora', desc: 'Raccogli tutti gli 8 frammenti di cuore.', ok: (S) => (S.heartPieces || 0) >= 8 },
+  { id: 'cuori8', name: 'Cuore di Ventora', desc: 'Raccogli tutti i 12 frammenti di cuore.', ok: (S) => (S.heartPieces || 0) >= HEART_TOTAL },
+  { id: 'segreti', name: 'Ogni pietra ha un segreto', desc: 'Apri i due occhi di pietra della valle e risveglia le due pietre del canto.', ok: (S) => SECRET_FLAGS.every((f) => S.flags[f]) },
   { id: 'forzieri', name: 'Cacciatore di tesori', desc: 'Apri i tre forzieri nascosti nella valle.', ok: (S) => S.flags.chestRuins && S.flags.chestMill && S.flags.chestLake },
   { id: 'pesce', name: 'Prima presa', desc: 'Pesca il tuo primo pesce al Lago Specchio.', ok: (S) => S.fish && S.fish.caught >= 1 },
   { id: 'pesci10', name: 'Mani da pescatore', desc: 'Pesca 10 pesci.', ok: (S) => S.fish && S.fish.caught >= 10 },
@@ -24,11 +29,13 @@ export const ACH = [
   { id: 'baffo', name: 'La leggenda del lago', desc: 'Pesca il Baffo d\'Argento.', ok: (S) => S.fish && S.fish.records.baffo },
   { id: 'galline', name: 'Chi va piano...', desc: 'Riporta a Gino tutte le sue galline.', ok: (S) => S.flags.ginoDone },
   { id: 'ricco', name: 'Tasche piene', desc: 'Accumula 300 gemme.', ok: (S) => S.gems >= 300 },
+  { id: 'mittente', name: 'Rispedito al mittente', desc: 'Sconfiggi uno Scheletro Stregone con la sua stessa sfera.', ok: (S) => S.flags.mageReflect },
   { id: 'ossa', name: 'Notte di ossa', desc: 'Sconfiggi 10 scheletri che emergono dai campi di notte.', ok: (S) => (S.flags.bones || 0) >= 10 },
   { id: 'arcobaleno', name: 'Dopo la pioggia', desc: 'Ammira un arcobaleno quando smette di piovere.', ok: (S) => S.flags.rainbow },
   { id: 'nemici', name: 'Guardiano della valle', desc: 'Sconfiggi 60 creature.', ok: (S) => (S.kills || 0) >= 60 },
   { id: 'notte', name: 'Dall\'alba al tramonto', desc: 'Suona il Canto del Sole per cambiare il giorno.', ok: (S) => S.flags.usedSun },
 ];
+if (!MAGE_ON) ACH.splice(ACH.findIndex((a) => a.id === 'mittente'), 1);
 
 export class Achievements {
   constructor(game) {

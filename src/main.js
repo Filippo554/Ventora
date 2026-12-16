@@ -677,6 +677,8 @@ class Game {
       this.ui.toast(lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
     }
     const ow = this.overworld;
+    // a song stone close by listens first
+    for (const e of ow.entities) if (e.onSong && e.onSong(id)) return;
     if (id === 'awake') {
       // anywhere on the temple plateau opens the seal; a little further out, the seal answers and asks to come closer
       const dSeal = p.pos.distanceTo(ow.templeDoor), dTree = Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]);
@@ -786,7 +788,7 @@ class Game {
   spawnPickup(type, pos, o) { return this.addEntity(new Pickup(this, type, pos, o)); }
   spawnArrow(origin, dir, owner) { return this.addEntity(new Arrow(this, origin, dir, owner)); }
   spawnGust(origin, dir, o) { return this.addEntity(new Gust(this, origin, dir, o)); }
-  spawnFireball(origin, dir, owner) { return this.addEntity(new Fireball(this, origin, dir, owner)); }
+  spawnFireball(origin, dir, owner, o) { return this.addEntity(new Fireball(this, origin, dir, owner, o)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
   onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); }
   hitStop(t) { this.hitStopT = Math.max(this.hitStopT, t); }

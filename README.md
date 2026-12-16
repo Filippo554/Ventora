@@ -65,8 +65,10 @@ del controller.
 
 ### Da fare nella valle, oltre alla storia
 
-- **Frammenti di cuore**: 8 in tutto, ogni 4 raccolti Arin guadagna un cuore.
-  Sette sono nascosti nella valle, l'ottavo è il premio di Marta.
+- **Frammenti di cuore**: 12 in tutto, ogni 4 raccolti Arin guadagna un cuore.
+  Sette sono sparsi nella valle, uno è il premio di Marta, quattro stanno nei forzieri dei segreti.
+- **Segreti della valle**: due occhi di pietra si aprono solo con una freccia; due pietre del canto
+  si risvegliano se suoni loro la melodia giusta. Ognuno fa comparire un forziere nascosto.
 - **Pesca al Lago Specchio**: parla con Marta in fondo al pontile.
   - Tieni premuto per caricare il lancio e aspetta che il galleggiante affondi.
   - Riavvolgi senza tendere troppo il filo.
@@ -77,7 +79,7 @@ del controller.
   disattivare nelle Opzioni.
 - **Le galline di Gino**: una piccola missione al mulino.
 - **Tre slot di salvataggio**: "Nuova partita" sceglie lo slot, "Carica partita" elenca ed elimina, "Continua" riprende la più recente.
-- **Traguardi**: 20 imprese, consultabili dal menu del titolo e dalla pausa.
+- **Traguardi**: 28 imprese, consultabili dal menu del titolo e dalla pausa.
   Restano anche se inizi una nuova partita.
 - **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).
 

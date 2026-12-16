@@ -14,18 +14,33 @@ import { Wildlife, FishJumps } from './life.js';
 import * as B from './buildings.js';
 import { bakeStatic } from './bake.js';
 import { Dresser, dressVillage } from './dressing.js';
-import { Slime, BrambleKnight, Bat, NightSkeleton } from '../entities/enemies.js';
+import { Slime, BrambleKnight, Bat, NightSkeleton, SkeletonMage } from '../entities/enemies.js';
+import { MAGE_ON } from '../game/features.js';
 import { Weather } from './weather.js';
 import { Wisp } from '../entities/enemies2.js';
 import { Gusts, gustSound } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
-import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy } from '../entities/props.js';
+import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
+import { SONGS } from '../game/flute.js';
 import { NPCS } from '../game/story.js';
 
 const _pr = new THREE.Vector3();
+// what a song stone says when examined (static literals, so that the voice tools find them)
+const SONG_LINES = {
+  stoneSun: [{ s: 'Pietra del canto', t: 'Una pietra fredda, coperta di muschio. Sotto una runa spenta sono incise sei note: sembra sognare una luce che qui, tra gli alberi, non arriva mai.' }],
+  stoneBreeze: [{ s: 'Pietra del canto', t: 'Sulla pietra sono scolpite foglie in volo e sei note incise. È immobile, come se aspettasse un soffio di vento.' }],
+};
 export const FIREFLIES = [[62, -28], [-64, 18], [92, 52], [-32, -82], [44, 84]];
 // heart pieces hidden around the valley: four make a full heart
 // (the eighth is Marta's reward for landing the legendary fish at the lake)
+// the valley's secrets: two stone eyes for the bow and two song stones for the flute, each hiding a heart piece
+// in a chest that appears when the secret is found (with the seven loose pieces and Marta's: HEART_TOTAL, twelve)
+export const SECRETS = {
+  eyeRuins: { eye: [L.ruins[0] + 11, L.ruins[1], Math.PI / 2, 2.6, -0.2], chest: [L.ruins[0] + 4, L.ruins[1] + 4, Math.PI / 2] },
+  eyeCliffs: { eye: [L.windTemple[0] - 16, L.windTemple[1] - 2, 0.56, 3.3, 0], chest: [L.windTemple[0] - 12, L.windTemple[1] + 2, -2.36] },
+  stoneSun: { stone: [4.6, -86.1, -1.26], song: 'sun', chest: [3.9, -88.6, -1.26] },
+  stoneBreeze: { stone: [-12.5, 96.5, -1.2], song: 'breeze', chest: [-11.6, 99.4, -1.2] },
+};
 export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [17, -152], [-120, 60], [148, -50], [-60, -100]];
 
 // resolves once the page has painted a frame (or after 60 ms when the tab is hidden and frames do not come)
@@ -427,6 +442,13 @@ export class Overworld {
     this.staticEntities.push(new Chest(g, L.ruins[0] - 13, L.ruins[1] + 6, Math.PI / 2, 'gem20', 'chestRuins'));
     this.staticEntities.push(new Chest(g, L.mill[0] + 4, L.mill[1] + 3.5, 0.6, 'gem20', 'chestMill'));
     this.staticEntities.push(new Chest(g, 128, 40, -Math.PI / 2, 'arrows10', 'chestLake'));
+    for (const [id, S] of Object.entries(SECRETS)) {
+      const [cx, cz, cy] = S.chest, flag = 'chest' + id[0].toUpperCase() + id.slice(1);
+      const chest = new Chest(g, cx, cz, cy, 'heartPiece', flag, { hidden: true, revealFlag: flag + 'Seen' }); this.staticEntities.push(chest);
+      if (S.eye) { const [ex, ez, yaw, up, sink] = S.eye, gy = this.terrain.heightAt(ex, ez) + sink;
+        this.staticEntities.push(new ValleyEye(g, ex + Math.sin(yaw) * 0.78, gy + up, ez + Math.cos(yaw) * 0.78, yaw, id, chest)); }
+      else { const [sx, sz, yaw] = S.stone; this.staticEntities.push(new SongStone(g, sx, sz, yaw, S.song, id, chest, SONG_LINES[id], SONGS)); }
+    }
     FIREFLIES.forEach(([x, z], i) => this.staticEntities.push(new GoldenFirefly(g, x, z, i)));
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
@@ -550,8 +572,10 @@ export class Overworld {
     const max = { facile: 2, difficile: 4 }[g.settings.difficulty] || 3;
     if (live.length >= max) return;
     const T = this.terrain, C = this.collision;
+    // from the second chapter on, one of them may be a Scheletro Stregone (likelier among the ruins); it rises farther off
+    const mage = MAGE_ON && !!S.flags.ch2 && !live.some((e) => e.mage) && Math.random() < (area === 'ruins' ? 0.45 : 0.25);
     for (let i = 0; i < 14; i++) {
-      const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 8;
+      const a = Math.random() * Math.PI * 2, r = mage ? 12 + Math.random() * 5 : 8 + Math.random() * 8;
       const x = p.pos.x + Math.cos(a) * r, z = p.pos.z + Math.sin(a) * r;
       const h = T.heightAt(x, z);
       if (h < 0.6 || this.waterAt(x, z) || this.isBlocked(x, z)) continue;
@@ -560,10 +584,11 @@ export class Overworld {
       if (Math.abs(T.heightAt(x + 1, z) - h) + Math.abs(T.heightAt(x, z + 1) - h) > 0.9) continue;
       { const rr = C.resolve(x, z, 0.7, h, 1.7); if (rr.hit) continue; }
       if (live.some((e) => Math.hypot(e.pos.x - x, e.pos.z - z) < 3)) continue;
-      g.addEntity(new NightSkeleton(g, x, z));
+      this.spawnNightFoe(x, z, mage);
       return;
     }
   }
+  spawnNightFoe(x, z, mage) { return this.game.addEntity(mage ? new SkeletonMage(this.game, x, z) : new NightSkeleton(this.game, x, z)); }
   playerSpawn(kind) {
     if (kind === 'temple') return { x: this.templeDoor.x, z: this.templeDoor.z + 4.5, yaw: 0 };
     if (kind === 'windTemple') return { x: this.windDoor.x, z: this.windDoor.z + 4.5, yaw: 0 };

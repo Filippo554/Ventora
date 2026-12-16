@@ -55,11 +55,13 @@ export class Arrow {
 }
 
 export class Fireball {
-  constructor(game, origin, dir, owner) {
+  // o: { speed, dmg, color (THREE.Color), trail, trail2 (hex) } - the Scheletro Stregone throws a slower, violet orb
+  constructor(game, origin, dir, owner, o = {}) {
     this.game = game; this.owner = owner; this.projectile = true; this.alive = true;
-    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(10);
+    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(o.speed || 10);
+    this.dmg = o.dmg || 4; this.trail = o.trail ? [o.trail, o.trail2 || o.trail] : null;
     this.obj = new THREE.Group();
-    this.core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.2, 0.3) }));
+    this.core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshBasicMaterial({ color: o.color ? o.color.clone() : new THREE.Color(3, 1.2, 0.3) }));
     this.obj.add(this.core);
     this.light = null;
     this.life = 5; this.reflected = false;
@@ -70,12 +72,15 @@ export class Fireball {
     this.life -= dt; if (this.life <= 0) { this.explode(); return; }
     const prev = this.pos.clone();
     this.pos.addScaledVector(this.vel, dt);
-    if (rate(1, dt)) g.particles.fire(this.pos.x, this.pos.y, this.pos.z, 0.8);
+    if (rate(1, dt)) {
+      if (this.trail && !this.reflected) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, velSpread: 0.4, color: this.trail[0], color2: this.trail[1], size: 0.42, size1: 0, life: 0.35 });
+      else g.particles.fire(this.pos.x, this.pos.y, this.pos.z, 0.8);
+    }
     if (this.reflected && rate(1, dt)) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 1, color: '#80e0ff', color2: '#2040ff', size: 0.4, size1: 0, life: 0.3 });
     if (!this.reflected) {
       const c = new THREE.Vector3(p.pos.x, p.pos.y + 1.0, p.pos.z);
       if (segPointDist(prev, this.pos, c) < 0.75) {
-        const r = g.damagePlayer(4, this.pos, { knock: 6, projectile: true });
+        const r = g.damagePlayer(this.dmg, this.pos, { knock: 6, projectile: true });
         if (r === 'blocked') {
           // reflect back to owner
           this.reflected = true; g.audio.play('block');
@@ -101,7 +106,7 @@ export class Fireball {
   }
   explode() {
     const g = this.game; this.remove = true;
-    g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 24, velSpread: 4, color: this.reflected ? '#a0e0ff' : '#ffc060', color2: '#ff2000', size: 0.5, size1: 0, life: 0.5, drag: 3 });
+    g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 24, velSpread: 4, color: this.reflected ? '#a0e0ff' : this.trail ? this.trail[0] : '#ffc060', color2: this.trail && !this.reflected ? this.trail[1] : '#ff2000', size: 0.5, size1: 0, life: 0.5, drag: 3 });
     g.audio.play('explode', { vol: 0.35 });
   }
 }

@@ -7,7 +7,8 @@ for (const l of L) if (l.item) l.t = l.t.replace(/\{(\w+)\}/g, (m, c) => keys[c]
 for (const t of ['Il tempio è a nord, oltre la Selva Antica. Segui il sentiero di terra battuta.',
   'Tieni premuto il tasto sinistro del mouse per caricare il fendente rotante. Funziona anche contro i nemici con lo scudo.',
   'Se ti senti in pericolo, para con il tasto destro e rotola con la barra spaziatrice.',
-  'Nelle Rovine del Sole, a ovest, c\'è una tavola di pietra con una melodia antica. Forse dovresti darle un\'occhiata.']) add('Maestra Orla', t);
+  'Nelle Rovine del Sole, a ovest, c\'è una tavola di pietra con una melodia antica. Forse dovresti darle un\'occhiata.',
+  'Certe pietre della valle ricordano una melodia: le sue note sono incise nella roccia. Suona loro il canto giusto, e ti mostreranno quello che custodiscono.']) add('Maestra Orla', t);
 for (const t of ['Il mulino di Gino non si è mai fermato, nemmeno nelle notti di tempesta.',
   'Dicono che i cespugli della valle nascondano gemme. Prova a tagliarli con la spada!',
   'Hai visto l\'Albero Madre? Una volta i suoi fiori coprivano tutto il villaggio di rosa.']) add('Lena', t);

@@ -2,7 +2,7 @@
 // Built and driven by tools/beasts/render.cjs; never shipped with the game.
 import * as THREE from 'three';
 import { loadRigs } from '../../src/entities/rig.js';
-import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton } from '../../src/entities/enemies.js';
+import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } from '../../src/entities/enemies.js';
 import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
 
 const noop = () => {};
@@ -22,13 +22,14 @@ const LIST = [
   ['cavaliere', (g) => new BrambleKnight(g, 0, 0), { yaw: 0.45, anim: 'Idle' }],
   ['occhio', (g) => { const t = new Turret(g, 0, 0); t.open = 1; t.lid.rotation.x = Math.PI / 2 - 1.4; t.pupil.scale.setScalar(1.2); return t; }, { yaw: 0.35 }],
   ['scheletro', (g) => new NightSkeleton(g, 0, 0), { yaw: 0.45, anim: 'Idle' }],
+  ['stregone', (g) => { const e = new SkeletonMage(g, 0, 0); e.orb.visible = true; e.orb.scale.setScalar(1); return e; }, { yaw: 0.45, anim: 'Idle' }],
   ['morvath', (g) => new Boss(g, 0, 0), { yaw: 0.55 }],
   ['folletto', (g) => new Wisp(g, 0, 0), { yaw: 0.2 }],
   ['sentinella', (g) => new StoneSentinel(g, 0, 0), { yaw: 0.5 }],
   ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
 ];
 
-window.renderBeasts = async (size = 256) => {
+window.renderBeasts = async (size = 256, only = []) => {
   await loadRigs();
   const { rigsReady } = await import('../../src/entities/rig.js');
   if (!rigsReady()) throw new Error('modelli animati non caricati');
@@ -38,6 +39,7 @@ window.renderBeasts = async (size = 256) => {
   document.body.appendChild(renderer.domElement);
   const out = {}, errors = {};
   for (const [id, make, o] of LIST) {
+    if (only.length && !only.includes(id)) continue;
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight('#dfe8ff', '#4a3a30', 1.4));
     const key = new THREE.DirectionalLight('#fff2dc', 2.6); key.position.set(3, 5, 4); scene.add(key);

@@ -1,4 +1,5 @@
 import { bestiaryHTML } from './bestiary.js';
+import { HEART_TOTAL } from './achievements.js';
 import * as THREE from 'three';
 import { SONGS, NOTE_KEYS } from './flute.js';
 import { ACTIONS, RESERVED, keyName } from '../engine/input.js';
@@ -350,7 +351,7 @@ export class UI {
     const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => this.noteGlyph(n)).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
     const hp = S.maxHp / 4;
     $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>
-      <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/8) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b>${S.fish && S.fish.caught ? ` · Pesci pescati: <b>${S.fish.caught}</b>` : ''} · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
+      <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/${HEART_TOTAL}) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b>${S.fish && S.fish.caught ? ` · Pesci pescati: <b>${S.fish.caught}</b>` : ''} · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
   }
   // quest journal: main objective, side quests (hidden until discovered) and collectibles
   journalHTML() {
@@ -379,7 +380,7 @@ export class UI {
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
     const hp = S.heartPieces || 0, songs = Object.keys(SONGS).filter((k) => S.songs[k]).length, songN = Object.keys(SONGS).length;
-    const col = [q(hp >= 8 ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, 8) + `<small>${hp}/8 trovati</small>`),
+    const col = [q(hp >= HEART_TOTAL ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, HEART_TOTAL) + `<small>${hp}/${HEART_TOTAL} trovati</small>`),
       q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
     const done = side.filter((h) => h.includes('q done')).length;
     return `<h3 class="cz kbh">Storia</h3><div class="quests">${out.join('')}</div>

@@ -1,3 +1,4 @@
+import { MAGE_ON } from './features.js';
 import * as THREE from 'three';
 import { L } from '../world/terrain.js';
 import { SONGS } from './flute.js';
@@ -170,6 +171,7 @@ export class Story {
       'Tieni premuto il tasto sinistro del mouse per caricare il fendente rotante. Funziona anche contro i nemici con lo scudo.',
       'Se ti senti in pericolo, para con il tasto destro e rotola con la barra spaziatrice.',
       'Nelle Rovine del Sole, a ovest, c\'è una tavola di pietra con una melodia antica. Forse dovresti darle un\'occhiata.',
+      'Certe pietre della valle ricordano una melodia: le sue note sono incise nella roccia. Suona loro il canto giusto, e ti mostreranno quello che custodiscono.',
     ];
     this.tipI = ((this.tipI ?? -1) + 1) % tips.length;
     return g.say([{ s: 'Maestra Orla', t: tips[this.tipI] }], { npc });
@@ -265,6 +267,7 @@ export class Story {
     const g = this.game;
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
     if (!this.F.templeOpen && !this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
+    if (MAGE_ON && this.F.ch2 && !this.F.tomasMage) { this.F.tomasMage = true; return g.say([{ s: 'Tomas', t: 'Stanotte, verso le Rovine, ho visto uno scheletro con un bastone. Non si avvicina: ti scaglia contro sfere di fuoco viola.' }, { s: 'Tomas', t: 'Alza lo scudo quando la sfera parte. Tornerà indietro, dritta verso di lui!' }], { npc }); }
     if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
     if (this.F.windDone) return g.say([{ s: 'Tomas', t: 'Le sfere di vento non scendono più dalle Rupi. Ma di notte, nei campi, gli scheletri si rialzano ancora: tieni lo scudo a portata di mano.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
@@ -310,6 +313,8 @@ export class Story {
       if (!(F.ginoQuest && !F.ginoDone && n === 5)) return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
     }
     if (F.windDone && F.ginoDone) {
+      // while the stone on the Mother Tree's hill still sleeps, Gino's grandfather's tale comes first
+      if (!F.stoneBreeze && !F.ginoStoneHint) { F.ginoStoneHint = true; return g.say([{ s: 'Gino', t: 'Mio nonno diceva che sulla collina dell\'Albero Madre c\'è una pietra con le foglie scolpite, che aspetta il vento. Io ci ho fischiato sopra per anni: niente!' }], { npc }); }
       const i = this.ginoI = ((this.ginoI ?? -1) + 1) % 3;
       return g.say([{ s: 'Gino', t: i === 0 ? 'Senti come cantano le pale? Da quando il Cuore dei Venti è tornato, il mulino non si ferma più.'
         : i === 1 ? 'Le galline stanno benone. Col mulino che gira hanno ripreso a fare le uova, e io ho ripreso a fare le focacce!'
@@ -341,7 +346,9 @@ export class Story {
       await g.say([{ s: 'Marta', t: 'Ehi, piano con i passi: mi spaventi i pesci! Io sono Marta, e questo lago lo conosco meglio delle mie tasche.' },
         { s: 'Marta', t: 'Laggiù, dove l\'acqua si fa scura, nuota il Baffo d\'Argento. Mio nonno gli ha dato la caccia per tutta la vita. Vuoi provarci? La canna te la presto io.' }], { npc });
     } else {
-      const lines = F.windDone ? [{ s: 'Marta', t: 'Da quando il vento è tornato, il lago respira di nuovo. Lo vedi come luccica?' }]
+      // once Arin has the bow, her grandfather's tale of the column that watches at the Ruins (told once)
+      const lines = S.items.bow && !F.eyeRuins && !F.martaEyeHint ? (F.martaEyeHint = true, [{ s: 'Marta', t: 'Sai che mio nonno giurava di aver visto un occhio di pietra anche fuori dal tempio? Su una colonna delle Rovine del Sole, quella che guarda il sentiero. Una freccia, e chissà!' }])
+        : F.windDone ? [{ s: 'Marta', t: 'Da quando il vento è tornato, il lago respira di nuovo. Lo vedi come luccica?' }]
         : F.ch2 ? [{ s: 'Marta', t: 'Il lago è piatto come uno specchio: senza vento, nemmeno un\'increspatura. Non mi piace per niente.' }]
           : F.bossDead ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]
         : [{ s: 'Marta', t: Math.random() < 0.5 ? 'Mio nonno entrò nel tempio da giovane. Raccontava di occhi di pietra sulle pareti, che si aprivano solo con una freccia ben piazzata.' : 'E diceva che le palle di fuoco si possono rispedire indietro con uno scudo ben piantato!' }];

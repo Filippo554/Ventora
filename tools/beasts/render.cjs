@@ -1,4 +1,4 @@
-// node tools/beasts/render.cjs  -> assets/beasts/<id>.webp (needs the dev server on :8765)
+// node tools/beasts/render.cjs [id ...]  -> assets/beasts/<id>.webp (needs the dev server on :8765); no ids = all
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..');
@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '../..');
   const p = await b.newPage();
   p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await p.goto('http://127.0.0.1:8765/tools/beasts/index.html');
-  const { out, errors } = await p.evaluate(() => window.renderBeasts(256));
+  const { out, errors } = await p.evaluate((only) => window.renderBeasts(256, only), process.argv.slice(2));
   await b.close();
   const dir = path.join(ROOT, 'assets/beasts'); fs.mkdirSync(dir, { recursive: true });
   for (const [id, url] of Object.entries(out)) {

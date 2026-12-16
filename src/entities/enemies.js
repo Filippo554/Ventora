@@ -4,6 +4,7 @@ import { Humanoid, mat, mesh, sphere, capsule } from './character.js';
 import { Rig, rigsReady, prop } from './rig.js';
 import { bakeStatic } from '../world/bake.js';
 import { damp, dampAngle, angleDiff, clamp, lerp, mulberry32 } from '../engine/noise.js';
+import { rate } from '../engine/particles.js';
 
 function ownMaterials(obj) {
   const list = [];
@@ -760,13 +761,14 @@ export class Boss extends Enemy {
 export class NightSkeleton extends Enemy {
   constructor(game, x, z, o = {}) {
     super(game, x, z, { hp: 3, radius: 0.5, height: 1.7, aggro: 30, drops: [['gem5', 0.35], ['gem', 0.4], ['heart', 0.25]], ...o });
-    this.bestiaryId = 'scheletro';
-    this.deathColor = '#c8d8ff'; this.nightSkeleton = true;
-    const R = this.R = new Rig('Skeleton_Minion', { scale: 0.82, eyeGlow: '#7fd8ff' });
+    this.bestiaryId = o.bestiaryId || 'scheletro';
+    this.deathColor = o.deathColor || '#c8d8ff'; this.nightSkeleton = true;
+    const eye = o.eye || '#7fd8ff';
+    const R = this.R = new Rig(o.model || 'Skeleton_Minion', { scale: 0.82, eyeGlow: eye });
     this.obj.add(R.root);
-    this.axe = prop('Skeleton_Axe'); if (this.axe) R.attach('handslot.r', this.axe);
+    this.axe = prop(o.weapon || 'Skeleton_Axe'); if (this.axe) R.attach('handslot.r', this.axe);
     R.locoSpeeds = { walk: 1.5, run: 4.2 };
-    this.eyeLight = new VLight('#7fd8ff', 0, 3.5); this.eyeLight.position.set(0, 1.6, 0.25); this.obj.add(this.eyeLight);
+    this.eyeLight = new VLight(eye, 0, 3.5); this.eyeLight.position.set(0, 1.6, 0.25); this.obj.add(this.eyeLight);
     this.yaw = this.angleToPlayer();
     this.targetable = false; this.state = 'rise'; this.animKey = '';
     R.shot('Spawn_Ground_Skeletons', { dur: 1.9, fade: 0 });
@@ -837,6 +839,141 @@ export class NightSkeleton extends Enemy {
     }
     R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
     R.update(dt);
+    this.eyeLight.intensity = this.state === 'rise' ? Math.min(1, this.st) * 1.4 : this.state === 'sink' ? Math.max(0, 1.4 - this.st) : 1.3 + Math.sin(this.t * 6) * 0.3;
+    this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
+  }
+}
+
+// ---------------------------------------------------------------- Scheletro Stregone
+// a night skeleton that still remembers a spell: keeps 8-13 m away, backs off when Arin closes in, gathers a violet
+// orb on the tip of its staff and throws it. A raised shield sends the orb straight back at it.
+const ORB_COL = new THREE.Color(2.2, 0.8, 3.2), orbGeo = new THREE.SphereGeometry(0.2, 12, 10);
+export class SkeletonMage extends NightSkeleton {
+  constructor(game, x, z, o = {}) {
+    super(game, x, z, { model: 'Skeleton_Mage', weapon: 'Skeleton_Staff', eye: '#d590ff', deathColor: '#e2c4ff', bestiaryId: 'stregone', aggro: 34, drops: [['gem5', 0.5], ['arrows', 0.3], ['heart', 0.2]], ...o });
+    this.mage = true; this.aimY = 1.15; this.speedMul = 1;
+    this.castCd = 1.4 + Math.random() * 0.8; this.side = Math.random() < 0.5 ? 1 : -1; this.sideT = 2 + Math.random() * 2;
+    // the orb sits on the staff's far end (measured on the bare staff, which prop() leaves unscaled at the origin)
+    this.orb = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: ORB_COL, transparent: true, opacity: 0.95, toneMapped: false }));
+    this.orb.visible = false;
+    const s = this.axe;
+    if (s) {
+      const par = s.parent; if (par) par.remove(s);
+      s.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(s), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      const ax = size.x > size.y && size.x > size.z ? 'x' : size.z > size.y ? 'z' : 'y';
+      c[ax] = Math.abs(box.max[ax]) >= Math.abs(box.min[ax]) ? box.max[ax] : box.min[ax];
+      this.orb.position.copy(c); s.add(this.orb);
+      if (par) par.add(s);
+    } else { this.orb.position.set(0.3, 1.9, 0.3); this.obj.add(this.orb); }
+    this.orbLight = new VLight('#c070ff', 0, 4); this.orb.add(this.orbLight);
+  }
+  hurt(dmg, info) {
+    if (!this.alive || !this.targetable) return false;
+    this.lastKind = info && info.kind;
+    return super.hurt(dmg, info);
+  }
+  die() {
+    if (this.lastKind === 'reflect') this.game.save.flags.mageReflect = true;
+    this.orb.visible = false; this.orbLight.intensity = 0;
+    super.die();
+  }
+  orbWorld() { return this.orb.getWorldPosition(new THREE.Vector3()); }
+  canSee() {
+    const g = this.game, p = this.player, C = g.level.collision, a = this.orbWorld();
+    return C.raycast(a.x, a.y, a.z, p.pos.x, p.pos.y + 1, p.pos.z, (o) => (o.cam || o.wall) && o.owner !== this) >= 1;
+  }
+  // a step this way stays on dry, walkable ground
+  stepOk(dx, dz) {
+    const L = this.game.level, x = this.pos.x + dx * 1.5, z = this.pos.z + dz * 1.5;
+    if (L.waterAt && L.waterAt(x, z)) return false;
+    if (L.isBlocked && L.isBlocked(x, z, this.pos.y, this.pos.x, this.pos.z)) return false;
+    return Math.abs(L.collision.heightAt(x, z, this.pos.y + 0.5) - this.pos.y) < 0.8;
+  }
+  update(dt) {
+    if (!this.baseUpdate(dt)) return;
+    const g = this.game, d = this.distToPlayer(), R = this.R;
+    let charge = 0;
+    switch (this.state) {
+      case 'rise':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 2, dt);
+        if (Math.random() < dt * 14) g.particles.emit({ x: this.pos.x + (Math.random() - 0.5), y: this.pos.y + 0.05, z: this.pos.z + (Math.random() - 0.5), count: 1, velSpread: 0.6, vy: 1, color: '#4a3c2e', alpha: 0.8, alpha2: 0, size: 0.18, size1: 0.3, life: 0.8, drag: 2, additive: false });
+        if (this.st > 1.9) { this.targetable = true; this.setState('keep'); }
+        break;
+      case 'keep': {
+        const a = this.angleToPlayer(); this.yaw = dampAngle(this.yaw, a, 5, dt);
+        const fx = Math.sin(a), fz = Math.cos(a), lx = fz, lz = -fx;
+        this.sideT -= dt; if (this.sideT < 0) { this.side = -this.side; this.sideT = 1.8 + Math.random() * 2.2; }
+        let vx = 0, vz = 0;
+        if (d < 7.5) { const sp = d < 4 ? 3.2 : 2.5; vx = -fx * sp; vz = -fz * sp; }
+        else if (d > 13) { vx = fx * 2.8; vz = fz * 2.8; }
+        if (d > 5) { vx += lx * this.side * 1.2; vz += lz * this.side * 1.2; }
+        const n = Math.hypot(vx, vz);
+        if (n > 0.1 && !this.stepOk(vx / n, vz / n)) {
+          // cornered: try sliding sideways instead, else turn the strafe round
+          if (this.stepOk(lx * this.side, lz * this.side)) { vx = lx * this.side * 2.4; vz = lz * this.side * 2.4; }
+          else { this.side = -this.side; vx = 0; vz = 0; }
+        }
+        this.vel.x = vx; this.vel.z = vz;
+        this.castCd -= dt;
+        if (d < 2.4 && this.st > 0.4) this.setState('wind');
+        else if (this.castCd <= 0 && d < 21 && d > 3.5) { if (this.canSee()) this.setState('cast'); else this.castCd = 0.5; }
+        if (d > 44) this.crumble();
+        break;
+      }
+      case 'cast':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 6, dt);
+        charge = Math.min(1, this.st / 1.0);
+        if (rate(0.5, dt)) { const o = this.orbWorld(), a = Math.random() * 6.28, r = 0.7 * (1 - charge) + 0.25; g.particles.emit({ x: o.x + Math.cos(a) * r, y: o.y + (Math.random() - 0.5) * r, z: o.z + Math.sin(a) * r, count: 1, vx: -Math.cos(a) * r * 2, vz: -Math.sin(a) * r * 2, color: '#e0a0ff', color2: '#6020c0', size: 0.14, size1: 0.02, life: 0.4 }); }
+        if (this.st > 1.0) { this.setState('shoot'); this.shot = false; }
+        break;
+      case 'shoot':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 6, dt);
+        charge = this.shot ? 0 : 1;
+        if (!this.shot && this.st > 0.16) {
+          this.shot = true;
+          const p = this.player, o = this.orbWorld(), lead = 0.25;
+          const tgt = new THREE.Vector3(p.pos.x + p.vel.x * lead, p.pos.y + 1.0, p.pos.z + p.vel.z * lead);
+          g.spawnFireball(o, tgt.sub(o).normalize(), this, { speed: 9, dmg: 2, color: ORB_COL, trail: '#c080ff', trail2: '#5010a0', pitch: 1.35 });
+        }
+        if (this.st > 0.75) { this.setState('keep'); this.castCd = 2.4 + Math.random() * 1.6; }
+        break;
+      case 'wind':
+        this.yaw = dampAngle(this.yaw, this.angleToPlayer(), 7, dt);
+        if (this.st > 0.5) { this.setState('swing'); g.audio.play('swing', { pitch: 0.85 }); this.hit = false; }
+        break;
+      case 'swing': {
+        const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
+        this.vel.x = fx * 1.8; this.vel.z = fz * 1.8;
+        if (!this.hit && this.st > 0.06 && this.st < 0.22 && d < 2.3) {
+          const p = this.player, dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z;
+          if ((dx * fx + dz * fz) / Math.max(d, 0.1) > 0.25) { this.hit = true; const r = g.damagePlayer(1, this.pos, { knock: 10 }); if (r === 'blocked') { this.setState('stagger'); g.audio.play('hitMetal'); } }
+        }
+        if (this.st > 0.35) this.setState('recover');
+        break;
+      }
+      case 'recover': if (this.st > 0.7) this.setState('keep'); break;
+      case 'stagger': if (this.st > 0.55) { this.setState('keep'); this.castCd = Math.max(this.castCd, 1.2); } break;
+      case 'sink':
+        if (this.st > 0.9) { this.pos.y -= dt * 1.6; if (Math.random() < dt * 10) g.particles.emit({ x: this.pos.x, y: this.pos.y + 0.6, z: this.pos.z, count: 1, velSpread: 0.8, vy: 1.2, color: '#e2c4ff', alpha: 0.6, alpha2: 0, size: 0.15, size1: 0.05, life: 0.8, additive: true }); }
+        if (this.st > 2.2) { this.alive = false; this.remove = true; }
+        break;
+    }
+    if (this.state !== 'sink') this.move(dt);
+    const st = this.state;
+    if (st !== this.animKey) {
+      this.animKey = st;
+      if (st === 'cast') { R.shot('Spellcasting', { dur: 1.05, fade: 0.15 }); g.audio.play('cast', { vol: 0.4, pitch: 0.8 }); }
+      else if (st === 'shoot') R.shot('Spellcast_Shoot', { dur: 0.75, fade: 0.08 });
+      else if (st === 'wind') R.shot('1H_Melee_Attack_Chop', { dur: 0.9, fade: 0.1 });
+      else if (st === 'stagger') R.shot('Hit_A', { dur: 0.45, fade: 0.05 });
+      else if (st === 'keep' || st === 'recover') R.stopShot(0.25);
+    }
+    R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { idle: 'Idle_Combat', walk: 'Walking_D_Skeletons', run: 'Running_C' });
+    R.update(dt);
+    this.orb.visible = charge > 0.02;
+    if (this.orb.visible) this.orb.scale.setScalar(0.3 + charge * 0.9 + Math.sin(this.t * 30) * 0.06 * charge);
+    this.orbLight.intensity = charge * 1.6;
     this.eyeLight.intensity = this.state === 'rise' ? Math.min(1, this.st) * 1.4 : this.state === 'sink' ? Math.max(0, 1.4 - this.st) : 1.3 + Math.sin(this.t * 6) * 0.3;
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
   }
