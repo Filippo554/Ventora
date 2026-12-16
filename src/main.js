@@ -14,6 +14,7 @@ import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
 import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
+import { Archery } from './game/archery.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
 import { VoicePlayer } from './engine/voice.js';
@@ -53,6 +54,7 @@ const ITEMS = {
     apply: (S) => { S.heartPieces = (S.heartPieces || 0) + 1; if (S.heartPieces % 4 === 0) { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } } },
   gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
+  bowString: { name: 'Corda di Tomas', text: 'Hai ottenuto la Corda di Tomas!\nMontata sull\'Arco di Betulla, scocca frecce più veloci che cadono meno lontano.', big: true, apply: (S) => (S.items.bowString = true), model: 'bow' },
   postBag: { name: 'Borsa della postina', text: 'Hai ottenuto la Borsa della postina!\nPuoi portare 20 frecce in più, e Lena te l\'ha riempita fino all\'orlo.', apply: (S) => { S.items.postBag = true; S.maxArrows += 20; if (S.items.bow) S.arrows = S.maxArrows; } },
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
@@ -150,6 +152,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
+    this.archery = new Archery(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();

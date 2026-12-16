@@ -271,10 +271,45 @@ export class Story {
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
     if (!this.F.templeOpen && !this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
     if (MAGE_ON && this.F.ch2 && !this.F.tomasMage) { this.F.tomasMage = true; return g.say([{ s: 'Tomas', t: 'Stanotte, verso le Rovine, ho visto uno scheletro con un bastone. Non si avvicina: ti scaglia contro sfere di fuoco viola.' }, { s: 'Tomas', t: 'Alza lo scudo quando la sfera parte. Tornerà indietro, dritta verso di lui!' }], { npc }); }
+    // the shooting range, once Arin has a bow: Tomas offers a round first, the news come after
+    if (this.S.items.bow) {
+      if (!this.F.rangeIntro) { this.F.rangeIntro = true; await g.say([{ s: 'Tomas', t: 'Ehi, hai un arco! Ho piantato dei bersagli di paglia oltre il fiume, per allenare le guardie. Vuoi provare?' }], { npc }); }
+      else await g.say([{ s: 'Tomas', t: 'Una gara al bersaglio? Dieci gemme, venti frecce e quarantacinque secondi. Il centro dorato vale di più!' }], { npc });
+      if (await g.choose(['Gareggia (10 gemme)', 'Parliamo d\'altro'], 'Tomas') === 0) return this.rangeStart(npc);
+    }
     if (this.F.ch2 && !this.F.windDone) return g.say([{ s: 'Tomas', t: 'Dalle Rupi del Vento scendono strane creature: sfere di vento con un occhio solo. Le frecce le prendono male, ma un colpo di vento le butta giù.' }], { npc });
     if (this.F.windDone) return g.say([{ s: 'Tomas', t: 'Le sfere di vento non scendono più dalle Rupi. Ma di notte, nei campi, gli scheletri si rialzano ancora: tieni lo scudo a portata di mano.' }], { npc });
     if (this.F.bossDead) return g.say([{ s: 'Tomas', t: 'Le creature della selva sono più tranquille da quando hai affrontato il tempio. Ottimo lavoro!' }], { npc });
     return g.say([{ s: 'Tomas', t: 'Buona fortuna, Arin. Che il vento ti accompagni.' }, { s: 'Tomas', t: 'Se trovi dei vasi, rompili: spesso contengono gemme o cuori.' }], { npc });
+  }
+  async rangeStart(npc) {
+    const g = this.game, S = this.S;
+    if (S.gems < 10) { g.audio.play('error'); return g.say([{ s: 'Tomas', t: 'Ti servono dieci gemme per la gara. Torna quando ne hai!' }], { npc }); }
+    S.gems -= 10; g.ui.updateHud(); g.audio.play('buy');
+    await g.say([{ s: 'Tomas', t: 'Resta dietro la staccionata e tira appena i bersagli si alzano. Pronti... via!' }], { npc });
+    g.archery.start();
+  }
+  // the end of a round at the range: Tomas's verdict, the record and, once each, two prizes
+  async rangeResult(r) {
+    const g = this.game, S = this.S, F = this.F, npc = g.overworld && g.overworld.entities.find((e) => e.npc && e.name === 'Tomas');
+    const best = F.rangeBest || 0, rec = r.points > best;
+    if (rec) F.rangeBest = r.points;
+    g.ui.toast(`Punteggio: ${r.points}${rec ? ' · nuovo record!' : ' · record ' + best}`, 4000);
+    if (r.why === 'line') await g.say([{ s: 'Tomas', t: 'Ehi, la gara si fa dalla linea di tiro! La prossima volta resta dietro la staccionata.' }], { npc });
+    if (r.points >= 30) await g.say([{ s: 'Tomas', t: 'Incredibile! Non ho mai visto nessuno tirare così. Nemmeno io ci riesco!' }], { npc });
+    else if (r.points >= 20) await g.say([{ s: 'Tomas', t: 'Ottimo tiro! Pochi al villaggio fanno meglio di così.' }], { npc });
+    else if (r.points >= 10) await g.say([{ s: 'Tomas', t: 'Niente male! Con un po\' di pratica diventerai un vero arciere.' }], { npc });
+    else await g.say([{ s: 'Tomas', t: 'Il vento ti ha fatto qualche scherzo, eh? Ci vuole pratica.' }], { npc });
+    if (r.points >= 15 && !F.range15) {
+      F.range15 = true;
+      await g.say([{ s: 'Tomas', t: 'Tieni, ecco il premio per la tua prima bella gara.' }], { npc });
+      S.gems = Math.min(999, S.gems + 30); g.audio.play('gem', { pitch: 1.25 }); g.ui.gemPlus(30); g.ui.updateHud();
+    }
+    if (r.points >= 30 && !F.range30) {
+      F.range30 = true;
+      await g.say([{ s: 'Tomas', t: 'E questa è per te: la corda del mio arco da caccia. Con lei le frecce volano più veloci e più dritte!' }], { npc });
+      await g.itemGetAsync('bowString');
+    }
   }
   async lena(npc) {
     const g = this.game, F = this.F;

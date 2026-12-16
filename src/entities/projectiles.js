@@ -7,11 +7,15 @@ function segPointDist(a, b, p) {
   return a.clone().addScaledVector(ab, t).distanceTo(p);
 }
 
+// how an arrow of Arin's flies: speed (m/s) and drop (m/s²)
+export const arrowFlight = (S) => (S && S.items && S.items.bowString ? { speed: 56, grav: 2.5 } : { speed: 44, grav: 4 });
 export class Arrow {
   constructor(game, origin, dir, owner) {
     this.game = game; this.owner = owner;
     this.obj = makeArrow();
-    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(44);
+    // Arin's arrows fly faster and drop less with Tomas's bowstring
+    const f = owner === 'player' ? arrowFlight(game.save) : { speed: 44, grav: 4 }; this.grav = f.grav;
+    this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(f.speed);
     this.life = 3; this.stuck = false; this.alive = true; this.projectile = true;
     this.obj.position.copy(this.pos);
     this.obj.lookAt(this.pos.clone().add(this.vel));
@@ -22,7 +26,7 @@ export class Arrow {
     if (this.life <= 0) { this.remove = true; return; }
     if (this.stuck) { if (this.stuckTo && this.stuckTo.obj) { /* follow nothing */ } return; }
     const prev = this.pos.clone();
-    this.vel.y -= 4 * dt;
+    this.vel.y -= this.grav * dt;
     this.pos.addScaledVector(this.vel, dt);
     // entity hits
     for (const e of g.level.entities) {

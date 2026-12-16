@@ -6,6 +6,7 @@ export const HERO_LOOK = { recolor: { '0,1': '#3d63c0', '1,1': '#d0383c', '1,0':
 const ATK_CLIPS = [['1H_Melee_Attack_Slice_Diagonal', 0.12], ['1H_Melee_Attack_Slice_Horizontal', 0.14], ['1H_Melee_Attack_Chop', 0.12]];
 import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/noise.js';
 import { rate } from '../engine/particles.js';
+import { arrowFlight } from './projectiles.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -426,12 +427,18 @@ export class Player {
     const wt = g.level.collision.raycast(from.x, from.y, from.z, from.x + dir.x * 80, from.y + dir.y * 80, from.z + dir.z * 80, (o) => o.cam || o.wall);
     best = Math.min(best, wt * 80);
     const aim = from.addScaledVector(dir, best);
+    // the arrow drops on its way: aim that much higher so it lands where the crosshair points
+    const { speed, grav } = arrowFlight(g.save);
+    aim.y += 0.5 * grav * (best / speed) ** 2;
     this.fireArrow(aim);
   }
   fireArrow(aim) {
     const g = this.game, S = g.save;
-    if (S.arrows <= 0) { g.audio.play('error'); g.ui.toast('Niente frecce!'); return; }
-    S.arrows--; this.aimCooldown = 0.35;
+    // at Tomas's range the challenge's own arrows fly, and the quiver is left alone
+    const A = g.archery && g.archery.active ? g.archery : null;
+    if (A ? !A.useArrow() : S.arrows <= 0) { g.audio.play('error'); g.ui.toast('Niente frecce!'); return; }
+    if (!A) S.arrows--;
+    this.aimCooldown = 0.35;
     const origin = new THREE.Vector3(); this.bow.getWorldPosition(origin);
     if (!this.bow.visible) origin.set(this.pos.x + this.facing.x * 0.5, this.pos.y + 1.4, this.pos.z + this.facing.z * 0.5);
     const dir = aim.clone().sub(origin).normalize();
