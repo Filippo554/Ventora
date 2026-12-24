@@ -55,12 +55,15 @@ class Target {
     // how far from the centre: the arrow's line against the face's centre, sideways and in height
     const c = this.pos, pt = info.point, d = info.dir;
     const vx = c.x - pt.x, vz = c.z - pt.z, along = vx * d.x + vz * d.z;
-    const side = Math.hypot(vx - d.x * along, vz - d.z * along), dy = pt.y - c.y, off = Math.hypot(side, dy) / this.r;
+    // (the arrow may already be a step past the face: go back along its flight to where it crossed it)
+    const climb = info.vel ? info.vel.y / Math.max(1, Math.hypot(info.vel.x, info.vel.z)) : 0;
+    const side = Math.hypot(vx - d.x * along, vz - d.z * along), dy = pt.y + climb * along - c.y, off = Math.hypot(side, dy) / this.r;
     const pts = this.gold ? 5 : off < 0.32 ? 3 : off < 0.74 ? 2 : 1;
     // the arrow stays in the straw
     const a = makeArrow(); a.scale.setScalar(0.9); this.face.add(a);
-    const lx = Math.max(-0.8, Math.min(0.8, (pt.x - c.x) * Math.cos(this.obj.rotation.y) - (pt.z - c.z) * Math.sin(this.obj.rotation.y)));
-    a.position.set(lx * this.r, Math.max(-0.8, Math.min(0.8, dy / this.r)) * this.r, -0.15); a.rotation.y = Math.PI + (Math.random() - 0.5) * 0.2; a.rotation.x = (Math.random() - 0.5) * 0.2;
+    const yaw = this.obj.rotation.y, qx = pt.x + d.x * along - c.x, qz = pt.z + d.z * along - c.z, lx = (qx * Math.cos(yaw) - qz * Math.sin(yaw)) / this.r, ly = dy / this.r, k = Math.min(1, 0.86 / Math.max(0.01, Math.hypot(lx, ly)));
+    // the shaft sticks out of the painted face (+z, towards the line), the head buried in the straw
+    a.position.set(lx * k * this.r, ly * k * this.r, 0.34); a.rotation.y = Math.PI + (Math.random() - 0.5) * 0.24; a.rotation.x = (Math.random() - 0.5) * 0.2;
     this.state = 'hit'; this.st = 0;
     this.game.archery.score(pts, c);
     return 'soft';
@@ -86,7 +89,7 @@ export class Archery {
   constructor(game) { this.game = game; this.active = false; this.alive = true; }
   start() {
     const g = this.game, lv = g.level, p = g.player, [sx, sz] = RANGE.stand;
-    this.active = true; this.t = 0; this.points = 0; this.arrows = RANGE_ARROWS; this.hits = 0; this.spawnT = 0; this.golds = [16, 31]; this.targets = []; this.result = null;
+    this.active = true; this.t = 0; this.points = 0; this.arrows = RANGE_ARROWS; this.hits = 0; this.spawnT = 0; this.golds = [16, 31]; this.targets = []; this.result = null; this.outT = 0; this.lastHud = -1;
     // enemies nearby are set aside until the end
     this.stash = lv.entities.filter((e) => e.enemy && e.alive && Math.hypot(e.pos.x - sx, e.pos.z + 18 - sz) < 42);
     for (const e of this.stash) { if (e.obj) lv.scene.remove(e.obj); }
@@ -107,7 +110,7 @@ export class Archery {
     g.audio.play('grass', { vol: 0.5, pitch: 0.8 });
   }
   spawnGold() {
-    const g = this.game, t = new Target(g, RANGE.rail[0][0], RANGE.rail[0][1], { gold: true, rail: RANGE.rail, speed: 1.1, life: 5.5 });
+    const g = this.game, t = new Target(g, RANGE.rail[0][0], RANGE.rail[0][1], { gold: true, rail: RANGE.rail, speed: 0.52, life: 5.7 });
     t.slot = -1; this.targets.push(t); g.addEntity(t); g.audio.play('secret', { vol: 0.5, pitch: 1.4 });
   }
   score(pts, at) {
@@ -158,7 +161,7 @@ export class Archery {
     if (show === false) { el.classList.remove('on'); return; }
     if (show === true) el.classList.add('on');
     const left = Math.max(0, Math.ceil(RANGE_TIME - (this.t || 0)));
-    el.innerHTML = `<b>${this.points}</b><span>punti</span><i></i><b>${this.arrows}</b><span>frecce</span><i></i><b class="${left <= 10 ? 'low' : ''}">0:${String(left).padStart(2, '0')}</b>`;
+    el.innerHTML = `<b>${this.points}</b><span>punti</span><i></i><b>${this.arrows}</b><span>frecce</span><i></i><b class="t${left <= 10 ? ' low' : ''}">0:${String(left).padStart(2, '0')}</b>`;
   }
   pop(text) {
     let el = document.getElementById('rangepop');

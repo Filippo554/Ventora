@@ -29,6 +29,7 @@ export const ICONS = {
   belt: '<svg viewBox="0 0 40 40"><path d="M3 16h34v9H3z" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><rect x="15" y="13" width="10" height="15" rx="2" fill="none" stroke="#e8c060" stroke-width="2.5"/><path d="M20 20.5h6" stroke="#e8c060" stroke-width="2.5"/><circle cx="8" cy="20.5" r="1.4" fill="#3a220e"/><circle cx="32" cy="20.5" r="1.4" fill="#3a220e"/></svg>',
   lure: '<svg viewBox="0 0 40 40"><path d="M20 3v6" stroke="#c8ccd4" stroke-width="2"/><ellipse cx="20" cy="18" rx="7" ry="10" fill="#ffd24a" stroke="#a87010" stroke-width="1.5"/><ellipse cx="18" cy="15" rx="2.4" ry="4" fill="#fff6c8" opacity=".8"/><path d="M20 28v5a4 4 0 0 1-8 0" fill="none" stroke="#c8ccd4" stroke-width="2"/><path d="M12 33l-1.6-2.6" stroke="#c8ccd4" stroke-width="2"/></svg>',
   postBag: '<svg viewBox="0 0 40 40"><path d="M9 12a11 9 0 0 1 22 0" fill="none" stroke="#5a3a20" stroke-width="2.5"/><rect x="6" y="9" width="17" height="11" rx="1" transform="rotate(-8 14 14)" fill="#f4ead2" stroke="#9a8a6a" stroke-width="1"/><rect x="5" y="14" width="30" height="20" rx="3" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><path d="M5 17h30v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#5a3a20"/><rect x="17" y="23" width="6" height="5" rx="1" fill="#e8c060"/></svg>',
+  bowString: '<svg viewBox="0 0 40 40"><path d="M12 4c14 6 14 26 0 32" fill="none" stroke="#8a5a32" stroke-width="3.5" stroke-linecap="round"/><path d="M12 4v32" stroke="#ffe9a8" stroke-width="1.8"/><path d="M12 4v32" stroke="#ffd24a" stroke-width="4" opacity=".3"/><path d="M6 20h25M27 16l6 4-6 4z" stroke="#d8dce4" stroke-width="1.8" fill="#d8dce4" stroke-linejoin="round"/></svg>',
   map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
 };
 
@@ -342,6 +343,7 @@ export class UI {
       ['belt', 'Cintura da viaggio', 'Porta due pozioni', ICONS.belt],
       ['lure', 'Esca dorata', 'I pesci grossi abboccano prima', ICONS.lure],
       ['postBag', 'Borsa della postina', 'Venti frecce in più', ICONS.postBag],
+      ['bowString', 'Corda di Tomas', 'Frecce più veloci e più dritte', ICONS.bowString],
       ['map', 'Mappa del cercatore', 'Forzieri e frammenti sulla mappa', ICONS.map],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],

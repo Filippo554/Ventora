@@ -298,7 +298,7 @@ export class Story {
     if (r.why === 'line') await g.say([{ s: 'Tomas', t: 'Ehi, la gara si fa dalla linea di tiro! La prossima volta resta dietro la staccionata.' }], { npc });
     if (r.points >= 30) await g.say([{ s: 'Tomas', t: 'Incredibile! Non ho mai visto nessuno tirare così. Nemmeno io ci riesco!' }], { npc });
     else if (r.points >= 20) await g.say([{ s: 'Tomas', t: 'Ottimo tiro! Pochi al villaggio fanno meglio di così.' }], { npc });
-    else if (r.points >= 10) await g.say([{ s: 'Tomas', t: 'Niente male! Con un po\' di pratica diventerai un vero arciere.' }], { npc });
+    else if (r.points >= 10) await g.say([{ s: 'Tomas', t: 'Niente male! Ancora un po\' di pratica e le frecce andranno dove vuoi tu.' }], { npc });
     else await g.say([{ s: 'Tomas', t: 'Il vento ti ha fatto qualche scherzo, eh? Ci vuole pratica.' }], { npc });
     if (r.points >= 15 && !F.range15) {
       F.range15 = true;

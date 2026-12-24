@@ -416,21 +416,20 @@ export class Player {
     // aim point from camera centre
     const cam = g.camera; const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const from = cam.position.clone();
-    let best = 80;
+    let best = 80, near = 0.16, lead = 0;
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt) continue;
       const c = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? (e.height || 1) * 0.5), e.pos.z);
       const t = c.clone().sub(from).dot(dir); if (t < 0) continue;
-      const closest = from.clone().addScaledVector(dir, t);
-      if (closest.distanceTo(c) < (e.radius || 0.5) + 0.2 && t < best) best = t;
+      const off = from.clone().addScaledVector(dir, t).distanceTo(c);
+      if (off < (e.radius || 0.5) + 0.2 && t < best) best = t;
+      // nothing under the crosshair yet, but something close to it: a shot that leads a moving target flies to its distance
+      else if (t < 80 && off / Math.max(t, 4) < near) { near = off / Math.max(t, 4); lead = t; }
     }
+    if (best === 80 && lead) best = lead;
     const wt = g.level.collision.raycast(from.x, from.y, from.z, from.x + dir.x * 80, from.y + dir.y * 80, from.z + dir.z * 80, (o) => o.cam || o.wall);
     best = Math.min(best, wt * 80);
-    const aim = from.addScaledVector(dir, best);
-    // the arrow drops on its way: aim that much higher so it lands where the crosshair points
-    const { speed, grav } = arrowFlight(g.save);
-    aim.y += 0.5 * grav * (best / speed) ** 2;
-    this.fireArrow(aim);
+    this.fireArrow(from.addScaledVector(dir, best));
   }
   fireArrow(aim) {
     const g = this.game, S = g.save;
@@ -441,7 +440,9 @@ export class Player {
     this.aimCooldown = 0.35;
     const origin = new THREE.Vector3(); this.bow.getWorldPosition(origin);
     if (!this.bow.visible) origin.set(this.pos.x + this.facing.x * 0.5, this.pos.y + 1.4, this.pos.z + this.facing.z * 0.5);
-    const dir = aim.clone().sub(origin).normalize();
+    // the arrow drops on its way: aim that much higher, so that it lands where the crosshair (or the lock) points
+    const { speed, grav } = arrowFlight(S), up = 0.5 * grav * (aim.distanceTo(origin) / speed) ** 2;
+    const dir = aim.clone().setY(aim.y + up).sub(origin).normalize();
     g.spawnArrow(origin, dir, 'player');
     g.audio.play('bow');
     g.ui.updateHud();

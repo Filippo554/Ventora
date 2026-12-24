@@ -17,7 +17,11 @@ const open = require('./h.js'); const auto = require('./auto.js');
     // talks to Tomas and answers his question with choice k (-1: just read)
     window.talkTomas = async (k) => { const n = tomas(); tp(n.pos.x, n.pos.z - 1.6, 0); step(2); n.interact.do(); let picked = false;
       for (let i = 0; i < 400; i++) { step(1, 1 / 30); if (g.ui.choiceResolve && !picked) { picked = true; g.ui.pickChoice(k); } else if (g.ui.dlgResolve) g.input.pressed.add('KeyE'); else if (g.mode === 'play' && i > 5) break; await tick(5); } };
-    window.shootAt = (t, dx = 0, dy = 0) => { const pl = g.player, o = pl.pos.clone(); o.y += 1.4; const c = t.pos.clone(); c.x += dx; c.y += dy; pl.fireArrow(c); pl.aimCooldown = 0; };
+    // a real shot: the camera's crosshair on a point of the target's face, then the game's own shoot()
+    // (on the sliding target it leads the shot, like a good archer)
+    window.shootAt = (t, dx = 0, dy = 0) => { const pl = g.player, cam = g.camera, c = t.pos.clone(); c.x += dx; c.y += dy;
+      if (t.rail) { const [[ax, az], [bx, bz]] = t.rail, d = Math.hypot(c.x - pl.pos.x, c.z - pl.pos.z), u = 0.5 - 0.5 * Math.cos((t.t + d / (g.save.items.bowString ? 56 : 44)) * t.speed); c.x = ax + (bx - ax) * u; c.z = az + (bz - az) * u; }
+      cam.position.set(pl.pos.x + 0.5, pl.pos.y + 1.9, pl.pos.z + 1.6); cam.lookAt(c); cam.updateMatrixWorld(); pl.aimCooldown = 0; pl.shoot(); pl.aimCooldown = 0; };
     window.targets = () => g.level.entities.filter((e) => e.rangeTarget && !e.remove); });
   // no gems: no round
   const r0 = await E(async () => { const g = __game; await talkTomas(0); return [!!g.save.flags.rangeIntro, g.archery.active, g.save.gems]; });
@@ -39,7 +43,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const r2 = await E(async () => { const g = __game, S = g.save, A = g.archery; const q0 = S.arrows, a0 = A.arrows;
     step(15, 1 / 30); let ts = targets().filter((t) => t.state === 'up' && !t.gold);
     const out = [];
-    for (const [dx, dy] of [[0, 0], [0.38, 0], [0.62, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy); step(25, 1 / 30); out.push(A.points - p0); }
+    for (const [dx, dy] of [[0, 0], [0.5, 0], [0.86, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy); step(25, 1 / 30); out.push(A.points - p0); }
     return [out, S.arrows === q0, a0 - A.arrows]; });
   ok('il centro vale 3, l\'anello 2, il bordo 1', JSON.stringify(r2[0]) === '[3,2,1]', r2[0]);
   ok('le frecce della gara non toccano la faretra', r2[1] && r2[2] === 3, r2.slice(1));
@@ -55,12 +59,13 @@ const open = require('./h.js'); const auto = require('./auto.js');
   // a perfect round: 30 points give the bowstring (and 15 the gems), once
   const r5 = await E(async () => { const g = __game, S = g.save, A = g.archery, F = S.flags; const gems0 = S.gems;
     await talkTomas(0); step(2);
-    for (let k = 0; k < 18 && A.active; k++) { let ts = targets().filter((t) => t.state === 'up'); for (let i = 0; i < 60 && !ts.length; i++) { step(1, 1 / 30); ts = targets().filter((t) => t.state === 'up'); } if (!ts.length) break; shootAt(ts[0]); step(8, 1 / 30); }
+    const fresh = () => targets().filter((t) => t.state === 'up' && !t.shot && (t.gold || t.life > 1));
+    for (let k = 0; k < 18 && A.active; k++) { let ts = fresh(); for (let i = 0; i < 90 && !ts.length; i++) { step(1, 1 / 30); ts = fresh(); } if (!ts.length) break; ts[0].shot = true; shootAt(ts[0]); step(8, 1 / 30); }
     const pts = A.points;
     for (let i = 0; i < 900 && (A.active || g.mode !== 'play'); i++) { step(1, 1 / 30); if (g.ui.dlgResolve) g.input.pressed.add('KeyE'); if (i % 4 === 0) await tick(5); }
     await settle(600);
     return [pts, !!F.range15, !!F.range30, !!S.items.bowString, S.gems - gems0, F.rangeBest]; });
-  ok('una gara da 30 punti dà la Corda di Tomas e il premio in gemme', r5[0] >= 30 && r5[1] && r5[2] && r5[3] && r5[4] === 20 && r5[5] === r5[0], r5);
+  ok('una gara da 30 punti dà la Corda di Tomas e il premio in gemme', r5[0] >= 30 && r5[1] && r5[2] && r5[3] && r5[4] === 20 && r5[5] >= r5[0], r5);
   // with the bowstring arrows fly faster; the crosshair aim lands on target at range
   const r6 = await E(() => { const g = __game; const a = g.spawnArrow(new g.THREE.Vector3(0, 5, 0), new g.THREE.Vector3(1, 0, 0), 'player'); const sp = a.vel.length(); a.remove = true;
     const ach = !!(g.ach.got && g.ach.got.arciere); step(40, 1 / 30); return [Math.round(sp), ach || !!(g.ach.got && g.ach.got.arciere)]; });

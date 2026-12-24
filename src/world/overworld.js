@@ -24,6 +24,7 @@ import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
 import { NPCS } from '../game/story.js';
+import { RANGE } from '../game/archery.js';
 
 const _pr = new THREE.Vector3();
 // what a song stone says when examined (static literals, so that the voice tools find them)
@@ -367,6 +368,14 @@ export class Overworld {
     // training dummies
     // (the training dummies are entities of their own: they wobble when hit, so they stay out of the baked village)
     this.dummyObjs = [[10, 6], [14, 4]].map(([x, z]) => B.dummy(x, g(x, z), z, ctx));
+    // Tomas's shooting line: a low rail towards the river, straw bales on either side, a painted sign
+    {
+      const [sx, sz] = RANGE.stand;
+      V.add(B.fence(sx - 1.1, sz - 1.75, sx + 3.1, sz - 1.75, g, ctx));
+      V.add(B.strawBale(sx + 4.1, g(sx + 4.1, sz - 1.7), sz - 1.7, 0.35, ctx));
+      V.add(B.strawBale(sx + 4.3, g(sx + 4.3, sz - 0.3), sz - 0.3, 1.5, ctx));
+      V.add(B.signpost(sx + 5.8, g(sx + 5.8, sz + 0.4), sz + 0.4, -0.75, ['Tiro al', 'bersaglio'], ctx));
+    }
     // village gate arch north
     {
       const m = B.mats(); const gy = g(0, 4);
@@ -575,7 +584,7 @@ export class Overworld {
     if (night < 0.5) { for (const e of live) e.crumble(); return; }
     for (const e of live) if (this.areaAt(e.pos.x, e.pos.z) === 'village') e.crumble();
     // no bones in the fields before the first temple: the first fights belong to the forest
-    if (g.mode !== 'play' || !S || !S.items.sword || !S.flags.dungeonVisited || night < 0.85 || g.settings.nightFoes === false) return;
+    if (g.mode !== 'play' || (g.archery && g.archery.active) || !S || !S.items.sword || !S.flags.dungeonVisited || night < 0.85 || g.settings.nightFoes === false) return;
     this.nightT = (this.nightT ?? 2.5) - dt;
     if (this.nightT > 0) return;
     this.nightT = 4 + Math.random() * 5;

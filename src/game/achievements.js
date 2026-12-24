@@ -29,6 +29,7 @@ export const ACH = [
   { id: 'baffo', name: 'La leggenda del lago', desc: 'Pesca il Baffo d\'Argento.', ok: (S) => S.fish && S.fish.records.baffo },
   { id: 'galline', name: 'Chi va piano...', desc: 'Riporta a Gino tutte le sue galline.', ok: (S) => S.flags.ginoDone },
   { id: 'postino', name: 'Posta prioritaria', desc: 'Riporta a Lena tutte e quattro le lettere sparse dal vento.', ok: (S) => S.flags.lenaDone },
+  { id: 'arciere', name: 'Occhio di lince', desc: 'Fai almeno 30 punti nella gara di tiro di Tomas.', ok: (S) => (S.flags.rangeBest || 0) >= 30 },
   { id: 'ricco', name: 'Tasche piene', desc: 'Accumula 300 gemme.', ok: (S) => S.gems >= 300 },
   { id: 'mittente', name: 'Rispedito al mittente', desc: 'Sconfiggi uno Scheletro Stregone con la sua stessa sfera.', ok: (S) => S.flags.mageReflect },
   { id: 'ossa', name: 'Notte di ossa', desc: 'Sconfiggi 10 scheletri che emergono dai campi di notte.', ok: (S) => (S.flags.bones || 0) >= 10 },

@@ -84,8 +84,11 @@ del controller.
   Una scappa col vento quando ti avvicini, due sono impigliate in alto (si fanno cadere con una freccia
   o una raffica), una galleggia sul lago e solo il Guanto del Vento la riporta a riva. Premio: la borsa
   della postina, con venti frecce in più.
+- **Tiro al bersaglio di Tomas**: quando hai l'arco, Tomas ti sfida oltre il fiume. Dieci gemme, venti frecce,
+  quarantacinque secondi: il centro vale 3, l'anello 2, il bordo 1, il bersaglio d'oro 5. Con 30 punti Tomas
+  ti regala la corda del suo arco da caccia: le frecce volano più veloci e più dritte.
 - **Tre slot di salvataggio**: "Nuova partita" sceglie lo slot, "Carica partita" elenca ed elimina, "Continua" riprende la più recente.
-- **Traguardi**: 30 imprese, consultabili dal menu del titolo e dalla pausa.
+- **Traguardi**: 31 imprese, consultabili dal menu del titolo e dalla pausa.
   Restano anche se inizi una nuova partita.
 - **Difficoltà**: Storia (danni dimezzati), Normale o Eroica (danni +50%).
 

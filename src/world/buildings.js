@@ -216,6 +216,26 @@ export function fence(ax, az, bx, bz, ground, ctx) {
   bakeStatic(g, []);
   return g;
 }
+// a round straw bale lying on its side, tied with two cords
+export function strawBale(x, y, z, rot, ctx) {
+  const g = new THREE.Group();
+  const straw = new THREE.MeshStandardMaterial({ map: strawTexture(), roughness: 1 }), cord = new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 });
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 20, 1), straw); b.rotation.z = Math.PI / 2; b.position.y = 0.58; b.castShadow = b.receiveShadow = true; g.add(b);
+  for (const s of [-0.3, 0.3]) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.625, 0.022, 5, 24), cord); c.rotation.y = Math.PI / 2; c.position.set(s, 0.58, 0); g.add(c); }
+  g.position.set(x, y - 0.04, z); g.rotation.y = rot;
+  if (ctx) ctx.collision.addBox(x, z, 0.58, 0.6, rot, y - 1, y + 1.15, { top: true });
+  return g;
+}
+let strawTex = null;
+function strawTexture() {
+  if (strawTex) return strawTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#b8944e'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = Math.random(), px = Math.random() * 256, py = Math.random() * 256, a = (Math.random() - 0.5) * 0.7, l = 10 + Math.random() * 26;
+    x.strokeStyle = v < 0.35 ? 'rgba(96,66,26,.5)' : v < 0.7 ? 'rgba(214,178,98,.6)' : 'rgba(244,216,140,.55)'; x.lineWidth = 0.8 + Math.random() * 1.3;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  strawTex = new THREE.CanvasTexture(c); strawTex.colorSpace = THREE.SRGBColorSpace; strawTex.wrapS = strawTex.wrapT = THREE.RepeatWrapping; strawTex.repeat.set(2, 1); return strawTex;
+}
 export function lantern(x, y, z, ctx) {
   const m = mats(); const g = new THREE.Group();
   g.add(box(0.16, 2.6, 0.16, m.darkWood, 0, 1.3, 0));
@@ -232,7 +252,7 @@ export function signpost(x, y, z, rot, lines, ctx) {
   const m = mats(); const g = new THREE.Group();
   g.add(box(0.14, 1.4, 0.14, m.darkWood, 0, 0.7, 0));
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.08), [m.wood, m.wood, m.wood, m.wood, new THREE.MeshStandardMaterial({ map: signTexture(lines) }), m.wood]);
-  board.position.y = 1.35; board.castShadow = true; g.add(board);
+  board.position.set(0, 1.35, 0.1); board.castShadow = true; g.add(board); // nailed to the front of the post
   g.position.set(x, y, z); g.rotation.y = rot;
   if (ctx) ctx.collision.addCircle(x, z, 0.35, y - 1, y + 2);
   return g;

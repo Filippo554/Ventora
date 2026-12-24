@@ -144,6 +144,18 @@ body.touch #tipcard{left:12px;bottom:auto;top:196px;max-width:44vw}
 #dummyhit.go{animation:dummyGo 1.2s ease-out forwards}
 @keyframes dummyGo{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-18px}}
 body.cine #dummyhit,body.photo #dummyhit{display:none}
+#rangehud{position:fixed;left:50%;top:20px;transform:translate(-50%,-14px);display:flex;align-items:baseline;gap:7px;padding:8px 20px 9px;background:linear-gradient(180deg,rgba(24,18,10,.84),rgba(12,9,5,.9));border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.45);color:#f4ead2;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:11}
+#rangehud.on{opacity:1;transform:translate(-50%,0)}
+#rangehud b{font:400 calc(25px * var(--txt,1)) 'Marcellus SC',Cinzel,serif;color:#ffe2a0;min-width:1.1em;text-align:right;font-variant-numeric:tabular-nums}
+#rangehud b.t{min-width:2.1em}
+#rangehud b.low{color:#ff8060;animation:rangeLow .5s infinite alternate}
+#rangehud span{font:700 calc(13px * var(--txt,1)) Nunito,sans-serif;opacity:.78}
+#rangehud i{align-self:center;width:1px;height:22px;margin:0 9px;background:var(--line)}
+@keyframes rangeLow{to{color:#ffd0a0}}
+#rangepop{position:fixed;left:50%;top:39%;transform:translate(-50%,-50%);font:400 calc(34px * var(--txt,1)) 'Marcellus SC',Cinzel,serif;color:#fff1cf;text-shadow:0 2px 8px #000,0 0 16px rgba(255,200,90,.65);pointer-events:none;opacity:0;z-index:12}
+#rangepop.go{animation:dummyGo .95s ease-out forwards}
+body.cine #rangehud,body.photo #rangehud,body.talking #rangehud,body.cine #rangepop,body.photo #rangepop{display:none}
+body.touch #rangehud{top:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
 #boss{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,70vw);text-align:center}
