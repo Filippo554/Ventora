@@ -1,99 +1,137 @@
 import * as THREE from 'three';
+import { L } from './terrain.js';
+import { smoothstep } from '../engine/noise.js';
+import { ripples } from './wavemap.js';
+import { SKY_PARS } from './sky.js';
 
-// Stylised animated water: waves, fresnel, sun glint, shoreline foam using terrain height texture
-export function createWater(terrain, size, y = 0) {
-  const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+// The water of the valley. The river really flows (a map of currents carries the ripples along), the lake breathes.
+// It mirrors the sky with its clouds, the dark rim of the mountains and the lights of the hour, lets the bed show
+// through where it is shallow, glitters under the sun and leaves foam along the shores.
+
+// currents: direction and strength of the flow (rg), how much the water churns (b), over the whole world
+function currents(world) {
+  const N = 200, out = new Uint8Array(N * N * 4), P = L.river;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = ((i + 0.5) / N - 0.5) * world, z = ((j + 0.5) / N - 0.5) * world, o = (j * N + i) * 4;
+    let bd = 1e9, dx = 0, dz = 0;
+    for (let k = 0; k < P.length - 1; k++) { const [ax, az] = P[k + 1], [bx, bz] = P[k], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)), d = Math.hypot(x - ax - ex * t, z - az - ez * t), w = 1 / Math.pow(d + 0.5, 3), l = Math.sqrt(l2); dx += (ex / l) * w; dz += (ez / l) * w; if (d < bd) bd = d; }
+    const q = Math.hypot(dx, dz) || 1, lake = Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]);
+    const s = (1 - smoothstep(6, 13, bd)) * smoothstep(L.lakeR * 0.5, L.lakeR + 6, lake);
+    out[o] = 127.5 + (dx / q) * s * 127; out[o + 1] = 127.5 + (dz / q) * s * 127; out[o + 2] = s * smoothstep(9, 1, bd) * 255; out[o + 3] = 255;
+  }
+  const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
+
+// how high the land stands against the sky, all around, seen from the water: what a mirror would show above the shore
+function skyline(terrain, world, treeAt) {
+  const W = 256, H = 8, out = new Uint8Array(W * H * 4);
+  for (let j = 0; j < H; j++) {
+    const x0 = ((j + 0.5) / H - 0.5) * world, [cx, cz] = x0 > 60 ? [x0, L.lake[1]] : [x0, -6];
+    for (let i = 0; i < W; i++) {
+      const a = ((i + 0.5) / W) * 6.2832 - 3.1416, dx = Math.cos(a), dz = Math.sin(a); let m = 0.02, near = 0.02;
+      for (let r = 16; r < 900; r += r < 80 ? 4 : r < 200 ? 9 : r * 0.09) { const x = cx + dx * r, z = cz + dz * r, out = Math.abs(x) > world / 2 || Math.abs(z) > world / 2, g = terrain.heightAny(x, z), e = (g + (treeAt && !out ? treeAt(x, z) : 0)) / r; if (e > m) m = e; if (r < 110 && e > near) near = e; }
+      const o = (j * W + i) * 4; out[o] = Math.min(255, m * 255); out[o + 1] = Math.min(255, near * 255); out[o + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
+
+export function createWater(terrain, size, y = 0, sky = null) {
+  const uniforms = {
+    ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(sky ? sky.uniforms : {}),
     uTime: { value: 0 },
-    uDeep: { value: new THREE.Color('#0a2d40') },
-    uShallow: { value: new THREE.Color('#2a8a88') },
-    uSkyTop: { value: new THREE.Color('#5a8ac0') }, uHN: { value: terrain ? terrain.N : 2 },
-    uSky: { value: new THREE.Color('#b4d6f0') },
-    uSunDir: { value: new THREE.Vector3(0, 1, 0) },
-    uSunColor: { value: new THREE.Color('#ffffff') },
-    uLight: { value: 1 },
-    uHeight: { value: terrain ? terrain.heightTex : null },
-    uWorld: { value: size },
-    uHasH: { value: terrain ? 1 : 0 },
-  }]);
+    uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#33482f') },
+    uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
+    uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
+    uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
+  };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, fog: true, depthWrite: false,
     vertexShader: `
-      uniform float uTime; varying vec3 vW; varying vec2 vUv2;
+      uniform float uTime; varying vec3 vW;
       #include <fog_pars_vertex>
       void main(){
-        vec3 p = position;
-        vec4 w = modelMatrix * vec4(p,1.0);
-        w.y += sin(w.x*0.35 + uTime*1.3)*0.05 + cos(w.z*0.3 + uTime*1.1)*0.05;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        w.y += sin(w.x * 0.35 + uTime * 1.3) * 0.045 + cos(w.z * 0.3 + uTime * 1.1) * 0.045;
         vW = w.xyz;
         vec4 mvPosition = viewMatrix * w;
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
     fragmentShader: `
-      uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uSkyTop; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uLight;
-      uniform sampler2D uHeight; uniform float uWorld; uniform float uHasH; uniform float uHN;
+      uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uLand; uniform vec3 uSpecDir; uniform vec3 uSpecCol; uniform vec3 uAmb;
+      uniform sampler2D uWater; uniform sampler2D uFlow; uniform sampler2D uLine; uniform sampler2D uHeight; uniform float uWorld; uniform float uHN;
+      uniform sampler2D uCloudTex; uniform vec4 uCloudP;
       varying vec3 vW;
       #include <fog_pars_fragment>
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-      float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
-      float waves(vec2 p){
-        float h = 0.0;
-        h += noise(p*0.45 + vec2(uTime*0.22, uTime*0.13)) * 0.5;
-        h += noise(p*1.1 - vec2(uTime*0.31, -uTime*0.27)) * 0.28;
-        h += noise(p*2.7 + vec2(-uTime*0.6, uTime*0.45)) * 0.14;
-        h += noise(p*6.1 + vec2(uTime*0.9, uTime*0.7)) * 0.06;
-        return h;
+      ${SKY_PARS}
+      // the ripples carried by the current: two copies that take turns, so that they never stretch
+      vec4 flowing(vec2 p, vec2 fl, float t){
+        float a = fract(t), b = fract(t + 0.5);
+        return mix(texture2D(uWater, p - fl * a), texture2D(uWater, p - fl * b + 0.37), abs(a * 2.0 - 1.0));
       }
       void main(){
-        vec2 p = vW.xz;
-        float e = 0.08;
-        float h0 = waves(p), hx = waves(p + vec2(e, 0.0)), hz = waves(p + vec2(0.0, e));
-        vec3 n = normalize(vec3((h0 - hx) / e * 0.22, 1.0, (h0 - hz) / e * 0.22));
-        vec3 V = normalize(cameraPosition - vW);
-        float NdV = max(dot(n, V), 0.0);
-        float fres = 0.02 + 0.98 * pow(1.0 - NdV, 5.0);
-        float depth = 3.0;
-        if (uHasH > 0.5) {
-          vec2 uv = (p + uWorld*0.5) / uWorld;
-          float th = texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r;
-          depth = max(vW.y - th, 0.0);
-        }
-        // light absorption through the water column
-        float viewDepth = depth / max(NdV, 0.25);
-        vec3 absorb = mix(uShallow, uDeep, 1.0 - exp(-viewDepth * 0.55));
-        // sky reflection
-        vec3 R = reflect(-V, n);
-        vec3 sky = mix(uSky, uSkyTop, smoothstep(-0.05, 0.35, R.y));
-        vec3 col = mix(absorb * uLight, sky * 0.92, clamp(fres * 0.95, 0.0, 0.78));
-        // sun glint
-        vec3 Hh = normalize(uSunDir + V);
-        float spec = pow(max(dot(n, Hh), 0.0), 320.0) * 3.0 + pow(max(dot(n, Hh), 0.0), 40.0) * 0.12;
-        col += uSunColor * spec;
-        // shoreline foam: thin broken band
-        float fn = noise(p * 3.0 + uTime * 0.4) * 0.6 + noise(p * 9.0 - uTime * 0.7) * 0.4;
-        float band = smoothstep(0.1, 0.0, depth - fn * 0.07);
-        float ripple = smoothstep(0.7, 0.85, sin(depth * 22.0 - uTime * 2.2 + fn * 4.0) * 0.5 + 0.5) * smoothstep(0.35, 0.08, depth);
-        float foam = clamp(band * 0.6 + ripple * 0.22, 0.0, 1.0) * step(0.001, depth);
-        col = mix(col, vec3(0.62, 0.68, 0.7) * max(uLight, 0.3), foam);
-        float alpha = clamp(1.0 - exp(-viewDepth * 1.6), 0.0, 1.0);
-        alpha = clamp(max(alpha, fres) + foam, 0.0, 1.0) * smoothstep(0.0, 0.03, depth);
+        vec2 p = vW.xz, uv = p / uWorld + 0.5;
+        vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
+        float th = texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r, depth = max(vW.y - th, 0.0);
+        vec4 fm = texture2D(uFlow, uv); vec2 fl = fm.rg * 2.0 - 1.0; float churn = fm.b;
+        // three sizes of ripples
+        float ft = uTime * 0.42;
+        vec4 a = flowing(p * 0.075, fl * 0.16, ft), b = flowing(p * 0.21 + 0.3, fl * 0.42, ft * 1.2 + 0.31);
+        vec4 c = texture2D(uWater, p * 0.05 + vec2(uTime * 0.011, uTime * 0.007)), e = texture2D(uWater, p.yx * 0.13 - vec2(uTime * 0.017, -uTime * 0.012));
+        vec4 g = texture2D(uWater, p * 0.62 + vec2(-uTime * 0.05, uTime * 0.04) - fl * uTime * 0.35);
+        float calm = smoothstep(0.0, 0.5, depth);
+        vec2 s = ((a.xy - 0.5) * (0.35 + churn * 0.7) + (b.xy - 0.5) * (0.25 + churn * 0.75) + (c.xy - 0.5) * 0.5 + (e.xy - 0.5) * 0.42 + (g.xy - 0.5) * 0.32) * (0.35 + 0.65 * calm);
+        vec3 n = normalize(vec3(s.x, 1.9, s.y));
+        float NdV = max(dot(n, V), 0.0), rough = smoothstep(8.0, 130.0, dist);
+        float fres = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) * (1.0 - 0.35 * rough);
+        // under the surface
+        float vd = depth / max(NdV, 0.28);
+        vec3 body = mix(uShallow, uDeep, 1.0 - exp(-vd * 0.62)) * uAmb;
+        // in the mirror: the sky and its clouds, below them the dark line of the land
+        vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
+        vec3 sk = skyClouds(R, skyBase(R));
+        vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x)).rg;
+        float el = R.y / max(length(R.xz), 1e-3) + (c.b - 0.5) * 0.05;
+        vec3 land = uLand * uAmb;
+        sk = mix(mix(fogColor, uAirSun, 0.3 * pow(max(dot(R, uAirDir), 0.0), 4.0)) * 0.55 + land * 0.6, sk, smoothstep(ln.x * 0.85, ln.x * 1.02 + 0.012, el));
+        sk = mix(land * 0.75 + fogColor * 0.12, sk, smoothstep(ln.y * 0.7, ln.y * 0.95 + 0.02, el));
+        vec3 col = mix(body, sk, clamp(fres, 0.0, 0.92));
+        // the sun on the ripples: a hard glitter close by, a broad path of light far away
+        float shade = 1.0 - uCloudP.w * smoothstep(0.46, 0.66, texture2D(uCloudTex, (p + uCloudP.xy) * uCloudP.z).r);
+        vec3 Hh = normalize(uSpecDir + V); float nh = max(dot(n, Hh), 0.0);
+        float sp = pow(nh, mix(900.0, 170.0, rough)) * mix(9.0, 1.7, rough) + pow(nh, 60.0) * 0.08;
+        float gl = smoothstep(0.62, 0.8, g.b * 0.5 + b.b * 0.5) * pow(nh, 90.0) * 2.2 * (1.0 - rough * 0.6);
+        col += uSpecCol * (sp + gl) * shade;
+        // foam: a lace that comes and goes along the shore, streaks where the river runs fast
+        float lace = texture2D(uWater, p * 0.33 + s * 0.12 + vec2(uTime * 0.01, 0.0)).a, fine = texture2D(uWater, p * 0.81 - fl * uTime * 0.2).a;
+        float beat = 0.16 + 0.07 * sin(uTime * 0.9 + (c.b + a.b) * 7.0);
+        float edge = smoothstep(beat, 0.0, depth - (lace * 0.6 + fine * 0.4) * 0.11);
+        float wave = smoothstep(0.75, 0.95, sin(depth * 15.0 - uTime * 1.5 + c.b * 9.0) * 0.5 + 0.5) * smoothstep(0.55, 0.12, depth) * (0.35 + 0.65 * lace);
+        float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
+        float foam = clamp(edge * 0.75 + wave * 0.4 + run, 0.0, 1.0);
+        col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
+        float alpha = clamp(max(1.0 - exp(-vd * 1.25), fres) + foam * 0.8, 0.0, 1.0) * smoothstep(0.0, 0.05, depth);
         gl_FragColor = vec4(col, alpha);
         #include <fog_fragment>
       }`,
   });
-  const geo = new THREE.PlaneGeometry(size, size, 128, 128);
-  geo.rotateX(-Math.PI / 2);
+  // a fine grid over the valley; to the west it goes on, in wider and wider steps, as far as the other shore
+  const line = (lo, hi) => { const v = []; for (let i = 0; i <= 128; i++) v.push((i / 128 - 0.5) * size); for (let q = size / 2, d = 8; -q > lo; d *= 1.45) { q += d; v.unshift(Math.max(lo, -q)); } for (let q = size / 2, d = 8; q < hi; d *= 1.45) { q += d; v.push(Math.min(hi, q)); } return v; };
+  const X = line(-1500, size / 2), Z = line(-1000, 1000), geo = new THREE.BufferGeometry(), gp = [], gi = [];
+  for (const z of Z) for (const x of X) gp.push(x, 0, z);
+  for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { if ((Z[j] < -size / 2 || Z[j + 1] > size / 2) && X[i + 1] > -size / 2) continue; const a = j * X.length + i, b = a + 1, c = a + X.length, d = c + 1; gi.push(a, c, b, b, c, d); }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); geo.setIndex(gi); geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = y;
   mesh.renderOrder = 2;
+  const C = new THREE.Color();
   mesh.update = (dt, sky) => {
     uniforms.uTime.value += dt;
-    uniforms.uSunDir.value.copy(sky.lightDir);
-    uniforms.uSunColor.value.copy(sky.sun.color).multiplyScalar(Math.min(1, sky.sun.intensity / 2));
-    uniforms.uSky.value.copy(sky.uniforms.uHorizon.value);
-    if (sky.uniforms.uTop) uniforms.uSkyTop.value.copy(sky.uniforms.uTop.value);
-    uniforms.uLight.value = 0.3 + Math.min(1, sky.hemi.intensity * sky.sun.intensity * 0.5 + 0.2) * 0.8;
+    uniforms.uSpecDir.value.copy(sky.lightDir);
+    uniforms.uSpecCol.value.copy(sky.sun.color).multiplyScalar(sky.sun.intensity * 0.42);
+    // light falling on a level surface
+    uniforms.uAmb.value.copy(sky.sun.color).multiplyScalar((sky.sun.intensity * Math.max(0.05, sky.lightDir.y)) / Math.PI).add(C.copy(sky.hemi.color).multiplyScalar(sky.hemi.intensity / Math.PI));
   };
   return mesh;
 }

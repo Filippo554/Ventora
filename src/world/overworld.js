@@ -7,7 +7,9 @@ import { Terrain, L, WORLD, HALF, slopeAt } from './terrain.js';
 import { Sky } from './sky.js';
 import { createWater } from './water.js';
 import { Ripples } from './ripples.js';
-import { createGrass, createFlowers, createRocks, windUniforms } from './vegetation.js';
+import { createRocks, windUniforms } from './vegetation.js';
+import { createGrass, createFlowers, createReeds } from './meadow.js';
+import { groundUniforms } from './ground.js';
 import { createForest, foliageUniforms } from './trees.js';
 import { createDecor } from './decor.js';
 import { Wildlife, FishJumps } from './life.js';
@@ -69,24 +71,23 @@ export class Overworld {
     await onProgress(0.05, 'Modellazione del terreno');
     this.terrain = new Terrain();
     this.collision.ground = (x, z) => this.terrain.heightAt(x, z);
-    this.scene.add(this.terrain.mesh);
+    this.terrain.renderer = game.renderer;
+    this.scene.add(this.terrain.mesh, this.terrain.outer);
     this.dustColor = '#c8b48a'; this.stepFreq = 650;
     this.entities = [];
     this.particles = new Particles(this.scene);
     await onProgress(0.2, 'Cielo e acqua');
     this.sky = new Sky(this.scene, game.renderer);
     this.weather = new Weather(game, this.scene, this.sky);
-    this.water = createWater(this.terrain, WORLD, 0);
-    this.scene.add(this.water);
     this.ripples = new Ripples(this.scene);
-    await onProgress(0.3, 'Erba e fiori');
-    const q = game.settings.quality;
-    this.grass = createGrass(this.terrain, { world: WORLD, spacing: q === 'ultra' ? 0.2 : q === 'alta' ? 0.22 : q === 'media' ? 0.3 : 0.42, patch: q === 'ultra' ? 112 : q === 'bassa' ? 64 : 84 });
-    this.scene.add(this.grass);
-    this.flowers = createFlowers(this.terrain, { world: WORLD });
-    this.scene.add(this.flowers);
-    await onProgress(0.45, 'Alberi e rocce');
+    await onProgress(0.3, 'Alberi e rocce');
     this.buildNature();
+    // how tall the woods are around a point, for what the water mirrors
+    const crowns = new Uint8Array(96 * 96), cell = (v) => clamp(Math.floor(((v + HALF) / WORLD) * 96), 0, 95);
+    for (const t of this.treeList) { const k = cell(t.z) * 96 + cell(t.x); crowns[k] = Math.max(crowns[k], (t.type === 'pine' ? 9 : 6.5) * t.s); }
+    this.terrain.treeline = (x, z) => crowns[cell(z) * 96 + cell(x)];
+    this.water = createWater(this.terrain, WORLD, 0, this.sky);
+    this.scene.add(this.water);
     await onProgress(0.65, 'Villaggio');
     this.buildVillage();
     this.buildLandmarks();
@@ -101,11 +102,18 @@ export class Overworld {
     this.killY = -30;
     await onProgress(0.9, 'Erba attorno agli edifici');
     this.clearGrassUnderStructures();
+    this.shadeGround();
+    await onProgress(0.91, 'Erba e fiori');
+    const T = this.terrain, dry = (x, z) => this.collision.onPlatform(x, z, 1.5) || this.onBridge(x, z);
+    groundUniforms.uTime = windUniforms.uTime; groundUniforms.uWind = windUniforms.uWind;
+    this.setGrass(game.settings.quality);
+    this.flowers = createFlowers(T, groundUniforms, game.settings.quality); this.reeds = createReeds(T, groundUniforms, dry);
+    this.scene.add(this.flowers, this.reeds);
     await onProgress(0.92, 'Mappa');
     this.buildMapImage();
     await onProgress(0.95, 'Ultimi ritocchi');
     this.culler = chunkInstances(this.scene);
-    if (q === 'ultra') this.culler.far = 160;
+    if (game.settings.quality === 'ultra') this.culler.far = 160;
   }
   clearGrassUnderStructures() {
     const seen = new Set();
@@ -118,10 +126,25 @@ export class Overworld {
     }
     for (const o of this.collision.dynamic) if (o.type === 'b') T.clearFootprint(o, 0.3);
   }
+  // the grass depends on the quality of the picture: laid out again when it changes
+  setGrass(quality) {
+    if (this.grass) { if (this.grassQ === quality) return; this.scene.remove(this.grass); for (const m of this.grass.children) m.geometry.dispose(); this.grass.children[0].material.dispose(); }
+    this.grassQ = quality; this.grass = createGrass(this.terrain, groundUniforms, quality); this.grass.survey(); this.scene.add(this.grass);
+  }
+  // soft shade on the ground under the crowns, along the walls and around boulders
+  shadeGround() {
+    const T = this.terrain, seen = new Set();
+    for (const t of this.treeList) if (!t.gone) T.shadeSpot(t.x, t.z, (t.type === 'broad' ? 4.3 : t.type === 'pine' ? 2.7 : 2.6) * t.s, t.type === 'birch' ? 0.34 : 0.5, 0.12);
+    for (const list of this.collision.grid.values()) for (const o of list) { if (seen.has(o)) continue; seen.add(o); if (o.tree || o.ghost || (o.type === 'c' && o.r > 12)) continue; const tall = (o.y1 ?? 3) - (o.y0 ?? 0); T.shadeWall(o, Math.min(1.7, 0.35 + tall * 0.35), 0.5); }
+    T.shadeSpot(L.tree[0], L.tree[1], 15, 0.5, 0.35);
+    T.maskTex.needsUpdate = true;
+  }
+  // just before a frame is drawn, when the camera is in its place
+  beforeDraw(cam) { if (this.grass) { this.grass.aim(cam); this.flowers.aim(cam); this.reeds.aim(cam); } }
   buildMapImage() {
     const T = this.terrain, N = T.N, cv = document.createElement('canvas'); cv.width = cv.height = N;
     const ctx = cv.getContext('2d'); const img = ctx.createImageData(N, N);
-    const col = T.mesh.geometry.attributes.color.array;
+    const col = T.mapCol;
     const toS = (v) => Math.round(255 * Math.min(1, Math.pow(Math.max(0, v), 1 / 2.2)));
     for (let k = 0; k < N * N; k++) {
       const h = T.h[k]; let r = toS(col[k * 3]), gg = toS(col[k * 3 + 1]), b = toS(col[k * 3 + 2]);
@@ -226,6 +249,9 @@ export class Overworld {
     const key = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const near = (x, z, rad) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = occ.get((Math.floor(x / 3) + i) + ',' + (Math.floor(z / 3) + j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - z) < rad) return true; } return false; };
     const paths = [L.path, L.pathRuins, L.pathLake, L.pathMill, L.pathWind];
+    // the rim of the valley has changed shape since: what would now hang from a cliff or stand in the sea is left out
+    const moved = (x, z) => x < -108 || Math.max(Math.abs(x) * 0.95, Math.abs(z)) > 134;
+    const unfit = (x, z, lo, steep) => this.terrain.heightAt(x, z) < lo || slopeAt(x, z) > steep;
     const excluded = (x, z, pad = 0) => {
       for (const p of paths) if (distPolyline(x, z, p) < 4.5 + pad) return true;
       if (Math.hypot(x - L.village[0], z - L.village[1]) < L.villageR + 3) return true;
@@ -245,27 +271,28 @@ export class Overworld {
       let p = forest ? 0.95 : edge ? 0.38 : Math.abs(x) > 60 ? 0.2 : 0.06;
       if (r() > p) continue;
       if (excluded(x, z, forest ? 0 : 2)) continue;
-      const h = this.terrain.heightAt(x, z);
+      const h = this.terrain.heightAt0(x, z);
       if (h > 26 || h < 0.6) continue;
-      if (slopeAt(x, z) > 0.95) continue;
+      if (slopeAt(x, z, true) > 0.95) continue;
       const spacing = forest ? 3.0 : 5;
       if (near(x, z, spacing)) continue;
       const t = r();
       const type = h > 14 || (forest && t < 0.35) ? 'pine' : t < 0.82 ? 'broad' : 'birch';
       const s = (forest ? 1.0 : 0.85) + r() * 0.55;
       const autumn = !forest && type === 'broad' && r() < 0.15;
-      trees.push({ x, y: h, z, s, rot: r() * 6.28, type, hs: r() * 0.2, tint: autumn ? '#ffb060' : forest && r() < 0.2 ? '#c8e0a0' : null });
+      const lost = moved(x, z) && unfit(x, z, 0.6, 1.0);
+      trees.push({ x, y: this.terrain.heightAt(x, z), gone: lost, z, s, rot: r() * 6.28, type, hs: r() * 0.2, tint: autumn ? '#ffb060' : forest && r() < 0.2 ? '#c8e0a0' : null });
       const k = key(x, z); if (!occ.has(k)) occ.set(k, []); occ.get(k).push([x, z]);
     }
     // a few hand-placed trees around village
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
-    this.trees = createForest(trees, this.scene, this.collision);
-    this.treeList = trees;
+    this.treeList = trees.filter((t) => !t.gone);
+    this.trees = createForest(this.treeList, this.scene, this.collision);
     // rocks
     const rocks = [];
     for (let i = 0; i < 900 && rocks.length < 260; i++) {
       const x = (r() * 2 - 1) * 175, z = (r() * 2 - 1) * 175;
-      const h = this.terrain.heightAt(x, z);
+      const h = this.terrain.heightAt0(x, z);
       const edge = Math.max(Math.abs(x), Math.abs(z)) > 135;
       const bank = distPolyline(x, z, L.river) < 12;
       if (!edge && !bank && r() > 0.25) continue;
@@ -273,13 +300,19 @@ export class Overworld {
       if (bank && distPolyline(x, z, L.path) < 6) continue;
       const s = edge ? 1.5 + r() * 4 : 0.4 + r() * 1.2;
       // sit the rock on the lowest ground around it so it never hangs off a slope
-      let lo = h; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; lo = Math.min(lo, this.terrain.heightAt(x + Math.cos(a) * s * 0.9, z + Math.sin(a) * s * 0.9)); }
+      let lo = h; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; lo = Math.min(lo, this.terrain.heightAt0(x + Math.cos(a) * s * 0.9, z + Math.sin(a) * s * 0.9)); }
       if (h - lo > s * 1.6) continue;
-      rocks.push({ x, y: Math.min(h - s * 0.15, lo + s * 0.1), z, s, rot: r() * 6.28, tilt: (r() - 0.5) * 0.4, sx: 0.8 + r() * 0.6, sy: 0.7 + r() * 0.5 });
+      const rock = { x, y: Math.min(h - s * 0.15, lo + s * 0.1), z, s, rot: r() * 6.28, tilt: (r() - 0.5) * 0.4, sx: 0.8 + r() * 0.6, sy: 0.7 + r() * 0.5 };
+      if (moved(x, z)) {
+        // big boulders only where the slope can hold them, and sunk into it
+        const T = this.terrain, h1 = T.heightAt(x, z); let l1 = h1; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; l1 = Math.min(l1, T.heightAt(x + Math.cos(a) * s * 0.9, z + Math.sin(a) * s * 0.9)); }
+        if (slopeAt(x, z) > 0.7 || h1 - l1 > s * 0.9 || h1 < -1.5) rock.gone = true; rock.y = l1 - s * 0.12;
+      }
+      rocks.push(rock);
     }
     // ruins rubble
     for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = 6 + r() * 12; const x = L.ruins[0] + Math.cos(a) * d, z = L.ruins[1] + Math.sin(a) * d; rocks.push({ x, y: this.terrain.heightAt(x, z) - 0.1, z, s: 0.5 + r() * 0.6, rot: r() * 6, sx: 1.3, sy: 0.6 }); }
-    this.rocks = createRocks(rocks, this.scene, this.collision);
+    this.rocks = createRocks(rocks.filter((o) => !o.gone), this.scene, this.collision);
     // bushes along paths and village edge (entities)
     this.bushSpots = [];
     const nearNPC = (x, z, rad) => NPCS.some((n) => Math.hypot(n.x - x, n.z - z) < rad);
@@ -292,13 +325,14 @@ export class Overworld {
       if (distPolyline(x, z, L.river) < 9 || Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 2) continue;
       if (dv < L.villageR - 3) continue;
       if (Math.hypot((x - L.temple[0]) * 0.9, z - L.temple[1]) < L.templeR + 4) continue;
-      if (this.terrain.heightAt(x, z) > 14 || slopeAt(x, z) > 0.7) continue;
+      if (this.terrain.heightAt0(x, z) > 14 || slopeAt(x, z, true) > 0.7) continue;
       if (near(x, z, 2) || nearNPC(x, z, 3.5)) continue;
       this.bushSpots.push([x, z, r() < 0.2]);
     }
+    this.bushSpots = this.bushSpots.filter(([x, z]) => !moved(x, z) || !unfit(x, z, 0.6, 0.8));
     // ground decor: ferns, shrub clumps, logs, stumps, mushrooms
     const spots = { ferns: [], bushes: [], logs: [], stumps: [], shrooms: [] };
-    const okGround = (x, z, pad = 0) => { const h = this.terrain.heightAt(x, z); return h > 0.5 && h < 22 && slopeAt(x, z) < 0.8 && !excluded(x, z, pad) && !nearNPC(x, z, 2.5); };
+    const okGround = (x, z, pad = 0) => { const h = this.terrain.heightAt0(x, z); return h > 0.5 && h < 22 && slopeAt(x, z, true) < 0.8 && !excluded(x, z, pad) && !nearNPC(x, z, 2.5); };
     for (let i = 0; i < 26000; i++) {
       const x = (r() * 2 - 1) * 165, z = (r() * 2 - 1) * 165;
       const forest = z < -36 && z > -132 && Math.abs(x) < 125;
@@ -317,6 +351,7 @@ export class Overworld {
         else if (spots.logs.length < 70 && u < 0.625 && nearTree) { if (okGround(x, z, 2) && !near(x, z, 3.2)) spots.logs.push([x, z, r() * 6.28]); }
       }
     }
+    for (const k in spots) spots[k] = spots[k].filter(([x, z]) => !moved(x, z) || !unfit(x, z, 0.6, 0.9));
     this.decor = createDecor(spots, (x, z) => this.terrain.heightAt(x, z), this.scene, this.collision);
     this.decorCounts = Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.length]));
   }
@@ -510,10 +545,9 @@ export class Overworld {
     this.ripples.update(dt);
     windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);
     if (this.sky.lightDir) { foliageUniforms.uSunView.value.copy(this.sky.lightDir).transformDirection(g.camera.matrixWorldInverse); const k = this.sky.sun.intensity * (this.sky.isNight ? 0.25 : 0.55); foliageUniforms.uSunCol.value.copy(this.sky.sun.color).multiplyScalar(k); }
-    this.grass.update(g.mode === 'title' || g.camRig.cut ? g.camera.position : p.pos);
+    groundUniforms.uShadowR.value = this.sky.shadowHalf || 42; groundUniforms.uRain.value = damp(groundUniforms.uRain.value, this.weather.w || 0, 0.4, dt);
     const tf = this.trees && this.trees.userData.fade;
     if (tf) { if (g.mode === 'title') tf.update(g.camera.position, g.camera.position, dt); else { this._head = this._head || { x: 0, y: 0, z: 0 }; this._head.x = p.pos.x; this._head.y = p.pos.y + 1.4; this._head.z = p.pos.z; tf.update(g.camera.position, this._head, dt); } }
-    this.flowers.update(g.mode === 'title' ? g.camera.position : p.pos);
     // windmill
     { const S = g.save; const still = S && S.flags.ending && !S.flags.windDone && g.mode !== 'title';
       this.millSpin = damp(this.millSpin ?? 0.6, still ? 0 : 0.6, 0.6, dt);

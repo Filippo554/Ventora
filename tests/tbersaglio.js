@@ -43,7 +43,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const r2 = await E(async () => { const g = __game, S = g.save, A = g.archery; const q0 = S.arrows, a0 = A.arrows;
     step(15, 1 / 30); let ts = targets().filter((t) => t.state === 'up' && !t.gold);
     const out = [];
-    for (const [dx, dy] of [[0, 0], [0.5, 0], [0.86, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy); step(25, 1 / 30); out.push(A.points - p0); }
+    for (const [dx, dy] of [[0, 0], [0.5, 0], [0.86, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts.sort((a, b) => b.life - a.life)[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy); step(25, 1 / 30); out.push(A.points - p0); }
     return [out, S.arrows === q0, a0 - A.arrows]; });
   ok('il centro vale 3, l\'anello 2, il bordo 1', JSON.stringify(r2[0]) === '[3,2,1]', r2[0]);
   ok('le frecce della gara non toccano la faretra', r2[1] && r2[2] === 3, r2.slice(1));

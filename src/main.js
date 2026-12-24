@@ -3,12 +3,10 @@ import * as THREE from 'three';
 import { VLight, LightSlots, VLIGHTS } from './engine/vlights.js';
 import { loadAssets } from './engine/assets.js';
 import { loadRigs } from './entities/rig.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { N8AOPass } from 'n8ao';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Composer, GlowPass, RaysPass, PrintPass } from './engine/post.js';
+import { indoorAir } from './engine/atmos.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
@@ -90,50 +88,13 @@ function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-// Screen-space light shafts: sky pixels near the sun, marched towards it, leak warm light
-// through the gaps between leaves, roofs and rocks. Needs the depth from the AO pass.
-const RayShader = {
-  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uOn: { value: 0 }, uCol: { value: new THREE.Color(1, 0.85, 0.6) }, uNear: { value: 0.1 }, uFar: { value: 1600 }, uAspect: { value: 1.7 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform vec2 uSun; uniform float uOn; uniform vec3 uCol; uniform float uNear; uniform float uFar; uniform float uAspect; varying vec2 vUv;
-    float skyAt(vec2 uv) { if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0; float d = texture2D(tDepth, uv).x; float z = uNear * uFar / (uFar - d * (uFar - uNear)); return smoothstep(700.0, 950.0, z); }
-    void main(){
-      vec4 c = texture2D(tDiffuse, vUv);
-      if (uOn > 0.001) {
-        const int N = 56;
-        vec2 st = (uSun - vUv) * 0.62 / float(N);
-        float dith = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        vec2 uv = vUv + st * dith; float acc = 0.0, ag = 0.0, w = 1.0, ws = 0.0;
-        for (int i = 0; i < N; i++) { uv += st; vec2 d2 = (uv - uSun) * vec2(uAspect, 1.0); float gl = exp(-dot(d2, d2) * 4.0) * w; acc += skyAt(uv) * gl; ag += gl; ws += w; w *= 0.978; }
-        // f = share of open sky along the path: shafts live where it is partly blocked
-        float f = acc / max(ag, 1e-4), glow = ag / ws;
-        float shaft = pow(f * (1.0 - f) * 4.0, 1.5);
-        float r = length((vUv - uSun) * vec2(uAspect, 1.0));
-        c.rgb += uCol * glow * (shaft * 0.9 + f * 0.12) * uOn * (1.0 - smoothstep(0.1, 1.4, r)) * (1.0 - 0.75 * skyAt(vUv)) * smoothstep(7.0, 30.0, uNear * uFar / (uFar - texture2D(tDepth, vUv).x * (uFar - uNear)));
-      }
-      gl_FragColor = c;
-    }`,
-};
-
-const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uVig: { value: 0.32 }, uSat: { value: 1.08 }, uTime: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig; uniform float uSat; varying vec2 vUv;
-    void main(){ vec4 c = texture2D(tDiffuse, vUv);
-      float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722));
-      c.rgb = mix(vec3(l), c.rgb, uSat);
-      c.rgb += vec3(-0.004, 0.0, 0.012) * (1.0 - smoothstep(0.0, 0.25, l));
-      vec2 d = vUv - 0.5; float v = 1.0 - dot(d, d) * uVig * 2.2;
-      c.rgb *= v; gl_FragColor = c; }`,
-};
-
 class Game {
   constructor() {
     this.canvas = document.getElementById('c');
     this.settings = { ...defaultSettings(), ...(loadJSON(SET_KEY) || {}) };
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.toneMappingExposure = 1.0; // the film curve is in engine/post.js
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // first launch on a strong graphics card: start on Ultra
     if (!loadJSON(SET_KEY) && !wantsTouch() && /RTX|RX ?[6-9]\d{3}|Arc A7|Radeon Pro W/i.test(this.gpuInfo().name)) this.settings.quality = 'ultra';
@@ -177,23 +138,25 @@ class Game {
     window.claude?.hot?.snapshot?.(() => this.snapshot());
   }
   setupComposer() {
+    // the scene is drawn with 4 samples per pixel; the steps after it need only one
     const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
-    this.composer = new EffectComposer(this.renderer, rt);
+    this.composer = new Composer(this.renderer, rt);
+    this.composer.renderTarget1.samples = 0; this.composer.renderTarget1.depthBuffer = false;
+    this.composer.before = () => { const l = this.level; if (!l) return; if (l.sky) l.sky.prepare(this.renderer); if (l.beforeDraw) l.beforeDraw(this.camera); };
     this.renderPass = new RenderPass(new THREE.Scene(), this.camera);
     this.composer.addPass(this.renderPass);
     // ambient occlusion (contact shadows in corners, under roofs, around stones): replaces the plain render pass
     this.aoPass = new N8AOPass(new THREE.Scene(), this.camera, innerWidth, innerHeight);
-    Object.assign(this.aoPass.configuration, { aoRadius: 2.2, distanceFalloff: 1.2, intensity: 2.2, gammaCorrection: false, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10 });
-    this.aoPass.configuration.color.set('#0c1420');
+    Object.assign(this.aoPass.configuration, { aoRadius: 2.2, distanceFalloff: 1.2, intensity: 1.7, gammaCorrection: false, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10 });
+    this.aoPass.configuration.color.set('#1a2230');
+    this.aoPass.configuration.transparencyAware = false; this.aoPass.autoDetectTransparency = false; // it would draw every see-through thing twice more
     this.aoPass.beautyRenderTarget.samples = 4;
     this.aoPass.enabled = false;
     this.composer.addPass(this.aoPass);
-    this.rays = new ShaderPass(RayShader); this.rays.enabled = false; this.composer.addPass(this.rays);
+    this.rays = new RaysPass(); this.rays.enabled = false; this.composer.addPass(this.rays);
     this.rays.uniforms.tDepth.value = this.aoPass.beautyRenderTarget.depthTexture;
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.38, 0.55, 0.88);
-    this.composer.addPass(this.bloom);
-    this.grade = new ShaderPass(GradeShader); this.composer.addPass(this.grade);
-    this.composer.addPass(new OutputPass());
+    this.glow = new GlowPass(6); this.composer.addPass(this.glow);
+    this.print = new PrintPass(this.glow, this.rays); this.composer.addPass(this.print);
   }
   applySettings(qualityChanged = false) {
     const s = this.settings;
@@ -209,11 +172,12 @@ class Game {
     if (!this.resScale || !s.autoRes) this.resScale = 1;
     this.renderer.setPixelRatio(this.basePR * this.resScale);
     document.getElementById('fps')?.classList.toggle('hide', !s.showFps);
-    this.bloom.enabled = s.quality !== 'bassa';
+    this.glow.enabled = s.quality !== 'bassa';
     const ao = s.quality === 'ultra' || s.quality === 'alta';
     this.aoPass.enabled = ao; this.renderPass.enabled = !ao;
     if (ao) { const c = this.aoPass.configuration; const half = s.quality !== 'ultra'; if (c.halfRes !== half) c.halfRes = half; const n = half ? 8 : 16; if (c.aoSamples !== n) c.aoSamples = n; }
     this.renderer.shadowMap.type = s.quality === 'bassa' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    if (this.overworld && this.overworld.grass) this.overworld.setGrass(s.quality);
     if (this.overworld) { this.overworld.sky.setShadowQuality(s.quality); this.overworld.weather.enabled = s.weather !== false; }
     saveJSON(SET_KEY, s);
     if (qualityChanged) this.resize();
@@ -262,6 +226,7 @@ class Game {
     // a fixed set of real lights for the things that come and go (see engine/vlights.js)
     if (!lv.slots) lv.slots = new LightSlots(lv.scene, 4);
     this.renderPass.scene = lv.scene; this.aoPass.scene = lv.scene;
+    if (lv !== this.overworld) indoorAir();
     this.player.attachTo(lv.scene);
     this.particles = lv.particles;
     lv.particles.setScale(innerHeight * this.renderer.getPixelRatio());
@@ -1060,7 +1025,7 @@ class Game {
         const edge = 1 - smoothstep(1.0, 1.6, Math.max(Math.abs(v.x), Math.abs(v.y)));
         // strongest low in the sky (morning, evening), dimmed by clouds and rain through the sun's intensity
         on = edge * smoothstep(0.02, 0.1, sky.sunDir.y) * (0.55 + 0.45 * (1 - smoothstep(0.3, 0.8, sky.sunDir.y))) * Math.min(1, sky.sun.intensity / 2.5) * 0.85;
-        R.uniforms.uCol.value.copy(sky.sun.color).lerp(this._warm || (this._warm = new THREE.Color(1, 0.8, 0.55)), 0.4);
+        R.color.copy(sky.sun.color).lerp(this._warm || (this._warm = new THREE.Color(1, 0.8, 0.55)), 0.4);
       }
     }
     R.uniforms.uOn.value = on; R.enabled = on > 0.001;
@@ -1088,7 +1053,7 @@ class Game {
     if (this.mode === 'title') this.updateTitle(dt);
     else if (this.mode !== 'pause' && this.mode !== 'gameover' && this.mode !== 'loading' && this.mode !== 'photo') this.updateGame(dt, mouse);
     if (this.mode === 'dialog' || this.mode === 'cutscene' || this.mode === 'credits') this.ui.updateDialogue(dt);
-    this.grade.uniforms.uTime.value = this.time;
+    this.print.uniforms.uTime.value = this.time;
     this.updateRays();
     if (this.level && this.level.slots && this.player) this.level.slots.update(dt, this.player.pos);
     this.composer.render(dt);
