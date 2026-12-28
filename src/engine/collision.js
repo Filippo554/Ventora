@@ -58,7 +58,7 @@ export class CollisionWorld {
     if (this.sky && y > 55 && y < 1e8) { const q = this.sky(x, z); if (q > h && q <= y + step) h = q; }
     for (const o of this.near(x, z, 0.5)) {
       if (!o.top) continue;
-      if (o.yMax > y + step) continue;
+      if (o.yMax > y + step || (y >= 1e8 && this.sky && o.yMax > 55)) continue; // no height given: the valley, not what floats above it
       if (o.type === 'b' ? this.inBox(o, x, z) : Math.hypot(x - o.x, z - o.z) < o.r) h = Math.max(h, o.yMax);
     }
     return h;
