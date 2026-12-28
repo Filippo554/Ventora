@@ -20,7 +20,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     // a real shot: the camera's crosshair on a point of the target's face, then the game's own shoot()
     // (on the sliding target it leads the shot, like a good archer)
     window.shootAt = (t, dx = 0, dy = 0) => { const pl = g.player, cam = g.camera, c = t.pos.clone(); c.x += dx; c.y += dy;
-      if (t.rail) { const [[ax, az], [bx, bz]] = t.rail, d = Math.hypot(c.x - pl.pos.x, c.z - pl.pos.z), u = 0.5 - 0.5 * Math.cos((t.t + d / (g.save.items.bowString ? 56 : 44)) * t.speed); c.x = ax + (bx - ax) * u; c.z = az + (bz - az) * u; }
+      if (t.rail) { const [[ax, az], [bx, bz]] = t.rail, d = Math.hypot(c.x - pl.pos.x, c.z - pl.pos.z), u = 0.5 - 0.5 * Math.cos((t.t + d / (g.save.items.bowString ? 56 : 44)) * t.speed); c.x = ax + (bx - ax) * u + dx; c.z = az + (bz - az) * u; }
       cam.position.set(pl.pos.x + 0.5, pl.pos.y + 1.9, pl.pos.z + 1.6); cam.lookAt(c); cam.updateMatrixWorld(); pl.aimCooldown = 0; pl.shoot(); pl.aimCooldown = 0; };
     window.targets = () => g.level.entities.filter((e) => e.rangeTarget && !e.remove); });
   // no gems: no round
