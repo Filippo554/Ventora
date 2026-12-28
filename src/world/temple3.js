@@ -26,7 +26,7 @@ export const ROOMS3 = {
   C3: { r: [-21, -15, 30, 36], c: true },
   R4: { r: [-51, -21, 15, 51], name: 'Grotta delle Lanterne', pit: [-45, -36, 15, 51] },
   C6: { r: [-3, 3, 6, 18], c: true },
-  R7: { r: [-18, 18, -30, 6], name: 'Abisso di Levania', pit: [-18, 18, -30, -9] },
+  R7: { r: [-18, 18, -30, 6], name: 'Abisso di Levania', pit: [-18, 18, -30, -9], h: 12 },
 };
 const ISLE = [33.9, 31.5, 2.1]; // x, z, half size of the island with the great chest
 
@@ -94,12 +94,12 @@ export class TideTemple extends Dungeon {
     const shaftM = new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(0.35, 0.75, 0.8) }, uTime: { value: 0 } }, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform vec3 uCol; uniform float uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(vN, vV)), 2.2); float v = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.7, 1.0, vUv.y)); float streak = 0.72 + 0.28 * sin(vUv.x * 44.0 + uTime * 0.7) * sin(vUv.x * 17.0 - uTime * 0.5); gl_FragColor = vec4(uCol * edge * v * streak * 0.34, 1.0); }' }); this.shaftM = shaftM;
-    for (const [x, z] of [[0, 72], [0, 33], [33, 33], [0, -19]]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.6, 12, 22, 1, true), shaftM); s.position.set(x, 5.6, z); S.add(s); }
+    for (const [x, z] of [[0, 72], [0, 33], [33, 33], [0, -24]]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.6, 12, 22, 1, true), shaftM); s.position.set(x, 5.6, z); S.add(s); }
     this.glows = []; for (const [b, x, z, i] of [[this.b1, -6, 72, 8], [this.b1, 6, 72, 8], [this.b2, 0, 31, 13], [this.b3, 29, 28, 9], [this.b3, 38, 37, 9], [this.b4, -40.5, 33, 14], [this.b7, -9, -18, 12], [this.b7, 9, -18, 12]]) { const l = new VLight('#38d0d4', i, 15, 1.4); l.position.set(x, 0.6, z); S.add(l); this.glows.push({ l, b, i }); }
     // daylight at the entrance
     const exitM = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 3.0, 3.1) })); exitM.position.set(0, 3.5, 90); exitM.rotation.y = Math.PI; S.add(exitM); const el = new THREE.PointLight('#d8f8ff', 30, 20, 1.5); el.position.set(0, 3, 87); S.add(el);
     const D = new Dresser(S, C, () => 0); if (D.ok()) { const avoid = [[0, 72, 13], [0, 60, 3], [0, 82, 4], [0, 87, 4], [0, 33, 13], [0, 46, 4], [0, 20, 4], [15, 33, 4], [-15, 33, 4], [33, 33, 13], [22.5, 33, 5], [22.5, 27, 3], [-40.5, 33, 9], [-48, 33, 4], [-48, 45, 3], [-24, 33, 4], [-34.5, 33, 5], [-34.5, 42, 4], [-28, 33, 7], [0, 6, 4], [0, 0, 8], [-40.5, 20, 6], [-40.5, 46, 6], [0, -19, 24]]; dressDungeon(D, this.R, this.wallSegs, avoid, { skipFloor: ['R1', 'R2', 'R3', 'R4', 'R7'], banners: { R1: 'banner_thin_blue', R2: 'banner_patternA_blue', R3: 'banner_shield_blue', R4: 'banner_thin_blue', R7: 'banner_patternA_blue' } }); this.dressMeshes = D.finish(); }
-    buildTempleArchitecture(S, M, this.R, this.wallSegs, H, [[0, 72], [0, 33], [33, 33], [0, -19]]);
+    buildTempleArchitecture(S, M, this.R, this.wallSegs, H, [[0, 72], [0, 33], [33, 33], [0, -24]]);
     // the abyss: low rocks along the brink, broken where Levania comes down
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = 0.5 + rnd() * 0.9, q = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 + rnd() * 0.5, 1), M.wet); q.scale.y = h; q.rotation.set(rnd(), rnd() * 6, rnd()); q.position.set(s * (16.8 - i * 0.3), 0.1, -8 + i * 0.2 - rnd()); q.castShadow = true; S.add(q); }
     this.applyTide(this.k);

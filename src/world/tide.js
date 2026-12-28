@@ -24,7 +24,7 @@ export function waterMaterial(o = {}) {
         float ca = pow(1.0 - cell(p * 0.62 + n.xz * 0.4), 4.0) + 0.5 * pow(1.0 - cell(p * 1.15 - n.xz * 0.3 + 7.0), 5.0);
         vec3 c = mix(uDeep, uShal, 0.32 + 0.3 * n.x + 0.25 * n.z); c += uShal * ca * uGlow;
         vec3 r = reflect(-v, n); float sp = pow(max(0.0, dot(r, normalize(vec3(0.35, 0.8, 0.3)))), 60.0) + 0.5 * pow(max(0.0, dot(r, normalize(vec3(-0.6, 0.6, -0.2)))), 90.0);
-        float slow = 0.5 + 0.5 * sin(p.x * 0.55 + sin(p.y * 0.4 + uTime * 0.3) * 1.7 + uTime * 0.25); c = mix(c, mix(uDeep, uShal, 0.35 + 0.45 * slow), fr * 0.7) + vec3(1.0, 0.82, 0.55) * sp * 0.9;
+        float slow = 0.5 + 0.5 * sin(p.x * 0.55 + sin(p.y * 0.4 + uTime * 0.3) * 1.7 + uTime * 0.25); c = mix(c, mix(uDeep, uShal, 0.35 + 0.45 * slow), fr * 0.7) + vec3(1.0, 0.86, 0.66) * sp * 0.4 * ca;
         vec2 q = min(vUv, 1.0 - vUv) * uSize; float edge = min(q.x, q.y); float foam = smoothstep(0.42 + 0.16 * sin(p.x * 2.3 + p.y * 1.9 + uTime * 1.4), 0.0, edge) * (0.55 + 0.45 * ca);
         c = mix(c, vec3(0.72, 0.92, 0.9), foam * 0.7);
         float fd = length(cameraPosition - vW); c = mix(c, uFogC, smoothstep(uFog.x, uFog.y, fd));

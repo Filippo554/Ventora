@@ -138,7 +138,10 @@ export class UI {
     const a = $('area'); a.style.opacity = 1;
     clearTimeout(this.areaTimer); this.areaTimer = setTimeout(() => (a.style.opacity = 0), 3200);
   }
-  prompt(label) { if (label) { $('prompttxt').textContent = label; this.show('prompt'); } else this.hide('prompt'); }
+  prompt(label, key) {
+    if (!label) return this.hide('prompt');
+    $('prompttxt').textContent = label; const k = $('prompt').querySelector('kbd'), want = key || this.talkKey; if (want && k && k.textContent !== want) k.textContent = want; this.show('prompt');
+  }
   toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
   // one-time tips (save.flags.tips): a small card under the objective. Its time only runs while playing,
   // so a tip that falls into a dialogue waits; a second tip queues behind the first.

@@ -1184,7 +1184,7 @@ class Game {
     // interaction prompt
     if (this.mode === 'play' && ['normal', 'charge'].includes(p.state)) {
       const e = this.findInteractable();
-      this.ui.prompt(e ? e.interact.label : null);
+      if (e || !p.hookAim) this.ui.prompt(e ? e.interact.label : null); else this.ui.prompt(p.hookAim.enemy ? 'Tira a te' : 'Aggancia', this.hookKey);
     } else this.ui.prompt(null);
     // NPC markers
     if (this.markers) for (const { e, m } of this.markers) {
@@ -1222,7 +1222,7 @@ class Game {
     const K = this.glyphs(), strip = (h) => h.replace(/<[^>]+>/g, '');
     const set = (id, v) => { const b = document.querySelector('#' + id + ' b'); if (b) b.textContent = strip(v); };
     set('s-sword', K.atk); set('s-bow', K.bow); set('s-flute', K.flute); set('s-potion', K.potion);
-    const pk = document.querySelector('#prompt kbd'); if (pk) pk.textContent = strip(K.talk);
+    const pk = document.querySelector('#prompt kbd'); if (pk) pk.textContent = strip(K.talk); this.ui.talkKey = strip(K.talk); this.hookKey = strip(K.hook || 'T');
     this.hintT = -1; this.lastHint = null;
     if (this.ui.fluteRelabel) this.ui.fluteRelabel();
   }

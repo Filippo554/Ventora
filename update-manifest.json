@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612281131",
- "build": 1798457475,
+ "version": "1.0.2612281209",
+ "build": 1798459786,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -19,6 +19,14 @@
   "assets/beasts/granchio.webp": {
    "sha256": "cbc874152fa744379e45ff03017df6594762ecc8bee119100f1dc7e3fb376275",
    "size": 4662
+  },
+  "assets/beasts/levania.webp": {
+   "sha256": "5b024bba9de195898ec697e01bc22a760cdf1806a636214c891dc4ce29b212cf",
+   "size": 8634
+  },
+  "assets/beasts/medusa.webp": {
+   "sha256": "0041a7f96de762e3037d5fb168ddd3faebe57aafa7a441d748ed4243faf54349",
+   "size": 5340
   },
   "assets/beasts/morvath.webp": {
    "sha256": "4d1a1bbe08aaf9fc2e9176e28be802c211f2fdc08a9d63ef20a86887a3995d5b",
@@ -317,11 +325,11 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "553d9d388f66e391026d96e86708bb19574ac994f749a72261594e8412a4a3bf",
-   "size": 1728684
+   "sha256": "bc4924229af2946b0b5bd2c0a2dbab1f5e396cdffde094257c955417e6e3d082",
+   "size": 1804645
   },
   "index.html": {
-   "sha256": "ef591adddefcad831f8b44f1dbbc968174fcce6c15b7b5b46196567722ae032b",
+   "sha256": "aca94e0423403e63971f9c3851350453483bcfe8488d1c8e5647be94159beae6",
    "size": 50158
   },
   "voices.json": {

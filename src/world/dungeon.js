@@ -282,7 +282,7 @@ export class Dungeon {
     floor.receiveShadow = true; this.scene.add(floor);
     // walls
     for (const [id, R] of rects) {
-      const [x0, x1, z0, z1] = R.r; const hgt = R.c ? H - 0.06 : H;
+      const [x0, x1, z0, z1] = R.r; const hgt = R.c ? H - 0.06 : R.h || H; // a room may have a higher vault (R.h)
       const sides = [
         { axis: 'x', c: z0, a: x0, b: x1, out: -1 }, { axis: 'x', c: z1, a: x0, b: x1, out: 1 },
         { axis: 'z', c: x0, a: z0, b: z1, out: -1 }, { axis: 'z', c: x1, a: z0, b: z1, out: 1 },
@@ -297,6 +297,10 @@ export class Dungeon {
           if (s.axis === 'x') { if ((s.out < 0 && oz1 === s.c) || (s.out > 0 && oz0 === s.c)) { touch = true; oa = ox0; ob = ox1; } }
           else { if ((s.out < 0 && ox1 === s.c) || (s.out > 0 && ox0 === s.c)) { touch = true; oa = oz0; ob = oz1; } }
           if (!touch) continue;
+          if (hgt > H) { // the wall goes on above a corridor's mouth
+            const o0 = Math.max(oa, s.a), o1 = Math.min(ob, s.b), hh = hgt - H + 0.06, over = new THREE.Mesh(new THREE.BoxGeometry(s.axis === 'x' ? o1 - o0 : T, hh, s.axis === 'x' ? T : o1 - o0), this.M.wall);
+            over.position.set(s.axis === 'x' ? (o0 + o1) / 2 : s.c + s.out * T / 2, hgt - hh / 2, s.axis === 'x' ? s.c + s.out * T / 2 : (o0 + o1) / 2); over.receiveShadow = true; this.scene.add(over);
+          }
           const ns = [];
           for (const [a, b] of segs) { if (ob <= a || oa >= b) { ns.push([a, b]); continue; } if (oa > a) ns.push([a, oa]); if (ob < b) ns.push([ob, b]); }
           segs = ns;

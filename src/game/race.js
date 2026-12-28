@@ -9,7 +9,7 @@ import { clamp, lerp, angleDiff } from '../engine/noise.js';
 
 // the gates [x, z] in order; the first is start and finish
 export const GATES = L.race;
-export const LAPS = 2, MEDALS = [0, 62, 50, 43]; // seconds for bronze, silver, gold
+export const LAPS = 2, MEDALS = [0, 58, 47, 40]; // seconds for bronze, silver, gold
 const HALF_W = 3.6, HURDLES = [[1, 0.5], [6, 0.45], [10, 0.5], [14, 0.5]], CARROTS = [[2, 0.5], [4, 0.5], [7, 0.55], [11, 0.5], [13, 0.5]];
 const dirAt = (i) => { const n = GATES.length, a = GATES[(i + n - 1) % n], b = GATES[(i + 1) % n]; return Math.atan2(b[0] - a[0], b[1] - a[1]); };
 const between = ([i, t]) => { const a = GATES[i], b = GATES[(i + 1) % GATES.length]; return { x: lerp(a[0], b[0], t), z: lerp(a[1], b[1], t), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; };
@@ -71,8 +71,9 @@ export class Race {
     this.hurdles = HURDLES.map((h) => { const p = between(h), o = new THREE.Group(), posts = new THREE.Mesh(hg, this.mIdle), bar = new THREE.Mesh(bg, this.mIdle), low = new THREE.Mesh(bg, this.mIdle); bar.position.y = 0.82; low.position.y = 0.42; o.add(posts, bar, low); o.position.set(p.x, y(p.x, p.z), p.z); o.rotation.y = p.yaw; o.traverse((q) => { q.castShadow = true; }); root.add(o); return { ...p, obj: o, bar, fall: 0, down: false }; });
     this.carrots = CARROTS.map((c) => { const p = between(c), o = carrotModel(1.35); o.position.set(p.x, y(p.x, p.z) + 1.7, p.z); root.add(o); return { ...p, y: o.position.y, obj: o, back: 0 }; });
     // a shaft of light and a chevron over the gate to take
-    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const q = cv.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,205,90,0)'); gr.addColorStop(1, 'rgba(255,205,90,.75)'); q.fillStyle = gr; q.fillRect(0, 0, 4, 64);
-    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 15, 24, 1, true).translate(0, 7.5, 0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, opacity: 0.3, fog: false }));
+    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.15, 15, 32, 1, true).translate(0, 7.5, 0), new THREE.ShaderMaterial({ uniforms: { uK: { value: 0.4 } }, transparent: true, depthWrite: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying float vY; varying vec3 vN, vV; void main(){ vY = uv.y; vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
+      fragmentShader: 'uniform float uK; varying float vY; varying vec3 vN, vV; void main(){ float e = pow(clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.4); gl_FragColor = vec4(vec3(1.0, 0.74, 0.28) * e * pow(1.0 - vY, 1.6) * smoothstep(0.0, 0.04, vY) * uK, 1.0); }' }));
     this.mark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#ffd24a', fog: false })); root.add(this.beam, this.mark);
     g.overworld.scene.add(root);
   }
@@ -95,7 +96,7 @@ export class Race {
     if (!this.active) return; const g = this.game, p = g.player;
     if (g.level !== g.overworld || p.state === 'dead') { this.stop(); return; }
     if (g.mode !== 'play') return;
-    this.mark.position.y = this.gates[this.next].y + 5.6 + Math.sin(g.time * 4) * 0.3; this.mark.rotation.y = g.time * 2; this.beam.material.opacity = 0.42 + Math.sin(g.time * 5) * 0.1;
+    this.mark.position.y = this.gates[this.next].y + 5.6 + Math.sin(g.time * 4) * 0.3; this.mark.rotation.y = g.time * 2; this.beam.material.uniforms.uK.value = 0.5 + Math.sin(g.time * 5) * 0.1;
     if (this.hold > 0) {
       this.hold -= dt; const c = Math.ceil(this.hold / 0.9); if (c < this.count) { this.count = c; if (c > 0) { this.pop(String(c)); g.audio.fluteNote(1, 0.3); } else { this.hold = 0; this.pop('Via!'); g.audio.play('neigh', { vol: 0.8 }); } }
       this.last = [p.pos.x, p.pos.z]; this.hud(); return;

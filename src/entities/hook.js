@@ -31,7 +31,7 @@ export function hookTarget(game) {
   const p = game.player, cam = game.camera, o = V().set(p.pos.x, p.pos.y + 1.25, p.pos.z), dir = V(); cam.getWorldDirection(dir); let best = null, score = 1e9; const c = V();
   for (const e of game.level.entities) {
     if (!e.alive || !e.onHook || (e.hookOK && !e.hookOK())) continue; if (e.hookPoint) e.hookPoint(c); else c.set(e.pos.x, e.pos.y + (e.height || 1) * 0.55, e.pos.z);
-    const d = c.distanceTo(o); if (d > HOOK_RANGE || d < 2.2) continue; const v = c.clone().sub(cam.position).normalize(), a = Math.acos(clamp(v.dot(dir), -1, 1)); if (a > (p.lockTarget === e ? 1.2 : 0.62)) continue;
+    const d = c.distanceTo(o); if (d > HOOK_RANGE || d < (e.hookPoint && !e.enemy ? 3.6 : 2.2)) continue; const v = c.clone().sub(cam.position).normalize(), a = Math.acos(clamp(v.dot(dir), -1, 1)); if (a > (p.lockTarget === e ? 1.2 : 0.62)) continue;
     const k = 1 - 0.7 / d; if (game.level.collision.raycast(o.x, o.y, o.z, o.x + (c.x - o.x) * k, o.y + (c.y - o.y) * k, o.z + (c.z - o.z) * k, (q) => (q.cam || q.wall) && q !== e.collider) < 1) continue;
     const s = a * 26 + d * 0.35 - (p.lockTarget === e ? 20 : 0); if (s < score) { score = s; best = e; }
   }

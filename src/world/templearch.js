@@ -32,13 +32,13 @@ function mosaicTexture(seed, tint) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-export function buildTempleArchitecture(scene, M, rooms, wallSegs, H, shafts) {
+export function buildTempleArchitecture(scene, M, rooms, wallSegs, H0, shafts) {
   const rnd = mulberry32(4242);
   const stone = [], ribs = [], ceil = [];
   const plinthG = new THREE.BoxGeometry(1, 0.55, 0.32), corniceG = new THREE.BoxGeometry(1, 0.32, 0.4), corniceG2 = new THREE.BoxGeometry(1, 0.14, 0.52);
-  const pilG = new THREE.BoxGeometry(0.95, H, 0.34), pilBase = new THREE.BoxGeometry(1.25, 0.7, 0.5), pilCap = new THREE.BoxGeometry(1.25, 0.45, 0.55);
+  const pilG = new THREE.BoxGeometry(0.95, H0, 0.34), pilBase = new THREE.BoxGeometry(1.25, 0.7, 0.5), pilCap = new THREE.BoxGeometry(1.25, 0.45, 0.55);
   for (const s of wallSegs) {
-    const R = rooms[s.id]; const len = s.b - s.a; if (len < 0.5) continue;
+    const R = rooms[s.id]; const H = R.h || H0; const len = s.b - s.a; if (len < 0.5) continue;
     const mid = (s.a + s.b) / 2, inward = -s.out;
     const place = (geo, t, y, depth, sx = 1) => {
       const g = geo.clone(); g.scale(s.axis === 'x' ? sx : 1, 1, s.axis === 'x' ? 1 : 1);
@@ -59,7 +59,7 @@ export function buildTempleArchitecture(scene, M, rooms, wallSegs, H, shafts) {
     for (const t of cands) {
       if (busy.some((b) => Math.abs(b - t) < 1.5) || used.some((u) => Math.abs(u - t) < 2.6)) continue;
       used.push(t);
-      stone.push(place(pilG, t, H / 2, 0.17), place(pilBase, t, 0.35, 0.25), place(pilCap, t, H - 0.75, 0.27));
+      stone.push(place(H === H0 ? pilG : new THREE.BoxGeometry(0.95, H, 0.34), t, H / 2, 0.17), place(pilBase, t, 0.35, 0.25), place(pilCap, t, H - 0.75, 0.27));
     }
   }
   const stoneMesh = new THREE.Mesh(mergeGeometries(stone, false), M.frame); stoneMesh.castShadow = true; stoneMesh.receiveShadow = true; scene.add(stoneMesh);
@@ -68,7 +68,7 @@ export function buildTempleArchitecture(scene, M, rooms, wallSegs, H, shafts) {
   const ceilM = triplanarMaterial('dstone', 0.3, { color: '#3c3a44', roughness: 0.95 }) || new THREE.MeshStandardMaterial({ color: '#2e2c36', roughness: 0.95 });
   const ribG = new THREE.BoxGeometry(1, 0.55, 0.6);
   for (const [id, R] of Object.entries(rooms)) {
-    const [x0, x1, z0, z1] = R.r; const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const H = R.h || H0; const [x0, x1, z0, z1] = R.r; const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const holes = shafts.filter(([sx, sz]) => sx > x0 && sx < x1 && sz > z0 && sz < z1);
     const shape = new THREE.Shape(); shape.moveTo(x0, z0); shape.lineTo(x1, z0); shape.lineTo(x1, z1); shape.lineTo(x0, z1); shape.lineTo(x0, z0);
     for (const [sx, sz] of holes) { const h = new THREE.Path(); h.absarc(sx, sz, 3.0, 0, Math.PI * 2, true); shape.holes.push(h); }
