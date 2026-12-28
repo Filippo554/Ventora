@@ -25,9 +25,9 @@ function currents(world) {
 
 // how high the land stands against the sky, all around, seen from the water: what a mirror would show above the shore
 function skyline(terrain, world, treeAt) {
-  const W = 256, H = 8, out = new Uint8Array(W * H * 4);
+  const W = 256, H = 16, out = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) {
-    const x0 = ((j + 0.5) / H - 0.5) * world, [cx, cz] = x0 > 60 ? [x0, L.lake[1]] : [x0, -6];
+    const x0 = ((j + 0.5) / H * 2 - 1.5) * world, [cx, cz] = x0 > 60 ? [x0, L.lake[1]] : x0 < -world / 2 ? [x0, 10] : [x0, -6]; // one map's width out to sea as well
     for (let i = 0; i < W; i++) {
       const a = ((i + 0.5) / W) * 6.2832 - 3.1416, dx = Math.cos(a), dz = Math.sin(a); let m = 0.02, near = 0.02;
       for (let r = 16; r < 900; r += r < 80 ? 4 : r < 200 ? 9 : r * 0.09) { const x = cx + dx * r, z = cz + dz * r, out = Math.abs(x) > world / 2 || Math.abs(z) > world / 2, g = terrain.heightAny(x, z), e = (g + (treeAt && !out ? treeAt(x, z) : 0)) / r; if (e > m) m = e; if (r < 110 && e > near) near = e; }
@@ -106,7 +106,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
         // in the mirror: the sky and its clouds, below them the dark line of the land
         vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
         vec3 sk = skyClouds(R, skyBase(R));
-        vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x)).rg;
+        vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x * 0.5 + 0.5)).rg;
         float el = R.y / max(length(R.xz), 1e-3), blur = 0.03 + 0.1 * rough + 0.08 * brisk;
         // mountains lit by the same sun, paler with distance; in front of them the dark woods along the shore
         vec2 az = normalize(R.xz + 1e-5); float lit = 0.45 + 0.55 * clamp(0.5 - dot(az, uSpecDir.xz) * 0.9, 0.0, 1.0);
@@ -126,7 +126,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float edge = smoothstep(beat, 0.0, depth - (lace * 0.6 + fine * 0.4) * 0.11);
         float wave = smoothstep(0.75, 0.95, sin(depth * 15.0 - uTime * 1.5 + c.b * 9.0) * 0.5 + 0.5) * smoothstep(0.55, 0.12, depth) * (0.35 + 0.65 * lace);
         float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
-        float crest = vSw * smoothstep(0.34, 0.6, sw.x + (c.b - 0.5) * 0.5) * smoothstep(0.55, 0.95, lace * 0.7 + fine * 0.5) * 0.5 * (1.0 - smoothstep(60.0, 220.0, dist));
+        float crest = vSw * smoothstep(0.4, 0.75, sw.x + (c.b - 0.5) * 0.3 + (texture2D(uCloudTex, p * 0.021 + uTime * 0.003).r - 0.55) * 0.7) * smoothstep(0.5, 0.9, a.a * 0.5 + b.a * 0.3 + fine * 0.35) * 0.42 * (1.0 - smoothstep(60.0, 220.0, dist));
         float foam = clamp(edge * 0.75 + wave * 0.4 + run + crest, 0.0, 1.0);
         col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
         if (iced > 0.001) {

@@ -652,7 +652,7 @@ export class Overworld {
     // night lights
     const night = smoothstep(0.73, 0.79, this.sky.time) + smoothstep(0.27, 0.21, this.sky.time);
     if (this.light) { const S = g.save && g.save.flags || {}; updateLighthouse(this.light, dt, { lit: !!S.lightDone && g.mode !== 'title' || g.mode === 'title', hasLens: !!S.lensSet || g.mode === 'title', night });
-      if (this.ship) { const t = (this.shipT = (this.shipT || 0) + dt) * 0.012; this.ship.visible = !!S.lightDone && g.mode !== 'title'; this.ship.position.set(-262 + Math.sin(t * 1.3) * 22, 0.1 + Math.sin(this.shipT * 0.8) * 0.12, 20 + Math.sin(t) * 90); this.ship.rotation.set(Math.sin(this.shipT * 0.7) * 0.03, Math.cos(t) > 0 ? 0 : Math.PI, 0.05 + Math.sin(this.shipT * 0.9) * 0.03); } }
+      if (this.ship) { const t = (this.shipT = (this.shipT || 0) + dt) * 0.012; this.ship.visible = !!S.lightDone && g.mode !== 'title'; this.ship.position.set(-222 + Math.sin(t * 1.3) * 7, 0.1 + Math.sin(this.shipT * 0.8) * 0.12, 4 + Math.sin(t) * 52); this.ship.rotation.set(Math.sin(this.shipT * 0.7) * 0.03, Math.cos(t) > 0 ? 0 : Math.PI, 0.05 + Math.sin(this.shipT * 0.9) * 0.03); } }
     for (const m of B.nightGlow) m.emissiveIntensity = 0.05 + night * 2.2;
     const focus = g.mode === 'title' ? g.camera.position : p.pos;
     const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));

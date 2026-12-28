@@ -25,7 +25,7 @@ export const PAGES = [
 const BOTTLES = [[-214, 26], [-246, -22], [-286, 12], [-322, 44], [-336, -98], [-428, 78], [-436, -98], [-524, -52]];
 const NOTES = ['«Cerco moglie, o in alternativa una barca più grande.»', '«Se trovi questa bottiglia, la partita a dadi l\'ho vinta io.»', '«Non è una mappa. Smetti di girarla.»', '«Caro mare, ti restituisco la scarpa. L\'altra l\'hai già tu.»', '«Oggi ho visto una balena in cielo. Nessuno mi crede.»', '«Ricetta della zuppa di pesce: pesce, zuppa.»', '«A chi legge: tutto bene, volevo solo salutare.»', '«Qui finisce il mondo. Mi sembra un bel posto.»'];
 const SUNK = [[-232, 2, 20], [-270, -44, 30], [-332, 96, 40], [-352, 10, 30], [-430, -14, 50], [-512, 66, 60]];
-const PATH = [[-344, 22], [-366, 34], [-402, 44], [-424, 30], [-440, 4]]; // where the dolphins lead
+const PATH = [[-344, 22], [-366, 34], [-402, 44], [-420, 28], [-427, 2]]; // where the dolphins lead
 const E = ISLETS[4];
 const std = (o) => new THREE.MeshStandardMaterial(o);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; return o; };
@@ -39,7 +39,7 @@ export class Sea {
   constructor(game) { this.game = game; this.t = 0; this.wind = -1.4; this.v = 0; this.turn = 0; this.open = 0; this.fill = 0; this.pos = V3(MOOR[0], 0, MOOR[1]); this.yaw = MOOR[2]; this.pitch = 0; this.roll = 0; this.gusts = []; this.song = []; this.fogK = 1; }
   get F() { return this.game.save?.flags || {}; }
   get on() { return !!this.F.boat; }
-  get sailing() { return this.game.player?.state === 'sail'; }
+  get sailing() { return !!this.game.player?.aboard; }
   get pages() { return [0, 1, 2, 3, 4].filter((i) => this.F['pag' + i]).length; }
   h(x, z) { return swell(x, z, this.clock); }
   get clock() { return this.game.overworld.water.material.uniforms.uTime.value; }
@@ -80,7 +80,7 @@ export class Sea {
         { s: 'Corrado', t: 'Era lui. Era il nonno, che mi dava la buonanotte.' },
         { s: 'Corrado', t: 'Prendi la sua cerata, Arin. Gli stava larga, e non l\'ha mai ammesso. Con te, almeno, torna in mare.' },
       ], { npc });
-      F.elioDone = true; S.dream = S.dream || {}; (S.dream.cloaks = S.dream.cloaks || {}).onde = true; g.audio.play('heartContainer'); g.particles.magic(npc.pos.x, npc.pos.y + 1.4, npc.pos.z, '#8fd8e8', 50); g.ui.toast('Cerata di Elio: un nuovo mantello per Arin. Indossala dall\'inventario.', 4600);
+      F.elioDone = true; S.dream = S.dream || {}; (S.dream.cloaks = S.dream.cloaks || {}).onde = true; g.audio.play('heartContainer'); { const q = (npc || g.player).pos; g.particles.magic(q.x, q.y + 1.4, q.z, '#8fd8e8', 50); } g.ui.toast('Cerata di Elio: un nuovo mantello per Arin. Indossala dall\'inventario.', 4600);
       await g.say([{ s: 'Corrado', t: 'Stasera accendo il faro un attimo prima. Così lui ha il tempo di rispondere.' }], { npc }); g.ui.objective('Esplora in libertà: il mare di Ponente è tuo'); g.saveGame(); return true;
     }
     if (F.tideDone && !F.boat && !g.silence.on) {
@@ -149,10 +149,10 @@ export class Sea {
     for (const I of ISLETS) { if (I.id === 'elio' && !this.F.elioOpen) { c.fillStyle = 'rgba(210,222,235,.55)'; c.beginPath(); c.arc(X(I.x), Z(I.z), I.r * 1.6 * sc, 0, 7); c.fill(); continue; } c.beginPath(); c.arc(X(I.x), Z(I.z), I.r * sc, 0, 7); if (I.id === 'atollo') c.arc(X(I.x), Z(I.z), (I.r - 14) * sc, 0, 7, true); c.fillStyle = '#d8c48c'; c.fill(); if (I.id !== 'relitto' && I.id !== 'atollo') { c.beginPath(); c.arc(X(I.x), Z(I.z), I.r * 0.68 * sc, 0, 7); c.fillStyle = '#6f9a48'; c.fill(); } } c.restore();
   }
   // ---------------------------------------------------------------- where the boat may go
-  free(x, z) { if (x > -166) return false; const h = x < SEA_X ? seaY(x, z) : this.game.overworld.terrain.heightAt(x, z); return h < -0.95; }
-  hullFree(x, z, yaw) { const s = Math.sin(yaw), c = Math.cos(yaw), C = this.game.overworld.collision; for (const [a, b] of [[2.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0.9], [-1, -0.9], [-2.5, 0]]) { const px = x + s * a + c * b, pz = z + c * a - s * b; if (!this.free(px, pz)) return false; if (Math.abs(pz - DOCK.z) < 1.5 && px > DOCK.x1 - 0.2) return false; for (const o of C.near(px, pz, 0.2)) if (o.yMin < 0.6 && o.yMax > -0.4 && (o.type === 'c' ? Math.hypot(px - o.x, pz - o.z) < o.r : C.inBox(o, px, pz))) return false; } return true; }
+  free(x, z) { if (x > -166) return false; const h = x < SEA_X ? seaY(x, z) : this.game.overworld.terrain.heightAt(x, z); return h < -0.62; }
+  hullFree(x, z, yaw) { const sh = this.game.overworld.ship; if (sh?.visible && Math.hypot(sh.position.x - x, sh.position.z - z) < 5.5) return false; const s = Math.sin(yaw), c = Math.cos(yaw), C = this.game.overworld.collision; for (const [a, b] of [[2.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0.9], [-1, -0.9], [-2.5, 0]]) { const px = x + s * a + c * b, pz = z + c * a - s * b; if (!this.free(px, pz)) return false; if (Math.abs(pz - DOCK.z) < 1.5 && px > DOCK.x1 - 0.2) return false; for (const o of C.near(px, pz, 0.2)) if (o.yMin < 0.6 && o.yMax > -0.4 && (o.type === 'c' ? Math.hypot(px - o.x, pz - o.z) < o.r : C.inBox(o, px, pz))) return false; } return true; }
   // a dry place to step on, near the boat
-  shore() { const C = this.game.overworld.collision; let best = null; for (let i = 0; i < 28; i++) for (const r of [2.2, 3.2, 4.4, 5.8]) { const a = i / 28 * 6.283, x = this.pos.x + Math.sin(a) * r, z = this.pos.z + Math.cos(a) * r, h = C.heightAt(x, z, 1.3); if (h < -0.35 || h > 1.5) continue; if (C.resolve(x, z, 0.45, h, 1.6).hit) continue; const k = r + (h < 0.05 ? 1.2 : 0); if (!best || k < best.k) best = { k, x, y: h, z }; } return best; }
+  shore() { const C = this.game.overworld.collision; let best = null; for (let i = 0; i < 28; i++) for (const r of [2.2, 3.2, 4.4, 5.8, 7.2, 8.6]) { const a = i / 28 * 6.283, x = this.pos.x + Math.sin(a) * r, z = this.pos.z + Math.cos(a) * r, h = C.heightAt(x, z, 1.3); if (h < -0.35 || h > 1.5) continue; if (C.resolve(x, z, 0.45, h, 1.6).hit) continue; const k = r + (h < 0.05 ? 1.2 : 0); if (!best || k < best.k) best = { k, x, y: h, z }; } return best; }
   update(dt) {
     const g = this.game, ow = g.overworld, p = g.player; if (!this.boat || !p) return; const here = g.level === ow, title = g.mode === 'title'; this.t += dt; const sail = this.sailing && here, px = title ? 0 : p.pos.x;
     // the islands exist only for whoever looks out over the sea
@@ -199,7 +199,7 @@ export class Sea {
   async open1(b) { const g = this.game, S = g.save; this.F['btl' + b.i] = true; g.audio.play('gem', { pitch: 1.2 }); S.gems = Math.min(999, S.gems + 10); g.ui.gemPlus(10); g.ui.updateHud(); g.particles.magic(b.x, 0.8, b.z, '#a8f0c8', 24); const n = BOTTLES.filter((_, i) => this.F['btl' + i]).length; g.ui.toast(`Messaggio in bottiglia (${n} di 8): ${NOTES[b.i]}`, 5200); if (n === 8) g.saveGame(); }
   async raise(q) { const g = this.game, S = g.save; if (this.F['tes' + q.i]) return; this.F['tes' + q.i] = true; g.audio.play('winch'); g.particles.splash(q.x, 0.1, q.z); await wait(500); g.particles.splash(q.x, 0.2, q.z); g.particles.magic(q.x, 0.9, q.z, '#ffd860', 40); S.gems = Math.min(999, S.gems + q.n); g.ui.gemPlus(q.n); g.ui.updateHud(); g.audio.play('chestOpen'); const n = SUNK.filter((_, i) => this.F['tes' + i]).length; g.ui.toast(n < 6 ? `Cassa ripescata: ${q.n} gemme! (${n} di 6)` : 'Ultima cassa ripescata! Il fondale è più leggero, la barca anche.', 3400); g.saveGame(); }
   scenes(dt, t) {
-    const g = this.game, p = g.player, F = this.F, A = this.land; A.fog.material.uniforms.uT.value = this.t; if (this.lifting || F.elioOpen) this.fogK = Math.max(0, this.fogK - dt / 4); const W = A.fog.material.uniforms, am = g.overworld.water.material.uniforms.uAmb.value; W.uA.value = 0.9 * this.fogK; W.uLit.value.copy(am).multiplyScalar(0.98); W.uShade.value.copy(am).multiplyScalar(0.72); A.fog.visible = this.fogK > 0.01; A.isles.elio.visible = A.isles.elio.visible && this.fogK < 0.98;
+    const g = this.game, p = g.player, F = this.F, A = this.land; A.fog.material.uniforms.uT.value = this.t; if (this.lifting || F.elioOpen) this.fogK = Math.max(0, this.fogK - dt / 4); const W = A.fog.material.uniforms, am = g.overworld.water.material.uniforms.uAmb.value; const fc = g.overworld.scene.fog.color; W.uA.value = 0.72 * this.fogK; W.uLit.value.copy(fc).lerp(am, 0.25).multiplyScalar(0.95); W.uShade.value.copy(fc).multiplyScalar(0.78); A.fog.visible = this.fogK > 0.01; A.isles.elio.visible = A.isles.elio.visible && this.fogK < 0.98;
     const M = A.lamp; if (F.elioLit || this.lampOn) M.k = damp(M.k, 1, 1.4, dt); M.lens.emissiveIntensity = M.k * (2.6 + Math.sin(this.t * 7) * 0.25); M.light.intensity = M.k * 16;
     // the clam: slowly open, a moment still, then shut
     const u = (this.t % 5.2) / 5.2; this.clamK = u < 0.3 ? smoothstep(0, 0.3, u) : u < 0.72 ? 1 : 1 - smoothstep(0.72, 0.78, u); if (F.pag3) this.clamK = 0.85; A.clam.up.rotation.x = -0.05 - this.clamK * 0.95; if (!F.pag3 && u > 0.76 && !this.shut) { this.shut = true; if (Math.hypot(p.pos.x - A.clam.x, p.pos.z - A.clam.z) < 14) g.audio.play('block', { vol: 0.35, pitch: 0.7 }); } if (u < 0.5) this.shut = false;
@@ -213,11 +213,11 @@ export class Sea {
 // ---------------------------------------------------------------- Arin at the tiller (mixed into Player)
 export const sailor = {
   board() {
-    const g = this.game, S = g.sea, F = g.save.flags; if (this.horse) this.dismount(true); this.setLock(null); this.state = 'sail'; this.t2 = 0; this.vel.set(0, 0, 0); this.hopFrom = this.pos.clone(); g.audio.play('jump'); g.audio.play('sail', { vol: 1.6 }); S.v = 0; S.turn = 0; g.camRig.snapBehind({ yaw: S.yaw }); g.camRig.pitch = 0.32;
+    const g = this.game, S = g.sea, F = g.save.flags; if (this.horse) this.dismount(true); this.setLock(null); this.state = 'sail'; this.aboard = true; this.t2 = 0; this.vel.set(0, 0, 0); this.hopFrom = this.pos.clone(); g.audio.play('jump'); g.audio.play('sail', { vol: 1.6 }); S.v = 0; S.turn = 0; g.camRig.snapBehind({ yaw: S.yaw }); g.camRig.pitch = 0.32;
     if (!F.boatRode) { F.boatRode = true; S.objective(); g.saveGame(); } g.ui.toast(g.keyText('{KeyW} vele al vento · {KeyA} {KeyD} per virare · {KeyS} ammaina · {KeyE} per scendere, vicino a riva'), 6000);
   },
   sail(dt, wish, ctl) {
-    const g = this.game, S = g.sea, inp = g.input; this.t2 += dt; if (!S.on) { this.state = 'normal'; return; } const f = g.camRig.forward(), fw = wish.x * f.x + wish.z * f.z, W = Math.hypot(wish.x, wish.z), go = ctl && W > 0.15 && fw > -0.35, back = ctl && fw < -0.35;
+    const g = this.game, S = g.sea, inp = g.input; this.t2 += dt; if (!S.on || !this.aboard) { this.aboard = false; this.state = 'normal'; return; } const f = g.camRig.forward(), fw = wish.x * f.x + wish.z * f.z, W = Math.hypot(wish.x, wish.z), go = ctl && W > 0.15 && fw > -0.35, back = ctl && fw < -0.35;
     let off = 0; if (go) off = clamp(angleDiff(S.yaw, Math.atan2(wish.x, wish.z)), -1, 1); const rel = angleDiff(S.yaw, S.wind), pull = 0.72 + 0.28 * Math.cos(rel); S.open = damp(S.open, go ? 1 : back ? 0 : 0.8, go ? 1.6 : 1.1, dt); const want = back ? -1.4 : (S.boost > 0 ? 17 : 11.5) * pull * S.open * (go ? 1 : 0.35);
     S.v = damp(S.v, want, back ? 1.3 : S.boost > 0 ? 1.4 : 0.55, dt); S.turn = damp(S.turn, off, 3, dt); S.yaw += S.turn * dt * (0.45 + 0.75 * clamp(Math.abs(S.v) / 6, 0, 1));
     let nx = S.pos.x + Math.sin(S.yaw) * S.v * dt, nz = S.pos.z + Math.cos(S.yaw) * S.v * dt; const say = (t) => { if (!(this.seaSay > g.time)) { this.seaSay = g.time + 7; g.ui.toast(t, 2800); } };
@@ -228,8 +228,8 @@ export const sailor = {
     const top = this.pos; S.boat.position.copy(S.pos); S.boat.rotation.y = S.yaw; S.boat.updateMatrixWorld(true); S.seat(top); this.yaw = S.yaw; this.vel.set(Math.sin(S.yaw) * S.v, 0, Math.cos(S.yaw) * S.v); this.onGround = true; const u = Math.min(1, this.t2 / 0.6); if (u < 1) { const q = top.clone(); top.lerpVectors(this.hopFrom, q, u); top.y += Math.sin(u * Math.PI) * 1.1; }
     g.camRig.fovKick = damp(g.camRig.fovKick, clamp((S.v - 8) * 1.3, 0, 11), 2, dt);
     // what the key does here: haul up a chest, or step ashore
-    const land = !S.haul && Math.abs(S.v) < 6 && (this.shoreT = (this.shoreT || 0) - dt) < 0 ? (this.shoreT = 0.2, this.ashore = S.shore()) : this.ashore; this.seaHint = S.haul ? 'Issa la cassa' : land && Math.abs(S.v) < 6 && Math.hypot(land.x - S.pos.x, land.z - S.pos.z) < 7.5 ? 'Scendi a terra' : null;
+    const land = !S.haul && Math.abs(S.v) < 6 && (this.shoreT = (this.shoreT || 0) - dt) < 0 ? (this.shoreT = 0.2, this.ashore = S.shore()) : this.ashore; this.seaHint = S.haul ? 'Issa la cassa' : land && Math.abs(S.v) < 6 && Math.hypot(land.x - S.pos.x, land.z - S.pos.z) < 10 ? 'Scendi a terra' : null;
     if (ctl && this.t2 > 0.8 && inp.hit('KeyE')) { if (S.haul) S.raise(S.haul); else if (this.seaHint) this.leaveBoat(land); else say('Qui l\'acqua è troppo profonda. Avvicinati a una riva.'); }
   },
-  leaveBoat(land) { const g = this.game, S = g.sea; this.state = 'normal'; this.seaHint = null; this.ashore = null; this.vel.set(0, 0, 0); g.camRig.fovKick = 0; S.v = 0; if (land) { this.pos.set(land.x, land.y + 0.7, land.z); this.yaw = Math.atan2(land.x - S.pos.x, land.z - S.pos.z); this.onGround = false; this.lastSafe.set(land.x, land.y, land.z); this.safeHistory = []; g.audio.play('jump'); } S.keep(); if (land) g.saveGame(); },
+  leaveBoat(land) { const g = this.game, S = g.sea; this.state = 'normal'; this.aboard = false; this.seaHint = null; this.ashore = null; this.vel.set(0, 0, 0); g.camRig.fovKick = 0; S.v = 0; if (land) { this.pos.set(land.x, land.y + 0.7, land.z); this.yaw = Math.atan2(land.x - S.pos.x, land.z - S.pos.z); this.onGround = false; this.lastSafe.set(land.x, land.y, land.z); this.safeHistory = []; g.audio.play('jump'); } S.keep(); if (land) g.saveGame(); },
 };

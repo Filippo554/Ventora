@@ -145,7 +145,7 @@ export class Player {
     for (const a of this.model.arms) a.sh.rotation.order = 'YXZ';
   }
   attachTo(scene) { scene.add(this.obj); if (!this.trail) this.trail = new SwordTrail(scene); else this.trail.attach(scene); }
-  setPos(x, y, z, yaw) { if (this.horse) this.dismount(true); this.pos.set(x, y, z); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.lastSafe.copy(this.pos); this.safeHistory = []; this.obj.position.copy(this.pos); }
+  setPos(x, y, z, yaw) { if (this.horse) this.dismount(true); if (this.aboard) { this.aboard = false; if (this.state === 'sail') this.state = 'normal'; } this.pos.set(x, y, z); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.lastSafe.copy(this.pos); this.safeHistory = []; this.obj.position.copy(this.pos); }
   get facing() { return this.v3.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   get busy() { return !['normal', 'charge'].includes(this.state); }
   // ---------------------------------------------------------------- in the saddle
@@ -325,7 +325,10 @@ export class Player {
     }
     if (this.horse && this.state !== 'ride') this.dismount();
     const px = this.pos.x, pz = this.pos.z;
-    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (this.state === 'whale' || this.state === 'sail') { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
+    if (this.aboard) { // a scene or a word at sea leaves Arin at the tiller
+      if (this.state === 'normal') this.state = 'sail'; if (this.state !== 'sail') { this.vel.set(0, 0, 0); g.sea.seat(this.pos); this.yaw = g.sea.yaw; }
+    }
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
     if (this.whale && this.state !== 'whale' && this.state !== 'cutscene') this.leapWhale(true);
     if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
     if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }

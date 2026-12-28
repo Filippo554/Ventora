@@ -59924,7 +59924,7 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
     return t;
   }
   function palmParts() {
-    const H5 = 5.4, bend = (y) => 1.15 * Math.pow(y / H5, 1.8), T2 = new CylinderGeometry(0.11, 0.2, H5, 10, 26).translate(0, H5 / 2, 0), p = T2.attributes.position, col = [];
+    const H5 = 5.4, bend = (y) => 1.15 * Math.pow(Math.max(0, y) / H5, 1.8), T2 = new CylinderGeometry(0.11, 0.2, H5, 10, 26).translate(0, H5 / 2, 0), p = T2.attributes.position, col = [];
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), k = 1 + 0.1 * Math.abs(Math.sin(y * 9)) + 0.5 * smoothstep2(0.7, 0, y);
       p.setXYZ(i, p.getX(i) * k + bend(y), y, p.getZ(i) * k);
@@ -59978,23 +59978,19 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
     }
     s.computeVertexNormals();
     g.add(mesh7(s, mat2, 0, 1.25, 0));
-    g.add(mesh7(new CapsuleGeometry(0.11, 1.05, 6, 14).rotateZ(Math.PI / 2).scale(1, 1, 1.1), mat2, 0, 1.98, 0.74));
-    const nose = mesh7(new ConeGeometry(0.24, 0.95, 5, 4).scale(0.9, 1, 0.9), mat2, 0, 1.45, 0.82);
-    nose.rotation.x = 0.16;
+    g.add(mesh7(new CapsuleGeometry(0.16, 1.05, 6, 16).rotateZ(Math.PI / 2).scale(1, 0.9, 1.25), mat2, 0, 2.02, 0.74));
+    const nose = mesh7(new CylinderGeometry(0.13, 0.27, 0.98, 6, 4).scale(0.9, 1, 1.15), mat2, 0, 1.44, 0.86);
+    nose.rotation.x = -0.12;
     g.add(nose);
+    const gl = std6({ color: "#26343a", emissive: "#48f0dc", emissiveIntensity: 0, roughness: 0.5 });
     for (const q of [-1, 1]) {
-      const lid = mesh7(new TorusGeometry(0.17, 0.028, 8, 20, Math.PI).rotateZ(Math.PI), dark, q * 0.36, 1.68, 0.665);
-      lid.scale.set(1, 0.6, 1);
-      g.add(lid, mesh7(new SphereGeometry(0.22, 16, 12).scale(0.4, 1.5, 0.8), mat2, q * 0.86, 1.4, 0));
+      g.add(mesh7(new SphereGeometry(0.2, 20, 14).scale(1.15, 0.62, 0.5), dark, q * 0.37, 1.69, 0.6), mesh7(new SphereGeometry(0.105, 16, 12), gl, q * 0.37, 1.685, 0.65), mesh7(new SphereGeometry(0.22, 16, 12).scale(1.05, 0.42, 0.7), mat2, q * 0.37, 1.83, 0.62), mesh7(new SphereGeometry(0.24, 16, 12).scale(0.42, 1.7, 0.85), mat2, q * 0.87, 1.42, 0));
     }
-    const w = lerp2(0.36, 0.15, k / 4), mouth = new Group();
-    mouth.position.set(0, 0.66, 0.745);
-    mouth.add(mesh7(new TorusGeometry(w, 0.085, 12, 30), mat2), mesh7(new CircleGeometry(w, 26), dark, 0, 0, 0.02));
+    const w = lerp2(0.42, 0.13, k / 4), mouth = new Group();
+    mouth.position.set(0, 0.64, 0.72);
+    mouth.add(mesh7(new TorusGeometry(w, 0.1, 14, 34), mat2), mesh7(new SphereGeometry(w, 26, 14).scale(1, 1, 0.12), dark, 0, 0, 0.035));
     g.add(mouth);
     g.userData.mouth = mouth;
-    const gl = std6({ color: "#7ff0e0", emissive: "#38d8c8", emissiveIntensity: 0, roughness: 0.5 });
-    const band = mesh7(new TorusGeometry(0.86, 0.035, 8, 60).rotateX(Math.PI / 2).scale(0.98, 1, 0.94), gl, 0, 2.28, 0);
-    g.add(band);
     g.userData.glow = gl;
     return g;
   }
@@ -60002,7 +59998,7 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
     const N3 = 14, M5 = 54, pos = [], idx = [];
     for (let i = 0; i <= N3; i++) for (let j = 0; j <= M5; j++) {
       const t = i / N3, a = (j / M5 - 0.5) * 2.75, rib = Math.cos(a * 11), q2 = R3 * t * (1 + 0.075 * rib * t);
-      pos.push(Math.sin(a) * q2, Math.sin(t * Math.PI * 0.92) * R3 * 0.36 * (1 + 0.12 * rib * t) * Math.cos(a * 0.42), Math.cos(a) * q2);
+      pos.push(Math.sin(a) * q2, Math.sin(t * Math.PI * 0.92) * R3 * 0.5 * (1 + 0.12 * rib * t) * Math.cos(a * 0.42), Math.cos(a) * q2);
     }
     for (let i = 0; i < N3; i++) for (let j = 0; j < M5; j++) {
       const a = i * (M5 + 1) + j, b = a + M5 + 1;
@@ -60022,7 +60018,7 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
     scene.add(root);
     const T2 = (k, s, p) => triplanarMaterial(k, s, p) || std6({ color: "#ffffff", ...p, normalStrength: void 0 });
     const sand = T2("sand", 0.3, { color: "#ffffff", vertexColors: true, roughness: 0.95, normalStrength: 0.6 }), grass = T2("grass", 0.24, { color: "#ffffff", vertexColors: true, roughness: 1, normalStrength: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    const stone = T2("cliff", 0.32, { color: "#a59a88", roughness: 0.95 }), carved = T2("stonemoss", 0.36, { color: "#b9b4a4", roughness: 0.92, normalStrength: 0.8 }), dark = std6({ color: "#15181c", roughness: 1 }), planks2 = T2("planks", 0.5, { color: "#8a6f55", roughness: 0.95, side: DoubleSide }), old = T2("planks", 0.55, { color: "#6d5d50", roughness: 1, side: DoubleSide }), beam = std6({ color: "#4d3a2a", roughness: 0.95 }), rag = std6({ color: "#b9ac92", roughness: 1, side: DoubleSide });
+    const stone = T2("rock", 0.32, { color: "#c4b8a2", roughness: 0.95 }), carved = T2("rock", 0.42, { color: "#c8c2b0", roughness: 0.92, normalStrength: 0.6 }), dark = std6({ color: "#15181c", roughness: 1 }), planks2 = T2("planks", 0.5, { color: "#8a6f55", roughness: 0.95, side: DoubleSide }), old = T2("planks", 0.55, { color: "#6d5d50", roughness: 1, side: DoubleSide }), beam = std6({ color: "#4d3a2a", roughness: 0.95 }), rag = std6({ color: "#b9ac92", roughness: 1, side: DoubleSide });
     const O = { root, isles: {}, heads: [], falls: [] }, palms = [], dens = { bassa: 0.8, media: 1.6, alta: 3, ultra: 4.2 }[quality] || 2.6, tg = tuftGeo();
     const put = (g, x, z, y = 0) => {
       g.position.set(x, seaY(x, z) + y, z);
@@ -60160,6 +60156,12 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
       up.position.set(0, 0.44, -0.6);
       g.rotation.y = I.gap;
       g.add(lo, up);
+      {
+        const page = new Group();
+        page.add(mesh7(new SphereGeometry(0.24, 24, 16), std6({ color: "#fff6fa", roughness: 0.12, metalness: 0.15, emissive: "#ffd8ec", emissiveIntensity: 0.35 }), -0.32, 0.22, 0.15), mesh7(new CylinderGeometry(0.085, 0.085, 0.62, 16).rotateZ(Math.PI / 2).rotateY(0.5), std6({ color: "#f1e3c0", roughness: 0.9 }), 0.22, 0.12, 0.3));
+        page.position.y = 0.08;
+        g.add(page);
+      }
       O.isles.atollo.add(g);
       O.clam = { g, up, x: I.x, z: I.z, y: g.position.y };
       noSnow(g);
@@ -60206,7 +60208,7 @@ ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * $
       const r = mulberry32(9), puffs = [];
       for (let i = 0; i < 46; i++) {
         const a = i / 46 * 6.283 * 2, q = I.r * (0.5 + r() * 1.35);
-        puffs.push([I.x + Math.sin(a) * q, 1 + r() * 13, I.z + Math.cos(a) * q, 20 + r() * 18]);
+        puffs.push([I.x + Math.sin(a) * q, r() * 10, I.z + Math.cos(a) * q, 24 + r() * 22]);
       }
       O.fog = cloudPuffs(puffs);
       root.add(O.fog);
@@ -62990,12 +62992,12 @@ ${m ? "La tua medaglia: " + ["", "bronzo", "argento", "oro"][m] + "." : "Non hai
     tx.colorSpace = SRGBColorSpace;
     const nm = new MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), plates = [];
     {
-      const tr = mesh8(new PlaneGeometry(1.35, 0.25), nm, 0, 0.62, -L2 - 0.03);
+      const tr = mesh8(new PlaneGeometry(1.02, 0.19), nm, 0, 0.62, -L2 - 0.03);
       tr.rotation.y = Math.PI;
       tr.castShadow = false;
       body.add(tr);
       plates.push(tr);
-      const back = mesh8(new BoxGeometry(1.45, 0.34, 0.05), cream, 0, 0.62, -L2 + 0.01);
+      const back = mesh8(new BoxGeometry(1.08, 0.27, 0.05), cream, 0, 0.62, -L2 + 0.01);
       body.add(back);
     }
     noSnow(root);
@@ -63033,7 +63035,7 @@ ${m ? "La tua medaglia: " + ["", "bronzo", "argento", "oro"][m] + "." : "Non hai
   }
   var WV2 = "attribute float aA; varying float vA; varying vec2 vUv; void main(){ vA = aA; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
   var WF2 = `varying float vA; varying vec2 vUv; uniform float uT; uniform vec3 uC; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1.6)) * 0.6 + n(vec2(vUv.x * 23.0, vUv.y * 4.3)) * 0.4, edge = smoothstep(0.45, 0.85, x) * smoothstep(1.0, 0.9, x), mid = 0.55 * smoothstep(0.55, 0.0, x) * vA; float a = (edge * smoothstep(0.62 - vA * 0.5, 0.95 - vA * 0.35, f + 0.25) + mid * smoothstep(0.35, 0.8, f)) * vA; gl_FragColor = vec4(uC, a * 0.85); }`;
+void main(){ float f = n(vec2(vUv.x * 9.0, vUv.y * 1.6)) * 0.5 + n(vec2(vUv.x * 21.0, vUv.y * 4.3)) * 0.3 + n(vec2(vUv.x * 47.0, vUv.y * 10.0)) * 0.2, x = abs(vUv.x * 2.0 - 1.0) + (f - 0.5) * 0.22, edge = smoothstep(0.3, 0.8, x) * smoothstep(1.02, 0.82, x), mid = 0.7 * smoothstep(0.75, 0.0, x) * vA; float a = (edge * smoothstep(0.62 - vA * 0.3, 0.98 - vA * 0.12, f + 0.14) + mid * smoothstep(0.42, 0.75, f)) * vA; gl_FragColor = vec4(uC, a * 0.72); }`;
   var Wake = class {
     constructor(scene, height) {
       this.N = 46;
@@ -63763,7 +63765,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
   var BOTTLES = [[-214, 26], [-246, -22], [-286, 12], [-322, 44], [-336, -98], [-428, 78], [-436, -98], [-524, -52]];
   var NOTES = ["\xABCerco moglie, o in alternativa una barca pi\xF9 grande.\xBB", "\xABSe trovi questa bottiglia, la partita a dadi l'ho vinta io.\xBB", "\xABNon \xE8 una mappa. Smetti di girarla.\xBB", "\xABCaro mare, ti restituisco la scarpa. L'altra l'hai gi\xE0 tu.\xBB", "\xABOggi ho visto una balena in cielo. Nessuno mi crede.\xBB", "\xABRicetta della zuppa di pesce: pesce, zuppa.\xBB", "\xABA chi legge: tutto bene, volevo solo salutare.\xBB", "\xABQui finisce il mondo. Mi sembra un bel posto.\xBB"];
   var SUNK = [[-232, 2, 20], [-270, -44, 30], [-332, 96, 40], [-352, 10, 30], [-430, -14, 50], [-512, 66, 60]];
-  var PATH = [[-344, 22], [-366, 34], [-402, 44], [-424, 30], [-440, 4]];
+  var PATH = [[-344, 22], [-366, 34], [-402, 44], [-420, 28], [-427, 2]];
   var E2 = ISLETS[4];
   var std8 = (o) => new MeshStandardMaterial(o);
   var mesh9 = (g, m, x = 0, y = 0, z = 0) => {
@@ -63803,7 +63805,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
       return !!this.F.boat;
     }
     get sailing() {
-      return this.game.player?.state === "sail";
+      return !!this.game.player?.aboard;
     }
     get pages() {
       return [0, 1, 2, 3, 4].filter((i) => this.F["pag" + i]).length;
@@ -63941,7 +63943,10 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
         S4.dream = S4.dream || {};
         (S4.dream.cloaks = S4.dream.cloaks || {}).onde = true;
         g.audio.play("heartContainer");
-        g.particles.magic(npc.pos.x, npc.pos.y + 1.4, npc.pos.z, "#8fd8e8", 50);
+        {
+          const q = (npc || g.player).pos;
+          g.particles.magic(q.x, q.y + 1.4, q.z, "#8fd8e8", 50);
+        }
         g.ui.toast("Cerata di Elio: un nuovo mantello per Arin. Indossala dall'inventario.", 4600);
         await g.say([{ s: "Corrado", t: "Stasera accendo il faro un attimo prima. Cos\xEC lui ha il tempo di rispondere." }], { npc });
         g.ui.objective("Esplora in libert\xE0: il mare di Ponente \xE8 tuo");
@@ -64182,9 +64187,11 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
     free(x, z) {
       if (x > -166) return false;
       const h = x < SEA_X ? seaY(x, z) : this.game.overworld.terrain.heightAt(x, z);
-      return h < -0.95;
+      return h < -0.62;
     }
     hullFree(x, z, yaw) {
+      const sh = this.game.overworld.ship;
+      if (sh?.visible && Math.hypot(sh.position.x - x, sh.position.z - z) < 5.5) return false;
       const s = Math.sin(yaw), c = Math.cos(yaw), C4 = this.game.overworld.collision;
       for (const [a, b] of [[2.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0.9], [-1, -0.9], [-2.5, 0]]) {
         const px2 = x + s * a + c * b, pz2 = z + c * a - s * b;
@@ -64198,7 +64205,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
     shore() {
       const C4 = this.game.overworld.collision;
       let best = null;
-      for (let i = 0; i < 28; i++) for (const r of [2.2, 3.2, 4.4, 5.8]) {
+      for (let i = 0; i < 28; i++) for (const r of [2.2, 3.2, 4.4, 5.8, 7.2, 8.6]) {
         const a = i / 28 * 6.283, x = this.pos.x + Math.sin(a) * r, z = this.pos.z + Math.cos(a) * r, h = C4.heightAt(x, z, 1.3);
         if (h < -0.35 || h > 1.5) continue;
         if (C4.resolve(x, z, 0.45, h, 1.6).hit) continue;
@@ -64485,9 +64492,10 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
       A2.fog.material.uniforms.uT.value = this.t;
       if (this.lifting || F.elioOpen) this.fogK = Math.max(0, this.fogK - dt / 4);
       const W = A2.fog.material.uniforms, am = g.overworld.water.material.uniforms.uAmb.value;
-      W.uA.value = 0.9 * this.fogK;
-      W.uLit.value.copy(am).multiplyScalar(0.98);
-      W.uShade.value.copy(am).multiplyScalar(0.72);
+      const fc = g.overworld.scene.fog.color;
+      W.uA.value = 0.72 * this.fogK;
+      W.uLit.value.copy(fc).lerp(am, 0.25).multiplyScalar(0.95);
+      W.uShade.value.copy(fc).multiplyScalar(0.78);
       A2.fog.visible = this.fogK > 0.01;
       A2.isles.elio.visible = A2.isles.elio.visible && this.fogK < 0.98;
       const M5 = A2.lamp;
@@ -64527,6 +64535,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
       if (this.horse) this.dismount(true);
       this.setLock(null);
       this.state = "sail";
+      this.aboard = true;
       this.t2 = 0;
       this.vel.set(0, 0, 0);
       this.hopFrom = this.pos.clone();
@@ -64546,7 +64555,8 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
     sail(dt, wish, ctl) {
       const g = this.game, S4 = g.sea, inp = g.input;
       this.t2 += dt;
-      if (!S4.on) {
+      if (!S4.on || !this.aboard) {
+        this.aboard = false;
         this.state = "normal";
         return;
       }
@@ -64627,7 +64637,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
       }
       g.camRig.fovKick = damp2(g.camRig.fovKick, clamp2((S4.v - 8) * 1.3, 0, 11), 2, dt);
       const land = !S4.haul && Math.abs(S4.v) < 6 && (this.shoreT = (this.shoreT || 0) - dt) < 0 ? (this.shoreT = 0.2, this.ashore = S4.shore()) : this.ashore;
-      this.seaHint = S4.haul ? "Issa la cassa" : land && Math.abs(S4.v) < 6 && Math.hypot(land.x - S4.pos.x, land.z - S4.pos.z) < 7.5 ? "Scendi a terra" : null;
+      this.seaHint = S4.haul ? "Issa la cassa" : land && Math.abs(S4.v) < 6 && Math.hypot(land.x - S4.pos.x, land.z - S4.pos.z) < 10 ? "Scendi a terra" : null;
       if (ctl && this.t2 > 0.8 && inp.hit("KeyE")) {
         if (S4.haul) S4.raise(S4.haul);
         else if (this.seaHint) this.leaveBoat(land);
@@ -64637,6 +64647,7 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
     leaveBoat(land) {
       const g = this.game, S4 = g.sea;
       this.state = "normal";
+      this.aboard = false;
       this.seaHint = null;
       this.ashore = null;
       this.vel.set(0, 0, 0);
@@ -64901,6 +64912,10 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
     }
     setPos(x, y, z, yaw) {
       if (this.horse) this.dismount(true);
+      if (this.aboard) {
+        this.aboard = false;
+        if (this.state === "sail") this.state = "normal";
+      }
       this.pos.set(x, y, z);
       this.vel.set(0, 0, 0);
       if (yaw !== void 0) this.yaw = yaw;
@@ -65305,10 +65320,18 @@ void main(){ float x = abs(vUv.x * 2.0 - 1.0), f = n(vec2(vUv.x * 9.0, vUv.y * 1
       }
       if (this.horse && this.state !== "ride") this.dismount();
       const px2 = this.pos.x, pz2 = this.pos.z;
+      if (this.aboard) {
+        if (this.state === "normal") this.state = "sail";
+        if (this.state !== "sail") {
+          this.vel.set(0, 0, 0);
+          g.sea.seat(this.pos);
+          this.yaw = g.sea.yaw;
+        }
+      }
       if (this.state === "hook" && this.grapnel.phase === "pull") {
         this.obj.position.copy(this.pos);
         this.onGround = false;
-      } else if (this.state === "whale" || this.state === "sail") {
+      } else if (this.state === "whale" || this.aboard) {
         this.onGround = true;
         this.obj.position.copy(this.pos);
       } else this.physics(dt);
@@ -66796,9 +66819,9 @@ void main(){
     return t;
   }
   function skyline(terrain, world, treeAt) {
-    const W = 256, H5 = 8, out = new Uint8Array(W * H5 * 4);
+    const W = 256, H5 = 16, out = new Uint8Array(W * H5 * 4);
     for (let j = 0; j < H5; j++) {
-      const x0 = ((j + 0.5) / H5 - 0.5) * world, [cx, cz] = x0 > 60 ? [x0, L.lake[1]] : [x0, -6];
+      const x0 = ((j + 0.5) / H5 * 2 - 1.5) * world, [cx, cz] = x0 > 60 ? [x0, L.lake[1]] : x0 < -world / 2 ? [x0, 10] : [x0, -6];
       for (let i = 0; i < W; i++) {
         const a = (i + 0.5) / W * 6.2832 - 3.1416, dx = Math.cos(a), dz2 = Math.sin(a);
         let m = 0.02, near = 0.02;
@@ -66903,7 +66926,7 @@ void main(){
         // in the mirror: the sky and its clouds, below them the dark line of the land
         vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
         vec3 sk = skyClouds(R, skyBase(R));
-        vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x)).rg;
+        vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x * 0.5 + 0.5)).rg;
         float el = R.y / max(length(R.xz), 1e-3), blur = 0.03 + 0.1 * rough + 0.08 * brisk;
         // mountains lit by the same sun, paler with distance; in front of them the dark woods along the shore
         vec2 az = normalize(R.xz + 1e-5); float lit = 0.45 + 0.55 * clamp(0.5 - dot(az, uSpecDir.xz) * 0.9, 0.0, 1.0);
@@ -66923,7 +66946,7 @@ void main(){
         float edge = smoothstep(beat, 0.0, depth - (lace * 0.6 + fine * 0.4) * 0.11);
         float wave = smoothstep(0.75, 0.95, sin(depth * 15.0 - uTime * 1.5 + c.b * 9.0) * 0.5 + 0.5) * smoothstep(0.55, 0.12, depth) * (0.35 + 0.65 * lace);
         float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
-        float crest = vSw * smoothstep(0.34, 0.6, sw.x + (c.b - 0.5) * 0.5) * smoothstep(0.55, 0.95, lace * 0.7 + fine * 0.5) * 0.5 * (1.0 - smoothstep(60.0, 220.0, dist));
+        float crest = vSw * smoothstep(0.4, 0.75, sw.x + (c.b - 0.5) * 0.3 + (texture2D(uCloudTex, p * 0.021 + uTime * 0.003).r - 0.55) * 0.7) * smoothstep(0.5, 0.9, a.a * 0.5 + b.a * 0.3 + fine * 0.35) * 0.42 * (1.0 - smoothstep(60.0, 220.0, dist));
         float foam = clamp(edge * 0.75 + wave * 0.4 + run + crest, 0.0, 1.0);
         col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
         if (iced > 0.001) {
@@ -71379,7 +71402,7 @@ void main(){ float head = uK * 1.5 - 0.2;
         if (this.ship) {
           const t = (this.shipT = (this.shipT || 0) + dt) * 0.012;
           this.ship.visible = !!S4.lightDone && g.mode !== "title";
-          this.ship.position.set(-262 + Math.sin(t * 1.3) * 22, 0.1 + Math.sin(this.shipT * 0.8) * 0.12, 20 + Math.sin(t) * 90);
+          this.ship.position.set(-222 + Math.sin(t * 1.3) * 7, 0.1 + Math.sin(this.shipT * 0.8) * 0.12, 4 + Math.sin(t) * 52);
           this.ship.rotation.set(Math.sin(this.shipT * 0.7) * 0.03, Math.cos(t) > 0 ? 0 : Math.PI, 0.05 + Math.sin(this.shipT * 0.9) * 0.03);
         }
       }
