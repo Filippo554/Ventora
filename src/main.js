@@ -578,8 +578,8 @@ class Game {
   // what a save must not lose: everything but the numbers that change all the time (position, clock, hearts, gems, arrows, kills)
   saveSig() {
     const { pos, time, playTime, hp, gems, arrows, savedAt, level, checkpoint, bestiary, flags, ...rest } = this.save || {};
-    const { kills, ...F } = flags || {};
-    return JSON.stringify([rest, F]);
+    const { kills, ...F } = flags || {}, { t, ...food } = rest.food || {}; // the clocks of the pantry and of a meal run by themselves
+    return JSON.stringify([{ ...rest, food, meal: rest.meal && rest.meal.id }, F]);
   }
   updateAutoSave(dt) {
     if (this.mode !== 'play') return;
