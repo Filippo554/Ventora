@@ -13,6 +13,7 @@ import { GamepadInput } from './engine/gamepad.js';
 import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Archery } from './game/archery.js';
+import { Dream } from './game/dream.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -123,7 +124,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -232,7 +233,7 @@ class Game {
     requestAnimationFrame((t) => this.loop(t));
   }
   setLevel(lv) {
-    this.level = lv;
+    this.level = lv; this.player.setCloak(this.save?.dream?.cloak);
     // a fixed set of real lights for the things that come and go (see engine/vlights.js)
     if (!lv.slots) lv.slots = new LightSlots(lv.scene, 4);
     this.renderPass.scene = lv.scene; this.aoPass.scene = lv.scene;
@@ -461,6 +462,7 @@ class Game {
     addEventListener('unhandledrejection', (e) => note('Promessa: ' + (e.reason && (e.reason.message || e.reason))));
   }
   quitToTitle() {
+    this.dream.cancel();
     this.input.exitLock();
     if (this.level !== this.overworld) this.setLevel(this.overworld);
     this.flute.close(); this.ui.closeDialogue(); this.ui.hide('hud'); this.ui.bossBar(null); this.ui.lockTarget(null); this.player.lockTarget = null;
@@ -524,6 +526,7 @@ class Game {
     this.input.clearAll(); this.gamepad.releaseAll();
   }
   saveGame() {
+    if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
     S.level = this.level.name;
@@ -544,7 +547,7 @@ class Game {
   // a chest, a song, a reward, a purchase, a caught fish), every 90 s of play, and when the page is hidden or closed.
   // Only from calm moments: never on the title, during a story scene, a transition, a fall or a game over.
   canAutoSave() {
-    if (this.reloading || !this.sessionPlayed || this.transitioning || !this.save || !this.player) return false;
+    if (this.dream?.on || this.reloading || !this.sessionPlayed || this.transitioning || !this.save || !this.player) return false;
     if (!['play', 'pause', 'photo', 'fishing', 'flute'].includes(this.mode)) return false;
     return this.save.hp > 0 && this.player.state !== 'dead' && this.player.state !== 'fall';
   }
@@ -850,6 +853,7 @@ class Game {
     p.state = 'dead'; p.t2 = 0; p.setLock(null);
     this.mode = 'dying'; this.audio.stopMusic(0.5); this.audio.play('gameOver');
     this.flute.close();
+    if (this.dream.on) return void setTimeout(() => this.dream.wake(false), 1800);
     setTimeout(() => { this.mode = 'gameover'; this.input.exitLock(); this.ui.show('gameover'); }, 2200);
   }
   async retry() {
@@ -957,6 +961,7 @@ class Game {
     if (fromLoad) this.ui.objective(this.save.objective);
   }
   async exitDungeon() {
+    if (this.dream.on) return this.dream.busy ? undefined : this.dream.wake(false);
     if (this.transitioning) return; this.transitioning = true;
     this.mode = 'cutscene';
     if (this.dungeon.D.flags.bossDead) this.audio.play('warp');
@@ -1006,6 +1011,7 @@ class Game {
     for (const e of this.level.entities) if (e.enemy && e !== b && e.alive) e.die();
   }
   async onBossGone(b) {
+    if (this.dream.on) return this.dream.won();
     if (this.dungeon.onBossGone) return this.dungeon.onBossGone(b);
     const D = this.save.dungeon; D.flags.bossDead = true; this.save.flags.bossDead = true;
     this.ui.bossBar(null);
@@ -1145,6 +1151,7 @@ class Game {
     const g = this, p = this.player, lv = this.level;
     if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying' || this.mode === 'fishing') this.save.playTime += dt;
     this.updateAutoSave(dt);
+    this.dream.update(dt);
     if (lv !== this.overworld) this.audio.setRain(0);
     let gdt = dt;
     if (this.hitStopT > 0) { this.hitStopT -= dt; gdt = dt * 0.05; }

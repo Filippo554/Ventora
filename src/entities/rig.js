@@ -52,7 +52,7 @@ export const modelSrc = (n) => LIB.models[n];
 // ---------------------------------------------------------------- palette recolouring
 // KayKit textures are 8×4 grids of vertical gradients. A cell is recoloured keeping its shading ramp.
 const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-function recolorTexture(src, recolor, key) {
+export function recolorTexture(src, recolor, key) {
   if (LIB.tex.has(key)) return LIB.tex.get(key);
   const img = src.image; const W = img.width, H = img.height;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;

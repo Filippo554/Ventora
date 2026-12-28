@@ -1,4 +1,5 @@
 import { bestiaryHTML } from './bestiary.js';
+import { CLOAKS } from './dream.js';
 import { HEART_TOTAL } from './achievements.js';
 import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
@@ -370,9 +371,14 @@ export class UI {
       return `<div class="${has ? '' : 'off'}">${ic}<b>${has ? n : '???'}</b><small>${has ? s : ''}</small></div>`;
     }).join('');
     const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => this.noteGlyph(n)).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
-    const hp = S.maxHp / 4;
-    $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>
+    const hp = S.maxHp / 4, DR = S.dream, worn = (DR && DR.cloak) || 'rosso';
+    const cloaks = DR ? `<h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Mantelli</h3><div class="cloaks">${Object.entries(CLOAKS).map(([id, c]) => { const has = id === 'rosso' || DR.cloaks[id]; return `<button class="btn cloak${id === worn ? ' on' : ''}" data-cloak="${id}"${has ? '' : ' disabled'}><i style="background:${has ? c.color : '#444'}"></i><b>${has ? c.name : '???'}</b><small>${has ? (id === worn ? 'Indossato' : 'Indossa') : c.how}</small></button>`; }).join('')}</div>` : '';
+    $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>${cloaks}
       <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/${HEART_TOTAL}) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b>${S.fish && S.fish.caught ? ` · Pesci pescati: <b>${S.fish.caught}</b>` : ''} · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
+  }
+  wearCloak(id) {
+    const g = this.game, D = g.save.dream; if (!D || (id !== 'rosso' && !D.cloaks[id])) return;
+    D.cloak = id; g.player.setCloak(id); g.audio.play('select'); this.buildInventory(); document.querySelector(`[data-cloak="${id}"]`)?.focus();
   }
   // quest journal: main objective, side quests (hidden until discovered) and collectibles
   journalHTML() {
@@ -415,6 +421,7 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (F.ending) { const B = (S.dream && S.dream.best) || {}, n = Object.keys(B).length; side.push(B.trio ? q('done', 'Il Sogno dei Custodi', 'Hai vinto i tre sogni di fila. Il Manto dei Custodi è tuo.', `<small>record ${fmt(B.trio)}</small>`) : F.dreamMet ? q('on', 'Il Sogno dei Custodi', 'Dormi sotto l\'Albero Madre e sfida ancora i Custodi. Ogni sogno vinto lascia un mantello.', bar(n, 4) + `<small>${n}/4 sogni vinti</small>`) : q('new', '???', 'L\'erba sotto l\'Albero Madre in fiore invita a dormire.')); }
     const hp = S.heartPieces || 0, songs = Object.keys(SONGS).filter((k) => S.songs[k]).length, songN = Object.keys(SONGS).length;
     const col = [q(hp >= HEART_TOTAL ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, HEART_TOTAL) + `<small>${hp}/${HEART_TOTAL} trovati</small>`),
       q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
@@ -632,7 +639,7 @@ export class UI {
     $('pmap-leg').innerHTML = leg.map(([col, n, shape]) => `<span>${legendIcon(col, shape)}${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
   }
   openPause() {
-    this.buildInventory();
+    this.buildInventory(); if (!this.cloakOn) { this.cloakOn = true; $('p-inv').addEventListener('click', (e) => { const b = e.target.closest('[data-cloak]'); if (b && !b.disabled) this.wearCloak(b.dataset.cloak); }); }
     if (!$('p-map').classList.contains('hide')) this.drawWorldMap();
     if (!$('p-ach').classList.contains('hide')) $('p-ach').innerHTML = this.game.ach.html();
     if (!$('p-beast').classList.contains('hide')) $('p-beast').innerHTML = bestiaryHTML(this.game.save);

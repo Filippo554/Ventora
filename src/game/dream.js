@@ -1,0 +1,108 @@
+// Il Sogno dei Custodi: asleep under the Mother Tree, Arin faces the guardians again, against the clock.
+// The whole save is set aside before the dream and put back at the end: only the records, the cloaks, the bestiary
+// and the time played come out of it. While `on` is true the game writes nothing to disk.
+import { wait } from './flute.js';
+import { fmt } from './race.js';
+
+// kind: the temple; medal times in seconds [bronze, silver, gold]
+export const GUARDIANS = {
+  morvath: { kind: 'dungeon', slot: 'dungeon', name: 'Morvath', full: 'Morvath, Custode delle Radici', flag: 'bossDead', cloak: 'radici', times: [180, 120, 75], needs: ['sword', 'shield', 'bow'] },
+  strix: { kind: 'dungeon2', slot: 'dungeon2', name: 'Strix', full: 'Strix, Signora della Tempesta', flag: 'windBossDead', cloak: 'tempesta', times: [180, 120, 75], needs: ['gauntlet'] },
+  levania: { kind: 'dungeon3', slot: 'dungeon3', name: 'Levania', full: 'Levania, Serpente delle Maree', flag: 'tideBossDead', cloak: 'maree', times: [210, 140, 90], needs: ['hook'] },
+};
+const ORDER = ['morvath', 'strix', 'levania'];
+const TRIO = [600, 420, 270], MEDAL = ['', 'bronzo', 'argento', 'oro'];
+// look: cells of the hero's palette (tunic and cloak share one of them)
+export const CLOAKS = {
+  rosso: { name: 'Manto del villaggio', how: '', color: '#d0383c', look: {} },
+  radici: { name: 'Manto delle Radici', how: 'Vinci il sogno di Morvath', color: '#4f8a3a', look: { '1,1': '#4f8a3a', '0,1': '#7a5a34' } },
+  tempesta: { name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
+  maree: { name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
+  oro: { name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
+};
+export const medalOf = (t, times) => (t <= times[2] ? 3 : t <= times[1] ? 2 : t <= times[0] ? 1 : 0);
+
+export class Dream {
+  constructor(game) { this.game = game; this.on = false; this.list = []; this.i = 0; this.t = 0; this.busy = false; }
+  get known() { return ORDER.filter((k) => this.game.save.flags[GUARDIANS[k].flag]); }
+  record(k) { return this.game.save.dream?.best?.[k]; }
+  label(k) {
+    const b = this.record(k), n = k === 'trio' ? 'Tutti e tre, di fila' : GUARDIANS[k].name, m = b ? medalOf(b, k === 'trio' ? TRIO : GUARDIANS[k].times) : 0;
+    return n + (b ? ` · ${fmt(b)}${m ? ' · ' + MEDAL[m] : ''}` : '');
+  }
+  // under the tree: which dream?
+  async ask() {
+    const g = this.game, S = g.save, K = this.known;
+    if (!S.flags.dreamMet) {
+      S.flags.dreamMet = true;
+      await g.say([{ s: '', t: 'L\'Albero Madre è in piena fioritura. I petali danzano nel vento, e tra le radici l\'erba è morbida come un letto.' }, { s: '', t: 'Chi si addormenta qui sogna i Custodi della valle. Nel sogno puoi sfidarli ancora: nulla di ciò che perdi è perduto davvero.' }]);
+    }
+    const opts = [...K]; if (K.length === 3) opts.push('trio');
+    const r = await g.choose([...opts.map((k) => this.label(k)), 'Resta qui, tra i petali'], 'Il Sogno dei Custodi');
+    if (r === undefined || r === null || r < 0 || r >= opts.length) return;
+    await this.start(opts[r] === 'trio' ? ORDER : [opts[r]]);
+  }
+  async start(list) {
+    const g = this.game; if (this.on || g.transitioning) return false;
+    if (g.player.state === 'ride') return false;
+    g.saveGame(); this.kept = JSON.stringify(g.save); this.list = list; this.i = 0; this.t = 0; this.on = true;
+    g.transitioning = true; g.mode = 'cutscene'; g.audio.play('secret'); g.audio.stopMusic(1.2);
+    await g.ui.whiteout(true, 1100); g.ui.areaTitle('Il Sogno dei Custodi', list.length > 1 ? 'Tre sfide, un solo respiro' : GUARDIANS[list[0]].full);
+    await this.enter(); return true;
+  }
+  // one guardian's hall, just past its great door
+  async enter() {
+    const g = this.game, S = g.save, G = GUARDIANS[this.list[this.i]];
+    g.transitioning = true; g.mode = 'cutscene'; g.player.setLock(null);
+    S[G.slot] = { keys: 0, bigKey: true, flags: { bossDoor: true, heartTaken: true }, visited: [] };
+    for (const k of ['sword', 'shield', ...G.needs]) S.items[k] = true;
+    if (!this.i) S.hp = S.maxHp; else S.hp = Math.min(S.maxHp, S.hp + 12); // between two dreams three hearts come back
+    S.arrows = S.maxArrows;
+    g.setLevel(g.buildDungeon(G.kind));
+    const sp = g.dungeon.playerSpawn('boss'), p = g.player; p.setPos(sp.x, 0, sp.z, sp.yaw); p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 1;
+    g.camRig.snapBehind(p); g.camRig.pitch = 0.32; g.camRig.pivot.set(sp.x, 1.5, sp.z); g.camRig.clearCut();
+    g.audio.setAmbience('dungeon'); g.audio.setReverb(0.6); g.ui.bossBar(null); g.ui.show('hud'); g.ui.updateHud(); g.ui.objective('Affronta ' + G.name + ' nel sogno');
+    await g.warmLevel(); await g.ui.whiteout(false, 900);
+    g.mode = 'play'; g.transitioning = false; g.updateMusic(true); this.hud(true);
+  }
+  update(dt) {
+    if (!this.on) return;
+    const g = this.game; if (g.mode === 'play' && g.dungeon.bossOn && g.dungeon.boss?.alive !== false && !this.busy) this.t += dt;
+    if (g.mode === 'play' || g.mode === 'dying') this.hud();
+  }
+  // a guardian is down (called in place of the temple's own ending)
+  async won() {
+    if (this.busy) return; this.busy = true; const g = this.game;
+    g.ui.bossBar(null); g.dungeon.bossOn = false; this.hud(); g.audio.play('secret');
+    await wait(900); this.i++;
+    if (this.i < this.list.length) { g.mode = 'cutscene'; await g.ui.whiteout(true, 600); this.busy = false; g.ui.areaTitle(GUARDIANS[this.list[this.i]].name, `Sogno ${this.i + 1} di ${this.list.length}`); return this.enter(); }
+    await this.wake(true);
+  }
+  // back under the tree; everything as it was, plus what the dream leaves
+  async wake(win) {
+    const g = this.game, S = g.save, list = this.list, t = this.t, key = list.length > 1 ? 'trio' : list[0];
+    this.busy = true; g.transitioning = true; g.mode = 'cutscene'; g.player.setLock(null); g.audio.stopMusic(0.6);
+    await g.ui.whiteout(true, win ? 900 : 500); g.ui.hide('gameover'); this.hud(false); g.ui.bossBar(null);
+    const old = JSON.parse(this.kept), { bestiary, playTime } = S; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, old); if (bestiary) S.bestiary = bestiary; S.playTime = playTime;
+    const D = S.dream || (S.dream = {}); D.best = D.best || {}; D.cloaks = D.cloaks || {};
+    let first = false, isRec = false; const cl = key === 'trio' ? 'oro' : GUARDIANS[key].cloak;
+    if (win) { isRec = !D.best[key] || t < D.best[key]; if (isRec) D.best[key] = Math.round(t * 100) / 100; first = !D.cloaks[cl]; D.cloaks[cl] = true; if (first) D.cloak = cl; }
+    const ow = g.overworld, p = g.player, sp = ow.playerSpawn('treeEnd'); g.setLevel(ow); p.setCloak(D.cloak);
+    p.setPos(sp.x, sp.y ?? ow.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
+    g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); g.camRig.clearCut(); ow.respawnEnemies(); g.attachMarkers(); ow.area = null;
+    g.audio.setAmbience('outdoor'); g.audio.setReverb(0.25); S.level = 'overworld'; if (S.objective) g.ui.objective(S.objective); g.ui.updateHud();
+    this.on = false; g.saveGame(); await g.warmLevel(); await g.ui.whiteout(false, 1100);
+    g.mode = 'play'; g.transitioning = false; this.busy = false; g.updateMusic(true); g.input.requestLock?.();
+    if (!win) return void g.say([{ s: '', t: 'Ti svegli tra i petali. Era solo un sogno: i Custodi ti aspettano, quando vorrai riprovare.' }]);
+    const times = key === 'trio' ? TRIO : GUARDIANS[key].times, m = medalOf(t, times);
+    await g.say([{ s: '', t: `Ti svegli tra i petali. ${isRec ? 'Nuovo record' : 'Tempo'}: ${fmt(t)}${m ? ', medaglia ' + ['', 'di bronzo', 'd\'argento', 'd\'oro'][m] : ''}.\n${m < 3 ? `Per ${m === 2 ? 'l\'oro' : m === 1 ? 'l\'argento' : 'il bronzo'} serve ${fmt(times[m])}.` : 'Nessuno ha mai sognato così in fretta.'}` },
+      ...(first ? [{ s: '', t: `Sulle spalle hai qualcosa che prima non c'era: il ${CLOAKS[cl].name}!\nPuoi cambiare mantello dall'inventario.` }] : [])]);
+  }
+  // leaving for the title from inside a dream: the waking game is already on disk
+  cancel() { if (!this.on) return; const S = this.game.save; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, JSON.parse(this.kept)); this.on = false; this.busy = false; this.hud(false); }
+  hud(show) {
+    const el = document.getElementById('rangehud') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'rangehud' });
+    if (show === false) { el.classList.remove('on'); return; } if (show === true) { el.classList.add('on'); this.last = ''; }
+    const n = this.list.length, h = `<b>${GUARDIANS[this.list[Math.min(this.i, n - 1)]].name}</b>${n > 1 ? `<span>${Math.min(this.i + 1, n)} di ${n}</span>` : ''}<i></i><b class="t" style="min-width:3.2em">${fmt(this.t)}</b>`; if (h !== this.last) el.innerHTML = this.last = h;
+  }
+}

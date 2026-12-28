@@ -293,6 +293,13 @@ body.photo #hud,body.photo #fps,body.photo #clickhint,body.photo #fishui{display
 .inv div{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center}
 .inv div.off{opacity:.25}
 .inv svg{width:46px;height:46px}
+.cloaks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cloaks .cloak{margin:0;width:auto;padding:12px;text-align:center;display:block}
+.cloaks .cloak i{display:block;width:34px;height:40px;margin:0 auto 6px;border-radius:14px 14px 5px 5px;box-shadow:inset 0 -10px 14px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.4)}
+.cloaks .cloak b{display:block;font-size:calc(14px * var(--txt,1))}
+.cloaks .cloak small{display:block;opacity:.75;font-size:calc(13px * var(--txt,1))}
+.cloaks .cloak.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.cloaks .cloak:disabled{opacity:.4;cursor:default}
 .inv b{display:block;font-size:calc(14px * var(--txt,1));margin-top:4px}
 .inv small{display:block;opacity:.7;font-size:calc(13px * var(--txt,1))}
 label.opt{display:grid;grid-template-columns:205px minmax(0,1fr) 50px;align-items:center;gap:12px;margin:6px 0}

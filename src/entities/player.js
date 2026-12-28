@@ -1,7 +1,8 @@
 import { Grapnel, hookTarget } from './hook.js';
 import * as THREE from 'three';
 import { Humanoid, makeSword, makeShield, makeBow, makeFlute, mat } from './character.js';
-import { Rig, rigsReady, prop } from './rig.js';
+import { Rig, rigsReady, prop, recolorTexture, modelSrc } from './rig.js';
+import { CLOAKS } from '../game/dream.js';
 
 export const HERO_LOOK = { recolor: { '0,1': '#3d63c0', '1,1': '#d0383c', '1,0': '#6e3c22', '3,2': '#e0d4b8' }, scale: 0.8 };
 const ATK_CLIPS = [['1H_Melee_Attack_Slice_Diagonal', 0.12], ['1H_Melee_Attack_Slice_Horizontal', 0.14], ['1H_Melee_Attack_Chop', 0.12]];
@@ -82,6 +83,12 @@ export class Player {
     this.lowHpTimer = 0;
     this.pushT = 0;
     this.animKey = ''; this.animT2 = 0;
+  }
+  // the cloak Arin wears: another palette on the same model
+  setCloak(id = 'rosso') {
+    if (!CLOAKS[id]) id = 'rosso'; if (id === (this.cloak || 'rosso') || !this.model?.material?.map) return; this.cloak = id;
+    const look = { ...HERO_LOOK.recolor, ...CLOAKS[id].look }; let src = null; modelSrc('Rogue').traverse((n) => { if (n.isMesh && !src && n.material.map) src = n.material.map; });
+    if (src) { this.model.material.map = recolorTexture(src, look, 'Rogue' + JSON.stringify(look)); this.model.material.needsUpdate = true; }
   }
   buildRig() {
     const R = this.model = new Rig('Rogue', HERO_LOOK);
