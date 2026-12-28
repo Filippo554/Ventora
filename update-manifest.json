@@ -1,12 +1,20 @@
 {
- "version": "1.0.2612281847",
- "build": 1798483623,
+ "version": "1.0.2612281854",
+ "build": 1798484090,
  "app": 1,
  "minApp": 1,
  "files": {
+  "assets/beasts/brontea.webp": {
+   "sha256": "2e665f882afca7610d50647719554b58bce301b641afebc75bc0aac5a1d6da4f",
+   "size": 7658
+  },
   "assets/beasts/cavaliere.webp": {
    "sha256": "198d355f160c2be2fbaa14f8d8712bace62e5b98eb0a2973d522636e3c809beb",
    "size": 6992
+  },
+  "assets/beasts/falena.webp": {
+   "sha256": "99465d7678f0821968fc820eba094e9536a0739f5c30f41dcf4f4ed55f5ee337",
+   "size": 6688
   },
   "assets/beasts/folletto.webp": {
    "sha256": "4be79970575e9eb8821faea54d45b0ec3c28b7fcbe17826c52164fab128e0d67",
@@ -329,8 +337,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "1b9aa0859d151b8aac887b1349a542571c1d27787ee8e7a28afb1065b83fa47f",
-   "size": 2017565
+   "sha256": "3e7105da0df3042b4a7afdcfef65cee567166e8e31d002facbdcc7066cbce789",
+   "size": 2107960
   },
   "index.html": {
    "sha256": "b0cb82ab5d5cec862a4d0cec6b3576e3c1969f0a8dc6109798ca1d2f6ccba399",
