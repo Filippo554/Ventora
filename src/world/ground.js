@@ -22,7 +22,7 @@ export const groundUniforms = {
 };
 
 const LAYERS = { Grass: ['grass'], Forest: ['forest', 'grass'], Dirt: ['dirt'], Rock: ['rock'], Sand: ['sand', 'dirt'], Cobble: ['cobble', 'dirt'] };
-const COL = { cForestA: '#4c4527', cForestB: '#3f5a26', cDirt: '#a5835a', cRockA: '#8f8a86', cRockB: '#b39f86', cRockC: '#6a6468', cSand: '#e3cf9f', cMud: '#6f6a4c', cCob: '#b7ab96', cSnow: '#eef4fb', cMoss: '#6f8a3a' };
+const COL = { cForestA: '#4c4527', cForestB: '#3f5a26', cDirt: '#a5835a', cRockA: '#8f8a86', cRockB: '#b39f86', cRockC: '#6a6468', cSand: '#e3cf9f', cMud: '#6f6a4c', cCob: '#9d917c', cSnow: '#eef4fb', cMoss: '#6f8a3a' };
 
 export function groundMaterial(terrain, world) {
   const U = { ...groundUniforms, uMask: { value: terrain.maskTex }, uRip: { value: ripples() }, uWorld: { value: world } };

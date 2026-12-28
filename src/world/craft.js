@@ -129,3 +129,39 @@ export function ironScroll(m, len, s = 1) {
   tube([V(len * 0.16, -0.05 * s, 0), V(len * 0.3, -0.13 * s, 0), V(len * 0.24, -0.19 * s, 0), V(len * 0.17, -0.14 * s, 0)], 0.013 * s);
   return g;
 }
+
+// ---------------------------------------------------------------- temples
+// a wall of dressed blocks: courses with staggered joints, each block set a hair in or out. Faces +z, centred on x, from y = 0
+export function blockWall(w, h, seed = 1, bw = 1.5, bh = 0.82, hole = null, box = null) {
+  const r = mulberry32(seed), rows = Math.round(h / bh), rh = h / rows, out = [];
+  for (let j = 0; j < rows; j++) {
+    let x = -w / 2; const y = (j + 0.5) * rh; let first = j % 2 ? bw * 0.5 : bw;
+    while (x < w / 2 - 0.05) {
+      let L = Math.min(w / 2 - x, first * (0.82 + r() * 0.36)); if (w / 2 - x - L < bw * 0.35) L = w / 2 - x; first = bw;
+      const cx = x + L / 2, z = (r() - 0.5) * 0.07; x += L;
+      if (hole && Math.abs(cx) < hole[0] && y < hole[1]) continue;
+      const g = box(L - 0.025, rh - 0.025, 0.4); g.translate(cx, y, z - 0.2); out.push(g);
+    }
+  }
+  return out;
+}
+// a fluted column with its base and capital, slightly swollen like the real ones
+export function column(R, h, n = 18) {
+  const S = n * 4, T = 14, pos = [], idx = [], uv = [];
+  for (let j = 0; j <= T; j++) { const v = j / T, q = R * (1 - 0.16 * v + 0.05 * Math.sin(Math.PI * v)); for (let i = 0; i <= S; i++) { const a = (i / S) * Math.PI * 2, f = Math.abs(Math.sin(a * n * 0.5)), k = q * (1 - 0.075 * Math.pow(f, 0.7) * Math.min(1, Math.min(v, 1 - v) * 14)); pos.push(Math.sin(a) * k, v * h, Math.cos(a) * k); uv.push(i / S, v); } }
+  for (let j = 0; j < T; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + S + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const lathe = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 28);
+  const foot = lathe([[R * 1.45, 0], [R * 1.45, 0.16], [R * 1.36, 0.2], [R * 1.42, 0.27], [R * 1.42, 0.34], [R * 1.3, 0.42], [R * 1.14, 0.45], [R * 1.12, 0.52], [R * 1.2, 0.57], [R * 1.2, 0.63], [R * 1.02, 0.7]]);
+  const head = lathe([[R * 0.84, 0], [R * 0.95, 0.03], [R * 0.95, 0.09], [R * 0.86, 0.13], [R * 0.9, 0.2], [R * 1.16, 0.42], [R * 1.3, 0.5], [R * 1.3, 0.58], [0.01, 0.58]]); head.translate(0, h, 0);
+  return [g, foot, head];
+}
+// a sun of beaten gold with waving rays
+export function goldenSun(R) {
+  const shape = new THREE.Shape(), N = 16; for (let i = 0; i <= N * 2; i++) { const a = (i / (N * 2)) * Math.PI * 2, q = i % 2 ? R * 0.62 : i % 4 ? R * 0.86 : R; if (i) shape.lineTo(Math.sin(a) * q, Math.cos(a) * q); else shape.moveTo(0, q); }
+  const rays = new THREE.ExtrudeGeometry(shape, { depth: R * 0.08, bevelEnabled: true, bevelSize: R * 0.02, bevelThickness: R * 0.03, bevelSegments: 1 });
+  const face = new THREE.SphereGeometry(R * 0.52, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); face.scale(1, 0.42, 1); face.rotateX(Math.PI / 2); face.translate(0, 0, R * 0.08);
+  const ring = new THREE.TorusGeometry(R * 0.56, R * 0.045, 6, 32); ring.translate(0, 0, R * 0.12);
+  return [rays, face, ring];
+}
+export function gablePrism(w, h, d) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; }

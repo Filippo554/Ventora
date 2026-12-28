@@ -5,7 +5,7 @@ import { triplanarMaterial, uvMaterial } from '../engine/triplanar.js';
 import { plaster, roofTiles, planks, stoneBricks, floorSlabs, runeTexture, signTexture } from '../engine/textures.js';
 import { greatCanopy } from './trees.js';
 import { mulberry32 } from '../engine/noise.js';
-import { pitchedRoof, roundRoof, weathered, leadedGlass, posy, ivy, lanternHead, ironScroll } from './craft.js';
+import { pitchedRoof, roundRoof, weathered, leadedGlass, posy, ivy, lanternHead, ironScroll, blockWall, column, goldenSun, gablePrism } from './craft.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { blob, gradCol, windMaterial, ni, rockGeo } from './vegetation.js';
 
@@ -27,6 +27,7 @@ export function mats() {
     slab: new THREE.MeshStandardMaterial({ map: sl.map, normalMap: sl.normal, roughness: 0.9 }),
     window: leadedGlass(),
     lamp: new THREE.MeshStandardMaterial({ color: '#e0cfa2', emissive: '#ffc060', emissiveIntensity: 0.2, roughness: 0.25 }),
+    ashlar: new THREE.MeshStandardMaterial({ color: '#b9ae98', roughness: 0.9 }),
     iron: new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: 0.55, metalness: 0.35 }),
     wall: new THREE.MeshStandardMaterial({ map: pl.map, roughness: 0.95, vertexColors: true }),
     tiles: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide }),
@@ -46,6 +47,7 @@ export function mats() {
   rep('tiles', T('plaster', 0.9, { color: '#ffffff', roughness: 0.82, normalStrength: 0.9, vertexColors: true, side: THREE.DoubleSide }));
   rep('stone', T('stone', 0.42, { color: '#a29e94', roughness: 0.92 }));
   rep('stoneMoss', T('dstone', 0.36, { color: '#a4a292', roughness: 0.95 }));
+  rep('ashlar', T('rock', 0.42, { color: '#b9ae98', roughness: 0.9, normalStrength: 0.55 }));
   rep('slab', T('stone', 0.36, { color: '#aaa497', roughness: 0.9, normalStrength: 0.7 }));
   rep('wood', T('planks', 0.55, { color: '#8a6244', roughness: 0.85 }));
   rep('beam', T('planks', 0.7, { color: '#5a3c26', roughness: 0.9, normalStrength: 0.7 }));
@@ -512,30 +514,40 @@ function templeBrambles() {
 export function templeExterior(x, y, z, ctx) {
   const m = mats(); const g = new THREE.Group();
   // stairs (facing +z)
-  for (let i = 0; i < 6; i++) { const s = box(12 - i * 0.6, 0.35, 1.2, m.stoneMoss, 0, 0.17 + i * 0.35, 7 - i * 1.1); uvScale(s.geometry, 3, 0.2); g.add(s); }
+  for (let i = 0; i < 6; i++) { const W = 12 - i * 0.6, k = 4 + (i % 2); for (let q = 0; q < k; q++) g.add(box(W / k - 0.02, 0.35, 1.24, m.ashlar, -W / 2 + ((q + 0.5) * W) / k, 0.17 + i * 0.35, 7 - i * 1.1)); }
   // platform
-  const plat = box(24, 2.1, 16, m.stoneMoss, 0, 1.05, -6); uvScale(plat.geometry, 6, 0.6); g.add(plat);
+  g.add(box(23.8, 2.0, 15.8, m.ashlar, 0, 1.0, -6)); g.add(box(24.4, 0.3, 16.4, m.ashlar, 0, 1.97, -6)); g.add(box(24.6, 0.4, 16.6, m.ashlar, 0, 0.18, -6));
+  const blocks = (list, x, y, z, ry = 0) => { for (const geo of list) { const o = new THREE.Mesh(geo, m.ashlar); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; g.add(o); } };
+  for (const s of [-1, 1]) blocks(blockWall(5.8, 1.5, 70 + s, 1.3, 0.75, null, boxGeo), s * 9.1, 0.36, 2.02);
   // main hall
-  const hall = box(18, 10, 12, m.stoneMoss, 0, 7, -8); uvScale(hall.geometry, 5, 3); g.add(hall);
+  g.add(box(17.5, 10, 11.5, m.ashlar, 0, 7, -8));
+  blocks(blockWall(18, 9.9, 81, 1.6, 0.9, [2.9, 6.8], boxGeo), 0, 2.1, -1.98); for (const s of [-1, 1]) blocks(blockWall(12, 9.9, 82 + s, 1.6, 0.9, null, boxGeo), s * 9, 2.1, -8, (s * Math.PI) / 2);
   // stepped roof
-  for (let i = 0; i < 3; i++) g.add(box(20 - i * 4, 1.2, 14 - i * 3, m.stone, 0, 12.6 + i * 1.2, -8));
-  g.add(cyl(0.6, 1.2, 2.6, m.gold, 8, 0, 17.5, -8));
+  g.add(box(19.6, 0.35, 15.2, m.ashlar, 0, 12.0, -7.2)); g.add(box(20.2, 0.3, 15.8, m.ashlar, 0, 12.34, -7.2));
+  { const body = new THREE.Mesh(gablePrism(19, 4.3, 14.4), m.ashlar); body.position.set(0, 12.45, -7.4); body.castShadow = body.receiveShadow = true; g.add(body);
+    const rf = tiled('roofBlue', pitchedRoof('roofBlue', 14.6, 19, 4.5, 0.55, 93)); rf.rotation.y = Math.PI / 2; rf.position.set(0, 12.5, -7.4); g.add(rf);
+    const ang = Math.atan2(4.5, 10.05), len = Math.hypot(4.5, 10.05); for (const s of [-1, 1]) for (const zz of [0.55, -15.35]) { const c = box(len + 0.2, 0.42, 0.5, m.ashlar, s * 5.03, 14.72, zz); c.rotation.z = -s * ang; g.add(c); }
+    // the Keeper's sun in the pediment, notes of the song on either side
+    const sun = new THREE.Group(); for (const geo of goldenSun(1.45)) { const o = new THREE.Mesh(geo, m.gold); o.castShadow = true; sun.add(o); } sun.position.set(0, 14.0, -0.2); g.add(sun);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const o = cyl(0.2 - i * 0.03, 0.2 - i * 0.03, 0.12, m.gold, 16, s * (2.9 + i * 1.35), 13.25 + (i === 1 ? 0.35 : 0) - i * 0.08, -0.16); o.rotation.x = Math.PI / 2; g.add(o); }
+    for (const [ax, ay] of [[0, 17.25], [-9.9, 12.75], [9.9, 12.75]]) { g.add(box(0.9, 0.5, 0.9, m.ashlar, ax, ay, 0.3)); const o = new THREE.Mesh(new THREE.SphereGeometry(ax ? 0.34 : 0.5, 20, 14), m.gold); o.position.set(ax, ay + (ax ? 0.52 : 0.66), 0.3); o.castShadow = true; g.add(o); } }
   // front pillars
-  for (const sx of [-7, -4, 4, 7]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.8, 8, 12), m.stoneMoss); uvScale(c.geometry, 2, 2.6); c.position.set(sx, 6.1, -0.8); c.castShadow = true; g.add(c); g.add(box(2, 0.6, 2, m.stone, sx, 10.3, -0.8)); g.add(box(1.9, 0.5, 1.9, m.stone, sx, 2.35, -0.8)); }
-  g.add(box(18, 1.2, 2.6, m.stone, 0, 11.1, -0.8));
+  for (const sx of [-7, -4, 4, 7]) { for (const geo of column(0.78, 7.55)) { const c = new THREE.Mesh(geo, m.ashlar); c.position.set(sx, 2.35, -0.8); c.castShadow = c.receiveShadow = true; g.add(c); } g.add(box(2.2, 0.36, 2.2, m.ashlar, sx, 10.6, -0.8)); g.add(box(2.3, 0.3, 2.3, m.ashlar, sx, 2.25, -0.8)); }
+  g.add(box(18.6, 0.55, 2.7, m.ashlar, 0, 11.02, -0.8)); g.add(box(18.4, 0.6, 2.5, m.ashlar, 0, 11.56, -0.8)); for (let i = 0; i < 19; i++) g.add(box(0.5, 0.44, 0.14, m.ashlar, -8.8 + i * 0.978, 11.56, 0.48));
   // doorway frame (dark opening)
   const dark = box(5, 6.4, 0.3, new THREE.MeshBasicMaterial({ color: '#050608' }), 0, 5.3, -1.9); g.add(dark);
-  g.add(box(6.4, 0.8, 1, m.stone, 0, 8.7, -1.9)); for (const s of [-1, 1]) g.add(box(0.8, 6.6, 1, m.stone, s * 2.9, 5.4, -1.9));
+  g.add(box(6.8, 0.8, 1.1, m.ashlar, 0, 8.8, -1.8)); g.add(box(7.3, 0.28, 1.4, m.ashlar, 0, 9.32, -1.8)); for (const s of [-1, 1]) g.add(box(0.8, 6.6, 1, m.ashlar, s * 2.9, 5.4, -1.8));
   // seal door (removable)
   const seal = new THREE.Group();
-  const slab = box(5, 6.4, 0.5, m.stone, 0, 0, 0); seal.add(slab);
+  const slab = box(5, 6.4, 0.5, m.ashlar, 0, 0, 0); seal.add(slab);
   const rune = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), m.rune); rune.position.z = 0.27; seal.add(rune);
   seal.position.set(0, 5.3, -1.6); g.add(seal);
   g.userData.seal = seal; g.userData.rune = rune;
   // vines
   for (const sx of [-1, 1]) g.add(ivy((u, v) => [new THREE.Vector3(sx * (3.4 + u * 5.6), 2.1 + v * 9.6, -1.97), new THREE.Vector3(0, 0, 1)], (u, v) => Math.min(1, Math.max(0, (u - 0.12 + Math.sin(v * 8 + sx) * 0.16) * 1.7)) * Math.max(0.12, Math.abs(Math.sin(u * 5 + v * 3 + sx))), 54, 60 + sx, 0.75, 4));
-  g.add(ivy((u, v) => [new THREE.Vector3(-9 + u * 18, 11.75 - v * 2.4, 0.53), new THREE.Vector3(0, 0, 1)], (u, v) => Math.max(0, Math.sin(u * 17) * 0.6 + 0.35 - v * (0.8 + Math.sin(u * 31) * 0.5)), 43, 66, 0.6, 5));
+  g.add(ivy((u, v) => [new THREE.Vector3(-9 + u * 18, 11.9 - v * 2.4, 0.6), new THREE.Vector3(0, 0, 1)], (u, v) => Math.max(0, Math.sin(u * 17) * 0.6 + 0.35 - v * (0.8 + Math.sin(u * 31) * 0.5)), 43, 66, 0.6, 5));
   // thorny brambles choking the temple until its Keeper is freed
+  bakeStatic(g, [seal, dark]);
   const thorns = templeBrambles(); g.add(thorns); g.userData.brambles = thorns;
   // braziers
   for (const s of [-1, 1]) { const br = cyl(0.6, 0.3, 0.7, m.metal, 10, s * 5, 2.45, 3); g.add(br); g.add(box(0.3, 0.3, 0.3, m.stone, s * 5, 2.05, 3)); }
