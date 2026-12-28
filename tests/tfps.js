@@ -41,15 +41,16 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const r3 = await E(() => {
     const g = __game, P = g.player, s = g.level.entities.find((e) => e.bestiaryId === 'gelatina' && e.alive);
     if (!s) return ['nessuna gelatina'];
+    const home = s.pos.clone(), think = s.update; // held still: a slime that bites first would cut the swing short
     const hitWith = (i) => {
-      s.hp = 99; s.invuln = 0; s.state = 'idle'; tp(s.pos.x, s.pos.z - 1.6, 0); P.yaw = 0; P.state = 'normal'; step(2, 1 / 60);
+      s.update = () => {}; s.pos.copy(home); s.knock.set(0, 0, 0); s.hp = 99; s.invuln = 0; s.state = 'idle'; tp(s.pos.x, s.pos.z - 1.6, 0); P.yaw = 0; P.state = 'normal'; step(2, 1 / 60);
       P.yaw = Math.atan2(s.pos.x - P.pos.x, s.pos.z - P.pos.z); P.hitSet.clear(); P.startAttack(i);
       // the shove is read right after the hit: the slime turns it into speed on its next update
       let k = 0; const h0 = s.hurt; s.hurt = function (d, info) { const r = h0.call(this, d, info); k = Math.max(k, this.knock.length()); return r; };
       for (let f = 0; f < 40; f++) step(1, 1 / 60);
       s.hurt = h0; return +k.toFixed(2);
     };
-    const k1 = hitWith(0), k3 = hitWith(2); P.state = 'normal';
+    const k1 = hitWith(0), k3 = hitWith(2); P.state = 'normal'; s.update = think;
     return [k1, k3, +(k3 / Math.max(k1, 0.01)).toFixed(2)];
   });
   ok('il terzo colpo spinge più del primo (≥1,4×)', r3[0] > 0 && r3[2] >= 1.4, r3);

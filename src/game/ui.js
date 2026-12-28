@@ -24,6 +24,8 @@ export const ICONS = {
   shield: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#8a5a32" stroke="#b8bec6" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#d8a838"/><path d="M20 8a12 12 0 0 1 10 6M30 26a12 12 0 0 1-10 6M10 26a12 12 0 0 1 0-12" stroke="#e8d8b0" stroke-width="2" fill="none"/></svg>',
   bigKey: '<svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="none" stroke="#f0c040" stroke-width="3"/><circle cx="10" cy="6" r="1.8" fill="#ff3060"/><path d="M10 11v12M10 18h6M10 22h5" stroke="#f0c040" stroke-width="3"/></svg>',
   gauntlet: '<svg viewBox="0 0 40 40"><path d="M12 30V14a2 2 0 0 1 4 0v-3a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v12c0 4-3 6-7 6h-3c-3 0-6-2-6-4z" fill="#8a6040" stroke="#3a2414" stroke-width="1.5"/><rect x="11" y="29" width="17" height="5" rx="1.5" fill="#d0a050"/><path d="M20 21m-3 0a3 3 0 1 0 6 0" fill="none" stroke="#9fe0ff" stroke-width="2"/></svg>',
+  hook: '<svg viewBox="0 0 40 40"><path d="M9 31l13-13" stroke="#8a5f38" stroke-width="6" stroke-linecap="round"/><path d="M12 28l3 3M17 23l3 3" stroke="#e0b050" stroke-width="2.4"/><path d="M22 18l6-6" stroke="#9aa3b0" stroke-width="3"/><path d="M22 8c4-3 11-1 12 5M32 18c3-3 2-9-3-12M24 9c-1 5 4 11 9 9" fill="none" stroke="#b8c2ce" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  tidePearl: '<svg viewBox="0 0 40 40"><path d="M5 25c4-4 7-4 10 0s6 4 10 0 7-4 10 0" fill="none" stroke="#38c8c0" stroke-width="2.2"/><path d="M7 31c4-3 6-3 9 0s6 3 9 0 5-3 8 0" fill="none" stroke="#38c8c0" stroke-width="1.6" opacity=".7"/><circle cx="20" cy="16" r="9" fill="#eafcff" stroke="#7ff0ea" stroke-width="1.6"/><path d="M15 13c1-3 4-4 6-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
   windHeart: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#e8f8ff" stroke="#60c8ff" stroke-width="2"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(-25 20 20)"/><ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="#9fdcff" stroke-width="1.6" transform="rotate(35 20 20)"/></svg>',
   seed: '<svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="9" fill="#ffe08a" stroke="#ffb030" stroke-width="2"/><path d="M20 15c-2-6-8-8-10-6 2 4 6 6 10 6zM20 15c2-6 8-8 10-6-2 4-6 6-10 6z" fill="#7ad050"/></svg>',
   firefly: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#ffe070"/><circle cx="20" cy="20" r="14" fill="#ffd040" opacity=".25"/></svg>',
@@ -355,6 +357,8 @@ export class UI {
       ['lens', 'Lente del faro', 'Riportala a Corrado', ICONS.lens],
       ['spyglass', 'Cannocchiale', 'Tasto ' + (g.glyphs().spy || 'C').replace(/<[^>]+>/g, ''), ICONS.spyglass],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
+      ['hook', 'Rampino', 'Tasto ' + (g.glyphs().hook || 'T').replace(/<[^>]+>/g, ''), ICONS.hook],
+      ['tidePearl', 'Perla delle Maree', 'Il respiro del mare', ICONS.tidePearl],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
       ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
     ];
@@ -380,6 +384,7 @@ export class UI {
         : F.ch2 ? q('on', 'Capitolo 2 · Il Cuore dei Venti', esc(S.objective) || 'Raggiungi le Rupi del Vento, a est.')
         : q('new', 'Capitolo 2 · ???', 'Da est soffia un vento inquieto. La Maestra Orla ha qualcosa da dirti.'));
     }
+    if (F.windDone && F.lightDone) out.unshift(F.tideDone ? q('done', 'Capitolo 3 · Il Respiro del Mare', 'La Perla delle Maree brilla nel faro. Le onde vanno e vengono, come devono.') : F.tideQuest ? q('on', 'Capitolo 3 · Il Respiro del Mare', S.items.tidePearl ? 'Porta la Perla delle Maree a Corrado, al faro.' : F.tideOpen ? 'Il Tempio delle Maree è emerso davanti alla spiaggia dell\'ovest.' : 'Suona il Canto delle Maree sulla spiaggia dell\'ovest, davanti alla guglia che spunta dal mare.') : q('new', 'Capitolo 3 · ???', 'Il faro è acceso, ma il mare è immobile. Corrado scruta l\'orizzonte.'));
     out.push(ch1);
     const side = [];
     const chicks = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
@@ -425,7 +430,7 @@ export class UI {
       ['Muoviti', K('KeyW') + K('KeyA') + K('KeyS') + K('KeyD')], ['Corri', K('ShiftLeft')], ['Telecamera', 'Mouse · frecce · rotellina'],
       ['Spada / combo', `<kbd>Clic sx</kbd> o ${K('KeyJ')}`], ['Fendente rotante', 'Tieni premuto <kbd>Clic sx</kbd>'], ['Scudo', `<kbd>Clic dx</kbd> o ${K('KeyK')}`],
       ['Capriola / schivata', K('Space')], ['Aggancia bersaglio', `${K('KeyQ')} · ${K('Tab')} cambia`], ['Interagisci / parla', K('KeyE')],
-      ['Arco (mira)', `${K('KeyR')}, poi <kbd>Clic sx</kbd>`], ['Flauto', `${K('KeyF')}, note ${NOTE_KEYS.map(K).join('')}`], ['Pozione', K('KeyH')], ['Cannocchiale', K('KeyC')],
+      ['Arco (mira)', `${K('KeyR')}, poi <kbd>Clic sx</kbd>`], ['Flauto', `${K('KeyF')}, note ${NOTE_KEYS.map(K).join('')}`], ['Pozione', K('KeyH')], ['Cannocchiale', K('KeyC')], ['Rampino', K('KeyT')],
       ['Mappa / pausa', `<kbd>Esc</kbd> o ${K('KeyP')}`],
     ];
     const ps = this.game.gamepad?.style === 'ps', f = (x, p) => `<kbd class="pb">${ps ? p : x}</kbd>`, k = (t) => `<kbd>${t}</kbd>`;
@@ -618,7 +623,7 @@ export class UI {
       for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
       arrow(0, 0, p.yaw); c.restore();
       c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText(lv.title || '', W / 2, 50);
-      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon3' ? ['#30e0d0', 'Levania', 'star'] : lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
     }
     c.restore();
     $('pmap-leg').innerHTML = leg.map(([col, n, shape]) => `<span>${legendIcon(col, shape)}${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');

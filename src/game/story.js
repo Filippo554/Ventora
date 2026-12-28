@@ -71,7 +71,7 @@ export const NPCS = [
     rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '1,0': '#eeeae0', '6,0': '#2f4f74', '2,1': '#d8d2c4', '7,0': '#5a3a24' }, scale: 0.8, idle: 'Idle_B' },
     look: { skin: '#d8a078', hair: '#eeeae0', hairStyle: 'short', top: '#2f4f74', bottom: '#d8d2c4', beard: '#eeeae0' },
     talk: (npc) => npc.game.story.corrado(npc),
-    marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens); },
+    marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens || (F.lightDone && F.windDone && !F.tideQuest) || !!S.items.tidePearl); },
   },
 ];
 
@@ -441,6 +441,22 @@ export class Story {
       return g.say([{ s: 'Corrado', t: 'Dicono che sia incisa su una pietra, alle Rovine del Sole. Quando la sai suonare, torna qui.' }], { npc });
     }
     if (F.lensSet && !F.lightDone) return g.say([S.songs.sun ? { s: 'Corrado', t: 'Il Canto del Sole, qui, ai piedi della torre. Sono anni che aspetto di sentirlo.' } : { s: 'Corrado', t: 'Cerca la melodia del sole alle Rovine, poco più a est lungo il fiume. Io tengo pronta la lampada.' }], { npc });
+    if (S.items.tidePearl && !F.tideDone) {
+      await g.say([{ s: 'Corrado', t: 'Quella perla... Mio nonno la disegnava sui margini del diario. Diceva che un tempo stava qui, dentro la lampada.' }, { s: 'Corrado', t: 'Lasciala andare, Arin. Conosce la strada.' }], { npc });
+      return g.tideFinale(npc);
+    }
+    if (F.lightDone && F.windDone && !F.tideQuest) {
+      await g.say([
+        { s: 'Corrado', t: 'Arin, guarda bene il mare. Non sale e non scende da tre giorni. È come se trattenesse il respiro.' },
+        { s: 'Corrado', t: 'E da quando il faro è acceso, davanti alla spiaggia si vede una guglia di pietra che spunta dalle onde. Prima non la vedevo.' },
+        { s: 'Corrado', t: 'Mio nonno la chiamava la Porta delle Maree. Si apriva con una melodia da marinai: su, piano, e poi giù, come un\'onda.' },
+        { s: 'Corrado', t: 'Me la fischiava ogni sera. Ascolta, e suonala con me.' },
+      ], { npc });
+      F.tideQuest = true; await g.teachSong('tide', 'Corrado'); S.songs.tide = true; g.ui.toast('Capitolo 3: Il Respiro del Mare', 3200);
+      await g.say([{ s: 'Corrado', t: 'Proprio così! Scendi alla spiaggia, qui sotto, e suonala guardando la guglia. E tieni i piedi all\'asciutto.' }], { npc });
+      g.ui.objective('Suona il Canto delle Maree sulla spiaggia, davanti alla guglia nel mare'); g.saveGame(); return;
+    }
+    if (F.tideQuest && !F.tideDone) return g.say([F.tideOpen ? { s: 'Corrado', t: 'Un tempio intero, sotto il mare! Mio nonno non raccontava storie. Se qualcosa laggiù trattiene la marea, solo tu puoi parlarle.' } : { s: 'Corrado', t: 'La guglia è davanti alla spiaggia, qui a nord. Suona la melodia dalla riva, senza fretta.' }], { npc });
     if (F.lightDone) {
       const lines = g.overworld.sky.isNight
         ? [{ s: 'Corrado', t: 'Guardala come gira! Da laggiù, in mezzo al mare, la vedono fino all\'alba.' }, { s: 'Corrado', t: 'Di notte il fascio arriva fino al borgo. Pia dice che è una lucciola gigante.' }]

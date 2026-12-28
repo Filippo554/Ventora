@@ -1,3 +1,4 @@
+import { grapnelModel } from './hook.js';
 import { rate } from '../engine/particles.js';
 import * as THREE from 'three';
 import { VLight } from '../engine/vlights.js';
@@ -51,8 +52,13 @@ export function makeItemModel(type) {
       const fr = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.03, 6, 30), mat('#ffd060', { m: 0.9, r: 0.3, e: '#ffb020', ei: 0.5 })); g.add(fr); break;
     }
     case 'arrows': for (let i = 0; i < 3; i++) { const a = makeArrow(); a.rotation.set(Math.PI / 2, 0, (i - 1) * 0.25); a.scale.setScalar(0.7); g.add(a); } break;
-    case 'smallKey': case 'bigKey': case 'bigKey2': {
-      const big = type !== 'smallKey', wind = type === 'bigKey2'; const km = mat(wind ? '#c8e4f4' : big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: wind ? '#2a6a9a' : big ? '#a06010' : '#202428', ei: 0.4 });
+    case 'hook': { const q = grapnelModel(1.15); q.rotation.z = -0.55; q.position.y = -0.1; g.add(q); break; }
+    case 'tidePearl': {
+      const pm = new THREE.MeshPhysicalMaterial({ color: '#f4fbff', emissive: '#38c8d0', emissiveIntensity: 0.6, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1 }); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.27, 30, 22), pm));
+      for (let i = 0; i < 2; i++) { const P = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * 6.283; P.push(new THREE.Vector3(Math.cos(a) * (0.4 + i * 0.07), Math.sin(a * 5 + i * 2) * 0.05, Math.sin(a) * (0.4 + i * 0.07))); } const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, true), 90, 0.018, 6, true), mat('#8ff4ee', { e: '#30d8d0', ei: 1.4 })); w.rotation.set(0.35 - i * 0.7, 0, 0.2); g.add(w); } break;
+    }
+    case 'smallKey': case 'bigKey': case 'bigKey2': case 'bigKey3': {
+      const big = type !== 'smallKey', wind = type === 'bigKey2' || type === 'bigKey3'; const km = mat(type === 'bigKey3' ? '#a8ece0' : wind ? '#c8e4f4' : big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: wind ? '#2a6a9a' : big ? '#a06010' : '#202428', ei: 0.4 });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(big ? 0.18 : 0.12, big ? 0.05 : 0.035, 8, 16), km); ring.position.y = 0.25; g.add(ring);
       g.add(mesh(new THREE.BoxGeometry(0.06, big ? 0.6 : 0.42, 0.05), km, 0, big ? -0.1 : 0, 0));
       g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), km, 0.08, big ? -0.32 : -0.17, 0)); g.add(mesh(new THREE.BoxGeometry(0.12, 0.06, 0.05), km, 0.06, big ? -0.2 : -0.08, 0));

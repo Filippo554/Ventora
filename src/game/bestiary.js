@@ -38,6 +38,12 @@ export const BEASTS = [
   { id: 'strix', name: 'Strix, Signora della Tempesta', boss: true, where: 'Nido della Tempesta · Tempio dei Venti',
     desc: 'La custode del Cuore dei Venti. Qualcosa l\'ha svegliata, e da allora trattiene il vento buono tutto per sé.',
     tip: 'Quando scende a raccogliere la tempesta, colpiscila con il Guanto del Vento o una freccia: a terra, la spada la raggiunge.' },
+  { id: 'medusa', name: 'Medusa Lanterna', where: 'Tempio delle Maree',
+    desc: 'Nuota nell\'aria umida del tempio come se fosse acqua. Di tanto in tanto crepita di luce gialla, e chi la tocca se ne pente.',
+    tip: 'Quando è gialla lascia stare la spada: aspetta che si spenga, oppure usa una freccia. Il rampino la tira a te e la stordisce.' },
+  { id: 'levania', name: 'Levania, Serpente delle Maree', boss: true, where: 'Abisso di Levania · Tempio delle Maree',
+    desc: 'Custodisce la perla che dà il ritmo al mare. Da quando il faro si è spento non distingue più il giorno dalla notte, e trattiene ogni onda.',
+    tip: 'Quando la perla brilla, agganciala con il rampino. Lo scudo le rimanda i getti d\'acqua, e il Canto delle Maree la lascia in secca.' },
 ];
 if (!MAGE_ON) BEASTS.splice(BEASTS.findIndex((b) => b.id === 'stregone'), 1);
 
@@ -54,6 +60,7 @@ function count(S, id) {
   const F = S.flags || {};
   if (id === 'morvath' && F.bossDead) return 1;
   if (id === 'strix' && F.windBossDead) return 1;
+  if (id === 'levania' && F.tideBossDead) return 1;
   if (id === 'regranchio' && F.kingCrab) return 1;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;

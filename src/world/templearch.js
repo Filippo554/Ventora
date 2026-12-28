@@ -102,7 +102,7 @@ export function buildTempleArchitecture(scene, M, rooms, wallSegs, H, shafts) {
   for (const [id, x, z, size, seed, tint] of mos) {
     if (!rooms[id]) continue;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: mosaicTexture(seed, tint), transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, 0.015, z); m.receiveShadow = true; m.renderOrder = 1; scene.add(m);
+    m.rotation.x = -Math.PI / 2; m.position.set(x, rooms[id].bed ?? 0.015, z); m.receiveShadow = true; m.renderOrder = 1; scene.add(m);
   }
   void rnd;
 }

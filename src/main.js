@@ -28,6 +28,7 @@ import { Pickup, makeItemModel, NPC } from './entities/props.js';
 import { Overworld } from './world/overworld.js';
 import { Dungeon } from './world/dungeon.js';
 import { WindTemple } from './world/temple2.js';
+import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
 
@@ -61,16 +62,21 @@ const ITEMS = {
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },
+  hook: { name: 'Rampino', text: 'Hai trovato il Rampino!\nPremi {KeyT} guardando un anello di ottone: la catena ti porta fin lì. Tira a te anche le creature leggere.', big: true, apply: (S) => (S.items.hook = true) },
+  bigKey3: { name: 'Chiave delle Maree', text: 'Hai trovato la Chiave delle Maree!\nApre la grande porta che conduce all\'abisso.', big: true, apply: (S) => (templeState(S).bigKey = true) },
+  tidePearl: { name: 'Perla delle Maree', text: 'Hai ottenuto la Perla delle Maree!\nDentro si sente il mare. Portala a Corrado, al faro.', big: true, apply: (S) => (S.items.tidePearl = true) },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
 // state of the temple the player is in (each temple keeps its own keys, flags and explored rooms)
-function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.dungeon; }
+function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.level === 'dungeon3' ? S.dungeon3 : S.dungeon; }
+const freshTemple = () => ({ keys: 0, bigKey: false, flags: {}, visited: [] });
+const TEMPLE_SPAWNS = ['temple', 'windTemple', 'tideTemple'];
 function defaultSave() {
   return {
     v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, maxPotions: 1, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
-    songs: { awake: false, sun: false, breeze: false, gallop: false },
-    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: { keys: 0, bigKey: false, flags: {}, visited: [] },
+    songs: { awake: false, sun: false, breeze: false, gallop: false, tide: false },
+    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: freshTemple(), dungeon3: freshTemple(),
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
@@ -213,7 +219,7 @@ class Game {
     prog(0.95, 'Preparazione degli shader');
     await wait(20);
     const warm = new THREE.Group(); warm.position.set(0, -400, 0);
-    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
     this.overworld.scene.add(warm);
     try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
     this.overworld.scene.remove(warm);
@@ -267,7 +273,7 @@ class Game {
     const s = n && loadJSON(slotKey(n)); if (!s) return null;
     const m = Math.floor((s.playTime || 0) / 60), h = Math.floor(m / 60);
     const time = h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.max(1, m)} min`;
-    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : 'Valle di Ventora';
+    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : s.level === 'dungeon3' ? 'Tempio delle Maree' : 'Valle di Ventora';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const when = s.savedAt ? new Date(s.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending) };
@@ -384,7 +390,7 @@ class Game {
     if (await this.reloadFor('new')) return;
     this.save = defaultSave();
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
-    this.save.dungeon2 = { keys: 0, bigKey: false, flags: {}, visited: [] };
+    this.save.dungeon2 = freshTemple(); this.save.dungeon3 = freshTemple();
     this.overworld.sky.time = 0.36;
     if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
     for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
@@ -398,7 +404,7 @@ class Game {
     if (slot) this.setSlot(slot);
     const s = loadJSON(slotKey(this.slot)); if (!s) return;
     if (await this.reloadFor('continue')) return;
-    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) } };
+    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) }, dungeon3: { ...defaultSave().dungeon3, ...(s.dungeon3 || {}) } };
     this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
     migrateSave(this.save);
     this.overworld.sky.time = s.time ?? 0.36;
@@ -406,7 +412,7 @@ class Game {
     if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
     if (this.save.flags.windOpen) this.overworld.openWhirl(true);
     for (const e of this.overworld.entities) if (e.flag && e.lid) { e.opened = !!this.save.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
-    if (s.level === 'dungeon' || s.level === 'dungeon2') { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
+    if (['dungeon', 'dungeon2', 'dungeon3'].includes(s.level)) { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
     await this.startPlaying(s.pos ? 'saved' : 'home');
     this.ui.objective(this.save.objective);
   }
@@ -421,7 +427,7 @@ class Game {
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
     const ow = this.overworld;
     // a save from deep water (older versions could store one) would drop Arin straight back into it
-    if (spawn === 'saved' && ow.waterAt(sp.x, sp.z)) sp = ow.playerSpawn(this.save.checkpoint === 'temple' || this.save.checkpoint === 'windTemple' ? this.save.checkpoint : 'home');
+    if (spawn === 'saved' && ow.waterAt(sp.x, sp.z)) sp = ow.playerSpawn(TEMPLE_SPAWNS.includes(this.save.checkpoint) ? this.save.checkpoint : 'home');
     const sy = Number.isFinite(sp.y) ? ow.collision.heightAt(sp.x, sp.z, sp.y + 0.05) : ow.terrain.heightAt(sp.x, sp.z);
     this.player.setPos(sp.x, sy, sp.z, sp.yaw);
     this.player.state = 'normal'; this.player.obj.rotation.x = 0;
@@ -647,7 +653,7 @@ class Game {
     if (lv.indoor) {
       for (const e of lv.entities) if (e.onSong && e.onSong(id)) return;
       if (id === 'sun') { this.ui.toast('Qui sotto la luce del sole non arriva...'); return; }
-      this.ui.toast(lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
+      this.ui.toast(lv.name === 'dungeon3' ? 'L\'eco della melodia si posa sull\'acqua e affonda.' : lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
     }
     const ow = this.overworld;
     // a song stone close by listens first
@@ -668,6 +674,12 @@ class Game {
       for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2; this.particles.emit({ x: p.pos.x + Math.cos(a) * 1.5, y: p.pos.y + 0.5 + Math.random() * 2, z: p.pos.z + Math.sin(a) * 1.5, count: 1, vx: -Math.sin(a) * 4, vy: 1.5, vz: Math.cos(a) * 4, velSpread: 0.4, color: '#e8fff0', alpha: 0.6, alpha2: 0, size: 0.14, size1: 0.03, life: 1.2, drag: 1 }); }
       if (nearMill && S.flags.ending && !S.flags.windDone) { this.ui.toast(S.flags.windBossDead ? 'Le pale del mulino fremono... Porta il Cuore dei Venti a Gino.' : 'Le pale del mulino fremono appena, poi si fermano di nuovo.', 3200); return; }
       this.ui.toast('Una brezza gentile si alza e ti scompiglia i capelli.'); return;
+    }
+    if (id === 'tide') {
+      const G = ow.seaTemple, d = Math.hypot(p.pos.x - G.shore.x, p.pos.z - G.shore.z);
+      if (S.flags.tideQuest && !S.flags.tideOpen && d < 26) { await this.raiseSeaTemple(); return; }
+      if (S.flags.tideQuest && !S.flags.tideOpen && d < 60) { this.ui.toast('Il mare risponde con un brivido... Avvicinati alla riva, davanti alla guglia, e suona di nuovo.', 3600); return; }
+      this.ui.toast(d < 60 ? 'Le onde rallentano un istante, come in ascolto.' : 'Da lontano arriva il rumore del mare.'); return;
     }
     if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
     if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
@@ -706,6 +718,30 @@ class Game {
     });
     this.ui.objective('Entra nel Tempio dei Venti');
     this.saveGame();
+  }
+  // the sea opens: the drowned temple comes up with its road of stone
+  async raiseSeaTemple() {
+    const ow = this.overworld, G = ow.seaTemple, p = this.player;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1); this.camRig.setCut(new THREE.Vector3(G.shore.x + 5, 4.4, G.shore.z + 9), new THREE.Vector3(G.x, 5, G.z), 1.4); await wait(1300);
+      this.audio.play('tide'); this.audio.play('stomp', { pitch: 0.4 }); this.camRig.shake(0.12, 5.6); G.rise(); await wait(3400);
+      this.audio.play('tide', { pitch: 0.8 }); this.camRig.setCut(new THREE.Vector3(G.x + 17, 8.5, G.z - 15), new THREE.Vector3(G.x, 7.5, G.z), 0.7); await wait(3000);
+      this.save.flags.tideOpen = true; this.audio.play('secret'); this.particles.magic(G.door.x, G.door.y + 2, G.door.z, '#7ff0ea', 70); this.camRig.setCut(new THREE.Vector3(G.door.x + 11, 3.8, G.door.z + 3.5), new THREE.Vector3(G.x, 4.4, G.z), 1.0); await wait(2200);
+    });
+    if (p.state === 'cutscene') p.state = 'normal';
+    this.ui.objective('Percorri la strada di pietra ed entra nel Tempio delle Maree'); this.updateMusic(true); this.saveGame();
+  }
+  // chapter 3 finale: the pearl goes home to the lighthouse and the tide finds its breath again
+  async tideFinale(cor) {
+    const ow = this.overworld, S = this.save, U = ow.light.userData, x = U.x, z = U.z, top = U.y + 14.5, G = ow.seaTemple; this.endingMusic = true;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1); this.camRig.setCut(new THREE.Vector3(x + 14, U.y + 5, z + 12), new THREE.Vector3(x, U.y + 9, z), 1.1); ow.weather.set('clear', true); const m = makeItemModel('tidePearl'), P = this.player.pos, a = new THREE.Vector3(P.x, P.y + 1.8, P.z), b = new THREE.Vector3(x, top, z); m.position.copy(a); m.add(new VLight('#7ff0ea', 10, 12)); ow.scene.add(m); const t0 = performance.now();
+      await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 3600), e = k * k * (3 - 2 * k); m.position.lerpVectors(a, b, e); m.position.x += Math.sin(e * Math.PI) * 5; m.rotation.y += 0.05; this.particles.emit({ x: m.position.x, y: m.position.y, z: m.position.z, count: 2, velSpread: 0.5, color: '#ffffff', color2: '#6fe8e4', size: 0.2, size1: 0, life: 0.9 }); if (k < 1) requestAnimationFrame(tick); else res(); }; tick(); });
+      ow.scene.remove(m); S.flags.tideDone = true; S.items.tidePearl = false; S.flags.endTime3 = S.playTime; this.audio.play('heartContainer'); this.ui.flash('#c8fffa', 0.35); this.particles.magic(x, top, z, '#8ff4ee', 90); this.camRig.shake(0.1, 1.2); await wait(1500); this.audio.playMusic('ending', 1); this.audio.play('tide', { vol: 0.8 });
+      this.camRig.setCut(new THREE.Vector3(x + 9, top + 3, z + 14), new THREE.Vector3(G.x, 2, G.z), 0.6); await wait(3800); this.camRig.setCut(new THREE.Vector3(G.shore.x + 8, 5, G.shore.z + 26), new THREE.Vector3(G.x - 10, 4, G.z), 0.5); await wait(3800);
+    });
+    await this.say([{ s: 'Corrado', t: 'Senti? Un\'onda, poi l\'altra, poi il silenzio in mezzo. È così che respira il mare.' }, { s: 'Corrado', t: 'Domani le barche usciranno di nuovo. E ogni volta che la luce gira, qualcuno laggiù dirà il tuo nome, Arin.' }], cor ? { npc: cor } : {});
+    this.ui.objective('Il mare respira di nuovo. Esplora in libertà'); this.saveGame(); this.showCredits(3); this.endingMusic = false;
   }
   // the lighthouse wakes: night comes down on the sea and the beam starts turning
   async lightFinale() {
@@ -764,7 +800,9 @@ class Game {
     this.endingMusic = false;
   }
   showCredits(ch) {
-    const T = ch === 2
+    const T = ch === 3
+      ? ['Fine del Capitolo 3', 'La Perla delle Maree brilla nel faro, e il mare ha ritrovato il suo respiro.', 'Levania dorme sul fondo, senza più catene nel cuore. Grazie per aver giocato.', 'La valle è tutta tua: corse con Nuvola, tiro al bersaglio, pesca e segreti ti aspettano.']
+      : ch === 2
       ? ['Fine del Capitolo 2', 'Il mulino gira di nuovo e il vento buono soffia su tutta la valle.', 'Strix è tornata una brezza tranquilla tra le Rupi. Grazie per aver giocato.', 'Puoi continuare a esplorare: pesca, lucciole, frammenti di cuore e forzieri nascosti ti aspettano.']
       : ['Fine del Capitolo 1', 'L\'Albero Madre è di nuovo in fiore.', 'Il vento è tornato a cantare tra i rami, e la valle respira. Ma da est soffia un vento inquieto...', 'Quando vuoi, torna dalla Maestra Orla: ha qualcosa da dirti.'];
     ['cr-ch', 'cr-a', 'cr-b', 'cr-c'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = T[i]; });
@@ -827,8 +865,8 @@ class Game {
       p.setPos(sp.x, 0, sp.z, sp.yaw);
       this.audio.setAmbience('dungeon');
     } else {
-      const sp = S.checkpoint === 'temple' || S.checkpoint === 'windTemple' ? this.overworld.playerSpawn(S.checkpoint) : this.overworld.playerSpawn('home');
-      p.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
+      const sp = TEMPLE_SPAWNS.includes(S.checkpoint) ? this.overworld.playerSpawn(S.checkpoint) : this.overworld.playerSpawn('home');
+      p.setPos(sp.x, sp.y ?? this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw);
       this.overworld.respawnEnemies(); this.attachMarkers();
     }
     this.camRig.snapBehind(p); this.camRig.pivot.copy(p.pos);
@@ -868,6 +906,7 @@ class Game {
     if (a === 'temple') this.save.checkpoint = 'temple';
     if (a === 'temple' && this.save.songs.awake && !this.save.flags.templeOpen) this.ui.objective('Sali i gradini e suona il Canto del Risveglio davanti al sigillo del tempio');
     if (a === 'cliffs') this.save.checkpoint = 'windTemple';
+    if (a === 'coast' && this.save.flags.tideOpen) this.save.checkpoint = 'tideTemple';
     if (a === 'village') this.save.checkpoint = 'village';
     this.updateMusic();
   }
@@ -887,7 +926,7 @@ class Game {
   buildDungeon(kind = 'dungeon') {
     if (this.dungeon) { this.disposeScene(this.dungeon.scene); }
     this.save.level = kind; // keys picked up from now on belong to this temple
-    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : new Dungeon(this);
+    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : kind === 'dungeon3' ? new TideTemple(this) : new Dungeon(this);
     this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon;
   }
   // a temple left behind is freed for good: its geometry on the GPU, and its virtual lights, which would otherwise
@@ -926,13 +965,13 @@ class Game {
     const back = this.dungeon.exitSpawn || 'temple';
     this.setLevel(this.overworld);
     const sp = this.overworld.playerSpawn(back);
-    this.player.setPos(sp.x, this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); this.player.state = 'normal';
+    this.player.setPos(sp.x, sp.y ?? this.overworld.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); this.player.state = 'normal';
     this.camRig.snapBehind(this.player); this.camRig.pivot.copy(this.player.pos); this.camRig.clearCut();
     this.overworld.respawnEnemies(); this.attachMarkers();
     this.audio.setAmbience('outdoor'); this.audio.setReverb(0.25);
     this.ui.bossBar(null);
     this.mode = 'play'; this.overworld.area = null; this.save.level = 'overworld';
-    { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); }
+    { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); if (S.items.tidePearl && !S.flags.tideDone) this.ui.objective('Porta la Perla delle Maree a Corrado, al faro'); }
     this.saveGame();
     await this.warmLevel();
     await this.ui.fade(false, 800);
@@ -1172,7 +1211,7 @@ class Game {
     const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
     if (st === 'kb') {
       const L = (c) => this.input.label(c), mv = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(L);
-      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), left: k(L('KeyA')), right: k(L('KeyD')) };
+      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), hook: k(L('KeyT')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), left: k(L('KeyA')), right: k(L('KeyD')) };
     }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
     return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀') };

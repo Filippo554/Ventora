@@ -750,7 +750,8 @@ export class Player {
       else if (st === 'item') R.shot('Cheer', { from: 0.25, dur: 0.6, fade: 0.15, clampEnd: true });
       else if (st === 'flute') R.shot('Use_Item', { from: 0.3, dur: 0.45, fade: 0.2, clampEnd: true });
       else if (st === 'frozenShot') R.shot('1H_Ranged_Shoot', { dur: 0.3, fade: 0.05 });
-      else if (st === 'gust') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.42, fade: 0.05 });
+      else if (st === 'hook') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.3, fade: 0.05 });
+    else if (st === 'gust') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.42, fade: 0.05 });
       else if (st === 'charge') { /* keep the end pose of the swing, overlay handles arms */ }
       else if (prev.startsWith('attack') && st === 'normal') R.stopShot(0.22);
       else R.stopShot(0.15);

@@ -7,6 +7,7 @@ import { Terrain, L, WORLD, HALF, slopeAt } from './terrain.js';
 import { Sky } from './sky.js';
 import { createWater } from './water.js';
 import { Ripples } from './ripples.js';
+import { SeaTemple } from './seatemple.js';
 import { createRocks, windUniforms } from './vegetation.js';
 import { createGrass, createFlowers, createReeds } from './meadow.js';
 import { groundUniforms } from './ground.js';
@@ -64,6 +65,7 @@ export const HEART_PIECES = [[-52, 66], [-112, -26], [-6, 106], [17, -152], [-12
 // resolves once the page has painted a frame (or after 60 ms when the tab is hidden and frames do not come)
 const paintFrame = () => new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 60); });
 
+const L_SEA = -165; // on the stone road, in front of the third temple
 export class Overworld {
   constructor(game, onProgress = () => {}) {
     this.game = game; this.name = 'overworld'; game.level = this; this.report = onProgress;
@@ -175,6 +177,7 @@ export class Overworld {
     else if (!S.flags.ending) out.push({ x: L.tree[0], z: L.tree[1], color: '#ffe070', shape: 'star' });
     else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
+    if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (this.game.race.active) { const G = this.game.race.gates[this.game.race.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', shape: 'star', r: 8 }); }
     if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
@@ -477,6 +480,7 @@ export class Overworld {
       this.windDoor = new THREE.Vector3(wx, wy + 2.1, wz + 2 + 1.6);
       for (const [x, z, h] of [[wx - 13, wz + 12, 3.5], [wx + 13, wz + 12, 2.5], [wx - 16, wz - 2, 4.5]]) R.add(B.pillar(x, g(x, z), z, h, h < 3, 5, ctx));
       if (this.game.save.flags.windOpen) this.openWhirl(true); }
+    this.seaTemple = new SeaTemple(this);
     bakeStatic(R);
     if (this.game.save.flags.templeOpen) this.openSeal(true);
     if (this.game.save.flags.ending) this.greatTree.userData.bloom();
@@ -636,6 +640,7 @@ export class Overworld {
     if (g.mode === 'play') g.updateMusic();
     // temple entrance
     if (g.mode === 'play' && g.save.flags.templeOpen && p.pos.distanceTo(this.templeDoor) < 2.2) g.enterDungeon();
+    this.seaTemple.update(dt);
     if (g.mode === 'play' && g.save.flags.windOpen && this.windDoor && p.pos.distanceTo(this.windDoor) < 2.2) g.enterDungeon(false, 'dungeon2');
   }
   // skeletons crawl out of the open fields after dark (never in the village), crumble at dawn
@@ -675,6 +680,7 @@ export class Overworld {
   playerSpawn(kind) {
     if (kind === 'temple') return { x: this.templeDoor.x, z: this.templeDoor.z + 4.5, yaw: 0 };
     if (kind === 'windTemple') return { x: this.windDoor.x, z: this.windDoor.z + 4.5, yaw: 0 };
+    if (kind === 'tideTemple') return { x: L_SEA, z: 16, y: 0.42, yaw: Math.PI / 2 };
     if (kind === 'treeEnd') return { x: 0, z: L.tree[1] - 12, yaw: 0 };
     return { x: -20, z: 38.5, yaw: 1.5 };
   }

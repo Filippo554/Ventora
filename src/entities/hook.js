@@ -56,7 +56,7 @@ export class Grapnel {
     const g = this.game, p = g.player, e = this.e; this.t += dt; const hand = V().set(p.pos.x + Math.sin(p.yaw) * 0.45, p.pos.y + 1.25, p.pos.z + Math.cos(p.yaw) * 0.45); let done = false;
     if (this.phase === 'out') {
       this.point(); const v = this.to.clone().sub(this.at), d = v.length(), s = 52 * dt; if (d <= s) { this.at.copy(this.to); const r = e.alive ? e.onHook(p) : false; g.audio.play('hitMetal', { pitch: 1.3 }); g.particles.spark(this.at.x, this.at.y, this.at.z);
-        if (r === 'pull') { this.phase = 'pull'; this.start = p.pos.clone(); this.len = Math.max(0.1, this.start.distanceTo(e.land)); this.k = 0; p.iframes = Math.max(p.iframes, 0.5); g.audio.play('reel'); } else if (r === 'reel') { this.phase = 'reel'; this.t = 0; g.audio.play('reel'); } else this.phase = 'back'; } else this.at.addScaledVector(v, s / d);
+        if (r === 'pull') { this.phase = 'pull'; this.start = p.pos.clone(); this.len = Math.max(0.1, this.start.distanceTo(e.land)); this.k = 0; p.iframes = Math.max(p.iframes, 0.5); g.audio.play('winch'); } else if (r === 'reel') { this.phase = 'reel'; this.t = 0; g.audio.play('reel'); } else this.phase = 'back'; } else this.at.addScaledVector(v, s / d);
       if (this.t > 1.2) this.phase = 'back';
     } else if (this.phase === 'pull') { // along the chain, with a little arc, to the resting place
       this.v = Math.min(19, (this.v || 6) + dt * 60); this.k = Math.min(1, this.k + this.v * dt / this.len); const k = this.k, L = e.land; p.pos.lerpVectors(this.start, L, k); p.pos.y += Math.sin(k * Math.PI) * Math.min(1.4, this.len * 0.08); p.vel.set(0, 0, 0); p.iframes = Math.max(p.iframes, 0.12);
