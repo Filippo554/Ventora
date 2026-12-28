@@ -8,6 +8,7 @@ import { mat, sphere } from './character.js';
 import { damp, dampAngle, clamp, lerp } from '../engine/noise.js';
 import { rate } from '../engine/particles.js';
 import { greatLens } from '../world/lighthouse.js';
+import { bakeJoints } from '../world/bake.js';
 
 const V2 = (x, y) => new THREE.Vector2(x, y);
 // one limb: a chain of tapering segments, each bending from the last
@@ -48,6 +49,7 @@ function crabModel(o) {
     for (let i = 0; i < 4; i++) { const n = new THREE.Mesh(new THREE.ConeGeometry(0.035 * k, 0.075 * k, 7), under); n.position.set(0, (0.15 + Math.sin(i * 1.05) * 0.045) * k, (0.03 + i * 0.075) * k); n.rotation.x = -0.35 + i * 0.12; fist.add(n); }
     const jaw = (up) => { const j = new THREE.Group(); j.position.set(0, up * 0.07 * k, 0.24 * k); const c = pincer(up > 0 ? 0.44 * k : 0.36 * k, (up > 0 ? 0.105 : 0.08) * k, up > 0 ? 1.15 : 0.95, up > 0 ? shellM : under, up > 0 ? under : shellM); if (up < 0) c.rotation.z = Math.PI; j.add(c); fist.add(j); return j; };
     claws.push({ s, sh, joints: arm.joints, up: jaw(1), low: jaw(-1) }); body.add(sh); }
+  bakeJoints(body, [...eyes, ...legs.flatMap((l) => [l.h, ...l.joints]), ...claws.flatMap((c) => [c.sh, ...c.joints, c.up, c.low])]); // 127 pieces become about fifty
   return { body, eyes, legs, claws };
 }
 

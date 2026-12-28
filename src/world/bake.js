@@ -13,7 +13,9 @@ function norm(geo, tinted) {
   if (tinted) out.setAttribute('color', g.getAttribute('color') || new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 3).fill(1), 3));
   return out;
 }
-export function bakeStatic(root, keep = []) {
+// the same for something that moves: every joint keeps to itself, and what hangs still on it becomes one mesh per material
+export function bakeJoints(root, joints) { for (const j of [...joints].reverse()) bakeStatic(j, joints.filter((k) => k !== j), 2); return bakeStatic(root, joints, 2); }
+export function bakeStatic(root, keep = [], least = 3) {
   const skip = new Set(); for (const k of keep) k && k.traverse((o) => skip.add(o));
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -25,7 +27,7 @@ export function bakeStatic(root, keep = []) {
     if (!groups.has(key)) groups.set(key, { mat, geos: [], cast: o.castShadow });
     groups.get(key).geos.push(g); victims.push(o);
   });
-  if (victims.length < 3) return root;
+  if (victims.length < least) return root;
   for (const v of victims) { v.parent.remove(v); }
   // drop empty groups
   for (let pass = 0; pass < 6; pass++) {

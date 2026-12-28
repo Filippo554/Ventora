@@ -672,7 +672,7 @@ export class Story {
       g.ui.objective('Suona il Canto delle Maree sulla spiaggia, davanti alla guglia nel mare'); g.saveGame(); return;
     }
     if (F.tideQuest && !F.tideDone) return g.say([F.tideOpen ? { s: 'Corrado', t: 'Un tempio intero, sotto il mare! Mio nonno non raccontava storie. Se qualcosa laggiù trattiene la marea, solo tu puoi parlarle.' } : { s: 'Corrado', t: 'La guglia è davanti alla spiaggia, qui a nord. Suona la melodia dalla riva, senza fretta.' }], { npc });
-    if (F.gotGear && !(F.tideQuest && !F.tideDone) && await g.sea.corrado(npc)) return;
+    if (F.tideDone && await g.sea.corrado(npc)) return;
     if (F.lightDone) {
       const lines = g.overworld.sky.isNight
         ? [{ s: 'Corrado', t: 'Guardala come gira! Da laggiù, in mezzo al mare, la vedono fino all\'alba.' }, { s: 'Corrado', t: 'Di notte il fascio arriva fino al borgo. Pia dice che è una lucciola gigante.' }]

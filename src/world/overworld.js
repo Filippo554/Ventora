@@ -262,11 +262,11 @@ export class Overworld {
     }
     const rk = clamp(1 - (best - 5) / 32, 0, 1), rv = rk * rk * 0.16;
     const ex = (lp.x - L.lake[0]) * 0.85, ez = lp.z - L.lake[1], de = Math.hypot(ex, ez) || 1, shore = de - L.lakeR;
-    const lk = clamp(1 - Math.max(0, shore) / 30, 0, 1), sea = clamp(1 - Math.max(0, lp.x + 157) / 42, 0, 1) * clamp((78 - Math.abs(lp.z - 18)) / 20, 0, 1), swell = 0.75 + 0.45 * Math.sin((this.seaT = (this.seaT || 0) + dt) * 0.9), lv = Math.max(lk * lk * 0.12, sea * sea * 0.22 * swell);
+    const lk = clamp(1 - Math.max(0, shore) / 30, 0, 1), sea = clamp(1 - Math.max(0, lp.x + 157) / 42, 0, 1) * (lp.x < SEA_X ? 1 : clamp((78 - Math.abs(lp.z - 18)) / 20, 0, 1)), swell = 0.75 + 0.45 * Math.sin((this.seaT = (this.seaT || 0) + dt) * 0.9), lv = Math.max(lk * lk * 0.12, sea * sea * 0.22 * swell);
     const sx = L.lake[0] + ex / de * L.lakeR / 0.85, sz = L.lake[1] + ez / de * L.lakeR;
     const cliff = Math.hypot(lp.x - L.windTemple[0], lp.z - L.windTemple[1]);
     const w = clamp(Math.max((lp.y - 7) / 10, 1 - (cliff - 25) / 45), 0, 1);
-    const up = clamp(1 - (lp.y - 14) / 34, 0.02, 1); A.setPlaces({ river: [rv * up, pan(bx, bz)], lake: [lv * up, sea > 0.05 ? pan(-165, lp.z) : shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
+    const up = clamp(1 - (lp.y - 14) / 34, 0.02, 1); A.setPlaces({ river: [rv * up, pan(bx, bz)], lake: [lv * up, lp.x < SEA_X ? 0 : sea > 0.05 ? pan(-165, lp.z) : shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
     if (rv > 0.03 && Math.random() < dt * 4 * rv / 0.16) A.play('gurgle', { vol: rv / 0.16, pan: pan(bx + (Math.random() - 0.5) * 6, bz + (Math.random() - 0.5) * 6), pitch: 0.8 + Math.random() * 0.5 });
     // a sail sweeps down every quarter turn of the hub; the timber creaks now and then
     const md = Math.hypot(lp.x - L.mill[0], lp.z - L.mill[1]), mk = clamp(1 - md / 38, 0, 1) * clamp(1 - (lp.y - 24) / 26, 0, 1);

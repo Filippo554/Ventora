@@ -40,16 +40,17 @@ export const SEA_END = -548;
 // ---------------------------------------------------------------- the swell: the same three waves here and in the water shader
 export const SWELL = [[0.36, 0.072, 0.026, 0.85], [0.2, 0.045, -0.115, 0.7], [0.09, 0.19, 0.17, 1.35]];
 const depthK = (bed) => smoothstep(0.4, 4.5, -bed);
-export function swell(x, z, t) { const k = smoothstep(-174, -236, x); if (k <= 0) return 0; const b = k * depthK(x < SEA_X ? seaY(x, z) : -4); let y = 0; for (const [a, kx, kz, w] of SWELL) y += a * Math.sin(x * kx + z * kz + t * w); return y * b; }
+export const SEA = { value: 1 }; // how high the sea runs: 1 in fair weather, more under the rain (also a uniform of the water)
+export function swell(x, z, t) { const k = smoothstep(-174, -236, x); if (k <= 0) return 0; const b = k * depthK(x < SEA_X ? seaY(x, z) : -4); let y = 0; for (const [a, kx, kz, w] of SWELL) y += a * Math.sin(x * kx + z * kz + t * w); return y * b * SEA.value; }
 export const BOX = [-600, -186, -210, 210];
 export function bedTexture() {
   const W = 276, H = 280, d = new Uint16Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) d[j * W + i] = THREE.DataUtils.toHalfFloat(seaY(BOX[0] + (i + 0.5) / W * (BOX[1] - BOX[0]), BOX[2] + (j + 0.5) / H * (BOX[3] - BOX[2])));
   const t = new THREE.DataTexture(d, W, H, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 const fl = (v) => (Number.isInteger(v) ? v + '.0' : String(v));
-export const SWELL_GLSL = `uniform sampler2D uBed;
+export const SWELL_GLSL = `uniform sampler2D uBed; uniform float uSea;
 float seaBed(vec2 p){ return texture2D(uBed, vec2((p.x - ${fl(BOX[0])}) / ${fl(BOX[1] - BOX[0])}, (p.y - ${fl(BOX[2])}) / ${fl(BOX[3] - BOX[2])})).r; }
-float swellK(vec2 p){ return smoothstep(-174.0, -236.0, p.x) * smoothstep(0.4, 4.5, p.x < -190.0 ? -seaBed(p) : 4.0) * smoothstep(-900.0, -620.0, p.x); }
+float swellK(vec2 p){ return uSea * smoothstep(-174.0, -236.0, p.x) * smoothstep(0.4, 4.5, p.x < -190.0 ? -seaBed(p) : 4.0) * smoothstep(-900.0, -620.0, p.x); }
 vec3 swell(vec2 p, float t){ vec3 o = vec3(0.0); float a;
 ${SWELL.map(([a, kx, kz, w]) => `  a = p.x * ${fl(kx)} + p.y * ${fl(kz)} + t * ${fl(w)}; o += vec3(sin(a), cos(a) * ${fl(kx)}, cos(a) * ${fl(kz)}) * ${fl(a)};`).join('\n')}
   return o; }`;
@@ -150,5 +151,7 @@ export function buildArchipelago(scene, C, quality, ctx) {
     const light = new VLight('#ffc46a', 0, 26); light.position.y = 5.8; t.add(light); O.isles.elio.add(t); C.addCircle(tx, tz, 1.65, t.position.y - 1, t.position.y + 7, { cam: false }); O.lamp = { x: tx, z: tz, y: t.position.y, lens, light, k: 0 };
     const cx = I.x + 11, cz = I.z - 1, ch = put(new THREE.Group(), cx, cz), w = std({ color: '#7a5a3a', roughness: 0.9 }); ch.add(mesh(new THREE.BoxGeometry(0.62, 0.06, 0.56), w, 0, 0.46, 0), mesh(new THREE.BoxGeometry(0.62, 0.75, 0.06), w, 0, 0.88, -0.27)); for (const sx0 of [-0.26, 0.26]) for (const sz of [-0.24, 0.24]) ch.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6), w, sx0, 0.23, sz)); ch.rotation.y = Math.PI / 2; O.isles.elio.add(ch); C.addCircle(cx, cz, 0.45, ch.position.y - 1, ch.position.y + 1, { cam: false }); O.chair = { x: cx, z: cz, y: ch.position.y };
     const r = mulberry32(9), puffs = []; for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 * 2, q = I.r * (0.5 + r() * 1.35); puffs.push([I.x + Math.sin(a) * q, r() * 10, I.z + Math.cos(a) * q, 24 + r() * 22]); } O.fog = cloudPuffs(puffs); root.add(O.fog); }
+  // what never moves becomes one mesh per material: fewer calls, same picture
+  for (const h of O.heads) bakeStatic(h.o, [h.o.userData.mouth]); bakeStatic(O.isles.gabbiani); bakeStatic(O.isles.relitto, [O.rag]); bakeStatic(O.isles.teste, O.heads.map((h) => h.o)); bakeStatic(O.isles.atollo, [O.clam.g]); bakeStatic(O.isles.elio);
   return O;
 }

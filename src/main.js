@@ -1222,6 +1222,8 @@ class Game {
       if ((this.mode === 'dialog') && e.enemy) continue;
       e.update(gdt);
     }
+    // creatures and people too far away to be more than a dot are not drawn
+    if (lv === this.overworld) { const c = this.camera.position; for (const e of lv.entities) if (e.obj && (e.enemy || e.npc) && !e.boss) { const r = 135 * Math.max(1, e.size || 1), far = (e.pos.x - c.x) ** 2 + (e.pos.z - c.z) ** 2 > r * r; if (far) { if (e.obj.visible) { e.obj.visible = false; e.far = true; } } else if (e.far) { e.far = false; e.obj.visible = true; } } }
     // separation
     for (const e of lv.entities) {
       if (!e.enemy || !e.alive || e.flying || Math.abs(p.pos.y - e.pos.y) > 3) continue;

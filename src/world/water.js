@@ -3,7 +3,7 @@ import { L } from './terrain.js';
 import { smoothstep } from '../engine/noise.js';
 import { ripples } from './wavemap.js';
 import { SKY_PARS } from './sky.js';
-import { SWELL_GLSL, bedTexture } from './archipelago.js';
+import { SEA, SWELL_GLSL, bedTexture } from './archipelago.js';
 
 // The water of the valley. The river really flows (a map of currents carries the ripples along), the lake breathes.
 // It mirrors the sky with its clouds, the dark rim of the mountains and the lights of the hour, lets the bed show
@@ -42,7 +42,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(sky ? sky.uniforms : {}),
     uTime: { value: 0 }, uIce: { value: new THREE.Vector3(L.lake[0], L.lake[1], L.lakeR) },
     uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#3f5a34') }, uLandFar: { value: new THREE.Color('#a59478') },
-    uBed: { value: bedTexture() }, uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
+    uBed: { value: bedTexture() }, uSea: SEA, uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
     uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
     uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
   };
@@ -126,7 +126,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float edge = smoothstep(beat, 0.0, depth - (lace * 0.6 + fine * 0.4) * 0.11);
         float wave = smoothstep(0.75, 0.95, sin(depth * 15.0 - uTime * 1.5 + c.b * 9.0) * 0.5 + 0.5) * smoothstep(0.55, 0.12, depth) * (0.35 + 0.65 * lace);
         float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
-        float crest = vSw * smoothstep(0.4, 0.75, sw.x + (c.b - 0.5) * 0.3 + (texture2D(uCloudTex, p * 0.021 + uTime * 0.003).r - 0.55) * 0.7) * smoothstep(0.5, 0.9, a.a * 0.5 + b.a * 0.3 + fine * 0.35) * 0.42 * (1.0 - smoothstep(60.0, 220.0, dist));
+        float crest = min(vSw, 1.0) * smoothstep(0.4, 0.8, sw.x / max(1.0, vSw * 0.8) + (c.b - 0.5) * 0.3 + (texture2D(uCloudTex, p * 0.021 + uTime * 0.003).r - 0.55) * 0.7) * smoothstep(0.5, 0.9, a.a * 0.5 + b.a * 0.3 + fine * 0.35) * 0.36 * (1.0 - smoothstep(60.0, 220.0, dist));
         float foam = clamp(edge * 0.75 + wave * 0.4 + run + crest, 0.0, 1.0);
         col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
         if (iced > 0.001) {

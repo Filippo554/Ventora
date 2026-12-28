@@ -6,6 +6,7 @@ import { triplanarMaterial } from '../engine/triplanar.js';
 import { hullGeo } from '../world/archipelago.js';
 import { VLight } from '../engine/vlights.js';
 import { noSnow } from '../engine/atmos.js';
+import { bakeStatic } from '../world/bake.js';
 
 const std = (o) => new THREE.MeshStandardMaterial(o);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
@@ -48,7 +49,7 @@ export function makeBoat() {
   // the name on both sides of the bow
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const nm = new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), plates = [];
   { const tr = mesh(new THREE.PlaneGeometry(1.02, 0.19), nm, 0, 0.62, -L - 0.03); tr.rotation.y = Math.PI; tr.castShadow = false; body.add(tr); plates.push(tr); const back = mesh(new THREE.BoxGeometry(1.08, 0.27, 0.05), cream, 0, 0.62, -L + 0.01); body.add(back); }
-  noSnow(root); let trim = 0;
+  bakeStatic(body, [boom, jib.o, pole, tiller, lamp]); noSnow(root); let trim = 0;
   root.userData = { body, lamp: gl, light, tiller,
     name(s) { const q = cv.getContext('2d'); q.clearRect(0, 0, 512, 96); q.fillStyle = '#23505e'; q.font = '700 58px Cinzel, Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(s, 256, 52, 490); tx.needsUpdate = true; },
     // rel = where the wind blows to, seen from the boat; fill 0..1; open 0..1

@@ -4,7 +4,7 @@
 // elioLit, elioDone; cloak 'onde'.
 import * as THREE from 'three';
 import { wait } from './flute.js';
-import { ISLETS, SEA_X, SEA_END, VOICES, seaY, seaHalf, swell, isletAt, buildArchipelago } from '../world/archipelago.js';
+import { ISLETS, SEA, SEA_X, SEA_END, VOICES, seaY, seaHalf, swell, isletAt, buildArchipelago } from '../world/archipelago.js';
 import { makeBoat, makeDolphin, makeGull, Wake, DECK } from '../entities/boat.js';
 import { NightSkeleton } from '../entities/enemies.js';
 import { Crab } from '../entities/crab.js';
@@ -150,7 +150,7 @@ export class Sea {
   }
   // ---------------------------------------------------------------- where the boat may go
   free(x, z) { if (x > -166) return false; const h = x < SEA_X ? seaY(x, z) : this.game.overworld.terrain.heightAt(x, z); return h < -0.62; }
-  hullFree(x, z, yaw) { const sh = this.game.overworld.ship; if (sh?.visible && Math.hypot(sh.position.x - x, sh.position.z - z) < 5.5) return false; const s = Math.sin(yaw), c = Math.cos(yaw), C = this.game.overworld.collision; for (const [a, b] of [[2.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0.9], [-1, -0.9], [-2.5, 0]]) { const px = x + s * a + c * b, pz = z + c * a - s * b; if (!this.free(px, pz)) return false; if (Math.abs(pz - DOCK.z) < 1.5 && px > DOCK.x1 - 0.2) return false; for (const o of C.near(px, pz, 0.2)) if (o.yMin < 0.6 && o.yMax > -0.4 && (o.type === 'c' ? Math.hypot(px - o.x, pz - o.z) < o.r : C.inBox(o, px, pz))) return false; } return true; }
+  hullFree(x, z, yaw) { const sh = this.game.overworld.ship; if (sh?.visible && Math.hypot(sh.position.x - x, (sh.position.z - z) * 0.55) < 5.5) return false; const s = Math.sin(yaw), c = Math.cos(yaw), C = this.game.overworld.collision; for (const [a, b] of [[2.7, 0], [1.3, 0.8], [1.3, -0.8], [-1, 0.9], [-1, -0.9], [-2.5, 0]]) { const px = x + s * a + c * b, pz = z + c * a - s * b; if (!this.free(px, pz)) return false; if (Math.abs(pz - DOCK.z) < 1.5 && px > DOCK.x1 - 0.2) return false; for (const o of C.near(px, pz, 0.2)) if (o.yMin < 0.6 && o.yMax > -0.4 && (o.type === 'c' ? Math.hypot(px - o.x, pz - o.z) < o.r : C.inBox(o, px, pz))) return false; } return true; }
   // a dry place to step on, near the boat
   shore() { const C = this.game.overworld.collision; let best = null; for (let i = 0; i < 28; i++) for (const r of [2.2, 3.2, 4.4, 5.8, 7.2, 8.6]) { const a = i / 28 * 6.283, x = this.pos.x + Math.sin(a) * r, z = this.pos.z + Math.cos(a) * r, h = C.heightAt(x, z, 1.3); if (h < -0.35 || h > 1.5) continue; if (C.resolve(x, z, 0.45, h, 1.6).hit) continue; const k = r + (h < 0.05 ? 1.2 : 0); if (!best || k < best.k) best = { k, x, y: h, z }; } return best; }
   update(dt) {
@@ -160,7 +160,7 @@ export class Sea {
     for (const b of this.bottles) { b.o.visible = near && this.on && !F['btl' + b.i] && Math.hypot(px - b.x, p.pos.z - b.z) < 130; } for (const s of this.sunk) s.o.visible = near && this.on && !F['tes' + s.i] && Math.hypot(px - s.x, p.pos.z - s.z) < 170;
     if (!near) { if (this.music) { this.music = null; g.updateMusic(true); } if (this.wake) this.wake.o.visible = false; if (this.on && here && !title && this.pos.x < -190 && !sail) this.moor(); return; }
     // the wind turns slowly, and gusts run over the water ahead of the boat
-    this.wind += Math.sin(this.t * 0.05) * 0.05 * dt; const t = this.clock;
+    this.wind += Math.sin(this.t * 0.05) * 0.05 * dt; SEA.value = damp(SEA.value, 1 + 0.6 * ow.weather.w + 0.7 * ow.weather.storm, 0.4, dt); const t = this.clock;
     if (!sail) this.v = damp(this.v, 0, 1.2, dt), this.open = damp(this.open, 0, 2, dt);
     this.float(dt, t); this.wake.update(dt, this.pos.x, this.pos.z, this.yaw, this.v, sail); this.wake.mat.uniforms.uC.value.copy(ow.water.material.uniforms.uAmb.value).multiplyScalar(0.95);
     this.life(dt, t, sail); this.scenes(dt, t);
