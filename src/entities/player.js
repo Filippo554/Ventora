@@ -1,3 +1,4 @@
+import { Grapnel, hookTarget } from './hook.js';
 import * as THREE from 'three';
 import { Humanoid, makeSword, makeShield, makeBow, makeFlute, mat } from './character.js';
 import { Rig, rigsReady, prop } from './rig.js';
@@ -203,6 +204,7 @@ export class Player {
           if (inp.hit('KeyR')) { this.startAim(); break; }
           if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
           if (inp.hit('KeyG')) { this.startGust(); break; }
+          if (inp.hit('KeyT') && S.items.hook) { this.throwHook(); break; }
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
           if (inp.hit('KeyE')) g.tryInteract();
@@ -280,6 +282,7 @@ export class Player {
         this.yaw = g.camRig.yaw + Math.PI; this.vel.x = damp(this.vel.x, 0, 12, dt); this.vel.z = damp(this.vel.z, 0, 12, dt);
         if (!ctl || ['KeyC', 'KeyE', 'KeyR', 'KeyJ', 'KeyK', 'Space', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => inp.hit(k)) || inp.mHit(0) || inp.mHit(2) || Math.hypot(wish.x, wish.z) > 0.3) { this.state = 'normal'; g.audio.play('unlock', { vol: 0.35, pitch: 0.8 }); }
         break;
+      case 'hook': this.vel.set(0, 0, 0); if (this.grapnel.update(dt)) { this.state = 'normal'; this.safeTimer = 0; } break;
       case 'gust':
         this.t2 += dt;
         if (!this.gustFired && this.t2 > 0.14) { this.gustFired = true; this.fireGust(); }
@@ -305,7 +308,9 @@ export class Player {
     }
     if (this.horse && this.state !== 'ride') this.dismount();
     const px = this.pos.x, pz = this.pos.z;
-    this.physics(dt);
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else this.physics(dt);
+    if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
+    if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }
     if (this.state === 'ride') { // the mare is where Arin is: a wall takes the speed away, and she never enters deep water
       const h = this.horse, real = Math.hypot(this.pos.x - px, this.pos.z - pz) / Math.max(dt, 1e-4); if (this.onGround && real < this.rideV * 0.55 && this.rideV > 1) { if (this.rideV > 10) { h.rear = 0.9; g.audio.play('neigh', { vol: 0.6 }); g.camRig.shake(0.12, 0.2); } this.rideV = Math.max(real, this.rideV * 0.4); }
       h.pos.copy(this.pos); h.yaw = this.yaw; h.speed = this.rideV; h.vel.copy(this.vel);
@@ -492,6 +497,10 @@ export class Player {
     g.ui.updateHud();
   }
   // Guanto del Vento: a gust that pushes, spins fans and knocks flyers out of the air
+  throwHook() {
+    const g = this.game, e = hookTarget(g); if (!e) { g.audio.play('error', { vol: 0.5 }); g.ui.toast('Nessun appiglio a portata di rampino.', 1500); return; }
+    this.grapnel = this.grapnel || new Grapnel(g); this.hookAim = null; this.yaw = Math.atan2(e.pos.x - this.pos.x, e.pos.z - this.pos.z); this.state = 'hook'; this.vel.set(0, 0, 0); this.grapnel.throwAt(e);
+  }
   startGust() {
     const g = this.game;
     if (!g.save.items.gauntlet) return;
