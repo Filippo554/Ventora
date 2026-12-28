@@ -11,12 +11,16 @@ import { bakeStatic } from '../world/bake.js';
 const std = (o) => new THREE.MeshStandardMaterial(o);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 export const DECK = 0.36; // the boards above the water line
-function sailTex() {
+const SAILTEX = {};
+function sailTex(kind = '') {
+  if (SAILTEX[kind]) return SAILTEX[kind];
   const c = document.createElement('canvas'); c.width = 256; c.height = 512; const q = c.getContext('2d'), r = mulberry32(8); q.fillStyle = '#f2e6cb'; q.fillRect(0, 0, 256, 512); for (let i = 0; i < 1500; i++) { q.fillStyle = `rgba(${r() < 0.5 ? '130,100,60' : '255,252,238'},${0.03 + r() * 0.05})`; q.fillRect(r() * 256, r() * 512, 1, 2 + r() * 26); }
   q.fillStyle = '#3f8f9c'; q.fillRect(0, 392, 256, 30); q.fillStyle = '#d8653f'; q.fillRect(0, 430, 256, 14); q.strokeStyle = 'rgba(100,72,40,.4)'; q.lineWidth = 2; for (let y = 60; y < 512; y += 74) { q.beginPath(); q.moveTo(0, y); q.lineTo(256, y); q.stroke(); }
   // a gull with open wings, the mark of the house
   q.strokeStyle = '#3f8f9c'; q.lineWidth = 15; q.lineCap = 'round'; q.beginPath(); q.moveTo(28, 292); q.quadraticCurveTo(62, 236, 100, 290); q.quadraticCurveTo(138, 236, 172, 292); q.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  if (kind === 'tramonto') { const gr = q.createLinearGradient(0, 0, 0, 512); [[0, '#6a3f86'], [0.35, '#c4526e'], [0.62, '#f0894a'], [0.84, '#ffc766'], [1, '#ffe2a0']].forEach(([a, b]) => gr.addColorStop(a, b)); q.fillStyle = gr; q.fillRect(0, 0, 256, 512); q.fillStyle = '#fff0c0'; q.beginPath(); q.arc(92, 372, 46, 0, 7); q.fill(); q.fillStyle = '#e9784a'; for (let i = 0; i < 4; i++) q.fillRect(40, 372 + i * 12, 104, 3 + i * 1.6); q.strokeStyle = '#5a2c52'; q.lineWidth = 9; q.lineCap = 'round'; for (const [x, y, s] of [[60, 268, 1], [128, 238, 0.7]]) { q.beginPath(); q.moveTo(x - 30 * s, y); q.quadraticCurveTo(x - 14 * s, y - 24 * s, x, y); q.quadraticCurveTo(x + 14 * s, y - 24 * s, x + 30 * s, y); q.stroke(); } }
+  if (kind === 'stelle') { const gr = q.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#141a44'); gr.addColorStop(1, '#2f5590'); q.fillStyle = gr; q.fillRect(0, 0, 256, 512); const r2 = mulberry32(21); for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(255,${225 + r2() * 30 | 0},${170 + r2() * 80 | 0},${0.4 + r2() * 0.6})`; q.beginPath(); q.arc(r2() * 256, r2() * 512, 0.8 + r2() * 1.8, 0, 7); q.fill(); } q.fillStyle = '#ffe08a'; const star = (x, y, R) => { q.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, k = i % 2 ? R * 0.44 : R; q.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } q.closePath(); q.fill(); }; [[60, 300, 24], [128, 352, 15], [92, 420, 18], [180, 440, 12], [40, 210, 12], [84, 160, 9]].forEach((a) => star(...a)); q.beginPath(); q.arc(152, 268, 25, 0, 7); q.arc(163, 260, 22, 0, 7, true); q.fill('evenodd'); q.fillRect(0, 486, 256, 10); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (SAILTEX[kind] = t);
 }
 // a three-cornered sail, rebuilt each frame from its corners and the belly the wind gives it
 class Sail {
@@ -49,8 +53,13 @@ export function makeBoat() {
   // the name on both sides of the bow
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const nm = new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), plates = [];
   { const tr = mesh(new THREE.PlaneGeometry(1.02, 0.19), nm, 0, 0.62, -L - 0.03); tr.rotation.y = Math.PI; tr.castShadow = false; body.add(tr); plates.push(tr); const back = mesh(new THREE.BoxGeometry(1.08, 0.27, 0.05), cream, 0, 0.62, -L + 0.01); body.add(back); }
-  bakeStatic(body, [boom, jib.o, pole, tiller, lamp]); noSnow(root); let trim = 0;
-  root.userData = { body, lamp: gl, light, tiller,
+  // the little cannon that shoots corks, on its swivel; and room for a bell in the bow
+  const gun = new THREE.Group(), swivel = new THREE.Group(), barrel = new THREE.Group(); gun.position.set(0, DECK + 0.02, 2.02); gun.add(mesh(new THREE.CylinderGeometry(0.07, 0.17, 0.52, 14), spar, 0, 0.26, 0), swivel); swivel.position.y = 0.62; swivel.add(barrel); for (const s of [-1, 1]) swivel.add(mesh(new THREE.BoxGeometry(0.05, 0.3, 0.12), brass, s * 0.17, -0.02, 0));
+  barrel.add(mesh(new THREE.LatheGeometry([[0.001, -0.42], [0.09, -0.41], [0.15, -0.34], [0.155, -0.1], [0.13, 0.1], [0.12, 0.5], [0.165, 0.56], [0.165, 0.66], [0.1, 0.66], [0.095, 0.3]].map(([a, b]) => new THREE.Vector2(a, b)), 26).rotateX(Math.PI / 2), brass), mesh(new THREE.TorusGeometry(0.158, 0.022, 8, 26), paint, 0, 0, -0.08), mesh(new THREE.SphereGeometry(0.06, 12, 9), brass, 0, 0, -0.46), mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.14, 14).rotateX(Math.PI / 2), std({ color: '#c89058', roughness: 0.95 }), 0, 0, 0.66)); gun.visible = false; body.add(gun);
+  const cargo = new THREE.Group(); cargo.position.set(-0.05, DECK + 0.05, 1.32); body.add(cargo);
+  bakeStatic(body, [boom, jib.o, pole, tiller, lamp, gun, cargo]); noSnow(root); let trim = 0;
+  root.userData = { body, lamp: gl, light, tiller, gun, swivel, barrel, cargo,
+    dress(kind = '') { cloth.map = sailTex(kind); const [a, e, k] = { tramonto: ['#f2a45a', '#8a3a20', 0.22], stelle: ['#26407c', '#6a78c0', 0.3] }[kind] || ['#efe3c6', '#7a6a48', 0.15]; plain.color.set(a); plain.emissive.set(e); plain.emissiveIntensity = k; cloth.emissive.set(kind === 'stelle' ? '#ffffff' : e); cloth.emissiveMap = kind === 'stelle' ? cloth.map : null; cloth.emissiveIntensity = kind === 'stelle' ? 0.55 : k; cloth.needsUpdate = true; },
     name(s) { const q = cv.getContext('2d'); q.clearRect(0, 0, 512, 96); q.fillStyle = '#23505e'; q.font = '700 58px Cinzel, Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(s, 256, 52, 490); tx.needsUpdate = true; },
     // rel = where the wind blows to, seen from the boat; fill 0..1; open 0..1
     sails(t, rel, fill, open, dt) { const side = Math.sin(rel) >= 0 ? 1 : -1, want = side * lerp(0.28, 1.25, clamp(0.5 + 0.5 * Math.cos(rel), 0, 1)); trim += (want - trim) * Math.min(1, dt * 2.4); boom.rotation.y = -trim; const b = side * (0.1 + 0.42 * fill), fl = (1 - fill) * 0.09 + 0.012, top = lerp(0.35, 4.05, open); main.shape(V(0, top, -0.06), V(0, 0.05, -0.06), V(0, 0.06, -2.62), b, fl, t); main.o.visible = open > 0.03; jib.shape(V(0, DECK + lerp(1.2, 4.9, open), M + 0.14), V(0, 1.12, L + 0.78), V(-Math.sin(trim) * 0.75, 1.06, M + 0.35), side * (0.08 + 0.34 * fill), fl, t + 2); jib.o.visible = open > 0.03; pole.rotation.y = rel; flag.shape(V(0, 0.16, 0), V(0, -0.12, 0), V(0, 0.02, 0.85), 0, 0.1, t * 0.8); } };

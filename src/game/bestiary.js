@@ -26,6 +26,9 @@ export const BEASTS = [
   { id: 'regranchio', name: 'Re Granchio', boss: true, where: 'Spiaggia della Costa dell\'Ovest',
     desc: 'Grande come un carro, con il guscio color vino. Gli piace tutto ciò che luccica: per questo si è portato via la lente del faro.',
     tip: 'Para il suo affondo o allontanati quando alza le chele: dopo il colpo restano piantate nella sabbia per un attimo.' },
+  { id: 'ottone', name: 'Ottone, il Vecchio Polpo', boss: true, where: 'Il gorgo, nel mare di Ponente',
+    desc: 'Grande come una casa, con otto braccia e una sola passione: il bronzo. Portava la campana del molo come cappello, e gli stava benissimo.',
+    tip: 'Colpisci con i sugheri le braccia che escono dall\'acqua: quando alza la testa per protestare, suonagli la campana.' },
   { id: 'morvath', name: 'Morvath, Cuore di Rovo', boss: true, where: 'Camera del Custode · Tempio delle Radici',
     desc: 'Il Custode delle Radici, soffocato dai rovi fino a dimenticare chi era. Il suo guscio di corteccia respinge ogni lama.',
     tip: 'Quando apre l\'occhio, colpiscilo con una freccia: stordito, non può difendersi dalla spada.' },
@@ -79,6 +82,7 @@ function count(S, id) {
   if (id === 'brontea' && F.emberBossDead) return 1;
   if (id === 'silenzio' && F.silDone) return 1;
   if (id === 'regranchio' && F.kingCrab) return 1;
+  if (id === 'ottone' && F.polpo) return 1;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;
 }

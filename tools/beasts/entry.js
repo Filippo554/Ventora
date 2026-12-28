@@ -7,6 +7,7 @@ import { Crab, KingCrab } from '../../src/entities/crab.js';
 import { Medusa, Levania } from '../../src/entities/enemies3.js';
 import { Falena, Brontea } from '../../src/entities/enemies4.js';
 import { Ombra, Silenzio } from '../../src/entities/enemies5.js';
+import { Arm, octoMats, octoHead } from '../../src/entities/octopus.js';
 import { Nembo } from '../../src/entities/nembo.js';
 import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
 
@@ -32,6 +33,7 @@ const LIST = [
   ['stregone', (g) => { const e = new SkeletonMage(g, 0, 0); e.orb.visible = true; e.orb.scale.setScalar(1); return e; }, { yaw: 0.45, anim: 'Idle' }],
   ['granchio', (g) => pose(new Crab(g, 0, 0)), { yaw: 0.45, zoom: 0.8, elev: 0.5 }],
   ['regranchio', (g) => pose(new KingCrab(g, 0, 0)), { yaw: 0.55, zoom: 0.8, elev: 0.55 }],
+  ['ottone', () => { const m = octoMats(), H = octoHead(m), o = new THREE.Group(); o.add(H.root); H.look(1, -0.3, 0.2); for (let i = 0; i < 8; i++) { const y = i / 8 * 6.283 + 0.2, r = new Arm(7.4, 0.78, m); r.shape(Math.sin(y) * 1.5, -0.4, Math.cos(y) * 1.5, y, (s) => 1.4 + Math.sin(s * 3.4) * 0.7 - s * s * (2.5 + (i % 3) * 0.4), (s) => Math.sin(i * 1.7 + s * 4) * 0.35 * s); o.add(r.o); } o.scale.setScalar(0.35); return { obj: o, pos: new THREE.Vector3() }; }, { yaw: 0.4, zoom: 0.8, elev: 0.3 }],
   ['morvath', (g) => new Boss(g, 0, 0), { yaw: 0.55 }],
   ['folletto', (g) => new Wisp(g, 0, 0), { yaw: 0.2 }],
   ['sentinella', (g) => new StoneSentinel(g, 0, 0), { yaw: 0.5 }],

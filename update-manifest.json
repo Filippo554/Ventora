@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612282233",
- "build": 1798497223,
+ "version": "1.0.2612282339",
+ "build": 1798501158,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -51,6 +51,10 @@
   "assets/beasts/ombra.webp": {
    "sha256": "be71f04a08328d80a2d2fa6044ba6f7ebb083a044e59fba6b912786b8ce21632",
    "size": 4866
+  },
+  "assets/beasts/ottone.webp": {
+   "sha256": "1dfbf17c1af9037eb1d8010c7b678a04982ffd757f5ad62d1f3cc27497b45074",
+   "size": 11538
   },
   "assets/beasts/pipistrello.webp": {
    "sha256": "5aa15cd7ac690de8c08306e10962150c1b869099f00271ca32c8c1b42ae1ebd0",
@@ -345,8 +349,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "654b50290a2db0cbc0493ffc46dbe994e43611461625f0591163cc88518159c2",
-   "size": 2248693
+   "sha256": "ed70392fd703b221870c40f5d9fcce657287e57ebb1d185cc91a5352d8957b2e",
+   "size": 2296064
   },
   "index.html": {
    "sha256": "b0cb82ab5d5cec862a4d0cec6b3576e3c1969f0a8dc6109798ca1d2f6ccba399",

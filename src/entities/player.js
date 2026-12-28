@@ -631,6 +631,7 @@ export class Player {
     g.save.hp = Math.max(0, g.save.hp - amount);
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);
+    if (this.aboard) { if (from) g.hitStop(0.06); if (g.save.hp <= 0) { g.save.hp = 1; g.sea.octo.capsize(); } return true; } // at the tiller nobody falls: at worst the boat turns over
     if (this.state === 'aim') this.endAim();
     if (this.state === 'ride') { // in the saddle a blow frightens the mare; only a heavy one throws Arin off
       this.rideV *= 0.35; this.horse.rear = 0.8; g.audio.play('neigh', { vol: 0.7 }); if ((opts.knock || 0) < 9 && g.save.hp > 0) { if (from) g.hitStop(0.06); return true; } this.dismount();
