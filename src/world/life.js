@@ -72,7 +72,7 @@ export class Wildlife {
       }
     }
     for (const b of this.butterflies) {
-      const vis = !night && b.home.distanceToSquared(focus) < 70 * 70;
+      const vis = !night && !this.winter && b.home.distanceToSquared(focus) < 70 * 70;
       b.g.visible = vis; if (!vis) continue;
       b.heading += Math.sin(t * 1.7 + b.ph) * dt * 2.5;
       const toHome = Math.atan2(b.home.x - b.pos.x, b.home.z - b.pos.z);

@@ -102,7 +102,8 @@ export class Weather {
   update(dt, cam, active = true) {
     const g = this.g;
     if (g.mode === 'title') { this.w = 0; this.target = 0; this.storm = 0; this.state = 'clear'; }
-    if (!this.enabled) { this.target = 0; this.storm = 0; }
+    const winter = g.overworld && g.overworld.winter && g.overworld.winter.on;
+    if (!this.enabled || winter) { this.target = 0; this.storm = 0; this.state = 'clear'; this.timer = Math.max(this.timer, 60); }
     else if (active) {
       this.timer -= dt;
       if (this.timer <= 0) {

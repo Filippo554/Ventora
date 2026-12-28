@@ -338,7 +338,9 @@ export class Player {
     let tx = wish.x * speed, tz = wish.z * speed;
     // locked on, backing away is a walk: the backpedal clip would look like a moonwalk at full speed
     if (this.lockTarget) { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), f = tx * fx + tz * fz; if (f < -3) { tx -= (f + 3) * fx; tz -= (f + 3) * fz; } }
-    const acc = wish.lengthSq() > 0.01 ? 12 : 14;
+    // on the frozen lake feet glide: slow to start, slow to stop, and faster once under way
+    const L = this.game.level, ice = this.onGround && L.winter && L.winter.ice(this.pos.x, this.pos.z); if (ice) { tx *= 1.4; tz *= 1.4; }
+    const acc = ice ? (wish.lengthSq() > 0.01 ? 2.3 : 0.9) : wish.lengthSq() > 0.01 ? 12 : 14;
     this.vel.x = damp(this.vel.x, tx, acc, dt); this.vel.z = damp(this.vel.z, tz, acc, dt);
     if (this.lockTarget) this.faceTarget(dt, 14);
     else if (turnRate && wish.lengthSq() > 0.01) this.yaw = dampAngle(this.yaw, Math.atan2(wish.x, wish.z), turnRate, dt);

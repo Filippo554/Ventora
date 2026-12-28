@@ -1,5 +1,6 @@
 // Nuvola, the wild mare of the western meadows. She runs from anyone in a hurry and comes, step by step, to whoever stands
 // still with a carrot. Once tamed she can be ridden, jumps fences, tramples small foes and answers the Canto del Galoppo.
+import { noSnow } from '../engine/atmos.js';
 import * as THREE from 'three';
 import { mat, sphere } from './character.js';
 import { damp, dampAngle, clamp, lerp, angleDiff } from '../engine/noise.js';
@@ -80,7 +81,7 @@ export const HORSE_HOME = [-84, 60];
 
 export class Horse {
   constructor(game) {
-    this.game = game; this.alive = true; this.horse = true; this.name = 'Nuvola'; this.M = mareModel(); this.obj = this.M.root;
+    this.game = game; this.alive = true; this.horse = true; this.name = 'Nuvola'; this.M = mareModel(); noSnow(this.M.root); this.obj = this.M.root;
     this.pos = V3(HORSE_HOME[0], 0, HORSE_HOME[1]); this.vel = V3(0, 0, 0); this.yaw = 2; this.speed = 0; this.t = Math.random() * 9; this.phase = 0; this.mixG = [1, 0, 0]; this.state = 'graze'; this.st = 0; this.wait = 3; this.goal = null;
     this.eat = 0; this.rear = 0; this.earT = 0; this.trust = 0; this.placed = false; this.radius = 0.7; this.height = 2.2;
     this.interact = { range: 2.9, label: '', can: () => this.canTouch(), do: () => this.touch() };

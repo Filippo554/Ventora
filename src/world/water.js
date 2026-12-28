@@ -39,7 +39,7 @@ function skyline(terrain, world, treeAt) {
 export function createWater(terrain, size, y = 0, sky = null) {
   const uniforms = {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(sky ? sky.uniforms : {}),
-    uTime: { value: 0 },
+    uTime: { value: 0 }, uIce: { value: new THREE.Vector3(L.lake[0], L.lake[1], L.lakeR) },
     uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#3f5a34') }, uLandFar: { value: new THREE.Color('#a59478') },
     uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
     uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
@@ -48,11 +48,12 @@ export function createWater(terrain, size, y = 0, sky = null) {
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, fog: true, depthWrite: false,
     vertexShader: `
-      uniform float uTime; varying vec3 vW;
+      uniform float uTime; varying vec3 vW; uniform vec4 uSnow; uniform vec3 uIce;
       #include <fog_pars_vertex>
       void main(){
         vec4 w = modelMatrix * vec4(position, 1.0);
-        w.y += sin(w.x * 0.35 + uTime * 1.3) * 0.045 + cos(w.z * 0.3 + uTime * 1.1) * 0.045;
+        float iced = smoothstep(0.35, 0.72, uSnow.x) * (1.0 - smoothstep(uIce.z + 6.0, uIce.z + 12.0, length((w.xz - uIce.xy) * vec2(0.85, 1.0))));
+        w.y += (sin(w.x * 0.35 + uTime * 1.3) * 0.045 + cos(w.z * 0.3 + uTime * 1.1) * 0.045) * (1.0 - iced);
         vW = w.xyz;
         vec4 mvPosition = viewMatrix * w;
         gl_Position = projectionMatrix * mvPosition;
@@ -61,7 +62,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
     fragmentShader: `
       uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uLand; uniform vec3 uLandFar; uniform vec3 uSpecDir; uniform vec3 uSpecCol; uniform vec3 uAmb;
       uniform sampler2D uWater; uniform sampler2D uFlow; uniform sampler2D uLine; uniform sampler2D uHeight; uniform float uWorld; uniform float uHN;
-      uniform vec4 uCloudP;
+      uniform vec4 uCloudP; uniform vec4 uSnow; uniform vec3 uIce;
       varying vec3 vW;
       #include <fog_pars_fragment>
       ${SKY_PARS}
@@ -85,6 +86,10 @@ export function createWater(terrain, size, y = 0, sky = null) {
         // breaths of wind roughen the still water in patches
         brisk = max(brisk, 0.62 * smoothstep(0.5, 0.68, texture2D(uCloudTex, p * 0.013 + vec2(uTime * 0.004, 0.0)).r));
         vec2 s = ((a.xy - 0.5) * (0.35 + churn * 0.7) + (b.xy - 0.5) * (0.25 + churn * 0.6) + (c.xy - 0.5) * 0.5 + (e.xy - 0.5) * 0.36 + (g.xy - 0.5) * 0.22) * (0.35 + 0.65 * calm) * brisk * (1.0 - 0.45 * rough);
+        // Lago Specchio in winter: the ice grows from the shores inwards, and lets the river through at its edge
+        float ir = length((p - uIce.xy) * vec2(0.85, 1.0)), iw = texture2D(uCloudTex, p * 0.05).r;
+        float iced = uSnow.x < 0.01 ? 0.0 : (1.0 - smoothstep(uIce.z + 6.0, uIce.z + 9.0, ir + (iw - 0.5) * 5.0)) * smoothstep(0.0, 0.05, uSnow.x * 1.45 - 0.3 - (1.0 - ir / (uIce.z + 9.0)) * 0.6 + (iw - 0.5) * 0.25);
+        s *= 1.0 - 0.94 * iced; churn *= 1.0 - iced;
         vec3 n = normalize(vec3(s.x, 1.9, s.y));
         float NdV = max(dot(n, V), 0.0);
         float fres = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) * (1.0 - 0.35 * rough);
@@ -116,7 +121,20 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
         float foam = clamp(edge * 0.75 + wave * 0.4 + run, 0.0, 1.0);
         col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
+        if (iced > 0.001) {
+          // clear dark ice with pale veins, milky patches, and snow blown over it
+          vec2 q = p + (vec2(iw, texture2D(uCloudTex, p.yx * 0.07 + 0.4).r) - 0.5) * 0.35; vec2 ip = floor(q * 0.23), fp = fract(q * 0.23); float d1 = 9.0, d2 = 9.0;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c0 = vec2(float(i), float(j)), h = fract(sin(vec2(dot(ip + c0, vec2(127.1, 311.7)), dot(ip + c0, vec2(269.5, 183.3)))) * 43758.5453); float dd = length(c0 + h - fp); if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd; }
+          float fw = fwidth(q.x) * 0.23 + 0.004, vein = (1.0 - smoothstep(0.0, 0.009 + fw, d2 - d1)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, texture2D(uCloudTex, p * 0.053).r)), halo = 1.0 - smoothstep(0.0, 0.22, d2 - d1);
+          float milk = smoothstep(0.42, 0.7, texture2D(uCloudTex, p * 0.031 + 0.2).r), drift = smoothstep(0.52, 0.66, texture2D(uCloudTex, p * vec2(0.021, 0.034) + 0.6).r * 0.75 + texture2D(uCloudTex, p * 0.19).r * 0.25);
+          vec3 iceC = mix(vec3(0.06, 0.2, 0.3), vec3(0.36, 0.58, 0.7), milk * 0.7 + smoothstep(1.2, 0.1, depth) * 0.3) * uAmb;
+          iceC += (vec3(0.5, 0.66, 0.72) * vein + vec3(0.12, 0.18, 0.2) * halo) * uAmb;
+          float fi = 0.05 + 0.85 * pow(1.0 - NdV, 4.0); iceC = mix(iceC, sk, clamp(fi, 0.0, 0.85)); iceC += uSpecCol * (pow(nh, 420.0) * 3.0 + pow(nh, 40.0) * 0.1) * shade;
+          iceC = mix(iceC, vec3(0.86, 0.9, 0.96) * uAmb, max(drift * 0.85, smoothstep(0.35, 0.02, depth)));
+          col = mix(col, iceC, iced);
+        }
         float alpha = clamp(max(1.0 - exp(-vd * 1.25), fres) + foam * 0.8, 0.0, 1.0) * smoothstep(0.0, 0.05, depth);
+        alpha = max(alpha, iced * step(0.0005, depth));
         gl_FragColor = vec4(col, alpha);
         #include <fog_fragment>
       }`,

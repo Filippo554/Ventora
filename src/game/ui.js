@@ -1,5 +1,6 @@
 import { bestiaryHTML } from './bestiary.js';
 import { CLOAKS } from './dream.js';
+import { frostN, FROST_HINTS } from './snow.js';
 import { HEART_TOTAL } from './achievements.js';
 import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
@@ -424,6 +425,10 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (F.ending) { const n = frostN(F), P = [0, 1, 2].map((i) => F['frost' + i] ? SONGS.snow.notes.slice(i * 2, i * 2 + 2).map((v) => v + 1).join(' ') : '· ·').join(' &nbsp; '), md = F.iceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.iceMedal] : '';
+      side.push(F.snowman ? q('done', 'La prima neve', 'Brinetto fa la guardia al villaggio finché dura la neve. Sul lago ghiacciato aspetta un fiocco d\'oro.', S.iceBest ? `<small>miglior valzer ${S.iceBest.toFixed(1).replace('.', ',')} s${md}</small>` : '')
+        : F.snowQuest ? q('on', 'La prima neve', !S.songs.snow ? 'Tre bucaneve di ghiaccio ricordano due note ciascuno. Insieme fanno il Canto della Neve.' : !F.snowSeen ? 'Suona il Canto della Neve all\'aperto.' : F.manQuest ? 'Fai rotolare tre palle di neve, una grande, una media e una piccola, fino al cerchio di Pia.' : 'Nevica! Corri da Pia, al villaggio.', S.songs.snow ? '' : bar(n, 3) + `<small>note: ${P}</small><ul class="qlist">${FROST_HINTS.map((h, i) => `<li class="${F['frost' + i] ? 'ok' : ''}">${F['frost' + i] ? '✓ ' : ''}${h}</li>`).join('')}</ul>`)
+        : q('new', '???', 'Pia ha una domanda strana sull\'inverno.')); }
     if (F.ending) { const B = (S.dream && S.dream.best) || {}, n = Object.keys(B).length; side.push(B.trio ? q('done', 'Il Sogno dei Custodi', 'Hai vinto i tre sogni di fila. Il Manto dei Custodi è tuo.', `<small>record ${fmt(B.trio)}</small>`) : F.dreamMet ? q('on', 'Il Sogno dei Custodi', 'Dormi sotto l\'Albero Madre e sfida ancora i Custodi. Ogni sogno vinto lascia un mantello.', bar(n, 4) + `<small>${n}/4 sogni vinti</small>`) : q('new', '???', 'L\'erba sotto l\'Albero Madre in fiore invita a dormire.')); }
     const hp = S.heartPieces || 0, songs = Object.keys(SONGS).filter((k) => S.songs[k]).length, songN = Object.keys(SONGS).length;
     const col = [q(hp >= HEART_TOTAL ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, HEART_TOTAL) + `<small>${hp}/${HEART_TOTAL} trovati</small>`),

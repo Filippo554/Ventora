@@ -137,7 +137,7 @@ export class Slime extends Enemy {
     const color = o.color || '#62c85a';
     this.deathColor = color;
     const prof = [[0, 0.02], [0.42, 0], [0.62, 0.06], [0.72, 0.22], [0.7, 0.4], [0.6, 0.62], [0.44, 0.84], [0.26, 1.0], [0.12, 1.12], [0.03, 1.2], [0, 1.21]].map(([x, y]) => new THREE.Vector2(x, y));
-    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), new THREE.MeshPhysicalMaterial({ color, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15, emissive: color, emissiveIntensity: 0.18, transparent: true, opacity: 0.72, depthWrite: false, sheen: 0.4, sheenColor: '#ffffff' }));
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), new THREE.MeshPhysicalMaterial({ defines: { STANDARD: '', PHYSICAL: '', NOSNOW: '' }, color, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15, emissive: color, emissiveIntensity: 0.18, transparent: true, opacity: 0.72, depthWrite: false, sheen: 0.4, sheenColor: '#ffffff' }));
     this.body = body; this.jelly = { value: Math.random() * 10 };
     const core = sphere(0.24, mat(o.core || '#2a6a30', { e: o.core || '#2a6a30', ei: 0.55 }), 0.05, 0.42, -0.12); core.scale.set(1, 0.85, 1); body.add(core);
     const bub = mat('#ffffff', { r: 0.1, t: true, o: 0.45, e: '#ffffff', ei: 0.2 });

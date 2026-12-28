@@ -49,7 +49,7 @@ function bladeGeometry(blades, segs) {
 
 // what grass, flowers and reeds have in common: where they stand, the wind, the light that comes through them
 const FIELD = `
-uniform sampler2D uHeight; uniform sampler2D uMask; uniform sampler2D uTint; uniform sampler2D uCloudTex; uniform vec3 uEye; uniform vec3 uPlayer; uniform float uTime; uniform float uWind; uniform float uWorld; uniform float uHN;
+uniform sampler2D uHeight; uniform sampler2D uMask; uniform sampler2D uTint; uniform sampler2D uCloudTex; uniform vec3 uEye; uniform vec3 uPlayer; uniform float uTime; uniform float uWind; uniform float uWorld; uniform float uHN; uniform vec4 uSnow;
 varying float vThru; varying float vShade;
 ${GUST}
 // how far a stem leans: the breeze, the gusts, the feet of whoever walks through
@@ -109,7 +109,7 @@ vec2 fe = wp - uEye.xz; float d = length(fe), share = 1.0 / (1.0 + pow(max(d - 8
 float stand = smoothstep(aA.w, aA.w + 0.07, mk.r * share) * (1.0 - smoothstep(uReach * 0.8, uReach, d)) * step(0.12, gy);
 float t = position.y, wild = texture2D(uCloudTex, wp / 43.0).r;
 float hh = (0.2 + 0.24 * aB.z) * mix(0.62, 1.12, mk.r) * mix(0.75, 1.4, smoothstep(0.38, 0.72, wild)) * stand;
-float gust, push; vec2 lean = ln * (0.55 + 0.5 * rnd) + sway(wp, gy, rnd, gust, push); hh *= 1.0 - push * 0.4;
+float gust, push; vec2 lean = ln * (0.55 + 0.5 * rnd) + sway(wp, gy, rnd, gust, push); hh *= (1.0 - push * 0.4) * (1.0 - uSnow.x * (rnd > 0.86 ? 0.25 : 0.72));
 float l2 = min(dot(lean, lean), 1.5);
 vec2 sd = vec2(cos(aA.z), sin(aA.z)), vr = vec2(-fe.y, fe.x) / max(d, 0.1);
 sd = normalize(mix(sd, vr * (dot(sd, vr) < 0.0 ? -1.0 : 1.0), 0.45));
@@ -209,7 +209,7 @@ export function createFlowers(terrain, ground, quality) {
     key: 'flowers-2', pars: 'attribute vec3 aCol; attribute vec4 iPos; attribute vec2 iRnd; uniform float uReachF;',
     main: `
 vec2 wp = iPos.xz; float d = distance(wp, uEye.xz), gone = step(0.02, texture2D(uMask, wp / uWorld + 0.5).b), gust, push;
-float sc = iPos.w * gone * (1.0 - smoothstep(uReachF * 0.7, uReachF, d)) * (1.0 + 0.5 * smoothstep(12.0, 45.0, d));
+float sc = iPos.w * gone * (1.0 - smoothstep(0.25, 0.7, uSnow.x)) * (1.0 - smoothstep(uReachF * 0.7, uReachF, d)) * (1.0 + 0.5 * smoothstep(12.0, 45.0, d));
 vec2 lean = sway(wp, iPos.y, iRnd.x, gust, push) * 0.55 + (iRnd - 0.5) * 0.5;
 float ca = cos(iRnd.y * 6.2832), sa = sin(iRnd.y * 6.2832); vec3 q = position * sc; q.xz = mat2(ca, -sa, sa, ca) * q.xz;
 float ty = position.y * sc; vec3 leafPos = iPos.xyz + q; leafPos.xz += lean * ty * ty * 1.6; leafPos.y -= dot(lean, lean) * ty * ty * 0.7;

@@ -22,6 +22,8 @@ import { Dresser, dressVillage } from './dressing.js';
 import { Slime, BrambleKnight, Bat, NightSkeleton, SkeletonMage } from '../entities/enemies.js';
 import { MAGE_ON } from '../game/features.js';
 import { Weather } from './weather.js';
+import { Winter, ICE_Y } from './winter.js';
+import { FROST, MAN } from '../game/snow.js';
 import { Wisp } from '../entities/enemies2.js';
 import { Gusts, gustSound } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
@@ -78,7 +80,7 @@ export class Overworld {
     this.collision = new CollisionWorld(8);
     await onProgress(0.05, 'Modellazione del terreno');
     this.terrain = new Terrain();
-    this.collision.ground = (x, z) => this.terrain.heightAt(x, z);
+    this.collision.ground = (x, z) => (this.winter && this.winter.ice(x, z) ? ICE_Y : this.terrain.heightAt(x, z));
     this.terrain.renderer = game.renderer;
     this.scene.add(this.terrain.mesh, this.terrain.outer);
     this.dustColor = '#c8b48a'; this.stepFreq = 650;
@@ -86,7 +88,7 @@ export class Overworld {
     this.particles = new Particles(this.scene);
     await onProgress(0.2, 'Cielo e acqua');
     this.sky = new Sky(this.scene, game.renderer);
-    this.weather = new Weather(game, this.scene, this.sky);
+    this.weather = new Weather(game, this.scene, this.sky); this.winter = new Winter(game, this);
     this.ripples = new Ripples(this.scene);
     await onProgress(0.3, 'Alberi e rocce');
     this.buildNature();
@@ -169,7 +171,12 @@ export class Overworld {
     // upscale for smoother drawing
     const big = document.createElement('canvas'); big.width = big.height = 1024; const bc = big.getContext('2d');
     bc.imageSmoothingEnabled = true; bc.drawImage(cv, 0, 0, 1024, 1024);
-    this.mapImage = big; this.mapSize = WORLD;
+    this.mapImage = this.mapGreen = big; this.mapSize = WORLD;
+  }
+  // the same map under the snow, drawn the first time it is needed
+  winterMap(on) {
+    if (on && !this.mapSnow) { const s = this.mapSnow = document.createElement('canvas'); s.width = s.height = this.mapGreen.width; const c = s.getContext('2d'); c.filter = 'saturate(0.45) brightness(1.15)'; c.drawImage(this.mapGreen, 0, 0); c.filter = 'none'; c.globalCompositeOperation = 'screen'; c.fillStyle = '#7f8ea6'; c.fillRect(0, 0, s.width, s.height); }
+    this.mapImage = on ? this.mapSnow : this.mapGreen;
   }
   mapMarkers() {
     const S = this.game.save, out = [];
@@ -180,6 +187,10 @@ export class Overworld {
     if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
+    const SN = this.game.snow, F = S.flags;
+    if (F.snowQuest && !S.songs.snow) FROST.forEach(([x, z], i) => { if (!F['frost' + i]) out.push({ x, z, color: '#bfe4ff', shape: 'star', r: 7 }); });
+    if (SN.building) out.push({ x: MAN[0], z: MAN[1], color: '#d8ecff', shape: 'star' });
+    if (SN.star && SN.star.visible) out.push({ x: SN.star.position.x, z: SN.star.position.z, color: '#ffe070', shape: 'star', r: 6, near: !SN.waltz });
     if (this.game.race.active) { const G = this.game.race.gates[this.game.race.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', shape: 'star', r: 8 }); }
     if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
@@ -196,14 +207,15 @@ export class Overworld {
   isBlocked(x, z) {
     if (Math.abs(x) > HALF - 12 || Math.abs(z) > HALF - 12) return true;
     const h = this.terrain.heightAt(x, z);
-    if (h < -0.75 && !this.collision.onPlatform(x, z, 1)) { if (!this.onBridge(x, z)) return true; }
+    if (h < -0.75 && !this.winter.ice(x, z) && !this.collision.onPlatform(x, z, 1)) { if (!this.onBridge(x, z)) return true; }
     return false;
   }
   onBridge(x, z) { return Math.abs(x - this.bridgePos[0]) < 1.8 && Math.abs(z - this.bridgePos[1]) < 11.5; }
-  waterAt(x, z) { return this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z); }
+  isUnsafe(x, z) { return this.winter.ice(x, z); } // the ice is no place to come back to: it may melt
+  waterAt(x, z) { return this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z) && !this.winter.ice(x, z); }
   cameraFloor(x, z) { return Math.max(this.terrain.heightAt(x, z), 0.2); }
   // what Arin walks on, for the footsteps: planks of the bridges and the pier, stone steps, else the terrain's layers
-  surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : this.terrain.surfaceAt(x, z); }
+  surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : this.winter.ice(x, z) ? 'ice' : this.winter.k > 0.6 ? 'snow' : this.terrain.surfaceAt(x, z); }
   cutGrassAt(x, z, g) {
     const N = this.terrain.N, s = this.terrain.step;
     const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
@@ -534,7 +546,7 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
-    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g));
+    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this);
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
@@ -572,6 +584,7 @@ export class Overworld {
     const hold = g.mode !== 'title' && F && !F.templeOpen && !F.usedSun && this.sky.time >= 0.665 && this.sky.time < 0.68;
     this.sky.update(dt, fp, g.mode === 'dialog' || g.mode === 'cutscene' || hold);
     this.weather.update(dt, g.camera, g.mode !== 'title' && g.level === this);
+    this.winter.update(dt, g.camera, g.mode !== 'title' && g.level === this);
     if (this.culler) this.culler.update(dt, g.camera);
     this.water.update(dt, this.sky);
     this.ripples.update(dt);
@@ -616,7 +629,7 @@ export class Overworld {
     const focus = g.mode === 'title' ? g.camera.position : p.pos;
     const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));
     this.lightPool.forEach((l, i) => { const s = ls[i]; if (s) { l.position.copy(s); l.intensity = night * 14; } });
-    this.wildlife.update(dt, night > 0.5, focus);
+    this.wildlife.winter = this.winter.k > 0.3; if (this.mapGreen && this.wildlife.winter !== (this.mapImage === this.mapSnow)) this.winterMap(this.wildlife.winter); this.wildlife.update(dt, night > 0.5, focus);
     this.fishJumps.update(dt, night > 0.5);
     this.updateNightFoes(dt, night);
     // chimney smoke

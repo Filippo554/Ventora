@@ -115,6 +115,13 @@ export const TRACKS = {
     lead: 'A5:.5 F#5:.5 A5:1 D6:1 A5:1 B5:1 G5:.5 B5:.5 D6:1 B5:1 A5:1 F#5:1 A5:.5 G5:.5 F#5:1 E5:1 A5:1 C#6:2 D6:1 A5:1 F#5:1 A5:1 G5:.5 A5:.5 B5:1 D6:1 G6:1 F#6:1 E6:1 C#6:1 A5:1 D6:2 r:1 A5:1 B5:1 D6:1 F#6:1 D6:1 C#6:1 A5:1 F#5:2 G5:1 B5:1 D6:.5 C#6:.5 B5:1 A5:1 D6:1 A5:2 F#6:1 E6:.5 D6:.5 B5:1 D6:1 E6:1 D6:1 B5:1 G5:1 A5:1 C#6:1 E6:1 C#6:1 D6:2 D6:1 r:1',
     leadInst: 'flute', pad: null, arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
   },
+  // winter over the valley: a slow waltz of bells
+  snow: {
+    bpm: 92, bar: 3,
+    chords: 'G:3 Em:3 C:3 D:3 G:3 Bm:3 C:3 D:3 Em:3 Bm:3 C:3 G:3 Am:3 C:3 D:3 G:3',
+    lead: 'B5:1 D6:1 G6:1 F#6:2 E6:1 E6:1 C6:1 G5:1 A5:3 B5:1 D6:1 G6:1 F#6:1.5 E6:.5 D6:1 E6:2 C6:1 D6:3 G6:1 F#6:1 E6:1 D6:2 B5:1 C6:1 E6:1 G6:1 D6:3 E6:1 C6:1 A5:1 G5:1 C6:1 E6:1 D6:1.5 C6:.5 A5:1 G5:3',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   ending: {
     bpm: 80, bar: 4,
     chords: 'D:4 Bm:4 G:4 A:4 D:4 Bm:4 G:4 Asus4:2 A:2 G:4 A:4 F#m:4 Bm:4 G:4 Em:4 A:4 D:4',
@@ -473,7 +480,7 @@ export class AudioEngine {
     this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
     if (kind === 'dungeon') { this.windHi = 0; this.setPlaces({}); }
   }
-  ambienceTick(dt, isNight, area) {
+  ambienceTick(dt, isNight, area, winter = false) {
     if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
     this.ambTimer -= dt;
     if (this.ambTimer > 0) return;
@@ -484,6 +491,10 @@ export class AudioEngine {
       // water drip
       const f = 1400 + Math.random() * 1200;
       this.osc('sine', f, t, 0.05, out, 0.05, { slide: f * 0.5, slideT: 0.06, a: 0.001, d: 0.05, s: 0, r: 0.05 });
+    } else if (winter) {
+      // snow hushes the valley: a low gust now and then, sometimes a robin
+      this.ambTimer = 5 + Math.random() * 7; if (isNight || Math.random() < 0.6) this.noise(t, 2.6, out, 0.03, { type: 'bandpass', f: 420, f2: 260, q: 1.2 }, { a: 1.1, d: 0.4, s: 0.7, r: 1.2 });
+      else for (let i = 0; i < 5; i++) { const f = 3400 + Math.random() * 1500; this.osc('sine', f, t + i * 0.13 + Math.random() * 0.03, 0.07, out, 0.012, { slide: f * (0.8 + Math.random() * 0.4), slideT: 0.06, a: 0.01, d: 0.04, s: 0.4, r: 0.03 }); }
     } else if (isNight && area === 'lake' && Math.random() < 0.5) {
       this.ambTimer = 0.6 + Math.random() * 2;
       // frogs by the water
@@ -536,6 +547,8 @@ export class AudioEngine {
         if (sv === 'grass') { this.noise(t, 0.06 * L, o, 0.05 * v * w, { type: 'highpass', f: 2500 * r, f2: 5000 }, { d: 0.03, s: 0.15, r: 0.03 }); this.noise(t, 0.04 * L, o, 0.04 * v * w, { type: 'lowpass', f: 300 * r }, { d: 0.02, s: 0.1, r: 0.02 }); }
         else if (sv === 'stone') { this.noise(t, 0.025 * L, o, 0.07 * v * w, { type: 'bandpass', f: 1800 * r, q: 2 }, { d: 0.015, s: 0.1, r: 0.02 }); this.osc('triangle', 320 * r, t, 0.03 * L, o, 0.03 * v * w, { d: 0.02, s: 0.1, r: 0.02 }); }
         else if (sv === 'wood') { this.osc('sine', 190 * r, t, 0.07 * L, o, 0.11 * v * w, { slide: 140 * r, d: 0.05, s: 0.15, r: 0.04 }); this.noise(t, 0.05 * L, o, 0.04 * v * w, { type: 'bandpass', f: 800 * r, q: 1.5 }, { d: 0.03, s: 0.1, r: 0.03 }); }
+        else if (sv === 'snow') { this.noise(t, 0.1 * L, o, 0.075 * v * w, { type: 'bandpass', f: 2100 * r, f2: 900, q: 0.8 }, { a: 0.012, d: 0.05, s: 0.35, r: 0.05 }); this.noise(t + 0.035, 0.06 * L, o, 0.05 * v * w, { type: 'lowpass', f: 420 * r }, { d: 0.03, s: 0.2, r: 0.04 }); }
+        else if (sv === 'ice') { this.noise(t, 0.16 * L, o, 0.045 * v * w, { type: 'highpass', f: 3200 * r, f2: 5200 }, { a: 0.03, d: 0.08, s: 0.4, r: 0.08 }); this.osc('sine', 1250 * r, t, 0.03, o, 0.012 * v * w, { d: 0.03, s: 0.1, r: 0.05 }); }
         else if (sv === 'sand') this.noise(t, 0.09 * L, o, 0.06 * v * w, { type: 'lowpass', f: 500 * r }, { d: 0.05, s: 0.2, r: 0.04 });
         else this.noise(t, 0.04 * L, o, 0.05 * v * w, { type: 'lowpass', f: (opts.f || 700) * r }, { d: 0.02, s: 0.1, r: 0.02 });
         if (name === 'land') this.osc('sine', 90, t, 0.12, o, 0.12 * v, { slide: 45, d: 0.08, s: 0.1 });
@@ -627,10 +640,10 @@ export class AudioEngine {
       case 'firefly': [2093, 2637, 3136].forEach((f, i) => this.osc('sine', f, t + i * 0.07, 0.15, o, 0.05, { d: 0.2, s: 0.3, r: 0.3 })); break;
     }
   }
-  fluteNote(i, dur = 0.5) {
+  fluteNote(i, dur = 0.5, vol = 1) {
     if (!this.ctx) return;
     const NOTES = [74, 77, 79, 81, 84];
-    this.inst('flute', NOTES[i], this.ctx.currentTime + 0.01, dur, 1.6, this.sfxOut());
+    this.inst('flute', NOTES[i], this.ctx.currentTime + 0.01, dur, 1.6 * vol, this.sfxOut());
   }
   melody(notes, step = 0.45, harmony = true) {
     if (!this.ctx) return 0;

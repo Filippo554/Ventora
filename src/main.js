@@ -15,6 +15,7 @@ import { Fishing } from './game/fishing.js';
 import { Archery } from './game/archery.js';
 import { Dream } from './game/dream.js';
 import { Festa } from './game/festa.js';
+import { Snow } from './game/snow.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -78,7 +79,7 @@ function defaultSave() {
   return {
     v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, maxPotions: 1, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
-    songs: { awake: false, sun: false, breeze: false, gallop: false, tide: false },
+    songs: { awake: false, sun: false, breeze: false, gallop: false, tide: false, snow: false },
     flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: freshTemple(), dungeon3: freshTemple(),
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
@@ -126,7 +127,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -425,6 +426,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -464,7 +466,7 @@ class Game {
     addEventListener('unhandledrejection', (e) => note('Promessa: ' + (e.reason && (e.reason.message || e.reason))));
   }
   quitToTitle() {
-    this.dream.cancel(); if (this.festa.dance) this.festa.stop(); this.festa.scatter();
+    this.dream.cancel(); if (this.festa.dance) this.festa.stop(); this.festa.scatter(); this.snow.drop(); this.overworld.winter.set(false, true);
     this.input.exitLock();
     if (this.level !== this.overworld) this.setLevel(this.overworld);
     this.flute.close(); this.ui.closeDialogue(); this.ui.hide('hud'); this.ui.bossBar(null); this.ui.lockTarget(null); this.player.lockTarget = null;
@@ -686,6 +688,7 @@ class Game {
       if (S.flags.tideQuest && !S.flags.tideOpen && d < 60) { this.ui.toast('Il mare risponde con un brivido... Avvicinati alla riva, davanti alla guglia, e suona di nuovo.', 3600); return; }
       this.ui.toast(d < 60 ? 'Le onde rallentano un istante, come in ascolto.' : 'Da lontano arriva il rumore del mare.'); return;
     }
+    if (id === 'snow') return this.snow.toggle();
     if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
     if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
       const d = Math.hypot(p.pos.x - L.light[0], p.pos.z - L.light[1]);
@@ -922,7 +925,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -1144,7 +1147,7 @@ class Game {
     ow.update(dt);
     for (const e of ow.entities) if (e.npc) e.update(dt);
     this.particles.update(dt);
-    this.audio.ambienceTick(dt, ow.sky.isNight, ow.area);
+    this.audio.ambienceTick(dt, ow.sky.isNight, ow.area, ow.winter.k > 0.5);
     this.title.update(dt);
     // the brightness option previews live behind the title menu
     this.renderer.toneMappingExposure += ((this.settings.bright || 1) - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
@@ -1179,7 +1182,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {
@@ -1208,7 +1211,7 @@ class Game {
     // HUD
     this.ui.updateReticle(this.camera);
     this.ui.drawMinimap(lv, p);
-    this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false, lv.area);
+    this.audio.ambienceTick(dt, lv.sky ? lv.sky.isNight : false, lv.area, !!lv.winter && lv.winter.k > 0.5);
     // click hint
     const needLock = this.mode === 'play' && !this.input.locked && !this.input.lockFailed && !this.gamepad.active;
     document.getElementById('clickhint').classList.toggle('hide', !needLock || performance.now() - this.input.lastLockLoss < 300);

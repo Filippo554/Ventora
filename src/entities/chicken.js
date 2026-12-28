@@ -1,5 +1,6 @@
 // Gino's runaway hens: they scatter when Arin gets close, tire after a short sprint,
 // and flutter back into the pen once caught. Progress lives in save flags chick0..chick4.
+import { noSnow } from '../engine/atmos.js';
 import * as THREE from 'three';
 
 export const PEN = { x: -29.5, z: 61.5, r: 2.6 };
@@ -31,7 +32,7 @@ export class Chicken {
     this.game = game; this.id = id; this.alive = true; this.chicken = true;
     const [x, z] = CHICKEN_SPOTS[id];
     this.home = new THREE.Vector3(x, 0, z);
-    this.obj = chickenModel(['#f4f0e6', '#c88a4a', '#f4f0e6', '#8a5a3a', '#e8e0d0'][id]);
+    this.obj = noSnow(chickenModel(['#f4f0e6', '#c88a4a', '#f4f0e6', '#8a5a3a', '#e8e0d0'][id]));
     this.pos = new THREE.Vector3(); this.heading = Math.random() * 6.28; this.t = Math.random() * 5;
     this.state = 'idle'; this.timer = 1; this.speed = 0; this.stamina = 1; this.flyT = 0;
     this.placed = null;

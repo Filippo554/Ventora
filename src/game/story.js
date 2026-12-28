@@ -4,6 +4,7 @@ import { L } from '../world/terrain.js';
 import { SONGS, wait } from './flute.js';
 import { MEDALS, fmt } from './race.js';
 import { DANCE_MEDALS } from './festa.js';
+import { ICE_MEDALS, frostN } from './snow.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -25,7 +26,7 @@ export const NPCS = [
     rig: { model: 'Rogue', recolor: { '0,1': '#f08a3a', '1,1': '#f6c860', '1,0': '#d0702a', '3,2': '#8a5a3a' }, scale: 0.56, idle: 'Idle_B' },
     look: { skin: '#f4d0b0', hair: '#c86a2a', hairStyle: 'pigtails', top: '#f08a3a', bottom: '#f08a3a', boots: '#7a4a2a', dress: true, scale: 0.72, eyes: '#3a7a3a' },
     talk: (npc) => npc.game.story.pia(npc),
-    marker: (g) => !g.save.flags.fireflyReward && g.save.fireflies >= 5,
+    marker: (g) => { const F = g.save.flags; return F.fireflyReward ? !!F.ending && (!F.snowQuest || (F.snowSeen && !F.manQuest) || F.snowman === 1) : g.save.fireflies >= 5; },
   },
   {
     id: 'bruno', name: 'Bruno', x: 15, z: 37.2, yaw: Math.PI + 0.5,
@@ -90,19 +91,24 @@ const SHOP = [
 // once per spell of that weather or night (save.flags.mood.seen, cleared when the mood changes).
 // Written as static literals so that the voice tools find them.
 function moodLine(who, m) {
-  if (who === 'pia') return { s: 'Pia', t: m === 'rain' ? 'Piove! Quando piove le lucciole si nascondono sotto le foglie. E io sotto la tettoia, guarda!'
+  if (who === 'pia') return { s: 'Pia', t: m === 'snow' ? 'Se tiri fuori la lingua, la neve ti cade dentro! Sa di... niente. Però è freddissima!'
+    : m === 'rain' ? 'Piove! Quando piove le lucciole si nascondono sotto le foglie. E io sotto la tettoia, guarda!'
     : m === 'rainbow' ? 'Un arcobaleno! La nonna dice che dove tocca terra il vento lascia un regalo. Corri a vedere!'
       : 'La mamma dice che di notte dovrei dormire... ma le lucciole dorate si vedono solo adesso!' };
-  if (who === 'bruno') return { s: 'Bruno', t: m === 'rain' ? 'Con questa pioggia la bottega si riempie di gente che non compra niente. Tu almeno qualcosa la prendi, vero?'
+  if (who === 'bruno') return { s: 'Bruno', t: m === 'snow' ? 'Neve! E io che ho in magazzino solo cappelli di paglia. Ti serve una pozione, almeno? Scalda le mani.'
+    : m === 'rain' ? 'Con questa pioggia la bottega si riempie di gente che non compra niente. Tu almeno qualcosa la prendi, vero?'
     : m === 'rainbow' ? 'Hai visto l\'arcobaleno? Mia nonna diceva che porta fortuna ai mercanti. Speriamo che avesse ragione!'
       : 'Sì, sì, la bottega è aperta anche di notte. Il sonno non paga le frecce!' };
-  if (who === 'lena') return { s: 'Lena', t: m === 'rain' ? 'Che acquazzone! E io che avevo steso il bucato proprio stamattina... vabbè, si lava due volte.'
+  if (who === 'lena') return { s: 'Lena', t: m === 'snow' ? 'Oggi consegno la posta seguendo le mie orme di ieri. Almeno non mi perdo!'
+    : m === 'rain' ? 'Che acquazzone! E io che avevo steso il bucato proprio stamattina... vabbè, si lava due volte.'
     : m === 'rainbow' ? 'Guarda che colori! Da bambini correvamo tutti a cercarne la fine, giù verso il lago.'
       : 'Di notte il borgo è così tranquillo... ma nei campi tieni gli occhi aperti: le ossa non dormono.' };
-  if (who === 'gino') return { s: 'Gino', t: m === 'rain' ? 'Pioggia sul grano, pane sul tavolo, diceva mio padre. Speriamo che avesse ragione!'
+  if (who === 'gino') return { s: 'Gino', t: m === 'snow' ? 'Sotto la neve, pane, diceva mio padre. Le galline invece dicono altro, e non si può ripetere.'
+    : m === 'rain' ? 'Pioggia sul grano, pane sul tavolo, diceva mio padre. Speriamo che avesse ragione!'
     : m === 'rainbow' ? 'Un arcobaleno! Mio padre diceva che il giorno dopo porta sempre il vento buono.'
       : 'Di notte la valle è così quieta che si sentono le pecore dall\'altra parte del ponte.' };
-  if (who === 'marta') return { s: 'Marta', t: m === 'rain' ? 'Con la pioggia i pesci abboccano più spesso: guarda come bolle il lago! Prendi la canna, presto.'
+  if (who === 'marta') return { s: 'Marta', t: m === 'snow' ? 'Il lago è diventato un pavimento! Niente pesca, finché dura: anche i pesci hanno diritto a una dormita.'
+    : m === 'rain' ? 'Con la pioggia i pesci abboccano più spesso: guarda come bolle il lago! Prendi la canna, presto.'
     : m === 'rainbow' ? 'Un arcobaleno sul Lago Specchio... il nonno giurava che proprio allora il Baffo d\'Argento sale a guardarlo.'
       : 'Di notte esce il luccio, il più furbo del lago. Se vuoi prenderlo, questo è il momento.' };
   return null;
@@ -202,6 +208,7 @@ export class Story {
   mood() {
     const g = this.game, ow = g.overworld;
     if (!ow || g.level !== ow) return null;
+    if (ow.winter && ow.winter.k > 0.6) return 'snow';
     if (ow.weather && ow.weather.enabled !== false && ow.weather.rainbow > 0.25) return 'rainbow';
     if (ow.weather && ow.weather.enabled !== false && ow.weather.raining) return 'rain';
     if (ow.sky && ow.sky.isNight) return 'night';
@@ -223,6 +230,7 @@ export class Story {
   }
   async pia(npc) {
     const g = this.game, F = this.F, S = this.S;
+    if (F.ending && F.fireflyReward && await this.piaNeve(npc)) return;
     await this.moodFirst('pia', npc);
     if (F.fireflyReward) {
       return g.say([{ s: 'Pia', t: F.windDone ? 'Dal mulino arriva profumo di focacce! Gino dice che col vento buono la pasta lievita meglio.'
@@ -400,6 +408,67 @@ export class Story {
     if (r === 1) { await g.say([{ s: '', t: 'Le frecce scendono a tempo con la musica. Quando una freccia arriva sulla sua sagoma, premi la direzione giusta: ' + (g.gamepad?.active ? 'la croce direzionale o i quattro tasti.' : 'A, S, W, D oppure le frecce della tastiera.') }, { s: '', t: `Più preciso è il passo, più punti prendi. Bronzo ${DANCE_MEDALS[1] * 100}%, argento ${DANCE_MEDALS[2] * 100}%, oro ${DANCE_MEDALS[3] * 100}%.` }]); return this.danceOffer(); }
     if (r === 0) { await g.ui.fade(true, 260); g.festa.start(); await g.ui.fade(false, 260); }
   }
+  // ---------------------------------------------------------------- the first snow
+  async piaNeve(npc) {
+    const g = this.game, F = this.F, S = this.S;
+    if (!F.snowQuest) {
+      F.snowQuest = true;
+      await g.say([
+        { s: 'Pia', t: 'Ti dico un segreto? La nonna, da piccola, ha visto la neve. Qui, nella valle!' },
+        { s: 'Pia', t: 'Arrivava con una canzone. Ma adesso nessuno se la ricorda più tutta intera.' },
+        { s: 'Pia', t: 'Se la ricordano solo tre bucaneve di ghiaccio. Uno è vicino al tempio della selva, uno alle Rupi del Vento, uno sulla riva lontana del lago.' },
+        { s: 'Pia', t: 'Se li ascolti tutti e tre, hai la canzone! Dai, ti prego: io la neve non l\'ho vista mai.' },
+      ], { npc });
+      g.ui.objective('Ascolta i tre bucaneve di ghiaccio'); g.saveGame(); return true;
+    }
+    if (!S.songs.snow) { await g.say([frostN(F) ? { s: 'Pia', t: 'Hai già qualche nota? Fammela sentire! No, anzi, aspetta: prima trovale tutte.' } : { s: 'Pia', t: 'I bucaneve di ghiaccio cantano piano piano. Se ti avvicini, li senti prima di vederli.' }], { npc }); return true; }
+    if (!F.snowSeen) { await g.say([{ s: 'Pia', t: 'La sai tutta? Allora suonala! Qui, adesso, sotto il cielo!' }], { npc }); return true; }
+    if (F.snowman === 1) { await this.snowmanDone(); return true; }
+    if (F.snowman) {
+      if (!F.winter) { await g.say([{ s: 'Pia', t: 'Brinetto è andato a dormire con la neve. Ma tu sai la canzone per svegliarlo, vero?' }], { npc }); return true; }
+      if ((this.neveN = (this.neveN || 0) + 1) % 2) { await g.say([{ s: 'Pia', t: 'Ho chiesto a Brinetto di non sciogliersi. Non ha detto di no.' }], { npc }); return true; }
+      return false;
+    }
+    if (!F.winter) { await g.say([{ s: 'Pia', t: 'Oh no, la neve è già andata via! Suona ancora la canzone, così finiamo il pupazzo.' }], { npc }); return true; }
+    if (!F.manQuest) {
+      F.manQuest = true;
+      await g.say([
+        { s: 'Pia', t: 'È bianco! È tutto, tutto bianco! È stata la tua musica: l\'ho sentita dalla finestra!' },
+        { s: 'Pia', t: 'Facciamo un pupazzo? Tu fai le palle di neve, io cerco un naso.' },
+        { s: 'Pia', t: 'Una grande, una media e una piccola. Se le spingi in giro crescono da sole. Poi portale nel cerchio che ho disegnato!' },
+      ], { npc });
+      g.ui.objective('Fai rotolare tre palle di neve nel cerchio di Pia'); g.saveGame(); return true;
+    }
+    await g.say([{ s: 'Pia', t: 'Il cerchio è lì, vicino a casa. Fai la palla di neve lì dentro, poi portala a spasso finché non cresce!' }], { npc }); return true;
+  }
+  async snowmanDone() {
+    const g = this.game, F = this.F, S = this.S, M = g.snow.man.position, pia = g.overworld.entities.find((e) => e.npc && e.name === 'Pia');
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), yaw = g.snow.man.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw);
+    await g.cutscene(async () => {
+      g.camRig.setCut(V(M.x + fx * 4.2 + fz * 1.6, M.y + 1.5, M.z + fz * 4.2 - fx * 1.6), V(M.x, M.y + 0.95, M.z), 1.6); await wait(1500);
+      await g.ui.fade(true, 350); F.snowman = 2; const p = g.player; p.setPos(M.x + fx * 2.1 + fz * 1.5, g.overworld.terrain.heightAt(M.x + fx * 2.1 + fz * 1.5, M.z + fz * 2.1 - fx * 1.5), M.z + fz * 2.1 - fx * 1.5, yaw + Math.PI + 0.5);
+      if (pia) { const x = M.x + fx * 1.4 - fz * 1.15, z = M.z + fz * 1.4 + fx * 1.15; pia.pos.set(x, g.overworld.terrain.heightAt(x, z), z); pia.obj.position.copy(pia.pos); pia.yaw = pia.baseYaw = yaw + 0.5; if (pia.collider) { pia.collider.x = x; pia.collider.z = z; } }
+      g.camRig.setCut(V(M.x + fx * 4.4, M.y + 1.45, M.z + fz * 4.4), V(M.x, M.y + 0.85, M.z), 3, { snap: true, drift: V(fz * 0.12, 0, -fx * 0.12) }); await g.ui.fade(false, 350); g.audio.play('fanfare'); g.particles.magic(M.x, M.y + 1.6, M.z, '#e8f4ff', 40); await wait(1900);
+    });
+    await g.say([
+      { s: 'Pia', t: 'Naso di carota, occhi di carbone e il cappello vecchio di Bruno. È perfetto!' },
+      { s: 'Pia', t: 'Si chiama Brinetto. E questo è per te: la nonna l\'ha cucito guardando la neve dalla finestra.' },
+    ], { npc: pia });
+    const D = S.dream || (S.dream = {}); D.best = D.best || {}; D.cloaks = D.cloaks || {}; D.cloaks.neve = true; D.cloak = 'neve'; g.player.setCloak('neve'); g.audio.play('heartContainer');
+    await g.say([{ s: '', t: 'Hai ricevuto il Manto d\'Inverno!\nPuoi cambiare mantello dall\'inventario.' }, { s: 'Pia', t: 'Lo sai che anche il lago è ghiacciato? Ho visto un fiocco d\'oro che ci gira sopra. Secondo me vuole ballare!' }], { npc: pia });
+    g.ui.objective('Raggiungi il fiocco d\'oro sul lago ghiacciato'); g.saveGame();
+  }
+  async waltzOffer() {
+    const g = this.game, S = this.S, F = this.F;
+    const pick = await g.choose([S.iceBest ? `Pattina! (record ${S.iceBest.toFixed(1).replace('.', ',')} s)` : 'Pattina!', 'Medaglie', 'Un\'altra volta'], 'Valzer sul ghiaccio');
+    if (pick === 1) return g.say([{ s: '', t: `Oro: ${ICE_MEDALS[3]} secondi. Argento: ${ICE_MEDALS[2]}. Bronzo: ${ICE_MEDALS[1]}.\nSul ghiaccio conviene curvare larghi: si parte piano e ci si ferma tardi.` }]);
+    if (pick === 0) { if (this.S.objective && /fiocco d'oro/.test(this.S.objective)) g.ui.objective('La valle dorme serena. Esplora in libertà'); g.snow.startWaltz(); g.updateMusic(true); F.waltzed = true; }
+  }
+  async waltzResult(t) {
+    const g = this.game, S = this.S, F = this.F, medal = t <= ICE_MEDALS[3] ? 3 : t <= ICE_MEDALS[2] ? 2 : t <= ICE_MEDALS[1] ? 1 : 0, rec = !S.iceBest || t < S.iceBest, won = F.iceMedal || 0; if (rec) S.iceBest = t;
+    if (medal > won) F.iceMedal = medal; g.audio.play(medal ? 'fanfare' : 'smallItem'); g.ui.toast(`${t.toFixed(1).replace('.', ',')} secondi${medal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][medal] : ''}${rec ? ' · nuovo record!' : ''}`, 4200);
+    if (medal > won) { const n = [0, 20, 40, 100][medal]; S.gems = Math.min(999, S.gems + n); g.ui.gemPlus(n); g.ui.updateHud(); } g.saveGame();
+  }
   async danceResult(r) {
     const g = this.game, F = this.F, S = this.S, first = F.festa === 1, rec = !(S.danceBest >= r.share), won = F.danceMedal || 0; if (rec) S.danceBest = r.share; if (r.medal > won) F.danceMedal = r.medal; F.danced = true;
     g.audio.play(r.medal ? 'fanfare' : 'smallItem'); g.ui.toast(`${Math.round(r.share * 100)}% · ${r.top} perfetti · ${r.best} di fila${rec && !first ? ' · nuovo record!' : ''}`, 4200); await wait(1300);
@@ -565,6 +634,7 @@ export class Story {
   async marta(npc) {
     const g = this.game, F = this.F, S = this.S;
     if (F.martaMet) await this.moodFirst('marta', npc);
+    if (g.overworld.winter.frozen) return g.say([{ s: 'Marta', t: 'Il Baffo d\'Argento dorme sotto il ghiaccio. Torna con la canna quando la neve si scioglie. Intanto, perché non pattini un po\'?' }], { npc });
     if (!F.martaMet) {
       F.martaMet = true;
       await g.say([{ s: 'Marta', t: 'Ehi, piano con i passi: mi spaventi i pesci! Io sono Marta, e questo lago lo conosco meglio delle mie tasche.' },

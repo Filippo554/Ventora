@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { metalEnv } from './character.js';
+import { noSnow } from '../engine/atmos.js';
 
 const LIB = { models: {}, clips: {}, ready: false, tex: new Map() };
 const MODELS = ['Rogue', 'Rogue_Hooded', 'Knight', 'Mage', 'Barbarian', 'Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage',
@@ -128,7 +129,7 @@ export class Rig {
         uv.needsUpdate = true;
       }
       if (!mat) {
-        mat = n.material.clone();
+        mat = n.material.clone(); mat.defines = { ...mat.defines, NOSNOW: '' };
         if (o.recolor && mat.map) mat.map = recolorTexture(mat.map, o.recolor, key);
         mat.roughness = 0.78; mat.metalness = 0; mat.envMapIntensity = 0.6;
         if (o.tint) mat.color.set(o.tint);
@@ -226,6 +227,6 @@ export class Rig {
     }
   }
   shotDone() { return !this.oneShot || (!this.oneShot.isRunning()); }
-  attach(slot, obj) { const b = this.bones[slot]; if (b) b.add(obj); return obj; }
+  attach(slot, obj) { const b = this.bones[slot]; if (b) b.add(noSnow(obj)); return obj; }
   setOpacity(a) { for (const m of this.meshes) { m.material.transparent = a < 1; m.material.opacity = a; } }
 }
