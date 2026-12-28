@@ -88,6 +88,7 @@ export class Player {
   setCloak(id = 'rosso') {
     if (!CLOAKS[id]) id = 'rosso'; if (id === (this.cloak || 'rosso') || !this.model?.material?.map) return; this.cloak = id;
     const look = { ...HERO_LOOK.recolor, ...CLOAKS[id].look }; let src = null; modelSrc('Rogue').traverse((n) => { if (n.isMesh && !src && n.material.map) src = n.material.map; });
+    this.scarfM?.color.set(CLOAKS[id].scarf);
     if (src) { this.model.material.map = recolorTexture(src, look, 'Rogue' + JSON.stringify(look)); this.model.material.needsUpdate = true; }
   }
   buildRig() {
@@ -111,7 +112,7 @@ export class Player {
     this.obj = this.model.root;
     this.obj.traverse((c) => { if (c.isMesh) c.castShadow = true; });
     // scarf
-    const scarfM = mat('#d23a3a', { r: 0.85, side: THREE.DoubleSide });
+    const scarfM = this.scarfM = mat('#d23a3a', { r: 0.85, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.048, 10, 20), scarfM); ring.rotation.x = Math.PI / 2; ring.position.y = 0.5; ring.scale.set(1, 1, 0.8); this.model.torso.add(ring);
     this.scarf = [];
     let parent = this.model.torso; let off = new THREE.Vector3(0.05, 0.48, -0.13);

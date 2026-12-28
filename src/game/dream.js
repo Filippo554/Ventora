@@ -13,12 +13,13 @@ export const GUARDIANS = {
 const ORDER = ['morvath', 'strix', 'levania'];
 const TRIO = [600, 420, 270], MEDAL = ['', 'bronzo', 'argento', 'oro'];
 // look: cells of the hero's palette (tunic and cloak share one of them)
+// scarf: the loose end that flies behind
 export const CLOAKS = {
-  rosso: { name: 'Manto del villaggio', how: '', color: '#d0383c', look: {} },
-  radici: { name: 'Manto delle Radici', how: 'Vinci il sogno di Morvath', color: '#4f8a3a', look: { '1,1': '#4f8a3a', '0,1': '#7a5a34' } },
-  tempesta: { name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
-  maree: { name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
-  oro: { name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
+  rosso: { scarf: '#d23a3a', name: 'Manto del villaggio', how: '', color: '#d0383c', look: {} },
+  radici: { scarf: '#d8b04a', name: 'Manto delle Radici', how: 'Vinci il sogno di Morvath', color: '#4f8a3a', look: { '1,1': '#4f8a3a', '0,1': '#7a5a34' } },
+  tempesta: { scarf: '#c8d4f0', name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
+  maree: { scarf: '#f0785a', name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
+  oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
 };
 export const medalOf = (t, times) => (t <= times[2] ? 3 : t <= times[1] ? 2 : t <= times[0] ? 1 : 0);
 
@@ -73,7 +74,7 @@ export class Dream {
   // a guardian is down (called in place of the temple's own ending)
   async won() {
     if (this.busy) return; this.busy = true; const g = this.game;
-    g.ui.bossBar(null); g.dungeon.bossOn = false; this.hud(); g.audio.play('secret');
+    g.dungeon.D.flags.bossDead = true; g.ui.bossBar(null); g.dungeon.bossOn = false; this.hud(); g.audio.play('secret');
     await wait(900); this.i++;
     if (this.i < this.list.length) { g.mode = 'cutscene'; await g.ui.whiteout(true, 600); this.busy = false; g.ui.areaTitle(GUARDIANS[this.list[this.i]].name, `Sogno ${this.i + 1} di ${this.list.length}`); return this.enter(); }
     await this.wake(true);
@@ -90,7 +91,7 @@ export class Dream {
     const ow = g.overworld, p = g.player, sp = ow.playerSpawn('treeEnd'); g.setLevel(ow); p.setCloak(D.cloak);
     p.setPos(sp.x, sp.y ?? ow.terrain.heightAt(sp.x, sp.z), sp.z, sp.yaw); p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
     g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); g.camRig.clearCut(); ow.respawnEnemies(); g.attachMarkers(); ow.area = null;
-    g.audio.setAmbience('outdoor'); g.audio.setReverb(0.25); S.level = 'overworld'; if (S.objective) g.ui.objective(S.objective); g.ui.updateHud();
+    g.audio.setAmbience('outdoor'); g.audio.setReverb(0.25); S.level = 'overworld'; g.ui.objective(S.objective || ''); g.ui.updateHud();
     this.on = false; g.saveGame(); await g.warmLevel(); await g.ui.whiteout(false, 1100);
     g.mode = 'play'; g.transitioning = false; this.busy = false; g.updateMusic(true); g.input.requestLock?.();
     if (!win) return void g.say([{ s: '', t: 'Ti svegli tra i petali. Era solo un sogno: i Custodi ti aspettano, quando vorrai riprovare.' }]);

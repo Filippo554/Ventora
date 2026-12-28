@@ -43311,14 +43311,14 @@ ${s.desc}` }]);
         const up = p.pos.y - h.obj.position.y;
         if (up > 0.6) {
           this.clean++;
-          this.boost = Math.max(this.boost, 0.8);
+          this.boost = Math.max(this.boost, 1.3);
           this.pop("Bel salto!");
           g.audio.play("chargeReady", { pitch: 1.2, vol: 0.7 });
         } else {
           h.down = true;
           h.fall = 0;
           h.side = s;
-          p.rideV *= 0.42;
+          p.rideV *= 0.25;
           g.audio.play("hitMetal", { pitch: 0.6 });
           g.audio.play("snort");
           g.camRig.shake(0.25, 0.25);
@@ -43470,11 +43470,11 @@ ${s.desc}` }]);
   var TRIO = [600, 420, 270];
   var MEDAL = ["", "bronzo", "argento", "oro"];
   var CLOAKS = {
-    rosso: { name: "Manto del villaggio", how: "", color: "#d0383c", look: {} },
-    radici: { name: "Manto delle Radici", how: "Vinci il sogno di Morvath", color: "#4f8a3a", look: { "1,1": "#4f8a3a", "0,1": "#7a5a34" } },
-    tempesta: { name: "Manto della Tempesta", how: "Vinci il sogno di Strix", color: "#6a5ab8", look: { "1,1": "#6a5ab8", "0,1": "#39405c" } },
-    maree: { name: "Manto delle Maree", how: "Vinci il sogno di Levania", color: "#1f9aa0", look: { "1,1": "#1f9aa0", "0,1": "#1d4a78" } },
-    oro: { name: "Manto dei Custodi", how: "Vinci i tre sogni di fila", color: "#f0c860", look: { "1,1": "#f3ead2", "0,1": "#c8962e" } }
+    rosso: { scarf: "#d23a3a", name: "Manto del villaggio", how: "", color: "#d0383c", look: {} },
+    radici: { scarf: "#d8b04a", name: "Manto delle Radici", how: "Vinci il sogno di Morvath", color: "#4f8a3a", look: { "1,1": "#4f8a3a", "0,1": "#7a5a34" } },
+    tempesta: { scarf: "#c8d4f0", name: "Manto della Tempesta", how: "Vinci il sogno di Strix", color: "#6a5ab8", look: { "1,1": "#6a5ab8", "0,1": "#39405c" } },
+    maree: { scarf: "#f0785a", name: "Manto delle Maree", how: "Vinci il sogno di Levania", color: "#1f9aa0", look: { "1,1": "#1f9aa0", "0,1": "#1d4a78" } },
+    oro: { scarf: "#b8262e", name: "Manto dei Custodi", how: "Vinci i tre sogni di fila", color: "#f0c860", look: { "1,1": "#f3ead2", "0,1": "#c8962e" } }
   };
   var medalOf = (t, times) => t <= times[2] ? 3 : t <= times[1] ? 2 : t <= times[0] ? 1 : 0;
   var Dream = class {
@@ -43573,6 +43573,7 @@ ${s.desc}` }]);
       if (this.busy) return;
       this.busy = true;
       const g = this.game;
+      g.dungeon.D.flags.bossDead = true;
       g.ui.bossBar(null);
       g.dungeon.bossOn = false;
       this.hud();
@@ -43633,7 +43634,7 @@ ${s.desc}` }]);
       g.audio.setAmbience("outdoor");
       g.audio.setReverb(0.25);
       S2.level = "overworld";
-      if (S2.objective) g.ui.objective(S2.objective);
+      g.ui.objective(S2.objective || "");
       g.ui.updateHud();
       this.on = false;
       g.saveGame();
@@ -48476,6 +48477,7 @@ ${m ? "La tua medaglia: " + ["", "bronzo", "argento", "oro"][m] + "." : "Non hai
       modelSrc("Rogue").traverse((n) => {
         if (n.isMesh && !src && n.material.map) src = n.material.map;
       });
+      this.scarfM?.color.set(CLOAKS[id].scarf);
       if (src) {
         this.model.material.map = recolorTexture(src, look, "Rogue" + JSON.stringify(look));
         this.model.material.needsUpdate = true;
@@ -48523,7 +48525,7 @@ ${m ? "La tua medaglia: " + ["", "bronzo", "argento", "oro"][m] + "." : "Non hai
       this.obj.traverse((c) => {
         if (c.isMesh) c.castShadow = true;
       });
-      const scarfM = mat("#d23a3a", { r: 0.85, side: DoubleSide });
+      const scarfM = this.scarfM = mat("#d23a3a", { r: 0.85, side: DoubleSide });
       const ring = new Mesh(new TorusGeometry(0.1, 0.048, 10, 20), scarfM);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.5;

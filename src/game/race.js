@@ -109,8 +109,8 @@ export class Race {
     for (const h of this.hurdles) {
       if (h.down) { h.fall += dt; const k = Math.min(1, h.fall / 0.4); h.bar.position.y = lerp(0.82, 0.08, k * k); h.bar.position.z = k * 1.2 * h.side; h.bar.rotation.x = k * 5; if (h.fall > 9) { h.down = false; h.bar.position.set(0, 0.82, 0); h.bar.rotation.x = 0; } continue; }
       const s = riding ? cross(h, 2.7) : 0; if (!s) continue; const up = p.pos.y - h.obj.position.y;
-      if (up > 0.6) { this.clean++; this.boost = Math.max(this.boost, 0.8); this.pop('Bel salto!'); g.audio.play('chargeReady', { pitch: 1.2, vol: 0.7 }); }
-      else { h.down = true; h.fall = 0; h.side = s; p.rideV *= 0.42; g.audio.play('hitMetal', { pitch: 0.6 }); g.audio.play('snort'); g.camRig.shake(0.25, 0.25); g.particles.dust(h.x, h.obj.position.y + 0.5, h.z, 9, '#d8c088'); }
+      if (up > 0.6) { this.clean++; this.boost = Math.max(this.boost, 1.3); this.pop('Bel salto!'); g.audio.play('chargeReady', { pitch: 1.2, vol: 0.7 }); }
+      else { h.down = true; h.fall = 0; h.side = s; p.rideV *= 0.25; g.audio.play('hitMetal', { pitch: 0.6 }); g.audio.play('snort'); g.camRig.shake(0.25, 0.25); g.particles.dust(h.x, h.obj.position.y + 0.5, h.z, 9, '#d8c088'); }
     }
     for (const c of this.carrots) {
       c.back -= dt; c.obj.visible = c.back <= 0; if (c.back > 0) continue; c.obj.rotation.y += dt * 2.4; c.obj.position.y = c.y + Math.sin(g.time * 3 + c.x) * 0.14;
