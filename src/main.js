@@ -1214,7 +1214,7 @@ class Game {
       return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), hook: k(L('KeyT')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), left: k(L('KeyA')), right: k(L('KeyD')) };
     }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
-    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀') };
+    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), hook: k('◀'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀') };
   }
   // {KeyF} in a text becomes the key the player bound to that action
   keyText(t) { return t.replace(/\{(Key[A-Z]|Digit\d|Space|ShiftLeft|Tab)\}/g, (m, c) => this.input.label(c)); }
