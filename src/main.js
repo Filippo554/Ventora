@@ -1198,7 +1198,7 @@ class Game {
     } else this.ui.prompt(null);
     // NPC markers
     if (this.markers) for (const { e, m } of this.markers) {
-      const show = this.mode === 'play' && lv.entities.includes(e) && e.marker(this);
+      const show = this.mode === 'play' && !this.festa.on && lv.entities.includes(e) && e.marker(this);
       m.visible = !!show;
       if (show) {
         m.position.set(e.pos.x, e.pos.y + 2.35 + Math.sin(this.time * 3) * 0.1, e.pos.z); m.rotation.y += dt * 2;

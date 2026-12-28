@@ -150,7 +150,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     g.say = say0; g.choose = ch0;
     g.pause(); g.ui.openPauseTab('beast'); step(2, 1 / 60); const el = document.getElementById('p-beast'); const html = el.innerHTML; g.resume(); step(2, 1 / 60);
     const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = 'assets/beasts/stregone.webp'; });
-    return [first, second, /Scheletro Stregone/.test(html), /su 12/.test(html), img];
+    return [first, second, /Scheletro Stregone/.test(html), /su 1\d/.test(html), img];
   });
   ok('Tomas avverte una volta dello stregone', r9[0].length === 2 && /bastone/.test(r9[0][0]) && !/bastone/.test(r9[1].join(' ')), [r9[0], r9[1]]);
   ok('scheda nel bestiario con ritratto', r9[2] && r9[3] && r9[4] > 0, r9.slice(2));

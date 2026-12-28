@@ -19,8 +19,9 @@ const LEAD_IN = 4, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new
 // a paper lantern: ribbed oval with two dark caps; vertex colour 1 = paper, dark = wood
 function lanternGeo(k = 1) {
   const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; pts.push(new THREE.Vector2((0.05 + Math.sin(a) * 0.17 + (i % 2 ? 0.008 : 0)) * k, -Math.cos(a) * 0.2 * k)); }
+  const shade = (g, k) => { const P = g.attributes.position, A = g.attributes.color; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / (0.2 * k), v = 0.62 + 0.55 * (1 - y * y) - (Math.round((y + 1) * 5) % 2 ? 0.1 : 0); A.setXYZ(i, v, v, v); } return g; };
   const paint = (g, c) => { const n = g.attributes.position.count, A = new Float32Array(n * 3).fill(c); g.setAttribute('color', new THREE.BufferAttribute(A, 3)); return g.index ? g.toNonIndexed() : g; };
-  return mergeGeometries([paint(new THREE.LatheGeometry(pts, 12), 1), paint(new THREE.CylinderGeometry(0.07 * k, 0.07 * k, 0.035 * k, 10).translate(0, 0.205 * k, 0), 0.1), paint(new THREE.CylinderGeometry(0.06 * k, 0.06 * k, 0.03 * k, 10).translate(0, -0.205 * k, 0), 0.1)]);
+  return mergeGeometries([shade(paint(new THREE.LatheGeometry(pts, 14), 1), k), paint(new THREE.CylinderGeometry(0.07 * k, 0.07 * k, 0.035 * k, 10).translate(0, 0.205 * k, 0), 0.1), paint(new THREE.CylinderGeometry(0.06 * k, 0.06 * k, 0.03 * k, 10).translate(0, -0.205 * k, 0), 0.1)]);
 }
 const paper = () => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true });
 
@@ -54,7 +55,7 @@ export class Festa {
     const logs = new THREE.Mesh(mergeGeometries(lg), new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 1, emissive: '#ff5a10', emissiveIntensity: 0.25 })); logs.castShadow = true; B.add(new THREE.Mesh(mergeGeometries(sg), new THREE.MeshStandardMaterial({ color: '#7c7870', roughness: 1 })), logs); root.add(B); this.fireCol = ow.collision.addCircle(FIRE[0], FIRE[1], 0.95, fy - 1, fy + 1.5);
     this.lights = [new VLight('#ff9a48', 0, 17, 1.5), new VLight('#ffb870', 0, 15, 1.6)]; this.lights[0].position.set(FIRE[0], fy + 1.5, FIRE[1]); this.lights[1].position.set(2, fy + 4, 35); root.add(...this.lights);
   }
-  place(t) { for (const [i, l] of this.lamps.entries()) { E.set(Math.sin(t * 1.1 + l.ph) * 0.09, l.ph, Math.sin(t * 0.8 + l.ph * 2) * 0.09); M4.compose(V.copy(l.p).setY(l.p.y - 0.25 * l.k), Q.setFromEuler(E), S.setScalar(l.k)); this.im.setMatrixAt(i, M4); this.im.setColorAt(i, (this.tc ||= new THREE.Color()).copy(this.tint[i]).multiplyScalar(0.32 + this.k * (1.5 + Math.sin(t * 3 + l.ph) * 0.12))); } this.im.instanceMatrix.needsUpdate = true; if (this.im.instanceColor) this.im.instanceColor.needsUpdate = true; }
+  place(t) { for (const [i, l] of this.lamps.entries()) { E.set(Math.sin(t * 1.1 + l.ph) * 0.09, l.ph, Math.sin(t * 0.8 + l.ph * 2) * 0.09); M4.compose(V.copy(l.p).setY(l.p.y - 0.25 * l.k), Q.setFromEuler(E), S.setScalar(l.k)); this.im.setMatrixAt(i, M4); this.im.setColorAt(i, (this.tc ||= new THREE.Color()).copy(this.tint[i]).multiplyScalar(0.32 + this.k * (0.78 + Math.sin(t * 3 + l.ph) * 0.12))); } this.im.instanceMatrix.needsUpdate = true; if (this.im.instanceColor) this.im.instanceColor.needsUpdate = true; }
   npcs() { return this.game.overworld.entities.filter((e) => e.npc && SPOTS[e.name]); }
   // everybody to the square, and back home when the night is over
   gather() {
@@ -70,7 +71,7 @@ export class Festa {
     this.bonfire.visible = party; this.fireCol.enabled = party; if (!want) { this.k = 0; for (const l of this.lights) l.intensity = 0; return; }
     const night = ow.sky.isNight || ow.sky.time > 0.74 ? 1 : 0; this.k += clamp(night - this.k, -dt * 0.7, dt * 0.7); const p = g.player.pos, near = Math.hypot(p.x - C[0], p.z - C[1]) < 75; if (near) this.place(g.time);
     this.lights[0].intensity = party ? 15 * this.k * (0.9 + Math.sin(g.time * 13) * 0.05 + Math.sin(g.time * 7.3) * 0.06) : 0; this.lights[1].intensity = 9 * this.k;
-    if (party && near) { const P = g.particles; if (rate(0.75, dt)) P.fire(FIRE[0] + (Math.random() - 0.5) * 0.6, this.fy + 0.35, FIRE[1] + (Math.random() - 0.5) * 0.6, 1.7); if (rate(0.12, dt)) P.emit({ x: FIRE[0], y: this.fy + 1.2, z: FIRE[1], count: 1, spread: 0.4, velSpread: 0.5, vy: 2.2, color: '#ffc060', color2: '#ff5010', size: 0.07, size1: 0, life: 2.2, gravity: -0.4 }); }
+    if (party && near) { const P = g.particles; for (let i = 0; i < 2; i++) if (rate(0.85, dt)) P.fire(FIRE[0] + (Math.random() - 0.5) * 0.55, this.fy + 0.3 + Math.random() * 0.4, FIRE[1] + (Math.random() - 0.5) * 0.55, 2.1); if (rate(0.12, dt)) P.emit({ x: FIRE[0], y: this.fy + 1.2, z: FIRE[1], count: 1, spread: 0.4, velSpread: 0.5, vy: 2.2, color: '#ffc060', color2: '#ff5010', size: 0.07, size1: 0, life: 2.2, gravity: -0.4 }); }
     // the village dances: a hop and a sway on the beat
     if (this.saved && (this.dance || this.show > 0 || g.mode === 'play')) { const b = this.beat(), amp = this.dance || this.show > 0 ? 1 : 0.45; this.saved.forEach(([n], i) => { if (n.talking) return; const f = b + i * 0.13; n.obj.position.y = n.pos.y + Math.abs(Math.sin(f * Math.PI)) * 0.13 * amp; n.obj.rotation.y = n.yaw + Math.sin(f * Math.PI * 0.5) * 0.5 * amp; }); }
     if (this.dance) this.runDance(dt); this.runSky(dt); this.pet(dt);
@@ -132,7 +133,7 @@ export class Festa {
   }
   runSky(dt) {
     const g = this.game; if (this.fly) {
-      this.flyT += dt; const t = this.flyT; for (const [i, l] of this.fly.entries()) { const u = Math.max(0, t - l.d), y = l.y + l.v * u + u * u * 0.02, k = clamp(u * 1.5, 0, 1) * clamp((95 - y) / 25, 0, 1); E.set(Math.sin(t + l.ph) * 0.08, l.ph, Math.cos(t * 0.8 + l.ph) * 0.08); M4.compose(V.set(l.x + Math.sin(t * 0.3 + l.ph) * 1.3 + u * 0.28, y, l.z + Math.cos(t * 0.24 + l.ph) * 1.3), Q.setFromEuler(E), S.setScalar(Math.max(k, 0.0001))); this.sky.setMatrixAt(i, M4); this.sky.setColorAt(i, (this.tc ||= new THREE.Color()).copy(l.c).multiplyScalar(1.7 + Math.sin(t * 4 + l.ph) * 0.2)); }
+      this.flyT += dt; const t = this.flyT; for (const [i, l] of this.fly.entries()) { const u = Math.max(0, t - l.d), y = l.y + l.v * u + u * u * 0.02, k = clamp(u * 1.5, 0, 1) * clamp((95 - y) / 25, 0, 1); E.set(Math.sin(t + l.ph) * 0.08, l.ph, Math.cos(t * 0.8 + l.ph) * 0.08); M4.compose(V.set(l.x + Math.sin(t * 0.3 + l.ph) * 1.3 + u * 0.28, y, l.z + Math.cos(t * 0.24 + l.ph) * 1.3), Q.setFromEuler(E), S.setScalar(Math.max(k, 0.0001))); this.sky.setMatrixAt(i, M4); this.sky.setColorAt(i, (this.tc ||= new THREE.Color()).copy(l.c).multiplyScalar(1.15 + Math.sin(t * 4 + l.ph) * 0.2)); }
       this.sky.instanceMatrix.needsUpdate = true; this.sky.instanceColor.needsUpdate = true; if (t > 70) { this.fly = null; this.sky.visible = false; }
     }
     if (this.show > 0) { this.show -= dt; if (this.show > 4 && this.flyT > 9 && rate(0.022, dt)) this.rocket(); }
@@ -141,7 +142,7 @@ export class Festa {
   rocket() { const a = Math.random() * 6.283, r = 26 + Math.random() * 26; this.rockets.push({ x: C[0] + Math.sin(a) * r, z: C[1] + Math.cos(a) * r, y: this.fy + 2, v: 24 + Math.random() * 6, up: 1.25, t: 0, c: HUES[Math.floor(Math.random() * HUES.length)] }); this.game.audio.play('rocket', { vol: 0.5 }); }
   burst(r) {
     const P = this.game.particles, soft = this.game.settings.flashes === 'soft', n = soft ? 50 : 110, c2 = HUES[Math.floor(Math.random() * HUES.length)];
-    for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = (i % 3 ? 11 : 7) * (0.92 + Math.random() * 0.12); P.emit({ x: r.x, y: r.y, z: r.z, vx: Math.cos(a) * s * v, vy: u * v, vz: Math.sin(a) * s * v, count: 1, spread: 0, velSpread: 0, color: i % 3 ? r.c : '#ffffff', color2: i % 3 ? c2 : r.c, size: 0.95, size1: 0.1, life: 1.5 + Math.random() * 0.7, drag: 1.5, gravity: 2.6 }); } this.game.audio.play('firework', { vol: 0.55 });
+    for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = (i % 3 ? 11 : 7) * (0.92 + Math.random() * 0.12); P.emit({ x: r.x, y: r.y, z: r.z, vx: Math.cos(a) * s * v, vy: u * v, vz: Math.sin(a) * s * v, count: 1, spread: 0, velSpread: 0, color: i % 3 ? r.c : '#ffffff', color2: i % 3 ? c2 : r.c, size: 1.35, size1: 0.15, life: 1.6 + Math.random() * 0.7, drag: 1.5, gravity: 2.6 }); } this.game.audio.play('firework', { vol: 0.55 });
   }
 
   // ---------------------------------------------------------------- the little lantern that follows Arin at night

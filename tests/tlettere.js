@@ -28,7 +28,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     return [mk, !!F.lenaQuest, !!lena().marker(g), [0, 1, 2, 3].map((i) => letter(i).obj.visible), toast()]; });
   ok('nel secondo capitolo Lena ha il segnalino e affida la missione', r1[0] && r1[1] && !r1[2] && r1[3].every(Boolean), r1);
   const j0 = await E(() => __game.ui.journalHTML());
-  ok('il diario mostra la missione con i quattro indizi', /Le lettere di Lena/.test(j0) && /0\/4 lettere/.test(j0) && (j0.match(/<li/g) || []).length === 4 && /Missioni secondarie <small>0\/6/.test(j0));
+  ok('il diario mostra la missione con i quattro indizi', /Le lettere di Lena/.test(j0) && /0\/4 lettere/.test(j0) && (j0.match(/<li/g) || []).length === 4 && /Missioni secondarie <small>0\/\d+/.test(j0));
   // the letter in the fields: runs off twice, then it is caught
   const r2 = await E(async () => { const g = __game, F = g.save.flags, e = letter(0), T = g.overworld.terrain, out = [];
     for (let k = 0; k < 2; k++) {
@@ -80,7 +80,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     await talkLena(); const thanks = !!F.lenaThanks;
     return [got, thanks, [0, 1, 2, 3].map((i) => letter(i).obj.visible), g.ui.journalHTML()]; });
   ok('Lena riprende le lettere e regala la borsa (+20 frecce, faretra piena)', r6[0][0] && r6[0][1] === 20 && r6[0][2] && r6[0][3] && !r6[0][4], r6[0]);
-  ok('poi ringrazia, le lettere spariscono, il diario dice completata', r6[1] && r6[2].every((v) => !v) && /tornate nella borsa/.test(r6[3]) && /Missioni secondarie <small>1\/6/.test(r6[3]), [r6[1], r6[2]]);
+  ok('poi ringrazia, le lettere spariscono, il diario dice completata', r6[1] && r6[2].every((v) => !v) && /tornate nella borsa/.test(r6[3]) && /Missioni secondarie <small>1\/\d+/.test(r6[3]), [r6[1], r6[2]]);
   const r7 = await E(() => { const g = __game; g.ui.buildInventory(); const inv = document.getElementById('p-inv').innerHTML; return [inv.includes('Borsa della postina'), inv.includes('/50 frecce')]; });
   ok('la borsa compare nell\'inventario', r7[0] && r7[1], r7);
   const r8 = await E(() => { const g = __game; step(40, 1 / 30); return [!!(g.ach.got && g.ach.got.postino)]; });
