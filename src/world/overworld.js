@@ -33,6 +33,7 @@ import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, Tra
 import { SONGS } from '../game/flute.js';
 import { isleTrees, isleAt, isleY, SKY_Y } from './isles.js';
 import { WHEEL } from '../game/isles.js';
+
 import { Crab, KingCrab } from '../entities/crab.js';
 import { Horse, HORSE_HOME } from '../entities/horse.js';
 import { lighthouse, updateLighthouse, keeperYard, rowboat, sailShip } from './lighthouse.js';
@@ -556,7 +557,8 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
-    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality);
+    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); { const h = this.houses.find((q) => q.userData.id === 'home'), d = h.localToWorld(new THREE.Vector3(0, 0.4, 3.9)); this.staticEntities.push({ pos: d, alive: true, update() {}, interact: { label: 'Entra in casa', range: 1.9, can: () => g.player.state === 'normal', do: () => g.goHome() } }); }
+    g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality);
     // walls and fences without a top of their own end well below the islands
     for (const l of [...this.collision.grid.values(), this.collision.dynamic]) for (const o of l) if (o.yMax >= 100 && !o.isle && o.yMin < 30) o.yMax = 45;
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));

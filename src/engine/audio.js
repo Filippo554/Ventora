@@ -129,6 +129,13 @@ export const TRACKS = {
     lead: 'B5:1 D6:1 G6:1 F#6:2 E6:1 E6:1 C6:1 G5:1 A5:3 B5:1 D6:1 G6:1 F#6:1.5 E6:.5 D6:1 E6:2 C6:1 D6:3 G6:1 F#6:1 E6:1 D6:2 B5:1 C6:1 E6:1 G6:1 D6:3 E6:1 C6:1 A5:1 G5:1 C6:1 E6:1 D6:1.5 C6:.5 A5:1 G5:3',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // by the fire, at home
+  home: {
+    bpm: 82, bar: 3,
+    chords: 'F:3 C:3 Dm:3 A#:3 F:3 C:3 A#:3 C:3 Dm:3 Am:3 A#:3 F:3 Gm:3 C:3 F:3 F:3',
+    lead: 'A5:1.5 G5:.5 F5:1 G5:2 E5:1 F5:1 A5:1 D6:1 A#5:2 A5:1 C6:1.5 A5:.5 F5:1 G5:3 F5:1 D5:1 F5:1 E5:3 F5:1 A5:1 D6:1 C6:2 A5:1 A#5:1 A5:1 F5:1 A5:3 G5:1 A#5:1 D6:1 C6:1 A#5:1 G5:1 F5:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   // among the islands: thin air, bells far away
   isles: {
     bpm: 72, bar: 4,
@@ -498,8 +505,8 @@ export class AudioEngine {
     this.ambKind = kind; this.ambVol = vol;
     if (!this.ctx) return;
     this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
-    this.windGain.gain.setTargetAtTime(kind === 'dungeon' ? 0.035 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
-    if (kind === 'dungeon') { this.windHi = 0; this.setPlaces({}); }
+    this.windGain.gain.setTargetAtTime(kind === 'home' ? 0.008 : kind === 'dungeon' ? 0.035 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
+    if (kind === 'dungeon' || kind === 'home') { this.windHi = 0; this.setPlaces({}); }
   }
   ambienceTick(dt, isNight, area, winter = false) {
     if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
@@ -507,7 +514,11 @@ export class AudioEngine {
     if (this.ambTimer > 0) return;
     const t = this.ctx.currentTime;
     const out = this.sfxOut((Math.random() - 0.5) * 1.6);
-    if (this.ambKind === 'dungeon') {
+    if (this.ambKind === 'home') {
+      // the fire: small dry snaps, now and then a deeper pop
+      this.ambTimer = 0.05 + Math.random() * 0.34; const big = Math.random() < 0.08;
+      this.noise(t, big ? 0.05 : 0.014, out, big ? 0.06 : 0.02 + Math.random() * 0.025, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 });
+    } else if (this.ambKind === 'dungeon') {
       this.ambTimer = 2 + Math.random() * 5;
       // water drip
       const f = 1400 + Math.random() * 1200;
@@ -652,6 +663,8 @@ export class AudioEngine {
       case 'skybell': { const f = 196 * p; [[1, 0.2, 3.2], [2, 0.13, 2.6], [2.4, 0.09, 2.0], [3.01, 0.07, 1.6], [4.52, 0.05, 1.0], [5.43, 0.03, 0.7]].forEach(([k, a, l]) => { this.osc('sine', f * k, t, l * 0.35, o, a * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); this.osc('sine', f * k * 1.003, t, l * 0.35, o, a * 0.5 * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); }); this.noise(t, 0.05, o, 0.12 * v, { type: 'bandpass', f: 2600, q: 1 }); break; }
       // Zefira: two long calls that slide, with a breath underneath
       case 'whale': { const w = (f0, f1, at, d, a) => { this.osc('sine', f0, t + at, d, o, a * v, { slide: f1, slideT: d * 0.9, a: d * 0.28, d: 0.3, s: 0.8, r: 0.5 }); this.osc('triangle', f0 * 2.01, t + at, d, o, a * 0.28 * v, { slide: f1 * 2.01, slideT: d * 0.9, a: d * 0.35, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sine', f0 * 0.5, t + at, d, o, a * 0.7 * v, { slide: f1 * 0.5, slideT: d * 0.9, a: d * 0.3, d: 0.3, s: 0.8, r: 0.6 }); }; w(196, 294, 0, 1.5, 0.2); w(294, 220, 1.45, 1.1, 0.17); w(330, 494, 2.7, 0.9, 0.1); w(440, 247, 3.5, 1.9, 0.14); this.noise(t, 3.6, o, 0.03 * v, { type: 'bandpass', f: 500, f2: 260, q: 0.7 }, { a: 1.2, d: 0.6, s: 0.6, r: 1.2 }); break; }
+      case 'meow': { const f = (560 + Math.random() * 120) * p; this.osc('sawtooth', f, t, 0.42, o, 0.045 * v, { slide: f * 1.35, slideT: 0.16, a: 0.05, d: 0.2, s: 0.6, r: 0.16 }); this.osc('sine', f * 2, t, 0.4, o, 0.05 * v, { slide: f * 1.6, slideT: 0.3, a: 0.06, d: 0.2, s: 0.5, r: 0.15 }); break; }
+      case 'purr': for (let i = 0; i < 44; i++) this.noise(t + i * 0.043 + (i > 21 ? 0.12 : 0), 0.026, o, 0.05 * v * (0.6 + 0.4 * Math.sin(i * 0.14)), { type: 'lowpass', f: 210, q: 1 }, { a: 0.006, d: 0.02, s: 0.2, r: 0.01 }); break;
       case 'warp': for (let i = 0; i < 8; i++) this.inst('bell', 72 + [0, 4, 7, 11, 12, 16, 19, 24][i], t + i * 0.07, 0.4, 0.8, o); break;
       case 'gameOver': [64, 63, 62, 61].forEach((m, i) => this.inst('strings', m, t + i * 0.45, 0.5, 1.4, o)); this.inst('bass', 37, t + 1.8, 2, 1, o); break;
       case 'heartContainer': [72, 76, 79, 84, 88].forEach((m, i) => this.inst('bell', m, t + i * 0.09, 0.5, 1, o)); [60, 64, 67, 72].forEach((m) => this.inst('strings', m, t + 0.45, 1.6, 1.3, o)); break;

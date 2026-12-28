@@ -439,7 +439,7 @@ export class Player {
 
   // ---------------------------------------------------------------- actions
   startAttack(i) {
-    const g = this.game;
+    const g = this.game; if (g.level.home) return;
     this.state = 'attack'; this.attackIdx = i; this.t2 = 0; this.queued = false; this.hitSet.clear();
     g.audio.play(i === 2 ? 'swingBig' : 'swing', { pitch: 0.9 + Math.random() * 0.2 });
     if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
@@ -795,9 +795,10 @@ export class Player {
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale'].includes(st);
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
-    this.sword.visible = !!S.items.sword;
-    this.shield.visible = !!S.items.shield;
-    this.quiver.visible = !!S.items.bow;
+    const home = !!g.level.home; // at home the gear hangs on its hooks by the door
+    this.sword.visible = !!S.items.sword && !home;
+    this.shield.visible = !!S.items.shield && !home;
+    this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute';

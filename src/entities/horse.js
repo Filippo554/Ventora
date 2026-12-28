@@ -30,7 +30,7 @@ const COAT = rgb('#f1ece2'), GREY = rgb('#a9b0ba'), DARK = rgb('#7c8593'), NOSE 
 const dapple = ([x, y, z]) => { let k = 0; for (const [a, b, c, r] of DAP) { const d = Math.hypot(Math.abs(x) - a, y - b, z - c) / r; if (d < 1) k = Math.max(k, 1 - d * d); } return mix(COAT, GREY, k * 0.95); };
 const DAP = []; for (let i = 0; i < 26; i++) { const a = (i * 2.399) % 6.28, s = i / 26; DAP.push([0.3, 0.92 + Math.sin(a) * 0.24 * (0.4 + s), -0.62 + s * 0.62 + Math.cos(a) * 0.12, 0.075 + (i % 4) * 0.02]); }
 
-function mareModel() {
+export function mareModel() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const coat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 }), hair = mat(MANE, { r: 0.85 }), hoof = mat('#4c4650', { r: 0.5 }), black = mat('#17141a', { r: 0.15 }), leather = mat('#7a4426', { r: 0.6 }), cloth = mat('#c23b3b', { r: 0.9 }), gold = mat('#e2b04a', { m: 0.7, r: 0.3 });
   const add = (p, g, m) => { const o = new THREE.Mesh(g, m); p.add(o); return o; };

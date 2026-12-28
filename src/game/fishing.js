@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { L, WATER_Y } from '../world/terrain.js';
 
-const SPECIES = [
+export const SPECIES = [
   { id: 'persico', name: 'Persico', min: 16, max: 34, w: 5, pull: 0.75, col: '#8a9a4a', belly: '#e8dca0', fin: '#e07030' },
   { id: 'carpa', name: 'Carpa', min: 26, max: 54, w: 3, pull: 1.05, col: '#a8843a', belly: '#f0d890', fin: '#a06030' },
   { id: 'trota', name: 'Trota iridea', min: 22, max: 46, w: 3, pull: 1.3, col: '#8a9aa8', belly: '#f4e8f0', fin: '#d880a0', stripe: '#e080a0' },
   { id: 'luccio', name: 'Luccio', min: 40, max: 72, w: 1.2, pull: 1.6, col: '#5a7048', belly: '#e0e4c0', fin: '#8a6a3a' },
 ];
-const LEGEND = { id: 'baffo', name: 'Baffo d\'Argento', min: 84, max: 92, pull: 2.1, col: '#b8c8d4', belly: '#ffffff', fin: '#90a8c0', legend: true };
+export const LEGEND = { id: 'baffo', name: 'Baffo d\'Argento', min: 84, max: 92, pull: 2.1, col: '#b8c8d4', belly: '#ffffff', fin: '#90a8c0', legend: true };
 export const FISH_REWARD_FLAG = 'hp7';
 // the golden lure tips the odds toward the bigger fish of each kind
 const sizeOf = (sp, lure) => Math.round(sp.min + Math.pow(Math.random(), lure ? 1.1 : 1.6) * (sp.max - sp.min));

@@ -18,6 +18,7 @@ import { Festa } from './game/festa.js';
 import { Snow } from './game/snow.js';
 import { Sky } from './game/glide.js';
 import { Isles } from './game/isles.js';
+import { homeDoor } from './game/home.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -240,7 +241,7 @@ class Game {
     this.last = performance.now();
     requestAnimationFrame((t) => this.loop(t));
   }
-  setLevel(lv) {
+  setLevel(lv) { document.body.classList.toggle('indoor', !!lv.home);
     this.level = lv; this.player.setCloak(this.save?.dream?.cloak);
     // a fixed set of real lights for the things that come and go (see engine/vlights.js)
     if (!lv.slots) lv.slots = new LightSlots(lv.scene, 4);
@@ -538,7 +539,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.name;
+    S.level = this.level.home ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -1297,7 +1298,7 @@ class Game {
 function start() {
   const fail = (msg) => { window.__bootError = msg; const t = document.getElementById('loadtxt'); if (t) t.textContent = msg; const b = document.getElementById('loadbar'); if (b) b.style.background = '#c04050'; };
   let game;
-  try { game = new Game(); } catch (e) {
+  Object.assign(Game.prototype, homeDoor); try { game = new Game(); } catch (e) {
     console.error(e);
     fail('Impossibile avviare la grafica 3D: questo browser o questo dispositivo non mette a disposizione WebGL. Prova ad attivare l\'accelerazione hardware o ad aprire il gioco in Chrome, Edge o Firefox aggiornati.');
     return;
