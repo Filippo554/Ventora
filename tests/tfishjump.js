@@ -23,7 +23,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     }
     return ['salto', !!started, +peak.toFixed(2), started && g.overworld.waterAt(started.x, started.z)];
   }));
-  await E(() => { __norender = false; }); await shot('fish_jump'); await E(() => { __norender = true; });
+  await shot('fish_jump');
   r.push(await E(() => { const F = __game.overworld.fishJumps; let n = 0; while (F.j && n < 200) { step(1); n++; } const vis = __game.overworld.ripples.pool.filter((q) => q.m.visible).length; return ['rientra in acqua', !F.j && !F.fish.visible, vis > 0]; }));
   // at night nothing jumps
   r.push(await E(() => { const F = __game.overworld.fishJumps; F.next = 0; F.update(0.1, true); return ['notte', !F.j]; }));

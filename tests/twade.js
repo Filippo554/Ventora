@@ -29,12 +29,12 @@ const open = require('./h.js'); const auto = require('./auto.js');
     const vis = g.overworld.ripples.pool.filter((q) => q.m.visible).length;
     return ['cammina in acqua', calls.filter((c) => c === 'wade').length, calls.filter((c) => c === 'step').length, vis, +pl.pos.y.toFixed(2), pl.wading()];
   }, spot));
-  await E(() => { __norender = false; }); await shot('wade_walk'); await E(() => { __norender = true; });
+  await shot('wade_walk');
   // stand still: idle rings keep coming
   r.push(await E(() => { const g = __game, a = g.input.axis; a.on = false; a.x = a.y = 0; step(150); const vis = g.overworld.ripples.pool.filter((q) => q.m.visible).length; return ['fermo in acqua', vis >= 1, vis]; }));
   // jump-landing splash
   r.push(await E(() => { const g = __game, pl = g.player; __calls.length = 0; pl.pos.y += 4; pl.vel.y = -2; pl.onGround = false; step(40); return ['atterraggio', __calls.includes('wade'), __calls.filter((c) => c === 'step').length]; }));
-  await E(() => { __norender = false; }); await shot('wade_land'); await E(() => { __norender = true; });
+  await shot('wade_land');
   // back on dry ground: dry footsteps again
   r.push(await E((s) => { const g = __game; tp(s.x2, s.z2); step(10); __calls.length = 0; const a = g.input.axis; a.on = true; a.y = 1; a.x = 0; step(60); a.on = false; a.y = 0; return ['terra asciutta', __calls.filter((c) => c === 'step').length > 0, __calls.filter((c) => c === 'wade').length]; }, spot));
   console.log(r.map((x) => JSON.stringify(x)).join('\n'));

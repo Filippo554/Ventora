@@ -16,7 +16,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   }));
   // face the rainbow (anti-solar direction) for the picture
   await E(() => { const g = __game, s = g.overworld.sky.sunDir; g.camRig.yaw = Math.atan2(s.x, s.z); g.camRig.pitch = 0.05; step(20, 1 / 30); });
-  await E(() => { __norender = false; }); await shot('rainbow'); await E(() => { __norender = true; });
+  await shot('rainbow');
   // it fades away on its own
   r.push(await E(() => { const W = __game.overworld.weather; for (let i = 0; i < 1200; i++) step(1, 1 / 10); return ['svanisce', !W.bow.visible, +W.rainbow.toFixed(3)]; }));
   // at noon: no rainbow (sun too high)

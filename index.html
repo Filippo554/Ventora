@@ -162,7 +162,7 @@ body.touch #rangehud{top:10px}
 #spyglass.on~*{visibility:hidden}
 #crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
 #boss{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,70vw);text-align:center}
-body:has(#boss:not(.hide)) #objective{opacity:0}
+body:has(#boss:not(.hide)) #objective{opacity:0!important}
 #boss h3{margin:0 0 6px;font-size:calc(20px * var(--txt,1));color:#ffd6e4;text-shadow:0 2px 6px #000}
 #boss .bb{height:14px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,140,180,.6);overflow:hidden}
 #boss .bb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b0204a,#ff5a8a);transition:width .3s}

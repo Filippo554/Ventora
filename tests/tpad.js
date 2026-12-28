@@ -27,7 +27,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   // pause (start), focus, tab switch to map
   r.push(await E(() => { press(9); return ['pause', __game.mode, document.querySelector('.padfocus')?.id]; }));
   r.push(await E(() => { press(5); return ['tab', document.querySelector('#ptabs .on')?.dataset.t]; }));
-  await E(() => { __norender = false; }); await shot('pad_map'); await E(() => { __norender = true; });
+  await shot('pad_map');
   r.push(await E(() => { press(5); press(5); return ['tab2', document.querySelector('#ptabs .on')?.dataset.t]; }));
   await E(() => { press(13); press(13); }); await shot('pad_opt');
   r.push(await E(() => ['focus in opt', document.querySelector('.padfocus')?.id || document.querySelector('.padfocus')?.tagName]));
