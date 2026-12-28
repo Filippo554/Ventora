@@ -117,6 +117,17 @@ function moodLine(who, m) {
   return null;
 }
 
+// what the village says of the cold fires (chapter 4) and of the mountain awake
+const EMBER_NEWS = {
+  pia: [{ s: 'Pia', t: 'Ho soffiato sul camino, ma le fiamme mi hanno fatto venire i brividi. Il fuoco non dovrebbe essere freddo, vero?' }, { s: 'Pia', t: 'Hai visto il monte? Di notte sembra una torta con le candeline! Posso conoscere Favilla? Le presento le mie lucciole!' }],
+  gino: [{ s: 'Gino', t: 'Tre ore in forno, e il pane è uscito crudo e gelato. Crudo e gelato, Arin! In quarant\'anni non mi era mai successo.' }, { s: 'Gino', t: 'Il forno ruggisce come un leone! Stamattina ho sfornato tanto pane che le galline non sanno più da dove cominciare.' }],
+  bruno: [{ s: 'Bruno', t: 'Vendo candele che non scaldano e lanterne che fanno i ghiaccioli. Non è proprio il mio periodo migliore.' }, { s: 'Bruno', t: 'Terme calde ai piedi del monte! Sai quanti asciugamani potrei vendere, laggiù?' }],
+  marta: [{ s: 'Marta', t: 'Il falò sulla strada del lago fa una luce strana. E la scintilla che ci abita trema. Le scintille non dovrebbero tremare.' }, { s: 'Marta', t: 'Sono stata alle terme, sotto il monte. Un\'ora a mollo, e la schiena non mi fa più male. Meglio della pesca, ma non dirlo ai pesci.' }],
+  lena: [{ s: 'Lena', t: 'Ho le dita così gelate che ieri ho infilato due lettere nella stessa cassetta. Mi scaldo al falò, ma è come scaldarsi alla luna.' }, { s: 'Lena', t: 'Oggi ho consegnato la posta senza guanti! E ho visto una nuvoletta di vapore, laggiù: sono terme vere, Arin. Domani mi prendo un giorno di riposo.' }],
+  tomas: [{ s: 'Tomas', t: 'Le torce di guardia bruciano, ma le mani restano gelate. Se è colpa del Monte Brace, laggiù porta l\'arco: quello che non puoi toccare, puoi sempre colpirlo.' }, { s: 'Tomas', t: 'Ho sentito tremare la terra e ho impugnato la lancia. Poi ho visto il monte acceso, e l\'ho posata. Bel lavoro, Arin.' }],
+  corrado: [{ s: 'Corrado', t: 'La lampada del faro fa luce, ma il vetro è coperto di brina. Da dentro! Mio nonno non ha mai scritto niente del genere.' }, { s: 'Corrado', t: 'Adesso le barche hanno due fari: il mio, e il monte. Il mio, però, resta il più elegante.' }],
+};
+
 export class Story {
   constructor(game) { this.game = game; }
   get S() { return this.game.save; }
@@ -224,7 +235,14 @@ export class Story {
     const m = this.mood(), M = this.F.mood || (this.F.mood = { cur: null, seen: {} });
     if (m !== M.cur) { M.cur = m; M.seen = {}; }
   }
+  // the news of the mountain, once each: while the fires go cold, and again when they are back
+  async emberFirst(who, npc) {
+    const F = this.F, when = F.emberDone ? 1 : F.emberQuest ? 0 : -1; if (when < 0) return;
+    const N = F.emberNews || (F.emberNews = {}), k = who + when; if (N[k]) return; N[k] = true;
+    const l = EMBER_NEWS[who]; if (l && l[when]) await this.game.say([l[when]], { npc });
+  }
   async moodFirst(who, npc) {
+    await this.emberFirst(who, npc);
     const m = this.mood(); if (!m) return;
     const M = this.F.mood || (this.F.mood = { cur: m, seen: {} });
     if (M.cur !== m) { M.cur = m; M.seen = {}; }
@@ -298,7 +316,7 @@ export class Story {
   }
 
   async tomas(npc) {
-    const g = this.game;
+    const g = this.game; await this.emberFirst('tomas', npc);
     if (!this.F.gotGear) return g.say([{ s: 'Tomas', t: 'La Selva Antica è piena di creature di rovo. Senza un\'arma non ti lascio passare.' }, { s: 'Tomas', t: 'Parla prima con la Maestra Orla.' }], { npc });
     if (!this.F.templeOpen && !this.F.bossDead && !this.F.tomasDummy) { this.F.tomasDummy = true; return g.say([{ s: 'Tomas', t: 'Prima di entrare nella Selva, sfoga il braccio sui fantocci vicino al cartello del bivio. Loro almeno non si lamentano!' }], { npc }); }
     if (MAGE_ON && this.F.ch2 && !this.F.tomasMage) { this.F.tomasMage = true; return g.say([{ s: 'Tomas', t: 'Stanotte, verso le Rovine, ho visto uno scheletro con un bastone. Non si avvicina: ti scaglia contro sfere di fuoco viola.' }, { s: 'Tomas', t: 'Alza lo scudo quando la sfera parte. Tornerà indietro, dritta verso di lui!' }], { npc }); }
@@ -615,7 +633,7 @@ export class Story {
   }
   // ---------------------------------------------------------------- the dark lighthouse
   async corrado(npc) {
-    const g = this.game, F = this.F, S = this.S;
+    const g = this.game, F = this.F, S = this.S; if (F.lightDone) await this.emberFirst('corrado', npc);
     if (!F.gotGear) return g.say([{ s: 'Corrado', t: 'Il mare, oggi, non mi piace. E tu non hai nemmeno una spada: torna al borgo e parla con Orla.' }], { npc });
     if (!F.lightQuest) {
       await g.say([
