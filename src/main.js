@@ -13,6 +13,7 @@ import { GamepadInput } from './engine/gamepad.js';
 import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Archery } from './game/archery.js';
+import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
 import { VoicePlayer } from './engine/voice.js';
@@ -55,6 +56,7 @@ const ITEMS = {
   bowString: { name: 'Corda di Tomas', text: 'Hai ottenuto la Corda di Tomas!\nMontata sull\'Arco di Betulla, scocca frecce più veloci e più dritte.', big: true, apply: (S) => (S.items.bowString = true), model: 'bow' },
   postBag: { name: 'Borsa della postina', text: 'Hai ottenuto la Borsa della postina!\nPuoi portare 20 frecce in più, e Lena te l\'ha riempita fino all\'orlo.', apply: (S) => { S.items.postBag = true; S.maxArrows += 20; if (S.items.bow) S.arrows = S.maxArrows; } },
   lens: { name: 'Lente del faro', text: 'Hai recuperato la grande Lente del faro!\nRiportala a Corrado, sul promontorio.', big: true, apply: (S) => { S.items.lens = true; S.flags.kingCrab = true; } },
+  goldTack: { name: 'Finimenti d\'oro', text: 'Hai ottenuto i Finimenti d\'oro!\nNuvola li porta con orgoglio: ora galoppa ancora più veloce.', big: true, apply: (S) => (S.items.goldTack = true) },
   spyglass: { name: 'Cannocchiale di Corrado', text: 'Hai ottenuto il Cannocchiale di Corrado!\nPremi {KeyC} per guardare lontano, la rotellina per avvicinare. Muoviti per riporlo.', big: true, apply: (S) => (S.items.spyglass = true) },
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
@@ -115,7 +117,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this);
+    this.archery = new Archery(this); this.race = new Race(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -875,7 +877,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }

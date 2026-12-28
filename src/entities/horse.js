@@ -71,7 +71,7 @@ function mareModel() {
   for (const s of [-1, 1]) { const o = add(bridle, new THREE.SphereGeometry(0.022, 8, 6), gold); o.position.set(s * 0.12, -0.12, 0.31); }
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   root.scale.setScalar(1.22);
-  return { root, body, neck, head, ears, mane, fore, tail, legs, tack, bridle };
+  return { root, body, neck, head, ears, mane, fore, tail, legs, tack, bridle, cloth, leather };
 }
 
 // one set of footfalls per gait: [offset of LF, RF, LH, RH], stride in metres, swing, knee
@@ -123,7 +123,7 @@ export class Horse {
   update(dt) {
     const g = this.game, p = g.player, F = this.S.flags; this.t += dt; this.st += dt;
     if (!this.placed) { this.placed = true; this.pos.y = g.overworld.terrain.heightAt(this.pos.x, this.pos.z); }
-    this.M.tack.visible = this.M.bridle.visible = this.tame; let graze = 0;
+    this.M.tack.visible = this.M.bridle.visible = this.tame; if (!!this.S.items.goldTack !== !!this.gilt) { this.gilt = !!this.S.items.goldTack; this.M.cloth.color.set(this.gilt ? '#2a4a8c' : '#c23b3b'); this.M.leather.color.set(this.gilt ? '#e0b040' : '#7a4426'); this.M.leather.metalness = this.gilt ? 0.55 : 0; this.M.leather.roughness = this.gilt ? 0.34 : 0.6; } let graze = 0;
     if (this.ridden) { if (p.horse !== this) this.setState('stay'); }
     else {
       const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz), ps = Math.hypot(p.vel.x, p.vel.z), noisy = ps > 3.6 || ['attack', 'spin', 'roll', 'aim'].includes(p.state), live = g.mode === 'play' && g.level === g.overworld;

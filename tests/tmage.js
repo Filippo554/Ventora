@@ -145,12 +145,12 @@ const open = require('./h.js'); const auto = require('./auto.js');
   // 8. bestiary and Tomas
   const r9 = await E(async () => {
     const g = __game, F = g.save.flags; const said = [];
-    const say0 = g.say; g.say = async (lines) => { for (const l of lines) said.push(l.s + ': ' + l.t); };
+    const say0 = g.say, ch0 = g.choose; g.choose = async () => 1; g.say = async (lines) => { for (const l of lines) said.push(l.s + ': ' + l.t); };
     F.tomasMage = false; await g.story.tomas(null); const first = said.slice(); said.length = 0; await g.story.tomas(null); const second = said.slice();
-    g.say = say0;
+    g.say = say0; g.choose = ch0;
     g.pause(); g.ui.openPauseTab('beast'); step(2, 1 / 60); const el = document.getElementById('p-beast'); const html = el.innerHTML; g.resume(); step(2, 1 / 60);
     const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth); i.onerror = () => res(0); i.src = 'assets/beasts/stregone.webp'; });
-    return [first, second, /Scheletro Stregone/.test(html), /su 10/.test(html), img];
+    return [first, second, /Scheletro Stregone/.test(html), /su 12/.test(html), img];
   });
   ok('Tomas avverte una volta dello stregone', r9[0].length === 2 && /bastone/.test(r9[0][0]) && !/bastone/.test(r9[1].join(' ')), [r9[0], r9[1]]);
   ok('scheda nel bestiario con ritratto', r9[2] && r9[3] && r9[4] > 0, r9.slice(2));

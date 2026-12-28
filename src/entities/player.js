@@ -149,11 +149,11 @@ export class Player {
     this.onGround = true; this.lastSafe.copy(this.pos); this.safeHistory = [this.pos.clone()]; g.audio.play('land', { vol: 0.5, s: L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, this.pos.y) : 'grass' });
   }
   ride(dt, wish, ctl) {
-    const g = this.game, inp = g.input, h = this.horse, want = wish.length(); this.t2 += dt; this.jumpCd -= dt;
+    const g = this.game, inp = g.input, h = this.horse, R = g.race && g.race.active ? g.race : null; if (R && R.hold > 0) { ctl = false; wish.set(0, 0, 0); this.rollBuf = 0; } const want = wish.length(); this.t2 += dt; this.jumpCd -= dt;
     if (ctl && inp.hit('KeyE') && this.t2 > 0.35 && this.onGround) { this.dismount(); return; }
     if (ctl && inp.hit('KeyF')) { if (this.rideV < 3) { this.dismount(); g.openFlute(); return; } g.ui.toast('Rallenta, prima di suonare il flauto.'); }
     if (ctl && inp.hit('KeyH')) g.usePotion();
-    const gallop = ctl && inp.down('ShiftLeft'); let target = want * (gallop ? 14.5 : 7.6);
+    const gallop = ctl && inp.down('ShiftLeft'); let target = want * (gallop ? 14.5 * (g.save.items.goldTack ? 1.07 : 1) * (R && R.boost > 0 ? 1.24 : 1) : 7.6);
     if (want > 0.05) { const a = Math.atan2(wish.x, wish.z), off = angleDiff(this.yaw, a); this.yaw += clamp(off, -1, 1) * Math.min(1, dt * (this.onGround ? lerp(5.2, 2.7, clamp(this.rideV / 14, 0, 1)) : 0.8)); target *= clamp(1.25 - Math.abs(off) * 0.55, 0.18, 1); this.lean = damp(this.lean || 0, clamp(off, -0.7, 0.7) * clamp(this.rideV / 12, 0, 1), 5, dt); } else this.lean = damp(this.lean || 0, 0, 5, dt);
     if (this.onGround) this.rideV = damp(this.rideV, target, target > this.rideV ? 1.7 : 2.6, dt); if (this.rideV < 0.05) this.rideV = 0;
     this.vel.x = Math.sin(this.yaw) * this.rideV; this.vel.z = Math.cos(this.yaw) * this.rideV;

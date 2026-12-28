@@ -32,6 +32,7 @@ import { Horse, HORSE_HOME } from '../entities/horse.js';
 import { lighthouse, updateLighthouse, keeperYard, rowboat, sailShip } from './lighthouse.js';
 import { NPCS } from '../game/story.js';
 import { RANGE } from '../game/archery.js';
+import { RacePost } from '../game/race.js';
 
 const _pr = new THREE.Vector3();
 // what a song stone says when examined (static literals, so that the voice tools find them)
@@ -175,6 +176,7 @@ export class Overworld {
     else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
+    if (this.game.race.active) { const G = this.game.race.gates[this.game.race.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', shape: 'star', r: 8 }); }
     if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
     // Lena's letters still out there show on the minimap once close by
@@ -296,7 +298,7 @@ export class Overworld {
     // a few hand-placed trees around village
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
     // the lighthouse and its path came after the woods were sown: what grew there is taken away, nothing else moves
-    const cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
+    const lap = [...L.race, L.race[0]], cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || distPolyline(x, z, lap) < w + 0.6 || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
     this.treeList = trees.filter((t) => !t.gone && !cleared(t.x, t.z, 3.6));
     this.trees = createForest(this.treeList, this.scene, this.collision);
     this.woods = createWoods(this.game.renderer, this.treeList, raw('bark'), this.game.settings.quality); this.scene.add(this.woods);
@@ -527,7 +529,7 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
-    this.staticEntities.push(this.mare = new Horse(g));
+    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g));
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
@@ -644,7 +646,7 @@ export class Overworld {
     if (night < 0.5) { for (const e of live) e.crumble(); return; }
     for (const e of live) if (this.areaAt(e.pos.x, e.pos.z) === 'village') e.crumble();
     // no bones in the fields before the first temple: the first fights belong to the forest
-    if (g.mode !== 'play' || (g.archery && g.archery.active) || !S || !S.items.sword || !S.flags.dungeonVisited || night < 0.85 || g.settings.nightFoes === false) return;
+    if (g.mode !== 'play' || (g.archery && g.archery.active) || (g.race && g.race.active) || !S || !S.items.sword || !S.flags.dungeonVisited || night < 0.85 || g.settings.nightFoes === false) return;
     this.nightT = (this.nightT ?? 2.5) - dt;
     if (this.nightT > 0) return;
     this.nightT = 4 + Math.random() * 5;

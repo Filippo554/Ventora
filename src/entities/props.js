@@ -86,6 +86,10 @@ export function makeItemModel(type) {
       break;
     }
     case 'lens': { const l = greatLens(0.55); g.add(l); break; }
+    case 'goldTack': { // a golden horseshoe with its nails
+      const au = mat('#e8b830', { m: 0.85, r: 0.25, e: '#7a4a00', ei: 0.35 }), shoe = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.075, 10, 30, Math.PI * 1.5), au); shoe.rotation.z = -Math.PI * 0.25; shoe.scale.z = 0.6; g.add(shoe);
+      for (let i = 0; i < 7; i++) { const a = -Math.PI * 0.18 + i * Math.PI * 0.227; g.add(mesh(new THREE.SphereGeometry(0.024, 8, 6), mat('#6a4a10', { m: 0.6 }), Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.045)); } break;
+    }
     case 'spyglass': {
       const brass = mat('#c9983a', { m: 0.8, r: 0.28 }), lea = mat('#5a3422', { r: 0.8 }), tube = new THREE.Group(); tube.rotation.z = -0.9; g.add(tube);
       for (const [r, h, y, m] of [[0.1, 0.34, -0.28, lea], [0.085, 0.3, 0.02, brass], [0.07, 0.26, 0.28, brass]]) tube.add(mesh(new THREE.CylinderGeometry(r, r, h, 18), m, 0, y, 0));

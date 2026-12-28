@@ -2,6 +2,7 @@ import { MAGE_ON } from './features.js';
 import * as THREE from 'three';
 import { L } from '../world/terrain.js';
 import { SONGS, wait } from './flute.js';
+import { MEDALS, fmt } from './race.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -377,6 +378,37 @@ export class Story {
     }
     if (!F.horse && (S.carrots || 0) <= 0) { S.carrots = 3; await g.say([{ s: 'Gino', t: 'Finite le carote? Eccone altre tre. Con calma, mi raccomando: niente corse!' }], { npc }); return true; }
     return false;
+  }
+  // the race of the meadows: the sign by the start gate
+  async raceOffer() {
+    const g = this.game, F = this.F, S = this.S, b = S.raceBest;
+    if (!F.raceTold) {
+      F.raceTold = true;
+      await g.say([
+        { s: '', t: 'Corsa dei prati. Due giri tra le bandierine, in sella e di gran carriera!' },
+        { s: '', t: 'Salta gli ostacoli, prendi al volo le carote per uno scatto e segui la luce dorata fino alla porta successiva.' },
+      ]);
+    }
+    const pick = await g.choose([b ? `Corri! (record ${fmt(b.t)})` : 'Corri!', 'Medaglie', 'Un\'altra volta'], 'Corsa dei prati');
+    if (pick === 1) { const m = F.raceMedal || 0; return g.say([{ s: '', t: `Oro: ${fmt(MEDALS[3])}. Argento: ${fmt(MEDALS[2])}. Bronzo: ${fmt(MEDALS[1])}.\n${m ? 'La tua medaglia: ' + ['', 'bronzo', 'argento', 'oro'][m] + '.' : 'Non hai ancora una medaglia.'}` }]); }
+    if (pick === 0) { await g.ui.fade(true, 260); g.race.start(); await g.ui.fade(false, 260); }
+  }
+  async raceResult(r) {
+    const g = this.game, F = this.F, S = this.S, b = S.raceBest, rec = r.why === 'done' && (!b || r.t < b.t);
+    if (r.why === 'foot') { g.ui.toast('Corsa interrotta: Nuvola è rimasta senza chi la guida.', 3600); return; }
+    if (r.why === 'lost') { g.ui.toast('Corsa interrotta. Il cartello della partenza ti aspetta quando vuoi.', 3600); return; }
+    if (rec) S.raceBest = { t: r.t, splits: r.splits, ghost: r.trail };
+    g.ui.toast(`Tempo: ${fmt(r.t)}${rec ? ' · nuovo record!' : ' · record ' + fmt(b.t)}`, 5000); g.audio.play(r.medal ? 'fanfare' : 'smallItem');
+    const won = F.raceMedal || 0; if (r.medal > won) F.raceMedal = r.medal;
+    await wait(900); // she slows down past the line
+    const prize = (n) => { S.gems = Math.min(999, S.gems + n); g.audio.play('gem', { pitch: 1.25 }); g.ui.gemPlus(n); g.ui.updateHud(); };
+    if (!r.medal) await g.say([{ s: '', t: 'Nuvola scuote la criniera: può fare molto meglio di così. Prova a galoppare fino in fondo e a prendere tutte le carote!' }]);
+    else {
+      await g.say([{ s: '', t: r.medal === 3 ? 'Medaglia d\'oro! Nessuno ha mai corso così sui prati della valle.' : r.medal === 2 ? 'Medaglia d\'argento! Nuvola nitrisce felice: l\'oro è a un soffio.' : 'Medaglia di bronzo! Nuvola ha ancora tanta voglia di correre.' }]);
+      if (won < 1) prize(20); if (won < 2 && r.medal >= 2) prize(50);
+      if (won < 3 && r.medal === 3) { const p = g.player; if (p.horse) p.dismount(true); await g.itemGetAsync('goldTack'); }
+    }
+    g.saveGame();
   }
   // she eats from the hand: the first carrot wins her ear, the second her back
   async feedMare(m) {

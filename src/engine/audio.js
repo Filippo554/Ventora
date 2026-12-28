@@ -94,6 +94,13 @@ const TRACKS = {
     lead: 'E5:1 G5:1 B5:1 A5:.5 G5:.5 E5:2 C5:2 D5:1 F#5:1 A5:1 G5:.5 F#5:.5 D#5:2 B4:2 G5:1 B5:1 E6:2 D6:1 C6:1 B5:1 A5:1 A5:1 D6:1 C6:.5 B5:.5 A5:1 B5:2 D#5:2',
     leadInst: 'brass', pad: 'strings', arp: null, bass: 'ostinato', drums: 'battle',
   },
+  // the race of the meadows
+  race: {
+    bpm: 166, bar: 4,
+    chords: 'A:4 G:4 D:4 A:4 A:4 G:4 D:4 E:4 F#m:4 D:4 A:4 E:4 F#m:4 D:4 E:4 E:4',
+    lead: 'E5:1 A5:.5 B5:.5 C#6:1 A5:1 B5:1 D6:.5 B5:.5 G5:2 A5:1 F#5:.5 A5:.5 D6:1 C#6:.5 B5:.5 C#6:3 E5:1 A5:.5 B5:.5 C#6:.5 D6:.5 E6:2 D6:1 B5:.5 G5:.5 B5:2 A5:.5 B5:.5 A5:.5 F#5:.5 D5:1 F#5:1 G#5:2 B5:2 C#6:1.5 A5:.5 F#5:1 A5:1 B5:1 A5:.5 F#5:.5 D6:2 C#6:1 E6:1 C#6:.5 B5:.5 A5:1 B5:3 r:1 F#6:1.5 E6:.5 C#6:1 A5:1 D6:1 F#6:.5 E6:.5 D6:1 B5:1 E6:1 D6:.5 C#6:.5 B5:1 G#5:1 B5:2 E6:2',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
   ending: {
     bpm: 80, bar: 4,
     chords: 'D:4 Bm:4 G:4 A:4 D:4 Bm:4 G:4 Asus4:2 A:2 G:4 A:4 F#m:4 Bm:4 G:4 Em:4 A:4 D:4',

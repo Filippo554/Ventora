@@ -3,6 +3,7 @@ import { HEART_TOTAL } from './achievements.js';
 import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
 import { SONGS, NOTE_KEYS } from './flute.js';
+import { fmt } from './race.js';
 import { ACTIONS, RESERVED, keyName } from '../engine/input.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,7 @@ export const ICONS = {
   bowString: '<svg viewBox="0 0 40 40"><path d="M12 4c14 6 14 26 0 32" fill="none" stroke="#8a5a32" stroke-width="3.5" stroke-linecap="round"/><path d="M12 4v32" stroke="#ffe9a8" stroke-width="1.8"/><path d="M12 4v32" stroke="#ffd24a" stroke-width="4" opacity=".3"/><path d="M6 20h25M27 16l6 4-6 4z" stroke="#d8dce4" stroke-width="1.8" fill="#d8dce4" stroke-linejoin="round"/></svg>',
   spyglass: '<svg viewBox="0 0 40 40"><g transform="rotate(-32 20 20)"><rect x="3" y="14" width="15" height="12" rx="1.5" fill="#5a3422" stroke="#2a160c" stroke-width="1.2"/><rect x="17" y="15.5" width="11" height="9" fill="#d8a83e" stroke="#6a4a10" stroke-width="1.2"/><rect x="27" y="17" width="9" height="6" fill="#e8c060" stroke="#6a4a10" stroke-width="1.2"/><path d="M3 13v14M17.5 14v12M27.5 15v10" stroke="#ffe49a" stroke-width="2"/></g></svg>',
   carrot: '<svg viewBox="0 0 40 40"><path d="M26 14C22 22 14 31 7 34c2-8 9-17 16-22z" fill="#f0862a" stroke="#a04c10" stroke-width="1.4"/><path d="M20 19l3 2M16 24l3 2M12 28l2 1.6" stroke="#a04c10" stroke-width="1.2"/><path d="M24 14c0-5 2-8 5-10 0 4-1 6-2 8 3-2 6-2 9-1-3 3-7 5-11 5z" fill="#5aa43c" stroke="#2f6a20" stroke-width="1.2"/></svg>',
+  goldTack: '<svg viewBox="0 0 40 40"><path d="M10 32 C3 14 11 5 20 5 S37 14 30 32" fill="none" stroke="#7a5010" stroke-width="9" stroke-linecap="round"/><path d="M10 32 C3 14 11 5 20 5 S37 14 30 32" fill="none" stroke="#f0c44a" stroke-width="6" stroke-linecap="round"/><g fill="#7a5010"><circle cx="9.5" cy="26" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="14" cy="9" r="1.3"/><circle cx="26" cy="9" r="1.3"/><circle cx="31" cy="18" r="1.3"/><circle cx="30.5" cy="26" r="1.3"/></g></svg>',
   lens: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#9fd8e4" fill-opacity=".45" stroke="#c9983a" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="none" stroke="#dff6fa" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#f2fdff"/><path d="M20 5v30M5 20h30" stroke="#c9983a" stroke-width="1.3"/></svg>',
   map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
 };
@@ -349,6 +351,7 @@ export class UI {
       ['bowString', 'Corda di Tomas', 'Frecce più veloci e più dritte', ICONS.bowString],
       ['map', 'Mappa del cercatore', 'Forzieri e frammenti sulla mappa', ICONS.map],
       ['carrots', 'Carote di Gino', S.carrots ? 'Ne restano ' + S.carrots : '', ICONS.carrot],
+      ['goldTack', 'Finimenti d\'oro', 'Nuvola galoppa più veloce', ICONS.goldTack],
       ['lens', 'Lente del faro', 'Riportala a Corrado', ICONS.lens],
       ['spyglass', 'Cannocchiale', 'Tasto ' + (g.glyphs().spy || 'C').replace(/<[^>]+>/g, ''), ICONS.spyglass],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
@@ -395,6 +398,8 @@ export class UI {
     side.push(F.horse ? q('done', 'Nuvola', S.songs.gallop ? 'Nuvola è tua amica. Suona il Canto del Galoppo e arriverà.' : 'Nuvola è tua amica! Torna da Gino: conosce la melodia per chiamarla.')
       : F.horseQuest ? q('on', 'Nuvola', 'Una cavalla selvaggia pascola nei prati a ovest del mulino. Avvicinati piano, non muoverti e offrile una carota.')
       : q('new', '???', 'Nei prati a ovest del mulino qualcosa di bianco corre veloce come il vento.'));
+    if (F.horse) side.push(F.raceMedal >= 3 ? q('done', 'La corsa dei prati', 'Medaglia d\'oro! I Finimenti d\'oro brillano sul dorso di Nuvola.', S.raceBest ? `<small>record ${fmt(S.raceBest.t)}</small>` : '')
+      : q('on', 'La corsa dei prati', 'Accanto al mulino, un cartello segna la partenza: due giri in sella a Nuvola, contro il tempo.', S.raceBest ? `<small>record ${fmt(S.raceBest.t)}${F.raceMedal ? ' · ' + ['', 'bronzo', 'argento'][F.raceMedal] : ''}</small>` : ''));
     side.push(F.lightDone ? q('done', 'Il faro spento', 'Il faro della costa gira di nuovo ogni notte, e le vele sono tornate all\'orizzonte.')
       : F.lightQuest ? q('on', 'Il faro spento', S.items.lens ? 'Hai la lente: riportala a Corrado, al faro.' : F.lensSet ? (S.songs.sun ? 'La lente è al suo posto. Suona il Canto del Sole ai piedi del faro.' : 'La lente è al suo posto. Serve la melodia del sole: cercala alle Rovine, a ovest.') : 'Il Re Granchio ha rubato la lente del faro. Si nasconde sotto la sabbia della spiaggia, appena a nord del promontorio.')
       : q('new', '???', 'A ovest, dove il fiume diventa mare, una torre non fa più luce.'));
