@@ -1,7 +1,7 @@
 import { MAGE_ON } from './features.js';
 import * as THREE from 'three';
 import { L } from '../world/terrain.js';
-import { SONGS } from './flute.js';
+import { SONGS, wait } from './flute.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -64,6 +64,13 @@ export const NPCS = [
     talk: (npc) => npc.game.story.marta(npc),
     marker: (g) => g.save.flags.gotGear && !g.save.flags.martaMet,
     extra: (npc) => { const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 2.6, 5), new THREE.MeshStandardMaterial({ color: '#7a5a3a' })); rod.rotation.x = Math.PI / 2 - 0.6; rod.position.z = 1.0; npc.H.arms[0].hand.add(rod); npc.pose = (n) => { n.H.arms[0].sh.rotation.set(-0.8, 0.3, 0); n.H.arms[0].el.rotation.x = -0.6; n.H.arms[1].sh.rotation.set(-0.8, -0.3, 0); n.H.arms[1].el.rotation.x = -0.8; }; },
+  },
+  {
+    id: 'corrado', name: 'Corrado', x: L.light[0] + 6.2, z: L.light[1] - 1.6, yaw: 1.3,
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '1,0': '#eeeae0', '6,0': '#2f4f74', '2,1': '#d8d2c4', '7,0': '#5a3a24' }, scale: 0.8, idle: 'Idle_B' },
+    look: { skin: '#d8a078', hair: '#eeeae0', hairStyle: 'short', top: '#2f4f74', bottom: '#d8d2c4', beard: '#eeeae0' },
+    talk: (npc) => npc.game.story.corrado(npc),
+    marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens); },
   },
 ];
 
@@ -348,6 +355,51 @@ export class Story {
     this.lenaI = ((this.lenaI ?? -1) + 1) % lines.length;
     return g.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
   }
+  // ---------------------------------------------------------------- the dark lighthouse
+  async corrado(npc) {
+    const g = this.game, F = this.F, S = this.S;
+    if (!F.gotGear) return g.say([{ s: 'Corrado', t: 'Il mare, oggi, non mi piace. E tu non hai nemmeno una spada: torna al borgo e parla con Orla.' }], { npc });
+    if (!F.lightQuest) {
+      await g.say([
+        { s: 'Corrado', t: 'Una faccia nuova! Io sono Corrado, custode del faro. Custode di un faro spento, a dire il vero.' },
+        { s: 'Corrado', t: 'Tre notti fa un granchio grande come un carro è salito fin quassù e si è portato via la lente. Gli piace tutto quello che luccica!' },
+        { s: 'Corrado', t: 'Ora dorme sotto la sabbia della spiaggia, qui a nord, con la mia lente sulla schiena. Senza luce, nessuna barca torna più a casa.' },
+        { s: 'Corrado', t: 'Se te la senti, tieni alto lo scudo: quando la chela ci sbatte contro, il bestione resta scoperto.' },
+      ], { npc });
+      F.lightQuest = true; g.audio.play('tip'); g.ui.toast('Nuova missione: Il faro spento'); g.overworld.wakeKing();
+      return;
+    }
+    if (S.items.lens) {
+      await g.say([{ s: 'Corrado', t: 'La mia lente! E nemmeno un graffio. Dammi una mano, la rimettiamo al suo posto.' }], { npc });
+      S.items.lens = false; F.lensSet = true; g.audio.play('unlock'); const U = g.overworld.light.userData; g.particles.magic(U.x, U.y + 14.5, U.z, '#cfeef2', 40); g.saveGame();
+      await g.say([{ s: 'Corrado', t: 'Ecco fatto. Ma l\'olio da solo non basta: mio nonno diceva che questa fiamma si accende con una melodia, quella che chiama il sole.' }], { npc });
+      if (S.songs.sun) return g.say([{ s: 'Corrado', t: 'La conosci? Allora suonala qui, ai piedi della torre!' }], { npc });
+      return g.say([{ s: 'Corrado', t: 'Dicono che sia incisa su una pietra, alle Rovine del Sole. Quando la sai suonare, torna qui.' }], { npc });
+    }
+    if (F.lensSet && !F.lightDone) return g.say([S.songs.sun ? { s: 'Corrado', t: 'Il Canto del Sole, qui, ai piedi della torre. Sono anni che aspetto di sentirlo.' } : { s: 'Corrado', t: 'Cerca la melodia del sole alle Rovine, poco più a est lungo il fiume. Io tengo pronta la lampada.' }], { npc });
+    if (F.lightDone) {
+      const lines = g.overworld.sky.isNight
+        ? [{ s: 'Corrado', t: 'Guardala come gira! Da laggiù, in mezzo al mare, la vedono fino all\'alba.' }, { s: 'Corrado', t: 'Di notte il fascio arriva fino al borgo. Pia dice che è una lucciola gigante.' }]
+        : [{ s: 'Corrado', t: 'Hai visto quella vela? È la prima da un mese. Punta il cannocchiale verso l\'orizzonte!' }, { s: 'Corrado', t: 'I granchi sono ancora sulla spiaggia, ma senza il loro re litigano per i sassi.' }];
+      this.corI = ((this.corI ?? -1) + 1) % lines.length; return g.say([lines[this.corI]], { npc });
+    }
+    return g.say([{ s: 'Corrado', t: 'Il Re Granchio è giù alla spiaggia, sotto la sabbia. Quando alza tutte e due le chele, allontanati in fretta!' }], { npc });
+  }
+  // the king is beaten: the lens rolls free
+  async kingCrabDown(k) {
+    const g = this.game; g.overworld.kingFight = false; await wait(1700);
+    for (let i = 0; i < 100 && g.mode !== 'play'; i++) await wait(200);
+    if (g.level !== g.overworld || this.F.kingCrab || g.save.hp <= 0) return;
+    await g.itemGetAsync('lens'); g.updateMusic(true); g.saveGame();
+  }
+  async lightThanks(npc) {
+    const g = this.game;
+    await g.say([
+      { s: 'Corrado', t: 'Gira... Gira di nuovo! Tutto il mare può vederla. Mio nonno aveva ragione.' },
+      { s: 'Corrado', t: 'Prendi il mio cannocchiale. Da stanotte guardo il mare con gli occhi, come si faceva una volta.' },
+    ], npc ? { npc } : {});
+    await g.itemGetAsync('spyglass');
+  }
   async gino(npc) {
     const g = this.game, F = this.F, S = this.S;
     await this.moodFirst('gino', npc);
@@ -411,6 +463,7 @@ export class Story {
     } else {
       // once Arin has the bow, her grandfather's tale of the column that watches at the Ruins (told once)
       const lines = S.items.bow && !F.eyeRuins && !F.martaEyeHint ? (F.martaEyeHint = true, [{ s: 'Marta', t: 'Sai che mio nonno giurava di aver visto un occhio di pietra anche fuori dal tempio? Su una colonna delle Rovine del Sole, quella che guarda il sentiero. Una freccia, e chissà!' }])
+        : F.gotGear && !F.lightQuest && !F.martaLight ? (F.martaLight = true, [{ s: 'Marta', t: 'Hai mai seguito il sentiero oltre il mulino, fino al mare? C\'è un vecchio faro, laggiù. Da qualche notte non fa più luce, e la cosa non mi piace.' }])
         : F.windDone ? [{ s: 'Marta', t: 'Da quando il vento è tornato, il lago respira di nuovo. Lo vedi come luccica?' }]
         : F.ch2 ? [{ s: 'Marta', t: 'Il lago è piatto come uno specchio: senza vento, nemmeno un\'increspatura. Non mi piace per niente.' }]
           : F.bossDead ? [{ s: 'Marta', t: 'I pesci sono tornati a saltare. È merito tuo, vero?' }]

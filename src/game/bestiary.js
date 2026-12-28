@@ -20,6 +20,12 @@ export const BEASTS = [
   { id: 'stregone', name: 'Scheletro Stregone', where: 'Campi e Rovine della valle, solo di notte',
     desc: 'Uno scheletro che ricorda ancora qualche incantesimo. Resta lontano, arretra se ti avvicini e raccoglie sulla punta del bastone una sfera di fuoco viola.',
     tip: 'Alza lo scudo quando la sfera parte: tornerà dritta verso di lui. Se lo raggiungi mentre prepara l\'incantesimo, non fa in tempo a difendersi.' },
+  { id: 'granchio', name: 'Granchio di Marea', where: 'Spiaggia della Costa dell\'Ovest',
+    desc: 'Dorme sepolto nella sabbia con gli occhi appena fuori. Gira di lato, chele alzate, e da davanti non lascia passare niente.',
+    tip: 'Para la sua chela con lo scudo: finirà a pancia all\'aria, e lì il guscio non lo protegge.' },
+  { id: 'regranchio', name: 'Re Granchio', boss: true, where: 'Spiaggia della Costa dell\'Ovest',
+    desc: 'Grande come un carro, con il guscio color vino. Gli piace tutto ciò che luccica: per questo si è portato via la lente del faro.',
+    tip: 'Para il suo affondo o allontanati quando alza le chele: dopo il colpo restano piantate nella sabbia per un attimo.' },
   { id: 'morvath', name: 'Morvath, Cuore di Rovo', boss: true, where: 'Camera del Custode · Tempio delle Radici',
     desc: 'Il Custode delle Radici, soffocato dai rovi fino a dimenticare chi era. Il suo guscio di corteccia respinge ogni lama.',
     tip: 'Quando apre l\'occhio, colpiscilo con una freccia: stordito, non può difendersi dalla spada.' },
@@ -48,6 +54,7 @@ function count(S, id) {
   const F = S.flags || {};
   if (id === 'morvath' && F.bossDead) return 1;
   if (id === 'strix' && F.windBossDead) return 1;
+  if (id === 'regranchio' && F.kingCrab) return 1;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;
 }

@@ -30,6 +30,8 @@ export const ICONS = {
   lure: '<svg viewBox="0 0 40 40"><path d="M20 3v6" stroke="#c8ccd4" stroke-width="2"/><ellipse cx="20" cy="18" rx="7" ry="10" fill="#ffd24a" stroke="#a87010" stroke-width="1.5"/><ellipse cx="18" cy="15" rx="2.4" ry="4" fill="#fff6c8" opacity=".8"/><path d="M20 28v5a4 4 0 0 1-8 0" fill="none" stroke="#c8ccd4" stroke-width="2"/><path d="M12 33l-1.6-2.6" stroke="#c8ccd4" stroke-width="2"/></svg>',
   postBag: '<svg viewBox="0 0 40 40"><path d="M9 12a11 9 0 0 1 22 0" fill="none" stroke="#5a3a20" stroke-width="2.5"/><rect x="6" y="9" width="17" height="11" rx="1" transform="rotate(-8 14 14)" fill="#f4ead2" stroke="#9a8a6a" stroke-width="1"/><rect x="5" y="14" width="30" height="20" rx="3" fill="#8a5a32" stroke="#3a220e" stroke-width="1.5"/><path d="M5 17h30v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#5a3a20"/><rect x="17" y="23" width="6" height="5" rx="1" fill="#e8c060"/></svg>',
   bowString: '<svg viewBox="0 0 40 40"><path d="M12 4c14 6 14 26 0 32" fill="none" stroke="#8a5a32" stroke-width="3.5" stroke-linecap="round"/><path d="M12 4v32" stroke="#ffe9a8" stroke-width="1.8"/><path d="M12 4v32" stroke="#ffd24a" stroke-width="4" opacity=".3"/><path d="M6 20h25M27 16l6 4-6 4z" stroke="#d8dce4" stroke-width="1.8" fill="#d8dce4" stroke-linejoin="round"/></svg>',
+  spyglass: '<svg viewBox="0 0 40 40"><g transform="rotate(-32 20 20)"><rect x="3" y="14" width="15" height="12" rx="1.5" fill="#5a3422" stroke="#2a160c" stroke-width="1.2"/><rect x="17" y="15.5" width="11" height="9" fill="#d8a83e" stroke="#6a4a10" stroke-width="1.2"/><rect x="27" y="17" width="9" height="6" fill="#e8c060" stroke="#6a4a10" stroke-width="1.2"/><path d="M3 13v14M17.5 14v12M27.5 15v10" stroke="#ffe49a" stroke-width="2"/></g></svg>',
+  lens: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#9fd8e4" fill-opacity=".45" stroke="#c9983a" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="none" stroke="#dff6fa" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#f2fdff"/><path d="M20 5v30M5 20h30" stroke="#c9983a" stroke-width="1.3"/></svg>',
   map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
 };
 
@@ -345,6 +347,8 @@ export class UI {
       ['postBag', 'Borsa della postina', 'Venti frecce in più', ICONS.postBag],
       ['bowString', 'Corda di Tomas', 'Frecce più veloci e più dritte', ICONS.bowString],
       ['map', 'Mappa del cercatore', 'Forzieri e frammenti sulla mappa', ICONS.map],
+      ['lens', 'Lente del faro', 'Riportala a Corrado', ICONS.lens],
+      ['spyglass', 'Cannocchiale', 'Tasto ' + (g.glyphs().spy || 'C').replace(/<[^>]+>/g, ''), ICONS.spyglass],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
       ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
@@ -386,6 +390,9 @@ export class UI {
         : F.lenaQuest ? q('on', 'Le lettere di Lena', n >= LETTER_N ? 'Hai tutte le lettere: riportale a Lena, al villaggio.' : 'Il vento ha sparso per la valle le lettere di Lena, la postina. Quelle in alto si fanno cadere con una freccia o una raffica.', bar(n, LETTER_N) + `<small>${n}/${LETTER_N} lettere</small><ul class="qlist">${list}</ul>`)
         : q('new', '???', 'Al villaggio la postina cerca qualcuno, con la borsa vuota.'));
     }
+    side.push(F.lightDone ? q('done', 'Il faro spento', 'Il faro della costa gira di nuovo ogni notte, e le vele sono tornate all\'orizzonte.')
+      : F.lightQuest ? q('on', 'Il faro spento', S.items.lens ? 'Hai la lente: riportala a Corrado, al faro.' : F.lensSet ? (S.songs.sun ? 'La lente è al suo posto. Suona il Canto del Sole ai piedi del faro.' : 'La lente è al suo posto. Serve la melodia del sole: cercala alle Rovine, a ovest.') : 'Il Re Granchio ha rubato la lente del faro. Si nasconde sotto la sabbia della spiaggia, appena a nord del promontorio.')
+      : q('new', '???', 'A ovest, dove il fiume diventa mare, una torre non fa più luce.'));
     const caught = (S.fish && S.fish.caught) || 0, best = S.fish ? Math.max(0, ...Object.values(S.fish.records || {})) : 0;
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
@@ -408,7 +415,7 @@ export class UI {
       ['Muoviti', K('KeyW') + K('KeyA') + K('KeyS') + K('KeyD')], ['Corri', K('ShiftLeft')], ['Telecamera', 'Mouse · frecce · rotellina'],
       ['Spada / combo', `<kbd>Clic sx</kbd> o ${K('KeyJ')}`], ['Fendente rotante', 'Tieni premuto <kbd>Clic sx</kbd>'], ['Scudo', `<kbd>Clic dx</kbd> o ${K('KeyK')}`],
       ['Capriola / schivata', K('Space')], ['Aggancia bersaglio', `${K('KeyQ')} · ${K('Tab')} cambia`], ['Interagisci / parla', K('KeyE')],
-      ['Arco (mira)', `${K('KeyR')}, poi <kbd>Clic sx</kbd>`], ['Flauto', `${K('KeyF')}, note ${NOTE_KEYS.map(K).join('')}`], ['Pozione', K('KeyH')],
+      ['Arco (mira)', `${K('KeyR')}, poi <kbd>Clic sx</kbd>`], ['Flauto', `${K('KeyF')}, note ${NOTE_KEYS.map(K).join('')}`], ['Pozione', K('KeyH')], ['Cannocchiale', K('KeyC')],
       ['Mappa / pausa', `<kbd>Esc</kbd> o ${K('KeyP')}`],
     ];
     const ps = this.game.gamepad?.style === 'ps', f = (x, p) => `<kbd class="pb">${ps ? p : x}</kbd>`, k = (t) => `<kbd>${t}</kbd>`;

@@ -37,13 +37,21 @@ export class CameraRig {
       this.applyShake(dt);
       return;
     }
-    const sens = this.sens;
+    const spy = this.mode === 'spy', sens = this.sens * (spy ? this.spyFov / 60 : 1);
     const dy = this.invertY ? -mouse.dy : mouse.dy;
     if (mouse.dx || mouse.dy) this.idleTime = 0; else this.idleTime += dt;
     if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, -0.55, 1.25); }
     // keyboard camera
     if (game.input.down('ArrowLeft')) this.yaw += 2.2 * dt; if (game.input.down('ArrowRight')) this.yaw -= 2.2 * dt;
     if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = clamp(this.pitch + 1.4 * dt, -0.55, 1.25);
+    if (spy) {
+      // through the spyglass: from Arin's own eyes
+      if (mouse.wheel) this.spyFov = clamp(this.spyFov + mouse.wheel * 2.5, 7, 32);
+      const cp = Math.cos(this.pitch), f = new THREE.Vector3(-Math.sin(this.yaw) * cp, -Math.sin(this.pitch), -Math.cos(this.yaw) * cp);
+      this.pivot.set(p.pos.x, p.pos.y + 1.55, p.pos.z); this.pos.copy(this.pivot).addScaledVector(f, 0.45); this.lookAt.copy(this.pos).addScaledVector(f, 20); this.curD = undefined;
+      cam.position.copy(this.pos); cam.lookAt(this.lookAt); if (Math.abs(cam.fov - this.spyFov) > 0.05) { cam.fov = damp(cam.fov, this.spyFov, 9, dt); cam.updateProjectionMatrix(); }
+      return;
+    }
     if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
 
     const head = new THREE.Vector3(p.pos.x, p.pos.y + 1.55, p.pos.z);

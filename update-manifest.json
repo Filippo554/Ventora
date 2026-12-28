@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612281034",
- "build": 1798454080,
+ "version": "1.0.2612281052",
+ "build": 1798455147,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -16,6 +16,10 @@
    "sha256": "624e83387ab9179b8a4296be7d2779daac1ff36c75c1737b1db203ffd1a3b139",
    "size": 4750
   },
+  "assets/beasts/granchio.webp": {
+   "sha256": "cbc874152fa744379e45ff03017df6594762ecc8bee119100f1dc7e3fb376275",
+   "size": 4662
+  },
   "assets/beasts/morvath.webp": {
    "sha256": "4d1a1bbe08aaf9fc2e9176e28be802c211f2fdc08a9d63ef20a86887a3995d5b",
    "size": 4438
@@ -27,6 +31,10 @@
   "assets/beasts/pipistrello.webp": {
    "sha256": "5aa15cd7ac690de8c08306e10962150c1b869099f00271ca32c8c1b42ae1ebd0",
    "size": 2772
+  },
+  "assets/beasts/regranchio.webp": {
+   "sha256": "3a03a752532bf2dfdb0f9c6fea6d28170b9c01471c8dbb283dea93043f478920",
+   "size": 7214
   },
   "assets/beasts/scheletro.webp": {
    "sha256": "ca9b3f3e09944ebea0c732b383ec4a3a5dfb59cedb3427770d0c400df6bdc919",
@@ -309,12 +317,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "244803956b974a11fffe863ae01c6917d7335dd080ea8c808ae370c057be0657",
-   "size": 1646879
+   "sha256": "0054d2dda94f9012f6e48769f775fb848bac02e861a0bb94783d9ac28545ea24",
+   "size": 1682909
   },
   "index.html": {
-   "sha256": "7d41d68c31313166a0d0b74eb25d74647f2ebcfa1d27adbf33e71d437baa4f80",
-   "size": 49759
+   "sha256": "9bf82c018e66a15d61678fba0ca4cf9d5aa6a6e14897318e677b5aff8c93d93b",
+   "size": 50093
   },
   "voices.json": {
    "sha256": "c37fd0a8aa31337fe7dd2a20dd2bf25bdf6b7dead95bda0d1f8a5681c6188cab",

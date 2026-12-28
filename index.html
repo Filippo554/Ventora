@@ -157,8 +157,12 @@ body.cine #dummyhit,body.photo #dummyhit{display:none}
 body.cine #rangehud,body.photo #rangehud,body.talking #rangehud,body.cine #rangepop,body.photo #rangepop{display:none}
 body.touch #rangehud{top:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
+#spyglass{position:absolute;inset:0;opacity:0;transition:opacity .18s;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 41vh,rgba(30,20,8,.55) 42.5vh,#120c06 45vh 100%)}
+#spyglass.on{opacity:1}
+#spyglass.on~*{visibility:hidden}
 #crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
 #boss{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,70vw);text-align:center}
+body:has(#boss:not(.hide)) #objective{opacity:0}
 #boss h3{margin:0 0 6px;font-size:calc(20px * var(--txt,1));color:#ffd6e4;text-shadow:0 2px 6px #000}
 #boss .bb{height:14px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,140,180,.6);overflow:hidden}
 #boss .bb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b0204a,#ff5a8a);transition:width .3s}
@@ -431,6 +435,7 @@ body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,
   <div id="prompt" class="hide"><kbd>E</kbd><span id="prompttxt"></span></div>
   <div id="toast"></div>
   <div id="reticle" class="hide"><svg viewBox="0 0 80 80"><g fill="#ffd24a" stroke="#5a3a00" stroke-width="1.5"><path d="M40 4l7 12H33z"/><path d="M76 40 64 47V33z"/><path d="M40 76 33 64h14z"/><path d="M4 40l12-7v14z"/></g></svg><div id="rpips"></div></div>
+  <div id="spyglass"></div>
   <div id="crosshair" class="hide"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="9" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/><circle cx="17" cy="17" r="2" fill="#ffd24a"/></svg></div>
   <div id="boss" class="hide"><h3 id="bossname">Morvath, Cuore di Rovo</h3><div class="bb"><i id="bossbar"></i></div></div>
 </div>

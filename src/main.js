@@ -36,7 +36,7 @@ const SLOTS = [1, 2, 3];
 const AREA_NAMES = {
   village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
   ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
-  cliffs: ['Rupi del Vento', 'Dove nasce ogni brezza'],
+  cliffs: ['Rupi del Vento', 'Dove nasce ogni brezza'], coast: ['Costa dell\'Ovest', 'Dove il fiume diventa mare'],
 };
 const ITEMS = {
   sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
@@ -54,6 +54,8 @@ const ITEMS = {
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
   bowString: { name: 'Corda di Tomas', text: 'Hai ottenuto la Corda di Tomas!\nMontata sull\'Arco di Betulla, scocca frecce più veloci e più dritte.', big: true, apply: (S) => (S.items.bowString = true), model: 'bow' },
   postBag: { name: 'Borsa della postina', text: 'Hai ottenuto la Borsa della postina!\nPuoi portare 20 frecce in più, e Lena te l\'ha riempita fino all\'orlo.', apply: (S) => { S.items.postBag = true; S.maxArrows += 20; if (S.items.bow) S.arrows = S.maxArrows; } },
+  lens: { name: 'Lente del faro', text: 'Hai recuperato la grande Lente del faro!\nRiportala a Corrado, sul promontorio.', big: true, apply: (S) => { S.items.lens = true; S.flags.kingCrab = true; } },
+  spyglass: { name: 'Cannocchiale di Corrado', text: 'Hai ottenuto il Cannocchiale di Corrado!\nPremi {KeyC} per guardare lontano, la rotellina per avvicinare. Muoviti per riporlo.', big: true, apply: (S) => (S.items.spyglass = true) },
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },
@@ -665,6 +667,10 @@ class Game {
       if (nearMill && S.flags.ending && !S.flags.windDone) { this.ui.toast(S.flags.windBossDead ? 'Le pale del mulino fremono... Porta il Cuore dei Venti a Gino.' : 'Le pale del mulino fremono appena, poi si fermano di nuovo.', 3200); return; }
       this.ui.toast('Una brezza gentile si alza e ti scompiglia i capelli.'); return;
     }
+    if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
+      const d = Math.hypot(p.pos.x - L.light[0], p.pos.z - L.light[1]);
+      if (d < 17) { await this.lightFinale(); return; }
+    }
     if (id === 'sun') {
       const night = ow.sky.isNight, first = !S.flags.usedSun; S.flags.usedSun = true;
       // after the first time the sky simply turns, without taking the controls away
@@ -697,6 +703,29 @@ class Game {
     });
     this.ui.objective('Entra nel Tempio dei Venti');
     this.saveGame();
+  }
+  // the lighthouse wakes: night comes down on the sea and the beam starts turning
+  async lightFinale() {
+    const ow = this.overworld, S = this.save, U = ow.light.userData, x = U.x, z = U.z, top = U.y + 14.5, cor = ow.entities.find((e) => e.npc && e.name === 'Corrado');
+    const wall = async (ms) => { await wait(ms); };
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1.2); S.flags.usedSun = true;
+      this.camRig.setCut(new THREE.Vector3(x + 15, U.y + 4, z + 13), new THREE.Vector3(x, U.y + 9, z), 1.1);
+      if (!ow.sky.isNight) ow.sky.goTo(0.82, 3.6); ow.weather.set('clear', true);
+      await wall(3400);
+      this.camRig.setCut(new THREE.Vector3(x + 5.5, top + 1.2, z + 5), new THREE.Vector3(x, top, z), 1.6);
+      await wall(1300);
+      this.audio.play('secret'); this.particles.magic(x, top, z, '#ffd890', 70); S.flags.lightDone = true; this.audio.play('fanfare'); this.ui.flash('#ffe9b0', 0.3);
+      await wall(2200);
+      this.audio.playMusic('ending', 1);
+      this.camRig.setCut(new THREE.Vector3(x + 34, U.y + 13, z - 46), new THREE.Vector3(x - 14, U.y + 9, z), 0.7);
+      await wall(4200);
+      this.camRig.setCut(new THREE.Vector3(x + 9, top + 4, z + 16), new THREE.Vector3(x - 90, 2, z - 26), 0.6);
+      await wall(3600);
+    });
+    this.saveGame();
+    await this.story.lightThanks(cor);
+    this.updateMusic(true); this.saveGame();
   }
   // chapter 2 finale: the Cuore dei Venti goes back into the mill and the valley's wind starts turning again
   async windFinale() {
@@ -845,7 +874,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -1140,10 +1169,10 @@ class Game {
     const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
     if (st === 'kb') {
       const L = (c) => this.input.label(c), mv = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(L);
-      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), left: k(L('KeyA')), right: k(L('KeyD')) };
+      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), left: k(L('KeyA')), right: k(L('KeyD')) };
     }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
-    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼') };
+    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀') };
   }
   // {KeyF} in a text becomes the key the player bound to that action
   keyText(t) { return t.replace(/\{(Key[A-Z]|Digit\d|Space|ShiftLeft|Tab)\}/g, (m, c) => this.input.label(c)); }

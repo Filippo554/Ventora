@@ -27,6 +27,8 @@ import { Chicken, PEN } from '../entities/chicken.js';
 import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
+import { Crab, KingCrab } from '../entities/crab.js';
+import { lighthouse, updateLighthouse, keeperYard, rowboat, sailShip } from './lighthouse.js';
 import { NPCS } from '../game/story.js';
 import { RANGE } from '../game/archery.js';
 
@@ -171,6 +173,7 @@ export class Overworld {
     else if (!S.flags.ending) out.push({ x: L.tree[0], z: L.tree[1], color: '#ffe070', shape: 'star' });
     else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
+    if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
     // Lena's letters still out there show on the minimap once close by
     if (S.flags.lenaQuest && !S.flags.lenaDone) for (const e of this.entities) if (e.letter && !S.flags['letter' + e.id]) out.push({ x: e.pos.x, z: e.pos.z, color: '#f4ead2', shape: 'square', r: 4.5, near: true });
@@ -221,11 +224,11 @@ export class Overworld {
     }
     const rk = clamp(1 - (best - 5) / 32, 0, 1), rv = rk * rk * 0.16;
     const ex = (lp.x - L.lake[0]) * 0.85, ez = lp.z - L.lake[1], de = Math.hypot(ex, ez) || 1, shore = de - L.lakeR;
-    const lk = clamp(1 - Math.max(0, shore) / 30, 0, 1), lv = lk * lk * 0.12;
+    const lk = clamp(1 - Math.max(0, shore) / 30, 0, 1), sea = clamp(1 - Math.max(0, lp.x + 157) / 42, 0, 1) * clamp((78 - Math.abs(lp.z - 18)) / 20, 0, 1), swell = 0.75 + 0.45 * Math.sin((this.seaT = (this.seaT || 0) + dt) * 0.9), lv = Math.max(lk * lk * 0.12, sea * sea * 0.22 * swell);
     const sx = L.lake[0] + ex / de * L.lakeR / 0.85, sz = L.lake[1] + ez / de * L.lakeR;
     const cliff = Math.hypot(lp.x - L.windTemple[0], lp.z - L.windTemple[1]);
     const w = clamp(Math.max((lp.y - 7) / 10, 1 - (cliff - 25) / 45), 0, 1);
-    A.setPlaces({ river: [rv, pan(bx, bz)], lake: [lv, shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
+    A.setPlaces({ river: [rv, pan(bx, bz)], lake: [lv, sea > 0.05 ? pan(-165, lp.z) : shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
     if (rv > 0.03 && Math.random() < dt * 4 * rv / 0.16) A.play('gurgle', { vol: rv / 0.16, pan: pan(bx + (Math.random() - 0.5) * 6, bz + (Math.random() - 0.5) * 6), pitch: 0.8 + Math.random() * 0.5 });
     // a sail sweeps down every quarter turn of the hub; the timber creaks now and then
     const md = Math.hypot(lp.x - L.mill[0], lp.z - L.mill[1]), mk = clamp(1 - md / 38, 0, 1);
@@ -241,6 +244,7 @@ export class Overworld {
     if (d(L.ruins) < L.ruinsR + 8) return 'ruins';
     if (Math.hypot((x - L.lake[0]) * 0.85, z - L.lake[1]) < L.lakeR + 10) return 'lake';
     if (z < -122) return 'temple';
+    if (x < -126 && z > 5 && z < 84) return 'coast';
     if (Math.hypot(x - L.windTemple[0], z - L.windTemple[1]) < L.windR + 34) return 'cliffs';
     if (z < -38) return 'forest';
     return 'field';
@@ -289,7 +293,9 @@ export class Overworld {
     }
     // a few hand-placed trees around village
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
-    this.treeList = trees.filter((t) => !t.gone);
+    // the lighthouse and its path came after the woods were sown: what grew there is taken away, nothing else moves
+    const cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
+    this.treeList = trees.filter((t) => !t.gone && !cleared(t.x, t.z, 3.6));
     this.trees = createForest(this.treeList, this.scene, this.collision);
     this.woods = createWoods(this.game.renderer, this.treeList, raw('bark'), this.game.settings.quality); this.scene.add(this.woods);
     // rocks
@@ -316,7 +322,7 @@ export class Overworld {
     }
     // ruins rubble
     for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = 6 + r() * 12; const x = L.ruins[0] + Math.cos(a) * d, z = L.ruins[1] + Math.sin(a) * d; rocks.push({ x, y: this.terrain.heightAt(x, z) - 0.1, z, s: 0.5 + r() * 0.6, rot: r() * 6, sx: 1.3, sy: 0.6 }); }
-    this.rocks = createRocks(rocks.filter((o) => !o.gone), this.scene, this.collision);
+    this.rocks = createRocks(rocks.filter((o) => !o.gone && !cleared(o.x, o.z, 2.2 + o.s)), this.scene, this.collision);
     // bushes along paths and village edge (entities)
     this.bushSpots = [];
     const nearNPC = (x, z, rad) => NPCS.some((n) => Math.hypot(n.x - x, n.z - z) < rad);
@@ -333,7 +339,7 @@ export class Overworld {
       if (near(x, z, 2) || nearNPC(x, z, 3.5)) continue;
       this.bushSpots.push([x, z, r() < 0.2]);
     }
-    this.bushSpots = this.bushSpots.filter(([x, z]) => !moved(x, z) || !unfit(x, z, 0.6, 0.8));
+    this.bushSpots = this.bushSpots.filter(([x, z]) => (!moved(x, z) || !unfit(x, z, 0.6, 0.8)) && !cleared(x, z, 3));
     // ground decor: ferns, shrub clumps, logs, stumps, mushrooms
     const spots = { ferns: [], bushes: [], logs: [], stumps: [], shrooms: [] };
     const okGround = (x, z, pad = 0) => { const h = this.terrain.heightAt0(x, z); return h > 0.5 && h < 22 && slopeAt(x, z, true) < 0.8 && !excluded(x, z, pad) && !nearNPC(x, z, 2.5); };
@@ -355,7 +361,7 @@ export class Overworld {
         else if (spots.logs.length < 70 && u < 0.625 && nearTree) { if (okGround(x, z, 2) && !near(x, z, 3.2)) spots.logs.push([x, z, r() * 6.28]); }
       }
     }
-    for (const k in spots) spots[k] = spots[k].filter(([x, z]) => !moved(x, z) || !unfit(x, z, 0.6, 0.9));
+    for (const k in spots) spots[k] = spots[k].filter(([x, z]) => (!moved(x, z) || !unfit(x, z, 0.6, 0.9)) && !cleared(x, z, 2.6));
     this.decor = createDecor(spots, (x, z) => this.terrain.heightAt(x, z), this.scene, this.collision);
     this.decorCounts = Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.length]));
   }
@@ -433,6 +439,13 @@ export class Overworld {
     // fishing pier on the west shore of the lake
     V.add(B.pier(51, 76.5, 30, 0.45, 3.0, ctx));
     { const l = B.lantern(75.7, 0.45, 28.75, ctx); V.add(l); this.lanterns && this.lanterns.push(l.userData.light); }
+    // the lighthouse on the western headland, the keeper's cottage and a boat pulled up on the beach
+    { const [lx, lz] = L.light; this.light = lighthouse(lx, L.coastY - 0.15, lz, 1.2, ctx); this.scene.add(this.light);
+      const yard = keeperYard(-141.4, 67, g, ctx); V.add(yard); const home = yard.children[0]; home.userData.w = 5.2; home.userData.d = 4.6; this.houses.push(home); yard.updateMatrixWorld(true); home.userData.smokeWorld = home.localToWorld(home.userData.chimney.clone());
+      const l = B.lantern(-140.6, g(-140.6, 54.2), 54.2, ctx); V.add(l); this.lanterns.push(l.userData.light);
+      const by2 = g(-153.4, 39); this.scene.add(rowboat(-153.4, by2 - 0.02, 39, 1.9, 0.16)); this.collision.addBox(-153.4, 39, 0.7, 1.7, 1.9, by2 - 1, by2 + 0.7);
+      V.add(B.signpost(-33.5, g(-33.5, 51.5), 51.5, 0.9, ['Faro', '← Costa'], ctx));
+      this.ship = sailShip(); this.ship.visible = false; this.scene.add(this.ship); }
     // signposts
     V.add(B.signpost(4.5, g(4.5, 0), 0, 0.3, ['Selva Antica', 'Tempio ↑'], ctx));
     V.add(B.signpost(-8, g(-8, -28), -28, -0.8, ['← Rovine', 'del Sole'], ctx));
@@ -515,6 +528,7 @@ export class Overworld {
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
+  wakeKing() { if (this.entities.some((e) => e.king && e.alive)) return; this.game.addEntity(new KingCrab(this.game, ...L.crabKing)); }
   respawnEnemies() {
     const g = this.game;
     // remove old enemies
@@ -532,6 +546,10 @@ export class Overworld {
     // wind wisps drift down from the cliffs while Strix holds the wind
     const F = g.save && g.save.flags;
     if (F && F.ch2 && !F.windBossDead) for (const [x, z] of [[96, -50], [112, -58], [122, -66], [140, -66]]) list.push(new Wisp(g, x, z, { flyH: 2.6 }));
+    // the crabs of the western beach; their king only while the lighthouse is missing its lens
+    this.kingFight = false;
+    if (g.save && g.save.flags.gotGear) for (const [x, z] of [[-150, 13], [-146, 20], [-147, 38], [-152, 45]]) list.push(new Crab(g, x, z));
+    if (F && F.lightQuest && !F.kingCrab) list.push(new KingCrab(g, ...L.crabKing));
     for (const e of list) { this.entities.push(e); this.scene.add(e.obj); }
   }
   // ---------------------------------------------------------------- per-frame
@@ -582,6 +600,8 @@ export class Overworld {
     }
     // night lights
     const night = smoothstep(0.73, 0.79, this.sky.time) + smoothstep(0.27, 0.21, this.sky.time);
+    if (this.light) { const S = g.save && g.save.flags || {}; updateLighthouse(this.light, dt, { lit: !!S.lightDone && g.mode !== 'title' || g.mode === 'title', hasLens: !!S.lensSet || g.mode === 'title', night });
+      if (this.ship) { const t = (this.shipT = (this.shipT || 0) + dt) * 0.012; this.ship.visible = !!S.lightDone && g.mode !== 'title'; this.ship.position.set(-262 + Math.sin(t * 1.3) * 22, 0.1 + Math.sin(this.shipT * 0.8) * 0.12, 20 + Math.sin(t) * 90); this.ship.rotation.set(Math.sin(this.shipT * 0.7) * 0.03, Math.cos(t) > 0 ? 0 : Math.PI, 0.05 + Math.sin(this.shipT * 0.9) * 0.03); } }
     for (const m of B.nightGlow) m.emissiveIntensity = 0.05 + night * 2.2;
     const focus = g.mode === 'title' ? g.camera.position : p.pos;
     const ls = this.lanterns.slice().sort((a, b) => a.distanceToSquared(focus) - b.distanceToSquared(focus));

@@ -160,7 +160,8 @@ export class Player {
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
     if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
-    g.camRig.mode = this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
+    if ((this.state === 'spy') !== !!this.spyOn) { this.spyOn = this.state === 'spy'; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
+    g.camRig.mode = this.state === 'spy' ? 'spy' : this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
 
     let speedTarget = 0;
     switch (this.state) {
@@ -171,6 +172,7 @@ export class Player {
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
           if (inp.hit('KeyR')) { this.startAim(); break; }
+          if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
           if (inp.hit('KeyG')) { this.startGust(); break; }
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
@@ -243,6 +245,11 @@ export class Player {
         if (ctl && inp.hit('Space')) { this.endAim(); this.startRoll(wish); }
         break;
       }
+      // the spyglass: Arin stands still and looks far; the wheel zooms, anything else puts it away
+      case 'spy':
+        this.yaw = g.camRig.yaw + Math.PI; this.vel.x = damp(this.vel.x, 0, 12, dt); this.vel.z = damp(this.vel.z, 0, 12, dt);
+        if (!ctl || ['KeyC', 'KeyE', 'KeyR', 'KeyJ', 'KeyK', 'Space', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => inp.hit(k)) || inp.mHit(0) || inp.mHit(2) || Math.hypot(wish.x, wish.z) > 0.3) { this.state = 'normal'; g.audio.play('unlock', { vol: 0.35, pitch: 0.8 }); }
+        break;
       case 'gust':
         this.t2 += dt;
         if (!this.gustFired && this.t2 > 0.14) { this.gustFired = true; this.fireGust(); }

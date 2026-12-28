@@ -21,6 +21,8 @@ export const L = {
   pathRuins: [[-5, -30], [-40, -32], [-70, -24], [-92, -18]],
   pathLake: [[6, 30], [40, 28], [72, 30]],
   pathMill: [[-10, 50], [-30, 56], [-44, 60]],
+  light: [-150, 57], coast: [-147, 59], coastR: 13, coastY: 6.3, crabKing: [-150, 27],
+  pathLight: [[-30, 56], [-46, 46], [-70, 44], [-100, 48], [-124, 54], [-143, 57.5]],
   windTemple: [130, -76], windR: 15, windY: 7.5,
   pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };
@@ -148,6 +150,8 @@ export function terrainHeight(x, z, first = false) {
       if (x < -700) { const d = Math.hypot(x, z), e = smoothstep(860, 1080, d + sx.noise(x * 0.004, z * 0.004) * 60) * (1 - smoothstep(1240, 1420, d)); if (e > 0) b += e * (8 + 210 * Math.pow(worn(x * 0.0042 + 60, z * 0.0042 + 60, 7), 1.2)); }
       h = lerp(h, t < 0 ? Math.min(h, b) : b, g);
     }
+    // the headland of the lighthouse: a level terrace above the beach
+    { const d = Math.hypot(x - L.coast[0], z - L.coast[1]); if (d < L.coastR + 9) h = lerp(h, L.coastY + sx2.noise(x * 0.12, z * 0.12) * 0.12, 1 - smoothstep(L.coastR - 2, L.coastR + 9, d)); }
   }
   return h;
 }
@@ -180,7 +184,7 @@ function paint(x, z, h, slope, o) {
   m.copy(c);
   W(1, forest * 0.85, PC.forest); W(1, trees * 0.85, PC.woods);
   if (!far) {
-    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6);
+    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6, distPolyline(x, z, L.pathLight) + 1);
     const pathK = 1 - smoothstep(1.4 + n2 * 1.2, 3.2 + n2, dp); W(2, pathK * 0.95, PC.dirt); grass *= 1 - pathK;
     const plazaK = 1 - smoothstep(9, 12 + n2 * 2, Math.hypot(x - L.village[0], z - L.village[1])); W(5, plazaK * 0.9, PC.plaza); grass *= 1 - plazaK;
     const ruinK = (1 - smoothstep(6, 10 + n2 * 4, Math.hypot(x - L.ruins[0], z - L.ruins[1]))) * 0.7; W(5, ruinK, PC.stone); grass *= 1 - ruinK * 0.8;

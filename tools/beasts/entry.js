@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { loadRigs } from '../../src/entities/rig.js';
 import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } from '../../src/entities/enemies.js';
+import { Crab, KingCrab } from '../../src/entities/crab.js';
 import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
 
 const noop = () => {};
@@ -16,6 +17,8 @@ function fakeGame(scene) {
   };
   return g;
 }
+// a crab out of the sand, claws up
+const pose = (e) => { e.state = 'circle'; e.dug = 0; e.raise = 0.75; for (let i = 0; i < 20; i++) e.animate(1 / 30); return e; };
 const LIST = [
   ['gelatina', (g) => new Slime(g, 0, 0), { yaw: 0.5 }],
   ['pipistrello', (g) => new Bat(g, 0, 0), { yaw: 0.3, zoom: 0.5, elev: 0.5 }],
@@ -23,6 +26,8 @@ const LIST = [
   ['occhio', (g) => { const t = new Turret(g, 0, 0); t.open = 1; t.lid.rotation.x = Math.PI / 2 - 1.4; t.pupil.scale.setScalar(1.2); return t; }, { yaw: 0.35 }],
   ['scheletro', (g) => new NightSkeleton(g, 0, 0), { yaw: 0.45, anim: 'Idle' }],
   ['stregone', (g) => { const e = new SkeletonMage(g, 0, 0); e.orb.visible = true; e.orb.scale.setScalar(1); return e; }, { yaw: 0.45, anim: 'Idle' }],
+  ['granchio', (g) => pose(new Crab(g, 0, 0)), { yaw: 0.45, zoom: 0.8, elev: 0.5 }],
+  ['regranchio', (g) => pose(new KingCrab(g, 0, 0)), { yaw: 0.55, zoom: 0.8, elev: 0.55 }],
   ['morvath', (g) => new Boss(g, 0, 0), { yaw: 0.55 }],
   ['folletto', (g) => new Wisp(g, 0, 0), { yaw: 0.2 }],
   ['sentinella', (g) => new StoneSentinel(g, 0, 0), { yaw: 0.5 }],

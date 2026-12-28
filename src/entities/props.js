@@ -6,6 +6,7 @@ import { mat, mesh, sphere, makeSword, makeShield, makeBow, makeFlute, makeArrow
 import { Rig, rigsReady } from './rig.js';
 import { damp, dampAngle, clamp } from '../engine/noise.js';
 import { mats } from '../world/buildings.js';
+import { greatLens } from '../world/lighthouse.js';
 
 // ---------------------------------------------------------------- item models
 let heartGeo = null;
@@ -83,6 +84,13 @@ export function makeItemModel(type) {
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 6, 20, Math.PI), dark); strap.position.y = 0.2; bag.add(strap);
       bag.add(mesh(new THREE.BoxGeometry(0.4, 0.26, 0.012), mat('#f4ead2'), 0.04, 0.26, -0.03));
       break;
+    }
+    case 'lens': { const l = greatLens(0.55); g.add(l); break; }
+    case 'spyglass': {
+      const brass = mat('#c9983a', { m: 0.8, r: 0.28 }), lea = mat('#5a3422', { r: 0.8 }), tube = new THREE.Group(); tube.rotation.z = -0.9; g.add(tube);
+      for (const [r, h, y, m] of [[0.1, 0.34, -0.28, lea], [0.085, 0.3, 0.02, brass], [0.07, 0.26, 0.28, brass]]) tube.add(mesh(new THREE.CylinderGeometry(r, r, h, 18), m, 0, y, 0));
+      for (const [r, y] of [[0.115, -0.45], [0.112, -0.12], [0.098, 0.16], [0.084, 0.41]]) tube.add(mesh(new THREE.CylinderGeometry(r, r, 0.045, 18), brass, 0, y, 0));
+      tube.add(mesh(new THREE.SphereGeometry(0.09, 14, 8), mat('#bfe8f4', { r: 0.05, e: '#60b0d0', ei: 0.5 }), 0, -0.45, 0)); break;
     }
     case 'sword': { const s = makeSword(); s.position.y = -0.5; g.add(s); break; }
     case 'gear': { const s = makeSword(); s.position.set(-0.32, -0.5, 0); s.rotation.z = 0.25; g.add(s); const sh = makeShield(); sh.position.set(0.3, 0, 0.05); sh.rotation.y = -0.35; g.add(sh); break; }
