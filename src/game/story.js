@@ -190,7 +190,7 @@ export class Story {
     }
     if (F.tideDone && F.festa === 2 && await this.orlaEmber(npc)) return;
     if (F.silQ && !F.silOn) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero Madre ti aspetta, a sud del borgo. Va\' con il cuore aperto.' }], { npc });
-    if (await g.silence.quest(npc)) return;
+    if (F.emberDone && await g.silence.quest(npc)) return;
     if (F.silDone) return g.say([{ s: 'Maestra Orla', t: 'Ogni sera vado a sedermi accanto a quel piccolino. Non ci diciamo niente. È la conversazione più bella della giornata.' }], { npc });
     if (F.windDone && S.items.glider && await this.orlaSky(npc)) return;
     if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
