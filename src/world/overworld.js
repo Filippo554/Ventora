@@ -33,6 +33,7 @@ import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
 import { isleTrees, isleAt, isleY, SKY_Y } from './isles.js';
+import { seaY, SEA_X } from './archipelago.js';
 import { WHEEL } from '../game/isles.js';
 import { CAMPS } from '../game/cooking.js';
 
@@ -86,6 +87,7 @@ export class Overworld {
     this.collision = new CollisionWorld(8);
     await onProgress(0.05, 'Modellazione del terreno');
     this.terrain = new Terrain();
+    this.terrain.far = seaY; // past the edge of the map, to the west: the open sea and its islands
     this.collision.ground = (x, z) => (this.winter && this.winter.ice(x, z) ? ICE_Y : this.terrain.heightAt(x, z));
     this.terrain.renderer = game.renderer;
     this.scene.add(this.terrain.mesh, this.terrain.outer);
@@ -192,7 +194,7 @@ export class Overworld {
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (S.flags.emberQuest && !S.flags.emberDone) { const c = CAMPS[2], a = S.items.favilla ? L.ember : c; out.push({ x: a[0], z: a[1], color: '#ff9a48', shape: 'star', r: 8 }); }
-    this.game.silence.markers(out);
+    this.game.silence.markers(out); this.game.sea.markers(out);
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     const SN = this.game.snow, F = S.flags;
@@ -221,7 +223,7 @@ export class Overworld {
   }
   // ---------------------------------------------------------------- queries
   isBlocked(x, z, y = 0) {
-    if (Math.abs(x) > HALF - 12 || Math.abs(z) > HALF - 12) return true; if (y > SKY_Y) return false;
+    if (x > HALF - 12 || Math.abs(z) > HALF - 12 || (x < 12 - HALF && x > SEA_X)) return true; if (y > SKY_Y) return false;
     const h = this.terrain.heightAt(x, z);
     if (h < -0.75 && !this.winter.ice(x, z) && !this.collision.onPlatform(x, z, 1)) { if (!this.onBridge(x, z)) return true; }
     return false;
@@ -273,7 +275,9 @@ export class Overworld {
     if (mk > 0.15 && this.millSpin > 0.1 && Math.random() < dt * 0.15) A.play('creak', { vol: mk * mk * 1.5, pan: pan(L.mill[0], L.mill[1]), pitch: 0.85 + Math.random() * 0.3 });
     this.placeVol = { river: rv, lake: lv, wind: w, mill: mk };
   }
+  drawMap(c, scale, player) { this.game.sea.chart(c, scale, player); }
   areaAt(x, z) {
+    if (x < SEA_X) return 'sea';
     const d = (p) => Math.hypot(x - p[0], z - p[1]);
     if (d(L.village) < L.villageR + 4) return 'village';
     if (d(L.tree) < 24) return 'tree';
@@ -566,7 +570,7 @@ export class Overworld {
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
     this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); { const h = this.houses.find((q) => q.userData.id === 'home'), d = h.localToWorld(new THREE.Vector3(0, 0.4, 3.9)); this.staticEntities.push({ pos: d, alive: true, update() {}, interact: { label: 'Entra in casa', range: 1.9, can: () => g.player.state === 'normal', do: () => g.goHome() } }); }
-    g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality); g.cooking.build(this);
+    g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality); g.cooking.build(this); g.sea.build(this, B, { collision: this.collision });
     // walls and fences without a top of their own end well below the islands
     for (const l of [...this.collision.grid.values(), this.collision.dynamic]) for (const o of l) if (o.yMax >= 100 && !o.isle && o.yMin < 30) o.yMax = 45;
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));

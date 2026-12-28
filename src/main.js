@@ -39,6 +39,7 @@ import { EmberTemple } from './world/temple4.js';
 import { SilenceHall } from './world/silencehall.js';
 import { Silence } from './game/silence.js';
 import { Flame } from './game/flame.js';
+import { Sea } from './game/sea.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -69,6 +70,7 @@ const ITEMS = {
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
   bowString: { name: 'Corda di Tomas', text: 'Hai ottenuto la Corda di Tomas!\nMontata sull\'Arco di Betulla, scocca frecce più veloci e più dritte.', big: true, apply: (S) => (S.items.bowString = true), model: 'bow' },
   postBag: { name: 'Borsa della postina', text: 'Hai ottenuto la Borsa della postina!\nPuoi portare 20 frecce in più, e Lena te l\'ha riempita fino all\'orlo.', apply: (S) => { S.items.postBag = true; S.maxArrows += 20; if (S.items.bow) S.arrows = S.maxArrows; } },
+  pagina: { name: 'Pagina di diario', text: 'Una pagina di diario, arrotolata e legata con uno spago.\nLa scrittura è inclinata dal vento.', apply: () => {} },
   lens: { name: 'Lente del faro', text: 'Hai recuperato la grande Lente del faro!\nRiportala a Corrado, sul promontorio.', big: true, apply: (S) => { S.items.lens = true; S.flags.kingCrab = true; } },
   goldTack: { name: 'Finimenti d\'oro', text: 'Hai ottenuto i Finimenti d\'oro!\nNuvola li porta con orgoglio: ora galoppa ancora più veloce.', big: true, apply: (S) => (S.items.goldTack = true) },
   spyglass: { name: 'Cannocchiale di Corrado', text: 'Hai ottenuto il Cannocchiale di Corrado!\nPremi {KeyC} per guardare lontano, la rotellina per avvicinare. Muoviti per riporlo.', big: true, apply: (S) => (S.items.spyglass = true) },
@@ -143,7 +145,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -442,7 +444,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
-    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync();
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -706,8 +708,9 @@ class Game {
     }
     if (id === 'valley') return this.silence.song();
     if (id === 'snow') return this.snow.toggle();
-    if (id === 'whale') return this.isles.song();
+    if (id === 'whale') { if (p.pos.x < -176) { this.ui.toast('Zefira risponde da lontano: sopra il mare aperto non scende.', 3000); return; } return this.isles.song(); }
     if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
+    if (id === 'sun' && this.sea.sun()) return;
     if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
       const d = Math.hypot(p.pos.x - L.light[0], p.pos.z - L.light[1]);
       if (d < 17) { await this.lightFinale(); return; }
@@ -971,7 +974,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? 'snow' : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? 'snow' : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
       if (this.silence.on) { t = this.silence.music; if (t === 'none') { if (this.audio.track) this.audio.stopMusic(1.5); return; } }
     }
@@ -1230,7 +1233,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {
@@ -1246,7 +1249,7 @@ class Game {
     if (this.mode === 'play' && ['normal', 'charge'].includes(p.state)) {
       const e = this.findInteractable();
       if (e || !p.hookAim) this.ui.prompt(e ? e.interact.label : null); else this.ui.prompt(p.hookAim.enemy ? 'Tira a te' : 'Aggancia', this.hookKey);
-    } else this.ui.prompt(null);
+    } else this.ui.prompt(this.mode === 'play' && p.state === 'sail' ? p.seaHint : null);
     // NPC markers
     if (this.markers) for (const { e, m } of this.markers) {
       const show = this.mode === 'play' && !this.festa.on && lv.entities.includes(e) && e.marker(this);

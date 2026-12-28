@@ -12,6 +12,7 @@ import { arrowFlight } from './projectiles.js';
 import { flight } from '../game/glide.js';
 import { mealGives } from '../game/cooking.js';
 import { whaleback } from '../game/isles.js';
+import { sailor } from '../game/sea.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -284,6 +285,7 @@ export class Player {
       case 'ride': this.ride(dt, wish, ctl); break;
       case 'glide': this.glide(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
+      case 'sail': this.sail(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
         this.locomotion(dt, wish, 2.4, 0);
@@ -323,7 +325,7 @@ export class Player {
     }
     if (this.horse && this.state !== 'ride') this.dismount();
     const px = this.pos.x, pz = this.pos.z;
-    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (this.state === 'whale') { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (this.state === 'whale' || this.state === 'sail') { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
     if (this.whale && this.state !== 'whale' && this.state !== 'cutscene') this.leapWhale(true);
     if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
     if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }
@@ -755,7 +757,7 @@ export class Player {
     if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
       const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
       this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
-    } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else this.obj.rotation.order = 'XYZ';
+    } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else if (st === 'sail') { const q = g.sea; this.obj.rotation.set(q.pitch * 0.7, q.yaw, q.roll * 0.45, 'YXZ'); } else this.obj.rotation.order = 'XYZ';
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
     const restarted = key === this.animKey && this.t2 !== undefined && this.t2 < this.animT2 - 1e-4;
@@ -782,7 +784,7 @@ export class Player {
     if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
     else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
-    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale'].includes(st)) R.play('Idle');
+    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail'].includes(st)) R.play('Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);
@@ -794,7 +796,7 @@ export class Player {
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.update(dt);
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale'].includes(st);
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st);
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
@@ -818,4 +820,4 @@ export class Player {
   }
   shieldInHand() { return !!this.game.save.items.shield; }
 }
-Object.assign(Player.prototype, flight, whaleback);
+Object.assign(Player.prototype, flight, whaleback, sailor);

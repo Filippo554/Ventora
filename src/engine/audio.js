@@ -145,6 +145,13 @@ export const TRACKS = {
     lead: 'F#5:2 A5:1 D6:1 C#6:3 A5:1 B5:2 D6:1 F#6:1 G6:4 F#6:2 D6:1 A5:1 C#6:2 E6:2 D6:1.5 B5:.5 G5:1 B5:1 A5:4 B5:1 D6:1 F#6:2 G6:1.5 F#6:.5 D6:2 A5:1 D6:1 F#6:1 A6:1 E6:4 G6:1 F#6:1 E6:1 B5:1 D6:1.5 C#6:.5 B5:1 G5:1 A5:2 C#6:1 E6:1 A6:3 r:1',
     leadInst: 'strings', pad: 'pad', arp: [0, 1, 2, 3, 4, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the open sea: a jig in six, with the wind behind it
+  mare: {
+    bpm: 138, bar: 3,
+    chords: 'D:3 D:3 G:3 D:3 Bm:3 G:3 A:3 A:3 D:3 D:3 G:3 D:3 Em:3 G:3 A:3 D:3 G:3 G:3 D:3 Bm:3 Em:3 G:3 A:3 A:3 Bm:3 G:3 D:3 A:3 G:3 A:3 D:3 D:3',
+    lead: 'D5:1 F#5:.5 A5:1 F#5:.5 D6:2 A5:1 B5:1 D6:.5 B5:1 G5:.5 A5:3 B5:1 A5:.5 F#5:1 D5:.5 G5:1.5 B5:1.5 A5:3 r:1 A5:1 B5:1 D6:1 C#6:.5 D6:1 A5:.5 F#5:2 A5:1 B5:1 D6:.5 G6:1 D6:.5 F#6:3 G6:1 F#6:.5 E6:1 D6:.5 B5:1.5 D6:1.5 C#6:1 B5:.5 A5:1 C#6:.5 D6:3 G6:2 F#6:1 G6:1 D6:.5 B5:1 G5:.5 A5:2 D6:1 F#6:3 E6:1.5 G6:1.5 D6:1 B5:.5 G5:1 B5:.5 A5:2 B5:.5 C#6:.5 E6:3 F#6:1 D6:.5 B5:1 F#5:.5 G5:1.5 B5:1.5 A5:1 D6:.5 F#6:1 A6:.5 E6:3 D6:1 B5:.5 G5:1 D6:.5 C#6:1 A5:.5 E5:1 A5:.5 D6:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   // winter over the valley: a slow waltz of bells
   snow: {
     bpm: 92, bar: 3,
@@ -696,6 +703,9 @@ export class AudioEngine {
       // a bell as tall as Arin, heard from one island to the next
       case 'skybell': { const f = 196 * p; [[1, 0.2, 3.2], [2, 0.13, 2.6], [2.4, 0.09, 2.0], [3.01, 0.07, 1.6], [4.52, 0.05, 1.0], [5.43, 0.03, 0.7]].forEach(([k, a, l]) => { this.osc('sine', f * k, t, l * 0.35, o, a * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); this.osc('sine', f * k * 1.003, t, l * 0.35, o, a * 0.5 * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); }); this.noise(t, 0.05, o, 0.12 * v, { type: 'bandpass', f: 2600, q: 1 }); break; }
       // Zefira: two long calls that slide, with a breath underneath
+      case 'voce': for (const [m, a, w] of [[1, 0.16, 'triangle'], [2, 0.05, 'sine'], [3, 0.035, 'sine'], [1.006, 0.09, 'triangle']]) this.osc(w, 146.8 * m * p, t, 1.5, o, a * v, { a: 0.14, d: 0.4, s: 0.75, r: 0.7 }); this.noise(t, 1.3, o, 0.025 * v, { type: 'bandpass', f: 420 * p, q: 3 }, { a: 0.2, d: 0.4, s: 0.6, r: 0.5 }); break;
+      case 'gabbiano': for (let i = 0; i < 3; i++) this.osc('sawtooth', (1250 - i * 90) * p, t + i * 0.24, 0.17, o, 0.02 * v, { slide: 820 * p, slideT: 0.17, a: 0.03, d: 0.08, s: 0.6, r: 0.06 }); break;
+      case 'delfino': for (let i = 0; i < 7; i++) this.osc('sine', (2100 + (i * 7 % 5) * 260) * p, t + i * 0.075, 0.06, o, 0.05 * v, { slide: (3000 + (i * 3 % 4) * 240) * p, slideT: 0.05, a: 0.005, d: 0.03, s: 0.5, r: 0.03 }); this.osc('sine', 1900 * p, t + 0.62, 0.4, o, 0.05 * v, { slide: 3300 * p, slideT: 0.3, a: 0.04, d: 0.1, s: 0.7, r: 0.12 }); break;
       case 'whale': { const w = (f0, f1, at, d, a) => { this.osc('sine', f0, t + at, d, o, a * v, { slide: f1, slideT: d * 0.9, a: d * 0.28, d: 0.3, s: 0.8, r: 0.5 }); this.osc('triangle', f0 * 2.01, t + at, d, o, a * 0.28 * v, { slide: f1 * 2.01, slideT: d * 0.9, a: d * 0.35, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sine', f0 * 0.5, t + at, d, o, a * 0.7 * v, { slide: f1 * 0.5, slideT: d * 0.9, a: d * 0.3, d: 0.3, s: 0.8, r: 0.6 }); }; w(196, 294, 0, 1.5, 0.2); w(294, 220, 1.45, 1.1, 0.17); w(330, 494, 2.7, 0.9, 0.1); w(440, 247, 3.5, 1.9, 0.14); this.noise(t, 3.6, o, 0.03 * v, { type: 'bandpass', f: 500, f2: 260, q: 0.7 }, { a: 1.2, d: 0.6, s: 0.6, r: 1.2 }); break; }
       case 'crackle': { const big = Math.random() < 0.15; this.noise(t, big ? 0.05 : 0.014, o, (big ? 0.06 : 0.035) * v, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 }); break; }
       case 'meow': { const f = (560 + Math.random() * 120) * p; this.osc('sawtooth', f, t, 0.42, o, 0.045 * v, { slide: f * 1.35, slideT: 0.16, a: 0.05, d: 0.2, s: 0.6, r: 0.16 }); this.osc('sine', f * 2, t, 0.4, o, 0.05 * v, { slide: f * 1.6, slideT: 0.3, a: 0.06, d: 0.2, s: 0.5, r: 0.15 }); break; }

@@ -54,10 +54,10 @@ export class CameraRig {
     }
     if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
 
-    const whale = p.state === 'whale', fly = p.state === 'glide' || whale, riding = p.state === 'ride' || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (whale ? 3.4 : fly ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
+    const whale = p.state === 'whale', boat = p.state === 'sail', fly = p.state === 'glide' || whale, riding = p.state === 'ride' || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (boat ? 2.7 : whale ? 3.4 : fly ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
     this.pivot.x = damp(this.pivot.x, head.x, 14, dt); this.pivot.z = damp(this.pivot.z, head.z, 14, dt);
     this.pivot.y = damp(this.pivot.y, head.y, fly ? 13 : 8, dt);
-    let dist = this.targetDist + (whale ? 15 : fly ? 4.2 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
+    let dist = this.targetDist + (boat ? 6.5 : whale ? 15 : fly ? 4.2 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
     if (this.mode === 'lock' && p.lockTarget) {
       const t = p.lockTarget.pos;
       const dir = new THREE.Vector3(t.x - p.pos.x, 0, t.z - p.pos.z);

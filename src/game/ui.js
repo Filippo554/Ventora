@@ -1,3 +1,4 @@
+import { ISLETS } from '../world/archipelago.js';
 import { DISHES, INGR, food } from './cooking.js';
 import { bestiaryHTML } from './bestiary.js';
 import { CLOAKS } from './dream.js';
@@ -448,6 +449,7 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (F.boat) { const n = [0, 1, 2, 3, 4].filter((i) => F['pag' + i]).length; side.push(q(F.elioDone ? 'done' : 'on', 'La rotta di Ponente', F.elioDone ? 'Elio e Corrado si davano la buonanotte ogni sera, da una riva all\'altra. Ora le due luci si parlano di nuovo.' : F.elioLit ? 'La lampada di Elio è accesa. Corrado deve saperlo.' : F.elioOpen ? 'La nebbia si è aperta: l\'isola di Elio è a ponente, dritto oltre i Sussurranti.' : `Sali in barca al molo della Costa dell'Ovest e cerca le pagine del diario di Elio (${n} di 5).`)); }
     if (F.skyQuest) { const n = bellN(F); side.push(S.songs.whale ? q('done', 'Il canto del cielo', 'Le campane suonano di nuovo e Zefira è tornata. Suona il Canto del Cielo all\'aperto: verrà a prenderti.') : q('on', 'Il canto del cielo', !F.skyOpen ? 'La girandola di pietra a ovest del mulino aspetta il Canto della Brezza.' : n < 4 ? 'Quattro campane su quattro isole: una per la spada, una per il coraggio, una per l\'arco, una per il vento.' : 'Le campane si rispondono. L\'altare del santuario ti aspetta, sull\'isola più alta.', bar(n, 4))); }
     if (S.items.glider) { const n = featherN(F), md = F.skyMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.skyMedal] : '', best = S.skyBest ? `<small>miglior Giro del cielo ${S.skyBest.toFixed(1).replace('.', ',')} s${md}</small>` : ''; side.push(F.skyCloak ? q('done', 'La vela di Gino', 'Dodici piume d\'oro, e il cielo intero per giocare.', best) : q('on', 'La vela di Gino', n === 12 ? 'Hai tutte le piume! Mostrale a Gino.' : 'Strix ha lasciato dodici piume d\'oro nel cielo della valle. Le colonne d\'aria ti portano in alto.', bar(n, 12) + best)); }
     else if (F.windDone && F.ginoDone) side.push(q('new', '???', 'Gino sta cucendo qualcosa di molto grande.'));
@@ -637,7 +639,11 @@ export class UI {
     };
     const leg = [['#ffd24a', 'Tu', 'arrow'], ['#ffe070', 'Obiettivo', 'star'], ['#ffd24a', 'Qualcuno ti cerca', 'dot']];
     if (lv.name === 'overworld' && g.save.items.map) leg.push(['#ff6078', 'Frammento di cuore', 'heart'], ['#e8b04a', 'Forziere', 'square']);
-    if (lv.name === 'overworld' && lv.mapImage) {
+    if (lv.name === 'overworld' && p.pos.x < -176) {
+      c.fillStyle = '#1d4a63'; c.fillRect(0, 0, W, W); const sc = W / 430, at = { pos: { x: -365, z: 5 } }; c.save(); c.translate(W / 2, W / 2); lv.game.sea.chart(c, sc, at); c.strokeStyle = 'rgba(200,230,240,.12)'; c.lineWidth = 2; for (let i = -5; i <= 5; i++) { c.beginPath(); c.moveTo(i * 90, -W); c.lineTo(i * 90, W); c.moveTo(-W, i * 90); c.lineTo(W, i * 90); c.stroke(); }
+      c.textAlign = 'center'; c.font = '700 30px Cinzel, Georgia, serif'; for (const I of ISLETS) { const n = I.id === 'elio' && !g.save.flags.elioOpen ? 'Nebbia' : I.name, y = (I.z - 5 + I.r + 9) * sc, x = (I.x + 365) * sc, hw = c.measureText(n).width / 2 + 14, X = Math.max(-W / 2 + hw, Math.min(W / 2 - hw, x)); c.lineWidth = 7; c.strokeStyle = 'rgba(8,24,36,.85)'; c.strokeText(n, X, y); c.fillStyle = '#fff1cf'; c.fillText(n, X, y); }
+      for (const m of lv.mapMarkers ? lv.mapMarkers() : []) if (m.x < -160) marker(m, (m.x + 365) * sc, (m.z - 5) * sc); arrow((p.pos.x + 365) * sc, (p.pos.z - 5) * sc, p.yaw); c.restore(); c.fillStyle = '#f0cc78'; c.textAlign = 'center'; c.font = '600 32px Cinzel, Georgia, serif'; c.fillText('Il mare di Ponente', W / 2, 52); leg.push(['#5fd0e8', g.save.boat ? g.save.boat.n : 'Barca', 'star']);
+    } else if (lv.name === 'overworld' && lv.mapImage) {
       const SPAN = 330, img = lv.mapImage, k = img.width / lv.mapSize, s = W / SPAN;
       const src0 = (lv.mapSize - SPAN) / 2 * k;
       c.filter = 'sepia(0.32) saturate(0.95) brightness(1.02)';

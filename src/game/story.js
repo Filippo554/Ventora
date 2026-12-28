@@ -76,7 +76,7 @@ export const NPCS = [
     rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '1,0': '#eeeae0', '6,0': '#2f4f74', '2,1': '#d8d2c4', '7,0': '#5a3a24' }, scale: 0.8, idle: 'Idle_B' },
     look: { skin: '#d8a078', hair: '#eeeae0', hairStyle: 'short', top: '#2f4f74', bottom: '#d8d2c4', beard: '#eeeae0' },
     talk: (npc) => npc.game.story.corrado(npc),
-    marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens || (F.lightDone && F.windDone && !F.tideQuest) || !!S.items.tidePearl); },
+    marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens || (F.lightDone && F.windDone && !F.tideQuest) || !!S.items.tidePearl || g.sea.marker()); },
   },
 ];
 
@@ -672,6 +672,7 @@ export class Story {
       g.ui.objective('Suona il Canto delle Maree sulla spiaggia, davanti alla guglia nel mare'); g.saveGame(); return;
     }
     if (F.tideQuest && !F.tideDone) return g.say([F.tideOpen ? { s: 'Corrado', t: 'Un tempio intero, sotto il mare! Mio nonno non raccontava storie. Se qualcosa laggiù trattiene la marea, solo tu puoi parlarle.' } : { s: 'Corrado', t: 'La guglia è davanti alla spiaggia, qui a nord. Suona la melodia dalla riva, senza fretta.' }], { npc });
+    if (F.gotGear && !(F.tideQuest && !F.tideDone) && await g.sea.corrado(npc)) return;
     if (F.lightDone) {
       const lines = g.overworld.sky.isNight
         ? [{ s: 'Corrado', t: 'Guardala come gira! Da laggiù, in mezzo al mare, la vedono fino all\'alba.' }, { s: 'Corrado', t: 'Di notte il fascio arriva fino al borgo. Pia dice che è una lucciola gigante.' }]

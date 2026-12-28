@@ -3,6 +3,7 @@ import { L } from './terrain.js';
 import { smoothstep } from '../engine/noise.js';
 import { ripples } from './wavemap.js';
 import { SKY_PARS } from './sky.js';
+import { SWELL_GLSL, bedTexture } from './archipelago.js';
 
 // The water of the valley. The river really flows (a map of currents carries the ripples along), the lake breathes.
 // It mirrors the sky with its clouds, the dark rim of the mountains and the lights of the hour, lets the bed show
@@ -41,19 +42,21 @@ export function createWater(terrain, size, y = 0, sky = null) {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(sky ? sky.uniforms : {}),
     uTime: { value: 0 }, uIce: { value: new THREE.Vector3(L.lake[0], L.lake[1], L.lakeR) },
     uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#3f5a34') }, uLandFar: { value: new THREE.Color('#a59478') },
-    uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
+    uBed: { value: bedTexture() }, uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
     uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
     uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, fog: true, depthWrite: false,
     vertexShader: `
-      uniform float uTime; varying vec3 vW; uniform vec4 uSnow; uniform vec3 uIce;
+      uniform float uTime; varying vec3 vW; varying float vSw; uniform vec4 uSnow; uniform vec3 uIce;
+      ${SWELL_GLSL}
       #include <fog_pars_vertex>
       void main(){
         vec4 w = modelMatrix * vec4(position, 1.0);
         float iced = smoothstep(0.35, 0.72, uSnow.x) * (1.0 - smoothstep(uIce.z + 6.0, uIce.z + 12.0, length((w.xz - uIce.xy) * vec2(0.85, 1.0))));
         w.y += (sin(w.x * 0.35 + uTime * 1.3) * 0.045 + cos(w.z * 0.3 + uTime * 1.1) * 0.045) * (1.0 - iced);
+        vSw = 0.0; if (w.x < -172.0) { vSw = swellK(w.xz); w.y += swell(w.xz, uTime).x * vSw; }
         vW = w.xyz;
         vec4 mvPosition = viewMatrix * w;
         gl_Position = projectionMatrix * mvPosition;
@@ -63,7 +66,8 @@ export function createWater(terrain, size, y = 0, sky = null) {
       uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uLand; uniform vec3 uLandFar; uniform vec3 uSpecDir; uniform vec3 uSpecCol; uniform vec3 uAmb;
       uniform sampler2D uWater; uniform sampler2D uFlow; uniform sampler2D uLine; uniform sampler2D uHeight; uniform float uWorld; uniform float uHN;
       uniform vec4 uCloudP; uniform vec4 uSnow; uniform vec3 uIce;
-      varying vec3 vW;
+      varying vec3 vW; varying float vSw;
+      ${SWELL_GLSL}
       #include <fog_pars_fragment>
       ${SKY_PARS}
       // the ripples carried by the current: two copies that take turns, so that they never stretch
@@ -76,7 +80,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
         vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
         // past the edge of the map the sea bed is not in the texture: it goes on falling away
         float beyond = smoothstep(0.0, 26.0, max(abs(p.x), abs(p.y)) - uWorld * 0.5);
-        float th = mix(texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r, -7.0, beyond), depth = max(vW.y - th, 0.0);
+        float th = mix(texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r, -7.0, beyond); if (p.x < -190.5 && p.x > -598.0) th = seaBed(p); float depth = max(vW.y - th, 0.0);
         vec4 fm = texture2D(uFlow, uv); vec2 fl = fm.rg * 2.0 - 1.0; float churn = fm.b;
         // three sizes of ripples
         float ft = uTime * 0.42;
@@ -92,6 +96,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float ir = length((p - uIce.xy) * vec2(0.85, 1.0)), iw = texture2D(uCloudTex, p * 0.05).r;
         float iced = uSnow.x < 0.01 ? 0.0 : (1.0 - smoothstep(uIce.z + 6.0, uIce.z + 9.0, ir + (iw - 0.5) * 5.0)) * smoothstep(0.0, 0.05, uSnow.x * 1.45 - 0.3 - (1.0 - ir / (uIce.z + 9.0)) * 0.6 + (iw - 0.5) * 0.25);
         s *= 1.0 - 0.94 * iced; churn *= 1.0 - iced;
+        vec3 sw = vec3(0.0); if (vSw > 0.001) { sw = swell(p, uTime) * vSw; s -= sw.yz * 1.9 * (1.0 - 0.5 * rough); }
         vec3 n = normalize(vec3(s.x, 1.9, s.y));
         float NdV = max(dot(n, V), 0.0);
         float fres = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) * (1.0 - 0.35 * rough);
@@ -121,7 +126,8 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float edge = smoothstep(beat, 0.0, depth - (lace * 0.6 + fine * 0.4) * 0.11);
         float wave = smoothstep(0.75, 0.95, sin(depth * 15.0 - uTime * 1.5 + c.b * 9.0) * 0.5 + 0.5) * smoothstep(0.55, 0.12, depth) * (0.35 + 0.65 * lace);
         float run = churn * smoothstep(0.55, 0.95, a.a * 0.55 + b.a * 0.5) * smoothstep(1.3, 0.2, depth) * 0.55;
-        float foam = clamp(edge * 0.75 + wave * 0.4 + run, 0.0, 1.0);
+        float crest = vSw * smoothstep(0.34, 0.6, sw.x + (c.b - 0.5) * 0.5) * smoothstep(0.55, 0.95, lace * 0.7 + fine * 0.5) * 0.5 * (1.0 - smoothstep(60.0, 220.0, dist));
+        float foam = clamp(edge * 0.75 + wave * 0.4 + run + crest, 0.0, 1.0);
         col = mix(col, vec3(0.86, 0.92, 0.94) * uAmb, foam);
         if (iced > 0.001) {
           // clear dark ice with pale veins, milky patches, and snow blown over it
@@ -143,7 +149,8 @@ export function createWater(terrain, size, y = 0, sky = null) {
   });
   // a fine grid over the valley; to the west it goes on, in wider and wider steps, as far as the other shore
   const line = (lo, hi) => { const v = []; for (let i = 0; i <= 128; i++) v.push((i / 128 - 0.5) * size); for (let q = size / 2, d = 8; -q > lo; d *= 1.45) { q += d; v.unshift(Math.max(lo, -q)); } for (let q = size / 2, d = 8; q < hi; d *= 1.45) { q += d; v.push(Math.min(hi, q)); } return v; };
-  const X = line(-1500, size / 2), Z = line(-1000, 1000), geo = new THREE.BufferGeometry(), gp = [], gi = [];
+  const line2 = () => { const v = line(-1500, size / 2).filter((x) => x < -570 || x >= -size / 2 - 0.01); for (let x = -size / 2 - 3; x > -568; x -= x > -500 ? 3 : 5) v.push(x); return v.sort((a, b) => a - b); }; // out at sea it stays fine enough for the swell
+  const X = line2(), Z = line(-1000, 1000), geo = new THREE.BufferGeometry(), gp = [], gi = [];
   for (const z of Z) for (const x of X) gp.push(x, 0, z);
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { if ((Z[j] < -size / 2 || Z[j + 1] > size / 2) && X[i + 1] > -size / 2 + 130) continue; const a = j * X.length + i, b = a + 1, c = a + X.length, d = c + 1; gi.push(a, c, b, b, c, d); }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); geo.setIndex(gi); geo.computeBoundingSphere();

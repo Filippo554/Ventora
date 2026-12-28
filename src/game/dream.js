@@ -24,6 +24,7 @@ export const CLOAKS = {
   festa: { scarf: '#ffe9a8', name: 'Manto della Festa', how: 'Medaglia d\'oro al Ballo della Valle', color: '#e8622a', look: { '1,1': '#e8622a', '0,1': '#7a2a4a' } },
   strix: { scarf: '#ffd860', name: 'Manto di Strix', how: 'Trova le dodici piume d\'oro', color: '#3a4a78', look: { '1,1': '#33426e', '0,1': '#d8a030' } },
   neve: { scarf: '#8fd0ff', name: 'Manto d\'Inverno', how: 'Costruisci il pupazzo di Pia', color: '#dfe9f6', look: { '1,1': '#e6eef8', '0,1': '#5a7fb0' } },
+  onde: { scarf: '#ffd24a', name: 'Cerata di Elio', how: 'Racconta a Corrado dell\'isola di suo nonno', color: '#e8b83a', look: { '1,1': '#e8b83a', '0,1': '#2f5f78' } },
   aurora: { scarf: '#8ff0d8', name: 'Manto dell\'Aurora', how: 'Porta il Canto della Valle al Silenzio', color: '#f2ecff', look: { '1,1': '#ece6fb', '0,1': '#6a62b0' } },
   oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i primi tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
 };

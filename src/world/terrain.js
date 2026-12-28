@@ -236,6 +236,7 @@ export class Terrain {
   heightAt0(x, z) { const h = this.h; this.h = this.h0; const v = this.heightAt(x, z); this.h = h; return v; }
   // exact height following triangulation
   heightAt(x, z) {
+    if (x < -191 && this.far) return this.far(x, z);
     const N = this.N, s = this.step;
     let fx = (x + HALF) / s, fz = (z + HALF) / s;
     fx = clamp(fx, 0, SEG - 0.0001); fz = clamp(fz, 0, SEG - 0.0001);
@@ -254,6 +255,7 @@ export class Terrain {
   // what the ground is made of at a point, from the same layer weights that paint it: 'grass' (meadow or forest
   // floor), 'dirt' (paths), 'stone' (rock and cobbles) or 'sand' (shores)
   surfaceAt(x, z) {
+    if (x < -191 && this.far) return this.far(x, z) < 1.35 ? 'sand' : 'grass';
     const A = this.splA, B = this.splB, N = this.N, s = this.step; if (!A) return 'grass';
     const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
     if (i < 0 || j < 0 || i >= N || j >= N) return 'grass';

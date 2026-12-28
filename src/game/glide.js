@@ -135,7 +135,7 @@ export class Sky {
 
 // ---------------------------------------------------------------- Arin in flight (mixed into Player)
 export const flight = {
-  canGlide() { const g = this.game, L0 = g.level; return !!g.save.items.glider && L0 === g.overworld && !g.dream?.on && this.pos.y - Math.max(0, L0.collision.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.1)) > 1.3; },
+  canGlide() { const g = this.game, L0 = g.level; return !!g.save.items.glider && L0 === g.overworld && this.pos.x > -176 && !g.dream?.on && this.pos.y - Math.max(0, L0.collision.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.1)) > 1.3; },
   startGlide(launch) {
     const g = this.game; this.setLock(null); this.state = 'glide'; this.t2 = 0; this.bank = 0; this.gv = Math.max(launch ? 4 : 6, Math.hypot(this.vel.x, this.vel.z)); this.onGround = false; if (launch) { this.vel.y = 9; this.pos.y += 0.4; } else this.vel.y = Math.max(this.vel.y, -2); this.shieldT = 0; this.dive = 0;
     g.save.flags.flown = true; g.audio.play('sail', { vol: 2.2 }); g.audio.play('breeze', { vol: 1.4 }); if (!this.did2) { this.did2 = true; g.ui.toast(g.keyText('{KeyA} {KeyD} per virare · {ShiftLeft} in picchiata · {KeyS} per frenare · {Space} per chiudere la vela'), 5200); }
