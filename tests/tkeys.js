@@ -9,7 +9,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   await E(() => autoUntil(() => __game.mode === 'play' && /Orla/.test(__game.save.objective || ''), 600));
   await E(() => { const g = __game; g.save.items.sword = true; g.pause(); document.querySelector('#ptabs button[data-t="opt"]').click(); });
   const keyTxt = (a) => E((a) => document.querySelector(`#o-keys button[data-a="${a}"] kbd`).textContent, a);
-  ok('opt list', (await E(() => document.querySelectorAll('#o-keys .kb').length)) === 22);
+  ok('opt list', (await E(() => document.querySelectorAll('#o-keys .kb').length)) === 23);
   ok('default J', (await keyTxt('KeyJ')) === 'J');
   // bind sword to L
   await E(() => document.querySelector('#o-keys button[data-a="KeyJ"]').click());
