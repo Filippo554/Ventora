@@ -58,6 +58,7 @@ const ATTACKS = [
   // the finisher lands heavier: longer freeze, bigger shake, a real shove
   { name: 'slashC', dur: 0.46, hit: [0.18, 0.36], dmg: 2, lunge: 4.2, range: 2.5, stop: 0.11, shake: 0.3, knock: 11 },
 ];
+const SEAT = 0.5; // how high the seated pose holds the hips above the model's feet
 const SPIN = { stop: 0.05, shake: 0.22, knock: 9 };
 
 export class Player {
@@ -131,9 +132,37 @@ export class Player {
     for (const a of this.model.arms) a.sh.rotation.order = 'YXZ';
   }
   attachTo(scene) { scene.add(this.obj); if (!this.trail) this.trail = new SwordTrail(scene); else this.trail.attach(scene); }
-  setPos(x, y, z, yaw) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.lastSafe.copy(this.pos); this.safeHistory = []; this.obj.position.copy(this.pos); }
+  setPos(x, y, z, yaw) { if (this.horse) this.dismount(true); this.pos.set(x, y, z); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.lastSafe.copy(this.pos); this.safeHistory = []; this.obj.position.copy(this.pos); }
   get facing() { return this.v3.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   get busy() { return !['normal', 'charge'].includes(this.state); }
+  // ---------------------------------------------------------------- in the saddle
+  mountUp(h) {
+    const g = this.game; this.setLock(null); this.horse = h; h.setState('ridden'); this.state = 'ride'; this.t2 = 0; this.rideV = 0; this.vel.set(0, 0, 0); this.jumpCd = 0.2; this.mountFrom = this.pos.clone(); this.mountYaw = this.yaw; this.pos.copy(h.pos); this.yaw = h.yaw; this.radius = 0.62; this.onGround = true; this.shieldT = 0;
+    g.camRig.fovKick = 0; g.audio.play('step', { s: 'wood', vol: 1.2 }); g.audio.play('snort', { vol: 0.7 }); g.particles.dust(h.pos.x, h.pos.y + 0.1, h.pos.z, 5, g.level.dustColor);
+    if (!((g.save.flags.did || {}).rode)) { this.did('rode'); g.ui.tip && g.ui.tip('ride', 'In sella! <b>' + g.input.label('ShiftLeft') + '</b> per galoppare, <b>' + g.input.label('Space') + '</b> per saltare, <b>' + g.input.label('KeyE') + '</b> per scendere. Al galoppo Nuvola travolge i nemici più piccoli.'); }
+  }
+  // down on the near side, or wherever there is room; anything that takes the controls away also ends the ride
+  dismount(quiet) {
+    const h = this.horse, g = this.game; if (!h) return; this.horse = null; this.radius = 0.42; h.pos.copy(this.pos); h.yaw = this.yaw; h.speed = 0; h.vel.set(0, 0, 0); h.setState('stay');
+    if (this.state === 'ride') this.state = 'normal'; this.vel.set(0, Math.min(0, this.vel.y), 0); if (quiet) return;
+    const L = g.level, C = L.collision; for (const [s, f] of [[-1, 0], [1, 0], [-1, -0.8], [1, -0.8], [0, -2], [0, 2.1]]) { const x = h.pos.x - Math.cos(h.yaw) * s * -1.2 + Math.sin(h.yaw) * f, z = h.pos.z + Math.sin(h.yaw) * s * -1.2 + Math.cos(h.yaw) * f, y = C.heightAt(x, z, h.pos.y + 0.6); if (L.isBlocked && L.isBlocked(x, z)) continue; if (y < -0.4 || Math.abs(y - h.pos.y) > 1 || C.resolve(x, z, 0.42, y, 1.7).hit) continue; this.pos.set(x, y, z); break; }
+    this.onGround = true; this.lastSafe.copy(this.pos); this.safeHistory = [this.pos.clone()]; g.audio.play('land', { vol: 0.5, s: L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, this.pos.y) : 'grass' });
+  }
+  ride(dt, wish, ctl) {
+    const g = this.game, inp = g.input, h = this.horse, want = wish.length(); this.t2 += dt; this.jumpCd -= dt;
+    if (ctl && inp.hit('KeyE') && this.t2 > 0.35 && this.onGround) { this.dismount(); return; }
+    if (ctl && inp.hit('KeyF')) { if (this.rideV < 3) { this.dismount(); g.openFlute(); return; } g.ui.toast('Rallenta, prima di suonare il flauto.'); }
+    if (ctl && inp.hit('KeyH')) g.usePotion();
+    const gallop = ctl && inp.down('ShiftLeft'); let target = want * (gallop ? 14.5 : 7.6);
+    if (want > 0.05) { const a = Math.atan2(wish.x, wish.z), off = angleDiff(this.yaw, a); this.yaw += clamp(off, -1, 1) * Math.min(1, dt * (this.onGround ? lerp(5.2, 2.7, clamp(this.rideV / 14, 0, 1)) : 0.8)); target *= clamp(1.25 - Math.abs(off) * 0.55, 0.18, 1); this.lean = damp(this.lean || 0, clamp(off, -0.7, 0.7) * clamp(this.rideV / 12, 0, 1), 5, dt); } else this.lean = damp(this.lean || 0, 0, 5, dt);
+    if (this.onGround) this.rideV = damp(this.rideV, target, target > this.rideV ? 1.7 : 2.6, dt); if (this.rideV < 0.05) this.rideV = 0;
+    this.vel.x = Math.sin(this.yaw) * this.rideV; this.vel.z = Math.cos(this.yaw) * this.rideV;
+    if (this.rollBuf > 0 && this.onGround && this.jumpCd <= 0) { this.rollBuf = 0; this.jumpCd = 0.35; const C = g.level.collision, up = C.heightAt(this.pos.x + Math.sin(this.yaw) * 0.8, this.pos.z + Math.cos(this.yaw) * 0.8, this.pos.y + 0.6) - this.pos.y; this.vel.y = 8.2 + this.rideV * 0.12 + clamp(up / 0.8, 0, 0.6) * this.rideV; this.onGround = false; this.pos.y += 0.02; g.audio.play('snort', { vol: 0.6 }); g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 5, g.level.dustColor); }
+    g.camRig.fovKick = damp(g.camRig.fovKick, clamp((this.rideV - 8) * 1.6, 0, 11), 3, dt);
+    // at a gallop the mare runs small foes over
+    if (this.rideV > 9) for (const e of g.level.entities) { if (!e.alive || !e.enemy || !e.hurt || e.targetable === false || (e.rideT || 0) > g.time) continue; const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z, d = Math.hypot(dx, dz); if (d > 1.5 + (e.radius || 0.5) || (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / Math.max(d, 0.1) < 0.2 || Math.abs(e.pos.y - this.pos.y) > 1.8) continue;
+      e.rideT = g.time + 0.8; const r = e.hurt(e.boss ? 1 : 2, { from: this.pos, kind: 'horse', knock: 13, dir: new THREE.Vector3(dx, 0, dz).normalize() }); g.camRig.shake(0.2, 0.2); if (r === 'blocked' || e.boss) { g.audio.play('hitMetal'); this.rideV *= 0.25; h.rear = 0.8; } else if (r) { g.audio.play('hit'); g.particles.hit(e.pos.x, e.pos.y + 0.7, e.pos.z); g.hitStop(0.05); this.iframes = Math.max(this.iframes, 0.25); } }
+  }
   has(item) { return !!this.game.save.items[item]; }
 
   // ---------------------------------------------------------------- update
@@ -237,6 +266,7 @@ export class Player {
         if (this.t2 > (this.state === 'bonk' ? 0.4 : 0.38)) this.state = 'normal';
         break;
       }
+      case 'ride': this.ride(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
         this.locomotion(dt, wish, 2.4, 0);
@@ -273,7 +303,13 @@ export class Player {
         if (this.t2 > 0.9) this.respawnSafe();
         break;
     }
+    if (this.horse && this.state !== 'ride') this.dismount();
+    const px = this.pos.x, pz = this.pos.z;
     this.physics(dt);
+    if (this.state === 'ride') { // the mare is where Arin is: a wall takes the speed away, and she never enters deep water
+      const h = this.horse, real = Math.hypot(this.pos.x - px, this.pos.z - pz) / Math.max(dt, 1e-4); if (this.onGround && real < this.rideV * 0.55 && this.rideV > 1) { if (this.rideV > 10) { h.rear = 0.9; g.audio.play('neigh', { vol: 0.6 }); g.camRig.shake(0.12, 0.2); } this.rideV = Math.max(real, this.rideV * 0.4); }
+      h.pos.copy(this.pos); h.yaw = this.yaw; h.speed = this.rideV; h.vel.copy(this.vel);
+    }
     this.animate(dt);
     // low health heartbeat
     // low-health beeps: endless, three per spell of danger, or none (options); a heal above 4 ends the spell
@@ -304,6 +340,7 @@ export class Player {
     const tryMove = (tx, tz) => {
       if (L.isBlocked && L.isBlocked(tx, tz, this.pos.y, x, z)) return false;
       const hNew = C.heightAt(tx, tz, this.pos.y + 0.1);
+      if (this.state === 'ride' && hNew < -0.45 && hNew < this.pos.y) return false;
       const d = Math.hypot(tx - x, tz - z);
       if (this.onGround && hNew - this.pos.y > 0.62) return false;
       if (d > 1e-4 && hNew - this.pos.y > 0.05 && (hNew - this.pos.y) / d > 1.25 && !C.onPlatform(tx, tz, hNew)) return false;
@@ -562,6 +599,9 @@ export class Player {
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);
     if (this.state === 'aim') this.endAim();
+    if (this.state === 'ride') { // in the saddle a blow frightens the mare; only a heavy one throws Arin off
+      this.rideV *= 0.35; this.horse.rear = 0.8; g.audio.play('neigh', { vol: 0.7 }); if ((opts.knock || 0) < 9 && g.save.hp > 0) { if (from) g.hitStop(0.06); return true; } this.dismount();
+    }
     if (from) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z; const d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * (opts.knock ?? 8), 4, dz / d * (opts.knock ?? 8)); this.onGround = false; }
     if (this.state !== 'fall') { this.state = 'hurt'; this.t2 = 0; }
     if (from) g.hurtNote = { t: g.time, proj: !!opts.projectile }; // read by the contextual tips
@@ -684,6 +724,10 @@ export class Player {
     const sp = Math.hypot(this.vel.x, this.vel.z);
     const st = this.state;
     this.obj.rotation.set(0, st === 'roll' && this.rollAnim === 'side' ? this.rollYaw : this.yaw, 0);
+    if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
+      const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
+      this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
+    } else this.obj.rotation.order = 'XYZ';
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
     const restarted = key === this.animKey && this.t2 !== undefined && this.t2 < this.animT2 - 1e-4;
@@ -706,6 +750,7 @@ export class Player {
     if (this.landT > 0) { if (!this.landShot && st === 'normal' && !R.oneShot) { R.shot('Jump_Land', { dur: 0.3, fade: 0.05 }); this.landShot = true; } this.landT -= dt; if (this.landT <= 0) this.landShot = false; }
     // base layer
     if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
+    else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish'].includes(st)) R.play('Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
@@ -718,7 +763,7 @@ export class Player {
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.update(dt);
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish'].includes(st);
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride'].includes(st);
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     this.sword.visible = !!S.items.sword;

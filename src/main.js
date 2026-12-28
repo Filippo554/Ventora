@@ -67,7 +67,7 @@ function defaultSave() {
   return {
     v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, maxPotions: 1, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
-    songs: { awake: false, sun: false, breeze: false },
+    songs: { awake: false, sun: false, breeze: false, gallop: false },
     flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: { keys: 0, bigKey: false, flags: {}, visited: [] },
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
@@ -667,6 +667,7 @@ class Game {
       if (nearMill && S.flags.ending && !S.flags.windDone) { this.ui.toast(S.flags.windBossDead ? 'Le pale del mulino fremono... Porta il Cuore dei Venti a Gino.' : 'Le pale del mulino fremono appena, poi si fermano di nuovo.', 3200); return; }
       this.ui.toast('Una brezza gentile si alza e ti scompiglia i capelli.'); return;
     }
+    if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
     if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
       const d = Math.hypot(p.pos.x - L.light[0], p.pos.z - L.light[1]);
       if (d < 17) { await this.lightFinale(); return; }

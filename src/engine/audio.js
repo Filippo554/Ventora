@@ -552,6 +552,13 @@ export class AudioEngine {
       case 'sail': this.noise(t, 0.7, o, 0.09 * v, { type: 'bandpass', f: 240, f2: 520, q: 0.9 }, { a: 0.28, d: 0.2, s: 0.5, r: 0.2 }); break;
       case 'creak': this.osc('sawtooth', 92 * p, t, 0.42, o, 0.012 * v, { slide: 124 * p, slideT: 0.42, a: 0.06, d: 0.2, s: 0.6, r: 0.1 }); this.noise(t, 0.4, o, 0.018 * v, { type: 'bandpass', f: 900 * p, q: 7 }, { a: 0.05, d: 0.2, s: 0.5, r: 0.1 }); break;
       case 'gurgle': { const f = (320 + Math.random() * 480) * p; this.osc('sine', f, t, 0.05, o, 0.03 * v, { slide: f * 1.7, slideT: 0.05, a: 0.003, d: 0.04, s: 0.2, r: 0.03 }); break; }
+      // a hoofbeat: a hollow knock and the ground under it
+      case 'hoof': { const sv = opts.s, r = p; this.osc('sine', (sv === 'stone' || sv === 'wood' ? 420 : 150) * r, t, 0.06, o, 0.13 * v, { slide: (sv === 'stone' || sv === 'wood' ? 250 : 70) * r, slideT: 0.05, a: 0.002, d: 0.04, s: 0.15, r: 0.03 });
+        this.noise(t, 0.05, o, 0.07 * v, sv === 'stone' ? { type: 'bandpass', f: 1900 * r, q: 2 } : { type: 'lowpass', f: 620 * r }, { a: 0.002, d: 0.03, s: 0.15, r: 0.03 }); if (sv === 'grass') this.noise(t + 0.01, 0.06, o, 0.022 * v, { type: 'highpass', f: 2600 }, { d: 0.03, s: 0.15, r: 0.03 }); break; }
+      // a whinny: a high call that falls while it trembles, then a snort
+      case 'neigh': { const n = 11; for (let i = 0; i < n; i++) { const u = i / n, f = (980 - 430 * u + 130 * Math.sin(u * 3.1)) * p, a = 0.03 * v * Math.sin(Math.PI * Math.min(1, u + 0.12)); this.osc('sawtooth', f * 1.09, t + i * 0.075, 0.075, o, a, { slide: f * 0.88, slideT: 0.07, a: 0.012, d: 0.03, s: 0.75, r: 0.03 }); this.osc('square', f * 0.545, t + i * 0.075, 0.075, o, a * 0.4, { slide: f * 0.44, slideT: 0.07, a: 0.012, d: 0.03, s: 0.7, r: 0.03 }); }
+        this.noise(t, 0.85, o, 0.02 * v, { type: 'bandpass', f: 2400 * p, f2: 1200 * p, q: 1.2 }, { a: 0.05, d: 0.3, s: 0.6, r: 0.15 }); this.noise(t + 0.98, 0.28, o, 0.07 * v, { type: 'lowpass', f: 900 * p, f2: 380 * p }, { a: 0.02, d: 0.1, s: 0.4, r: 0.12 }); break; }
+      case 'snort': this.noise(t, 0.3, o, 0.08 * v, { type: 'lowpass', f: 950 * p, f2: 360 * p }, { a: 0.02, d: 0.1, s: 0.4, r: 0.12 }); break;
       case 'cluck': { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = (520 + Math.random() * 120) * p; this.osc('square', f, t + i * 0.11, 0.05, o, 0.022 * v, { slide: f * 1.6, slideT: 0.03, a: 0.003, d: 0.03, s: 0.3, r: 0.03 }); this.noise(t + i * 0.11, 0.04, o, 0.03 * v, { type: 'bandpass', f: 1800, q: 3 }); } break; }
       case 'thunder': {
         const near = opts.near ?? 0.5;

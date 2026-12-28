@@ -29,6 +29,7 @@ export const ACH = [
   { id: 'baffo', name: 'La leggenda del lago', desc: 'Pesca il Baffo d\'Argento.', ok: (S) => S.fish && S.fish.records.baffo },
   { id: 'galline', name: 'Chi va piano...', desc: 'Riporta a Gino tutte le sue galline.', ok: (S) => S.flags.ginoDone },
   { id: 'postino', name: 'Posta prioritaria', desc: 'Riporta a Lena tutte e quattro le lettere sparse dal vento.', ok: (S) => S.flags.lenaDone },
+  { id: 'nuvola', name: 'Una sella per amica', desc: 'Conquista la fiducia di Nuvola.', ok: (S) => S.flags.horse },
   { id: 'faro', name: 'La luce torna sul mare', desc: 'Riaccendi il faro della costa.', ok: (S) => S.flags.lightDone },
   { id: 'chele', name: 'Chi la fa la para', desc: 'Sconfiggi il Re Granchio.', ok: (S) => S.flags.kingCrab },
   { id: 'arciere', name: 'Occhio di lince', desc: 'Fai almeno 30 punti nella gara di tiro di Tomas.', ok: (S) => (S.flags.rangeBest || 0) >= 30 },

@@ -28,6 +28,7 @@ import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
 import { Crab, KingCrab } from '../entities/crab.js';
+import { Horse, HORSE_HOME } from '../entities/horse.js';
 import { lighthouse, updateLighthouse, keeperYard, rowboat, sailShip } from './lighthouse.js';
 import { NPCS } from '../game/story.js';
 import { RANGE } from '../game/archery.js';
@@ -173,6 +174,7 @@ export class Overworld {
     else if (!S.flags.ending) out.push({ x: L.tree[0], z: L.tree[1], color: '#ffe070', shape: 'star' });
     else if (S.flags.ch2 && !S.flags.windBossDead) out.push({ x: L.windTemple[0], z: L.windTemple[1] + 4, color: S.songs.breeze ? '#a8f0c8' : '#8a96a8', shape: S.songs.breeze ? 'star' : null, r: 8 });
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
+    if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });
     // Lena's letters still out there show on the minimap once close by
@@ -525,6 +527,7 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
+    this.staticEntities.push(this.mare = new Horse(g));
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }

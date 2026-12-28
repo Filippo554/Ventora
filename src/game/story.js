@@ -355,6 +355,38 @@ export class Story {
     this.lenaI = ((this.lenaI ?? -1) + 1) % lines.length;
     return g.say([{ s: 'Lena', t: lines[this.lenaI] }], { npc });
   }
+  // ---------------------------------------------------------------- Nuvola, the wild mare
+  async ginoMare(npc) {
+    const g = this.game, F = this.F, S = this.S;
+    if (!F.horseQuest) {
+      await g.say([
+        { s: 'Gino', t: 'Senti, tu che ci sai fare con gli animali... nei prati qui a ovest pascola una cavalla bianca. Selvaggia come il vento.' },
+        { s: 'Gino', t: 'La chiamo Nuvola. Nessuno è mai riuscito ad avvicinarla: se corri, scappa. Ma va matta per le mie carote!' },
+        { s: 'Gino', t: 'Tieni, prendine tre. Vai piano, poi non muoverti più e lascia che sia lei a venire da te.' },
+      ], { npc });
+      F.horseQuest = true; S.carrots = 3; g.audio.play('tip'); g.ui.toast('Hai ricevuto 3 carote. Nuova missione: Nuvola'); g.saveGame(); return true;
+    }
+    if (F.horse && !S.songs.gallop) {
+      await g.say([
+        { s: 'Gino', t: 'Non ci credo... Nuvola ti ha lasciato salire in sella? Allora ti ha scelto lei, sai.' },
+        { s: 'Gino', t: 'Mia madre chiamava i cavalli con una melodia. Ascolta il ritmo: sembrano zoccoli sul prato.' },
+      ], { npc });
+      await g.teachSong('gallop', 'Gino');
+      await g.say([{ s: 'Gino', t: 'Suonala dove vuoi, all\'aperto, e lei ti troverà. E ogni tanto portale una carota da parte mia!' }], { npc });
+      g.saveGame(); return true;
+    }
+    if (!F.horse && (S.carrots || 0) <= 0) { S.carrots = 3; await g.say([{ s: 'Gino', t: 'Finite le carote? Eccone altre tre. Con calma, mi raccomando: niente corse!' }], { npc }); return true; }
+    return false;
+  }
+  // she eats from the hand: the first carrot wins her ear, the second her back
+  async feedMare(m) {
+    const g = this.game, F = this.F, S = this.S, p = g.player; S.carrots--; F.mareFed = (F.mareFed || 0) + 1;
+    p.yaw = Math.atan2(m.pos.x - p.pos.x, m.pos.z - p.pos.z); m.setState('trusting'); g.audio.play('snort'); g.particles.emit({ x: m.pos.x, y: m.pos.y + 2.2, z: m.pos.z, count: 7, spread: 0.4, vy: 1, velSpread: 0.5, color: '#ff9ab0', color2: '#ffd0dc', size: 0.22, size1: 0, life: 1.1 });
+    if (F.mareFed < 2) return g.say([{ s: '', t: 'Nuvola annusa la carota, la prende piano dalla tua mano e scuote la criniera. Forse ne vorrebbe un\'altra.' }]);
+    F.horse = true; m.setState('stay'); m.rear = 1; g.audio.play('neigh'); g.audio.play('fanfare', { delay: 0.5 });
+    await g.say([{ s: '', t: 'Nuvola appoggia il muso sulla tua spalla. Adesso si fida di te!\nVai al suo fianco e monta in sella.' }]);
+    g.saveGame();
+  }
   // ---------------------------------------------------------------- the dark lighthouse
   async corrado(npc) {
     const g = this.game, F = this.F, S = this.S;
@@ -404,6 +436,7 @@ export class Story {
     const g = this.game, F = this.F, S = this.S;
     await this.moodFirst('gino', npc);
     const n = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
+    if (F.ginoDone && !(F.ch2 && !F.windDone && (S.items.windHeart || !S.songs.breeze)) && await this.ginoMare(npc)) return;
     if (F.ch2 && !F.windDone) {
       if (S.items.windHeart) {
         await g.say([{ s: 'Gino', t: 'Quella luce... è il Cuore dei Venti! Arin, ce l\'hai fatta davvero!' }, { s: 'Gino', t: 'Su, avvicinalo alle pale. Vediamo se il vecchio mulino si ricorda come si fa.' }], { npc });
