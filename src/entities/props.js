@@ -53,6 +53,10 @@ export function makeItemModel(type) {
     }
     case 'arrows': for (let i = 0; i < 3; i++) { const a = makeArrow(); a.rotation.set(Math.PI / 2, 0, (i - 1) * 0.25); a.scale.setScalar(0.7); g.add(a); } break;
     case 'hook': { const q = grapnelModel(1.15); q.rotation.z = -0.55; q.position.y = -0.1; g.add(q); break; }
+    case 'lantern': {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14).scale(1, 1.15, 1), new THREE.MeshStandardMaterial({ color: '#ffb050', emissive: '#ff8a20', emissiveIntensity: 1.3, roughness: 0.7 })), w = new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.8 });
+      g.add(m); for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), w); c.position.y = s * 0.275; g.add(c); } for (const y of [-0.12, 0, 0.12]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.24 * Math.sqrt(1 - (y / 0.276) ** 2) + 0.004, 0.006, 6, 28), w); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); } break;
+    }
     case 'tidePearl': {
       const pm = new THREE.MeshPhysicalMaterial({ color: '#f4fbff', emissive: '#38c8d0', emissiveIntensity: 0.6, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1 }); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.27, 30, 22), pm));
       for (let i = 0; i < 2; i++) { const P = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * 6.283; P.push(new THREE.Vector3(Math.cos(a) * (0.4 + i * 0.07), Math.sin(a * 5 + i * 2) * 0.05, Math.sin(a) * (0.4 + i * 0.07))); } const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, true), 90, 0.018, 6, true), mat('#8ff4ee', { e: '#30d8d0', ei: 1.4 })); w.rotation.set(0.35 - i * 0.7, 0, 0.2); g.add(w); } break;
@@ -406,7 +410,7 @@ export class NPC {
     this.pos = new THREE.Vector3(x, y, z); this.yaw = o.yaw || 0; this.baseYaw = this.yaw;
     this.radius = 0.45; this.height = 1.8;
     this.collider = game.level.collision.addCircle(x, z, 0.45, y - 1, y + 2, { dynamic: true, owner: this });
-    this.interact = { label: o.label || (o.name ? 'Parla con ' + (/^Maestr/.test(o.name) ? 'la ' : '') + o.name : 'Parla'), range: 2.4, can: () => !o.can || o.can(), do: () => o.talk(this) };
+    this.interact = { label: o.label || (o.name ? 'Parla con ' + (/^Maestr/.test(o.name) ? 'la ' : '') + o.name : 'Parla'), range: 2.4, can: () => !o.can || o.can(), do: () => (game.festa?.on ? game.story.festaTalk(this) : o.talk(this)) };
     this.path = o.path; this.pathI = 0; this.wait = 0; this.speed = o.speed || 1.4;
     this.extra = o.extra; if (this.extra && !this.rigged) this.extra(this);
     this.obj.position.copy(this.pos);

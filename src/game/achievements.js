@@ -15,6 +15,8 @@ export const ACH = [
   { id: 'brezza', name: 'Il fischio delle rupi', desc: 'Impara il Canto della Brezza da Gino.', ok: (S) => S.songs && S.songs.breeze },
   { id: 'sogno', name: 'A occhi chiusi', desc: 'Vinci un sogno sotto l\'Albero Madre.', ok: (S) => S.dream && Object.keys(S.dream.best || {}).length },
   { id: 'sognotrio', name: 'Custode dei Custodi', desc: 'Vinci i tre sogni di fila.', ok: (S) => S.dream && S.dream.best && S.dream.best.trio },
+  { id: 'festa', name: 'Mille luci', desc: 'Affida le lanterne al cielo.', ok: (S) => S.flags.festa === 2 },
+  { id: 'ballo', name: 'Il passo giusto', desc: 'Medaglia d\'oro al Ballo della Valle.', ok: (S) => S.flags.danceMedal >= 3 },
   { id: 'venti', name: 'Dove nasce ogni brezza', desc: 'Apri il vortice del Tempio dei Venti.', ok: (S) => S.flags.windOpen },
   { id: 'guanto', name: 'Pugno di vento', desc: 'Trova il Guanto del Vento.', ok: (S) => S.items.gauntlet },
   { id: 'sfera', name: 'Rotola, rotola', desc: 'Porta la sfera del vento al suo incavo.', ok: (S) => S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.ball },

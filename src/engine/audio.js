@@ -10,7 +10,7 @@ export function midi(name) {
 export const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 // "D5:1 E5:.5 r:1" -> [{t, n, d}]
-function seq(str) {
+export function seq(str) {
   const out = [];
   let t = 0;
   for (const tok of str.trim().split(/\s+/)) {
@@ -38,7 +38,7 @@ function chords(str) {
   return { ev: out, len: t };
 }
 
-const TRACKS = {
+export const TRACKS = {
   title: {
     bpm: 72, bar: 4,
     chords: 'Bm:4 G:4 D:4 A:4 Bm:4 G:4 Em:4 A:4',
@@ -107,6 +107,13 @@ const TRACKS = {
     chords: 'A:4 G:4 D:4 A:4 A:4 G:4 D:4 E:4 F#m:4 D:4 A:4 E:4 F#m:4 D:4 E:4 E:4',
     lead: 'E5:1 A5:.5 B5:.5 C#6:1 A5:1 B5:1 D6:.5 B5:.5 G5:2 A5:1 F#5:.5 A5:.5 D6:1 C#6:.5 B5:.5 C#6:3 E5:1 A5:.5 B5:.5 C#6:.5 D6:.5 E6:2 D6:1 B5:.5 G5:.5 B5:2 A5:.5 B5:.5 A5:.5 F#5:.5 D5:1 F#5:1 G#5:2 B5:2 C#6:1.5 A5:.5 F#5:1 A5:1 B5:1 A5:.5 F#5:.5 D6:2 C#6:1 E6:1 C#6:.5 B5:.5 A5:1 B5:3 r:1 F#6:1.5 E6:.5 C#6:1 A5:1 D6:1 F#6:.5 E6:.5 D6:1 B5:1 E6:1 D6:.5 C#6:.5 B5:1 G#5:1 B5:2 E6:2',
     leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
+  // the Festival of Lanterns: a reel for flute, plucked strings and drums (the dance follows its melody)
+  festa: {
+    bpm: 116, bar: 4,
+    chords: 'D:4 G:4 D:4 A:4 D:4 G:4 A:4 D:4 Bm:4 F#m:4 G:4 D:4 Bm:4 G:4 A:4 D:4',
+    lead: 'A5:.5 F#5:.5 A5:1 D6:1 A5:1 B5:1 G5:.5 B5:.5 D6:1 B5:1 A5:1 F#5:1 A5:.5 G5:.5 F#5:1 E5:1 A5:1 C#6:2 D6:1 A5:1 F#5:1 A5:1 G5:.5 A5:.5 B5:1 D6:1 G6:1 F#6:1 E6:1 C#6:1 A5:1 D6:2 r:1 A5:1 B5:1 D6:1 F#6:1 D6:1 C#6:1 A5:1 F#5:2 G5:1 B5:1 D6:.5 C#6:.5 B5:1 A5:1 D6:1 A5:2 F#6:1 E6:.5 D6:.5 B5:1 D6:1 E6:1 D6:1 B5:1 G5:1 A5:1 C#6:1 E6:1 C#6:1 D6:2 D6:1 r:1',
+    leadInst: 'flute', pad: null, arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
   },
   ending: {
     bpm: 80, bar: 4,
@@ -301,6 +308,11 @@ export class AudioEngine {
       tr.resumed = true;
     }
   }
+  // a track from its first beat, `delay` seconds from now (the dance counts on it)
+  restartTrack(name, delay = 2) {
+    if (this.resumeAt) delete this.resumeAt[name]; if (this.track && this.track.name === name) this.playMusic(null, 0.4); if (this.resumeAt) delete this.resumeAt[name];
+    this.playMusic(name, 0.05); if (this.track && this.ctx) this.track.start = this.ctx.currentTime + delay;
+  }
   stopMusic(fade = 1.5) { this.playMusic(null, fade); }
   buildEvents(tr) {
     const d = tr.def; const ev = [];
@@ -340,6 +352,7 @@ export class AudioEngine {
           case 'soft': for (let s = 0; s < bar; s += 0.5) ev.push({ t: t0 + s, i: 'shaker', n: 0, d: 0.1, v: s % 1 ? 0.6 : 1 }); ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.35 }); ev.push({ t: t0 + 2, i: 'kick', n: 0, d: 0.1, v: 0.25 }); break;
           case 'waltz': ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 1, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); ev.push({ t: t0 + 2, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); break;
           case 'tribal': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.35 }); ev.push({ t: t0 + 2.5, i: 'taiko', n: 0, d: 0.1, v: 0.22 }); ev.push({ t: t0 + 3, i: 'taiko', n: 0, d: 0.1, v: 0.25 }); break;
+          case 'festa': for (let s = 0; s < bar; s++) { ev.push({ t: t0 + s, i: s % 2 ? 'shaker' : 'taiko', n: 0, d: 0.1, v: s % 2 ? 1 : 0.42 }); ev.push({ t: t0 + s + 0.5, i: 'shaker', n: 0, d: 0.1, v: 0.6 }); } ev.push({ t: t0 + 2.5, i: 'taiko', n: 0, d: 0.1, v: 0.24 }); ev.push({ t: t0 + 3.5, i: 'taiko', n: 0, d: 0.1, v: 0.3 }); break;
           case 'pulse': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 0.5, i: 'taiko', n: 0, d: 0.1, v: 0.15 }); break;
           case 'battle':
             for (let s = 0; s < bar; s += 0.5) ev.push({ t: t0 + s, i: 'hat', n: 0, d: 0.05, v: 0.8 });
@@ -377,6 +390,7 @@ export class AudioEngine {
     const k = tr.loop, battle = tr.name === 'boss';
     if (battle) return L !== 'counter' || k % 2 === 1;
     if (L === 'counter') return k % 3 !== 0;
+    if (tr.name === 'festa') return true;
     if (L === 'drums') return k > 0 || !tr.def.leadInst || tr.name === 'village';
     return true;
   }
@@ -590,6 +604,8 @@ export class AudioEngine {
       case 'snap': this.osc('triangle', 1200, t, 0.12, o, 0.1 * v, { slide: 260, d: 0.08, s: 0.2, r: 0.2 }); this.noise(t, 0.08, o, 0.12 * v, { type: 'highpass', f: 2500 }); break;
       case 'bite': this.noise(t, 0.3, o, 0.22 * v, { type: 'lowpass', f: 2600, f2: 500 }, { d: 0.08, s: 0.4, r: 0.15 }); [988, 1319].forEach((f, i) => this.osc('triangle', f, t + i * 0.05, 0.06, o, 0.08, { d: 0.08, s: 0.3, r: 0.1 })); break;
       case 'fireball': this.noise(t, 0.4, o, 0.15 * v, { type: 'lowpass', f: 800, f2: 2000 }, { a: 0.05 }); this.osc('sawtooth', 120, t, 0.3, o, 0.04 * v, { slide: 80 }); break;
+      case 'rocket': this.osc('sine', 500, t, 1.1, o, 0.05 * v, { slide: 1900, slideT: 1.1, a: 0.1, d: 0.6, s: 0.4, r: 0.2 }); this.noise(t, 1.1, o, 0.09 * v, { type: 'bandpass', f: 1800, f2: 3800, q: 0.8 }, { a: 0.05, d: 0.7, s: 0.3, r: 0.2 }); break;
+      case 'firework': this.noise(t, 0.7, o, 0.4 * v, { type: 'lowpass', f: 1100, f2: 90 }, { d: 0.25, s: 0.25, r: 0.4 }); this.osc('sine', 75, t, 0.5, o, 0.35 * v, { slide: 32 }); for (let i = 0; i < 7; i++) this.noise(t + 0.25 + Math.random() * 0.9, 0.04, o, 0.07 * v, { type: 'highpass', f: 3500, q: 1 }, { d: 0.03, s: 0, r: 0.03 }); break;
       case 'explode': this.noise(t, 0.8, o, 0.5 * v, { type: 'lowpass', f: 1500, f2: 100 }, { d: 0.3, s: 0.3, r: 0.3 }); this.osc('sine', 90, t, 0.6, o, 0.4 * v, { slide: 30 }); break;
       case 'roar': this.osc('sawtooth', 110, t, 1.1, o, 0.12, { slide: 60, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.osc('sawtooth', 116, t, 1.1, o, 0.1, { slide: 58, a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); this.noise(t, 1.1, o, 0.2, { type: 'bandpass', f: 400, q: 0.8 }, { a: 0.1, d: 0.5, s: 0.7, r: 0.3 }); break;
       case 'stomp': this.osc('sine', 60, t, 0.4, o, 0.6 * v, { slide: 30 }); this.noise(t, 0.3, o, 0.35 * v, { type: 'lowpass', f: 400 }); break;

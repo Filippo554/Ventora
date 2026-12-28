@@ -179,6 +179,7 @@ export class Overworld {
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
+    if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     if (this.game.race.active) { const G = this.game.race.gates[this.game.race.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', shape: 'star', r: 8 }); }
     if (S.flags.lightQuest && !S.flags.kingCrab) out.push({ x: L.crabKing[0], z: L.crabKing[1], color: '#ff9a70', r: 6 });
     for (const e of this.entities) if (e.npc && e.marker && e.marker(this.game)) out.push({ x: e.pos.x, z: e.pos.z, color: '#ffd24a', r: 6 });

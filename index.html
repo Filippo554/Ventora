@@ -239,6 +239,9 @@ input[type=range].padfocus{outline-offset:6px}
 kbd.pb{min-width:1.6em;text-align:center}
 body.pad #clickhint{display:none}
 .padonly{display:none}body.pad .padonly{display:inline}
+#danceui{position:fixed;left:50%;bottom:0;width:min(430px,92vw);transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:6;touch-action:none}
+#danceui.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.dancing #hud{opacity:0}
 #fishui{position:fixed;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(560px,92vw);padding:14px 20px 12px;background:linear-gradient(180deg,rgba(18,24,30,.82),rgba(10,14,18,.9));border:1px solid rgba(240,204,120,.35);border-radius:4px;color:#f4ecd8;text-align:center;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.5);pointer-events:none}
 #fishui .fh{font:400 calc(17px * var(--txt,1)) 'Marcellus SC',Cinzel,serif;letter-spacing:.12em;color:#f0cc78;margin-bottom:8px}
 #fishui .fh small{display:block;font:500 calc(12px * var(--txt,1)) Nunito,sans-serif;letter-spacing:0;color:rgba(244,236,216,.55);margin-top:2px}

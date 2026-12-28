@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { L } from '../world/terrain.js';
 import { SONGS, wait } from './flute.js';
 import { MEDALS, fmt } from './race.js';
+import { DANCE_MEDALS } from './festa.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -12,7 +13,7 @@ export const NPCS = [
     rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78 },
     look: { skin: '#e8c0a0', hair: '#e8e4dc', hairStyle: 'bun', top: '#6a4a9a', bottom: '#4a3070', boots: '#3a2a20', belt: '#d8b040', dress: true, dressW: 1.1, scale: 0.95, eyes: '#4a6a8a' },
     talk: (npc) => npc.game.story.orla(npc),
-    marker: (g) => !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
+    marker: (g) => (g.save.flags.tideDone && !g.save.flags.festa) || !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
     extra: (npc) => { // staff
       const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.7, 6), new THREE.MeshStandardMaterial({ color: '#6a4a2a' })); s.position.y = -0.55; npc.H.arms[1].hand.add(s);
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshStandardMaterial({ color: '#80e0ff', emissive: '#40a0ff', emissiveIntensity: 1.5 })); gem.position.y = 0.35; npc.H.arms[1].hand.add(gem);
@@ -157,6 +158,15 @@ export class Story {
       g.ui.objective('Raggiungi il Tempio delle Radici, a nord oltre la Selva Antica');
       g.saveGame();
       return;
+    }
+    if (F.tideDone && !F.festa) {
+      await g.say([
+        { s: 'Maestra Orla', t: 'Le radici, il vento, il mare. Tre respiri, e adesso vanno insieme. Lo senti, Arin? Non succedeva da quando ero bambina.' },
+        { s: 'Maestra Orla', t: 'Allora, in notti così, il borgo accendeva le lanterne. Bruno ne ha trovate due casse in soffitta, e Pia non parla d\'altro da giorni.' },
+      ], { npc });
+      const r = await g.choose(['Accendiamole stasera!', 'Non ancora'], 'La Festa delle Lanterne');
+      if (r !== 0) return g.say([{ s: 'Maestra Orla', t: 'Quando vuoi. Le lanterne hanno aspettato tanto, sanno aspettare ancora un poco.' }], { npc });
+      return g.festa.open();
     }
     if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
     if (F.ending && !F.ch2) {
@@ -380,6 +390,24 @@ export class Story {
     return false;
   }
   // the race of the meadows: the sign by the start gate
+  // the night of the party: everybody has something else to say
+  festaTalk(npc) {
+    const T = { 'Maestra Orla': 'Guarda che luci. Da bambina credevo che le stelle fossero lanterne partite tanto tempo fa. Forse avevo ragione.', Pia: 'Ho contato le lanterne: sono più di ottanta! E una la porto a dormire con me. Non dirlo a Bruno.', Bruno: 'Stasera niente conti e niente bottega. Mangia, balla, e se ti cade qualcosa ci pensa Pia.', Tomas: 'Il cancello può restare aperto, per una notte. Se qualcuno te lo chiede, io non ho mai ballato.', Lena: 'Ho portato gli inviti fino alla costa, di corsa! E adesso le gambe vogliono ballare da sole.', Gino: 'Le galline dormono, Nuvola bruca, il mulino gira. E io, dopo vent\'anni, ho rimesso le scarpe buone.', Marta: 'Dal lago si vedevano le luci riflesse nell\'acqua. Per una sera i pesci possono stare tranquilli.', Corrado: 'Ho lasciato il faro acceso e sono sceso a piedi. Laggiù, in mare, stanotte ci invidiano tutti.' };
+    return this.game.say([{ s: npc.name, t: T[npc.name] || 'Che bella serata!' }], { npc });
+  }
+  async danceOffer() {
+    const g = this.game, S = this.S, b = S.danceBest, r = await g.choose([b ? `Balla! (migliore ${Math.round(b * 100)}%)` : 'Balla!', 'Come si balla?', 'Un\'altra volta'], 'Il Ballo della Valle');
+    if (r === 1) { await g.say([{ s: '', t: 'Le frecce scendono a tempo con la musica. Quando una freccia arriva sulla sua sagoma, premi la direzione giusta: ' + (g.gamepad?.active ? 'la croce direzionale o i quattro tasti.' : 'A, S, W, D oppure le frecce della tastiera.') }, { s: '', t: `Più preciso è il passo, più punti prendi. Bronzo ${DANCE_MEDALS[1] * 100}%, argento ${DANCE_MEDALS[2] * 100}%, oro ${DANCE_MEDALS[3] * 100}%.` }]); return this.danceOffer(); }
+    if (r === 0) { await g.ui.fade(true, 260); g.festa.start(); await g.ui.fade(false, 260); }
+  }
+  async danceResult(r) {
+    const g = this.game, F = this.F, S = this.S, first = F.festa === 1, rec = !(S.danceBest >= r.share), won = F.danceMedal || 0; if (rec) S.danceBest = r.share; if (r.medal > won) F.danceMedal = r.medal; F.danced = true;
+    g.audio.play(r.medal ? 'fanfare' : 'smallItem'); g.ui.toast(`${Math.round(r.share * 100)}% · ${r.top} perfetti · ${r.best} di fila${rec && !first ? ' · nuovo record!' : ''}`, 4200); await wait(1300);
+    await g.say([{ s: '', t: r.medal === 3 ? 'Medaglia d\'oro! La piazza intera batte le mani a tempo, e qualcuno lancia in aria il cappello.' : r.medal ? `Medaglia ${r.medal === 2 ? 'd\'argento' : 'di bronzo'}! La piazza applaude e chiede il bis.` : 'Qualche piede pestato, tante risate. Si balla anche per questo.' }]);
+    if (r.medal > won) { const n = [0, 20, 40, 100][r.medal]; S.gems = Math.min(999, S.gems + n); g.ui.gemPlus(n); g.ui.updateHud(); }
+    if (r.medal === 3 && won < 3) { const D = S.dream || (S.dream = {}); D.best = D.best || {}; D.cloaks = D.cloaks || {}; D.cloaks.festa = true; D.cloak = 'festa'; g.player.setCloak('festa'); await g.say([{ s: '', t: 'Bruno ti mette sulle spalle il Manto della Festa: «Chi balla così se lo merita!»\nPuoi cambiare mantello dall\'inventario.' }]); }
+    if (first) return g.festa.finale(); g.saveGame(); g.updateMusic(true);
+  }
   async raceOffer() {
     const g = this.game, F = this.F, S = this.S, b = S.raceBest;
     if (!F.raceTold) {

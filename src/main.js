@@ -14,6 +14,7 @@ import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Archery } from './game/archery.js';
 import { Dream } from './game/dream.js';
+import { Festa } from './game/festa.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -65,6 +66,7 @@ const ITEMS = {
   windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },
   hook: { name: 'Rampino', text: 'Hai trovato il Rampino!\nPremi {KeyT} guardando un anello di ottone: la catena ti porta fin lì. Tira a te anche le creature leggere.', big: true, apply: (S) => (S.items.hook = true) },
   bigKey3: { name: 'Chiave delle Maree', text: 'Hai trovato la Chiave delle Maree!\nApre la grande porta che conduce all\'abisso.', big: true, apply: (S) => (templeState(S).bigKey = true) },
+  lantern: { name: 'Lanterna della Festa', text: 'La Lanterna della Festa ti fa compagnia!\nDi notte vola accanto a te e rischiara il cammino.', big: true, apply: (S) => (S.items.lantern = true) },
   tidePearl: { name: 'Perla delle Maree', text: 'Hai ottenuto la Perla delle Maree!\nDentro si sente il mare. Portala a Corrado, al faro.', big: true, apply: (S) => (S.items.tidePearl = true) },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
@@ -124,7 +126,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -462,7 +464,7 @@ class Game {
     addEventListener('unhandledrejection', (e) => note('Promessa: ' + (e.reason && (e.reason.message || e.reason))));
   }
   quitToTitle() {
-    this.dream.cancel();
+    this.dream.cancel(); if (this.festa.dance) this.festa.stop(); this.festa.scatter();
     this.input.exitLock();
     if (this.level !== this.overworld) this.setLevel(this.overworld);
     this.flute.close(); this.ui.closeDialogue(); this.ui.hide('hud'); this.ui.bossBar(null); this.ui.lockTarget(null); this.player.lockTarget = null;
@@ -920,7 +922,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -1149,7 +1151,7 @@ class Game {
   }
   updateGame(dt, mouse) {
     const g = this, p = this.player, lv = this.level;
-    if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying' || this.mode === 'fishing') this.save.playTime += dt;
+    if (this.mode === 'play' || this.mode === 'flute' || this.mode === 'dying' || this.mode === 'fishing' || this.mode === 'dance') this.save.playTime += dt;
     this.updateAutoSave(dt);
     this.dream.update(dt);
     if (lv !== this.overworld) this.audio.setRain(0);
@@ -1177,6 +1179,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
+    this.festa.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

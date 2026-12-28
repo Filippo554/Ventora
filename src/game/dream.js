@@ -19,6 +19,7 @@ export const CLOAKS = {
   radici: { scarf: '#d8b04a', name: 'Manto delle Radici', how: 'Vinci il sogno di Morvath', color: '#4f8a3a', look: { '1,1': '#4f8a3a', '0,1': '#7a5a34' } },
   tempesta: { scarf: '#c8d4f0', name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
   maree: { scarf: '#f0785a', name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
+  festa: { scarf: '#ffe9a8', name: 'Manto della Festa', how: 'Medaglia d\'oro al Ballo della Valle', color: '#e8622a', look: { '1,1': '#e8622a', '0,1': '#7a2a4a' } },
   oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
 };
 export const medalOf = (t, times) => (t <= times[2] ? 3 : t <= times[1] ? 2 : t <= times[0] ? 1 : 0);
