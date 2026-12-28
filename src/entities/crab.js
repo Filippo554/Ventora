@@ -130,7 +130,7 @@ export class KingCrab extends Crab {
     if (!this.baseUpdate(dt)) return;
     const d = this.distToPlayer(), g = this.game, p = this.player, fast = this.angry ? 1.3 : 1, L = g.level;
     // it never leaves its beach: called back when Arin goes away, and healed once buried again
-    const away = d > 26 || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > 24 || p.state === 'dead';
+    const away = d > 30 || Math.hypot(p.pos.x - this.home.x, p.pos.z - this.home.z) > 34 || p.state === 'dead';
     switch (this.state) {
       case 'buried': this.targetable = false; this.dug = damp(this.dug, 1, 6, dt);
         if (this.awake && this.st > 0.8) { // under the sand it comes straight at Arin: the ground swells before it bursts out
@@ -154,6 +154,7 @@ export class KingCrab extends Crab {
       case 'dig': this.dug = Math.min(1, this.st / 0.6); if (this.st > 0.8) { if (away) { this.awake = false; g.overworld.kingFight = false; g.ui.bossBar(null); } this.setState('buried'); } break;
     }
     // the beach is its realm: neither the sea nor the grass
+    const hx = this.pos.x - this.home.x, hz = this.pos.z - this.home.z, hd = Math.hypot(hx, hz); if (hd > 22) { this.pos.x -= hx / hd * (hd - 22); this.pos.z -= hz / hd * (hd - 22); }
     this.move(dt); const h = L.terrain ? L.terrain.heightAt(this.pos.x, this.pos.z) : 0; if (h < 0.05) { this.pos.x += 3 * dt; }
     this.animate(dt); if (this.state === 'slamUp') for (const c of this.C.claws) c.sh.rotation.x = -1.9 * Math.min(1, this.st / 0.5); if (this.state === 'stuck') for (const c of this.C.claws) { c.sh.rotation.x = 0.55; c.sh.scale.z = 1.25; }
   }
