@@ -19,7 +19,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
       for (let i = 0; i < 400; i++) { step(1, 1 / 30); if (g.ui.choiceResolve && !picked) { picked = true; g.ui.pickChoice(k); } else if (g.ui.dlgResolve) g.input.pressed.add('KeyE'); else if (g.mode === 'play' && i > 5) break; await tick(5); } };
     // a real shot: the camera's crosshair on a point of the target's face, then the game's own shoot()
     // (on the sliding target it leads the shot, like a good archer)
-    window.shootAt = (t, dx = 0, dy = 0) => { const pl = g.player, cam = g.camera, c = t.pos.clone(); c.x += dx; c.y += dy;
+    window.shootAt = (t, dx = 0, dy = 0, dz = 0) => { const pl = g.player, cam = g.camera, c = t.pos.clone(); c.x += dx; c.y += dy; c.z += dz; // sideways along the face, which is turned towards the line
       if (t.rail) { const [[ax, az], [bx, bz]] = t.rail, d = Math.hypot(c.x - pl.pos.x, c.z - pl.pos.z), u = 0.5 - 0.5 * Math.cos((t.t + d / (g.save.items.bowString ? 56 : 44)) * t.speed); c.x = ax + (bx - ax) * u + dx; c.z = az + (bz - az) * u; }
       cam.position.set(pl.pos.x + 0.5, pl.pos.y + 1.9, pl.pos.z + 1.6); cam.lookAt(c); cam.updateMatrixWorld(); pl.aimCooldown = 0; pl.shoot(); pl.aimCooldown = 0; };
     window.targets = () => g.level.entities.filter((e) => e.rangeTarget && !e.remove); });
@@ -43,7 +43,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   const r2 = await E(async () => { const g = __game, S = g.save, A = g.archery; const q0 = S.arrows, a0 = A.arrows;
     step(15, 1 / 30); let ts = targets().filter((t) => t.state === 'up' && !t.gold);
     const out = [];
-    for (const [dx, dy] of [[0, 0], [0.5, 0], [0.86, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts.sort((a, b) => b.life - a.life)[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy); step(25, 1 / 30); out.push(A.points - p0); }
+    for (const [dx, dy] of [[0, 0], [0.5, 0], [0.86, 0]]) { ts = targets().filter((t) => t.state === 'up' && !t.gold); if (!ts.length) { step(30, 1 / 30); ts = targets().filter((t) => t.state === 'up' && !t.gold); } const t = ts.sort((a, b) => b.life - a.life)[0]; const p0 = A.points; shootAt(t, dx * t.r * Math.cos(t.obj.rotation.y), dy, -dx * t.r * Math.sin(t.obj.rotation.y)); step(25, 1 / 30); out.push(A.points - p0); }
     return [out, S.arrows === q0, a0 - A.arrows]; });
   ok('il centro vale 3, l\'anello 2, il bordo 1', JSON.stringify(r2[0]) === '[3,2,1]', r2[0]);
   ok('le frecce della gara non toccano la faretra', r2[1] && r2[2] === 3, r2.slice(1));

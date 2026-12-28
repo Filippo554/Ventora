@@ -5,6 +5,7 @@ import { SONGS, wait } from './flute.js';
 import { MEDALS, fmt } from './race.js';
 import { DANCE_MEDALS } from './festa.js';
 import { ICE_MEDALS, frostN } from './snow.js';
+import { SKY_MEDALS, featherN } from './glide.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -58,6 +59,7 @@ export const NPCS = [
     talk: (npc) => npc.game.story.gino(npc),
     // the hens' errand starts outside chapter 2 (Gino has other worries then), but the hens can be handed in any time
     marker: (g) => { const S = g.save, F = S.flags, busy = F.ch2 && !F.windDone;
+      if (F.windDone && F.ginoDone && (!S.items.glider || (!F.skyCloak && featherN(F) === 12))) return true;
       return (F.ch2 && !S.songs.breeze) || (S.items.windHeart && !F.windDone) || (F.gotGear && ((!F.ginoQuest && !busy) || (F.ginoQuest && !F.ginoDone && [0, 1, 2, 3, 4].every((i) => F['chick' + i])))); },
   },
   {
@@ -408,6 +410,42 @@ export class Story {
     if (r === 1) { await g.say([{ s: '', t: 'Le frecce scendono a tempo con la musica. Quando una freccia arriva sulla sua sagoma, premi la direzione giusta: ' + (g.gamepad?.active ? 'la croce direzionale o i quattro tasti.' : 'A, S, W, D oppure le frecce della tastiera.') }, { s: '', t: `Più preciso è il passo, più punti prendi. Bronzo ${DANCE_MEDALS[1] * 100}%, argento ${DANCE_MEDALS[2] * 100}%, oro ${DANCE_MEDALS[3] * 100}%.` }]); return this.danceOffer(); }
     if (r === 0) { await g.ui.fade(true, 260); g.festa.start(); await g.ui.fade(false, 260); }
   }
+  // ---------------------------------------------------------------- the glider
+  async ginoSky(npc) {
+    const g = this.game, F = this.F, S = this.S, n = featherN(F);
+    if (!S.items.glider) {
+      await g.say([
+        { s: 'Gino', t: 'Arin, guarda in su! Da quando il vento buono è tornato, l\'aria calda sale a colonne in tutta la valle. Le galline non osano avvicinarsi.' },
+        { s: 'Gino', t: 'E io ho pensato: con una vecchia pala del mulino, due stecche e un po\' di coraggio... si vola!' },
+        { s: 'Gino', t: 'Le stecche ce le ho messe io. Il coraggio, se permetti, ce lo metti tu.' },
+      ], { npc });
+      await g.itemGetAsync('glider');
+      await g.say([
+        { s: 'Gino', t: 'C\'è una corrente proprio qui, accanto al mulino. Entraci, apri la vela e lasciati portare.' },
+        { s: 'Gino', t: 'Ah, un\'altra cosa. Quando Strix si è calmata, ha perso dodici piume d\'oro. Sono rimaste lassù, appese al vento. Se le trovi tutte, ti cucio qualcosa di speciale.' },
+      ], { npc });
+      g.ui.objective('Entra nella colonna d\'aria accanto al mulino e spicca il volo'); g.saveGame(); return true;
+    }
+    if (n === 12 && !F.skyCloak) {
+      await g.say([{ s: 'Gino', t: 'Dodici piume! Tutte e dodici! Fammi prendere ago e filo, e non sbirciare.' }], { npc });
+      await g.ui.fade(true, 350); await wait(700); F.skyCloak = true; const D = S.dream || (S.dream = {}); D.best = D.best || {}; D.cloaks = D.cloaks || {}; D.cloaks.strix = true; D.cloak = 'strix'; g.player.setCloak('strix'); await g.ui.fade(false, 350); g.audio.play('heartContainer');
+      await g.say([{ s: '', t: 'Hai ricevuto il Manto di Strix!\nLa vela plana più a lungo. Puoi cambiare mantello dall\'inventario.' }, { s: 'Gino', t: 'Con quello addosso resti in aria anche solo pensandoci. Ma guarda dove atterri, eh!' }], { npc }); g.ui.objective('La valle dorme serena. Esplora in libertà'); g.saveGame(); return true;
+    }
+    if (!F.flown) { await g.say([{ s: 'Gino', t: 'La corrente è quella colonna di luce accanto al mulino. Ci entri, apri la vela, e su!' }], { npc }); return true; }
+    if ((this.skyI = (this.skyI || 0) + 1) % 2) { await g.say([F.skyCloak ? { s: 'Gino', t: 'Ieri ho provato la vela anch\'io. Tre metri! Poi il fienile. Però che tre metri!' } : { s: 'Gino', t: n ? 'Già qualche piuma? Bene! Guarda dal cannocchiale, se le altre si nascondono: luccicano anche da lontano.' : 'Le piume d\'oro stanno sopra le cose alte: il mulino, il faro, l\'Albero Madre. Prova da lì.' }], { npc }); return true; }
+    return false;
+  }
+  async skyOffer() {
+    const g = this.game, S = this.S;
+    const pick = await g.choose([S.skyBest ? `Vola! (record ${S.skyBest.toFixed(1).replace('.', ',')} s)` : 'Vola!', 'Medaglie', 'Un\'altra volta'], 'Giro del cielo');
+    if (pick === 1) return g.say([{ s: '', t: `Oro: ${SKY_MEDALS[3]} secondi. Argento: ${SKY_MEDALS[2]}. Bronzo: ${SKY_MEDALS[1]}.\nIn picchiata si prende velocità, e la velocità ti riporta su. Le colonne d'aria fanno il resto.` }]);
+    if (pick === 0) { await g.ui.fade(true, 260); g.sky.start(); await g.ui.fade(false, 260); }
+  }
+  async skyResult(t) {
+    const g = this.game, S = this.S, F = this.F, medal = t <= SKY_MEDALS[3] ? 3 : t <= SKY_MEDALS[2] ? 2 : t <= SKY_MEDALS[1] ? 1 : 0, rec = !S.skyBest || t < S.skyBest, won = F.skyMedal || 0; if (rec) S.skyBest = +t.toFixed(2);
+    if (medal > won) F.skyMedal = medal; g.audio.play(medal ? 'fanfare' : 'smallItem'); g.ui.toast(`${t.toFixed(1).replace('.', ',')} secondi${medal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][medal] : ''}${rec ? ' · nuovo record!' : ''}`, 4200);
+    if (medal > won) { const n = [0, 30, 60, 120][medal]; S.gems = Math.min(999, S.gems + n); g.ui.gemPlus(n); g.ui.updateHud(); } g.saveGame();
+  }
   // ---------------------------------------------------------------- the first snow
   async piaNeve(npc) {
     const g = this.game, F = this.F, S = this.S;
@@ -581,6 +619,7 @@ export class Story {
     const g = this.game, F = this.F, S = this.S;
     await this.moodFirst('gino', npc);
     const n = [0, 1, 2, 3, 4].filter((i) => F['chick' + i]).length;
+    if (F.windDone && F.ginoDone && (!S.items.glider || (!F.skyCloak && featherN(F) === 12)) && await this.ginoSky(npc)) return;
     if (F.ginoDone && !(F.ch2 && !F.windDone && (S.items.windHeart || !S.songs.breeze)) && await this.ginoMare(npc)) return;
     if (F.ch2 && !F.windDone) {
       if (S.items.windHeart) {
@@ -606,6 +645,7 @@ export class Story {
       if (!(F.ginoQuest && !F.ginoDone && n === 5)) return g.say([{ s: 'Gino', t: F.windBossDead ? 'Il Cuore dei Venti... non ce l\'hai più? Torna al tempio, dev\'essere rimasto lassù.' : 'Le Rupi del Vento sono a est, oltre il margine della Selva. Suona il Canto della Brezza davanti al vortice!' }], { npc });
     }
     if (F.windDone && F.ginoDone) {
+      if (await this.ginoSky(npc)) return;
       // while the stone on the Mother Tree's hill still sleeps, Gino's grandfather's tale comes first
       if (!F.stoneBreeze && !F.ginoStoneHint) { F.ginoStoneHint = true; return g.say([{ s: 'Gino', t: 'Mio nonno diceva che sulla collina dell\'Albero Madre c\'è una pietra con le foglie scolpite, che aspetta il vento. Io ci ho fischiato sopra per anni: niente!' }], { npc }); }
       const i = this.ginoI = ((this.ginoI ?? -1) + 1) % 3;

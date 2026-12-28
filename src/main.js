@@ -16,6 +16,7 @@ import { Archery } from './game/archery.js';
 import { Dream } from './game/dream.js';
 import { Festa } from './game/festa.js';
 import { Snow } from './game/snow.js';
+import { Sky } from './game/glide.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -68,6 +69,7 @@ const ITEMS = {
   hook: { name: 'Rampino', text: 'Hai trovato il Rampino!\nPremi {KeyT} guardando un anello di ottone: la catena ti porta fin lì. Tira a te anche le creature leggere.', big: true, apply: (S) => (S.items.hook = true) },
   bigKey3: { name: 'Chiave delle Maree', text: 'Hai trovato la Chiave delle Maree!\nApre la grande porta che conduce all\'abisso.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   lantern: { name: 'Lanterna della Festa', text: 'La Lanterna della Festa ti fa compagnia!\nDi notte vola accanto a te e rischiara il cammino.', big: true, apply: (S) => (S.items.lantern = true) },
+  glider: { name: 'Vela di Gino', text: 'Hai ottenuto la Vela di Gino!\nEntra in una colonna d\'aria e premi {Space}: ti porterà in alto. Si apre anche in caduta, da qualunque altezza.', big: true, apply: (S) => (S.items.glider = true) },
   tidePearl: { name: 'Perla delle Maree', text: 'Hai ottenuto la Perla delle Maree!\nDentro si sente il mare. Portala a Corrado, al faro.', big: true, apply: (S) => (S.items.tidePearl = true) },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
@@ -127,7 +129,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.sky = new Sky(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -223,7 +225,7 @@ class Game {
     prog(0.95, 'Preparazione degli shader');
     await wait(20);
     const warm = new THREE.Group(); warm.position.set(0, -400, 0);
-    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
     this.overworld.scene.add(warm);
     try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
     this.overworld.scene.remove(warm);
@@ -925,7 +927,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -1182,7 +1184,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

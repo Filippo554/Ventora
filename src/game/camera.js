@@ -54,10 +54,10 @@ export class CameraRig {
     }
     if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
 
-    const riding = p.state === 'ride', head = new THREE.Vector3(p.pos.x, p.pos.y + (riding ? 2.35 : 1.55), p.pos.z);
+    const fly = p.state === 'glide', riding = p.state === 'ride' || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (fly ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
     this.pivot.x = damp(this.pivot.x, head.x, 14, dt); this.pivot.z = damp(this.pivot.z, head.z, 14, dt);
-    this.pivot.y = damp(this.pivot.y, head.y, 8, dt);
-    let dist = this.targetDist + (riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
+    this.pivot.y = damp(this.pivot.y, head.y, fly ? 13 : 8, dt);
+    let dist = this.targetDist + (fly ? 4.2 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
     if (this.mode === 'lock' && p.lockTarget) {
       const t = p.lockTarget.pos;
       const dir = new THREE.Vector3(t.x - p.pos.x, 0, t.z - p.pos.z);
@@ -86,10 +86,10 @@ export class CameraRig {
     } else {
       // auto-follow behind the player when moving and camera idle
       const sp = Math.hypot(p.vel.x, p.vel.z);
-      if (sp > 1 && this.idleTime > (riding ? 0.7 : 1.2) && (p.state === 'normal' || riding)) {
+      if (sp > 1 && this.idleTime > (fly ? 0.45 : riding ? 0.7 : 1.2) && (p.state === 'normal' || riding)) {
         const behind = p.yaw + Math.PI;
         const d = angleDiff(this.yaw, behind);
-        if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * 0.8 * (sp / 6));
+        if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * (fly ? 1.5 : 0.8) * (sp / 6));
       }
     }
     this.dist = damp(this.dist, dist, 6, dt);

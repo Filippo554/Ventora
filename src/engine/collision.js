@@ -70,13 +70,14 @@ export class CollisionWorld {
     return null;
   }
   // push a circle (x,z,r) at feet y with height hgt out of obstacles. returns {x,z,hit}
-  resolve(x, z, r, y, hgt = 1.8, ignore = null, step = 0.6) {
+  // air: in flight, what has no top of its own (fences, hedges) does not reach up into the sky
+  resolve(x, z, r, y, hgt = 1.8, ignore = null, step = 0.6, air = false) {
     let hit = null;
     for (let iter = 0; iter < 3; iter++) {
       let moved = false;
       for (const o of this.near(x, z, r + 1)) {
         if (o === ignore || o.owner === ignore || o.ghost) continue;
-        if (o.yMin > y + hgt || o.yMax <= y + step) continue;
+        if (o.yMin > y + hgt || o.yMax <= y + step || (air && o.yMax >= 100)) continue;
         if (o.type === 'c') {
           const dx = x - o.x, dz = z - o.z; const d = Math.hypot(dx, dz); const m = r + o.r;
           if (d < m) {

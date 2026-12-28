@@ -115,6 +115,13 @@ export const TRACKS = {
     lead: 'A5:.5 F#5:.5 A5:1 D6:1 A5:1 B5:1 G5:.5 B5:.5 D6:1 B5:1 A5:1 F#5:1 A5:.5 G5:.5 F#5:1 E5:1 A5:1 C#6:2 D6:1 A5:1 F#5:1 A5:1 G5:.5 A5:.5 B5:1 D6:1 G6:1 F#6:1 E6:1 C#6:1 A5:1 D6:2 r:1 A5:1 B5:1 D6:1 F#6:1 D6:1 C#6:1 A5:1 F#5:2 G5:1 B5:1 D6:.5 C#6:.5 B5:1 A5:1 D6:1 A5:2 F#6:1 E6:.5 D6:.5 B5:1 D6:1 E6:1 D6:1 B5:1 G5:1 A5:1 C#6:1 E6:1 C#6:1 D6:2 D6:1 r:1',
     leadInst: 'flute', pad: null, arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
   },
+  // flying: long lines over a running harp
+  sky: {
+    bpm: 126, bar: 4,
+    chords: 'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 Bm:4 G:4 D:4 A:4 Em:4 G:4 A:4 A:4',
+    lead: 'F#5:2 A5:1 D6:1 C#6:3 A5:1 B5:2 D6:1 F#6:1 G6:4 F#6:2 D6:1 A5:1 C#6:2 E6:2 D6:1.5 B5:.5 G5:1 B5:1 A5:4 B5:1 D6:1 F#6:2 G6:1.5 F#6:.5 D6:2 A5:1 D6:1 F#6:1 A6:1 E6:4 G6:1 F#6:1 E6:1 B5:1 D6:1.5 C#6:.5 B5:1 G5:1 A5:2 C#6:1 E6:1 A6:3 r:1',
+    leadInst: 'strings', pad: 'pad', arp: [0, 1, 2, 3, 4, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   // winter over the valley: a slow waltz of bells
   snow: {
     bpm: 92, bar: 3,

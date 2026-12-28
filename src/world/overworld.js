@@ -24,6 +24,7 @@ import { MAGE_ON } from '../game/features.js';
 import { Weather } from './weather.js';
 import { Winter, ICE_Y } from './winter.js';
 import { FROST, MAN } from '../game/snow.js';
+import { RINGS } from '../game/glide.js';
 import { Wisp } from '../entities/enemies2.js';
 import { Gusts, gustSound } from './gusts.js';
 import { Chicken, PEN } from '../entities/chicken.js';
@@ -189,6 +190,10 @@ export class Overworld {
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     const SN = this.game.snow, F = S.flags;
     if (F.snowQuest && !S.songs.snow) FROST.forEach(([x, z], i) => { if (!F['frost' + i]) out.push({ x, z, color: '#bfe4ff', shape: 'star', r: 7 }); });
+    const SK = this.game.sky;
+    if (SK.on) for (const d of SK.drafts) out.push({ x: d.x, z: d.z, color: '#a8f0ff', r: 4.5 });
+    if (SK.race) { const R = RINGS[SK.race.n]; out.push({ x: R[0], z: R[2], color: '#ffd24a', shape: 'star', r: 8 }); }
+    else if (SK.on) for (const f of SK.feathers) if (!F['piuma' + f.i]) out.push({ x: f.x, z: f.z, color: '#ffc830', shape: 'square', r: 4.5, near: true });
     if (SN.building) out.push({ x: MAN[0], z: MAN[1], color: '#d8ecff', shape: 'star' });
     if (SN.star && SN.star.visible) out.push({ x: SN.star.position.x, z: SN.star.position.z, color: '#ffe070', shape: 'star', r: 6, near: !SN.waltz });
     if (this.game.race.active) { const G = this.game.race.gates[this.game.race.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', shape: 'star', r: 8 }); }
@@ -546,7 +551,7 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
-    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this);
+    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this); g.sky.build(this);
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }

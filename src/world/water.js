@@ -74,7 +74,9 @@ export function createWater(terrain, size, y = 0, sky = null) {
       void main(){
         vec2 p = vW.xz, uv = p / uWorld + 0.5;
         vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
-        float th = texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r, depth = max(vW.y - th, 0.0);
+        // past the edge of the map the sea bed is not in the texture: it goes on falling away
+        float beyond = smoothstep(0.0, 26.0, max(abs(p.x), abs(p.y)) - uWorld * 0.5);
+        float th = mix(texture2D(uHeight, (uv * (uHN - 1.0) + 0.5) / uHN).r, -7.0, beyond), depth = max(vW.y - th, 0.0);
         vec4 fm = texture2D(uFlow, uv); vec2 fl = fm.rg * 2.0 - 1.0; float churn = fm.b;
         // three sizes of ripples
         float ft = uTime * 0.42;
@@ -143,7 +145,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
   const line = (lo, hi) => { const v = []; for (let i = 0; i <= 128; i++) v.push((i / 128 - 0.5) * size); for (let q = size / 2, d = 8; -q > lo; d *= 1.45) { q += d; v.unshift(Math.max(lo, -q)); } for (let q = size / 2, d = 8; q < hi; d *= 1.45) { q += d; v.push(Math.min(hi, q)); } return v; };
   const X = line(-1500, size / 2), Z = line(-1000, 1000), geo = new THREE.BufferGeometry(), gp = [], gi = [];
   for (const z of Z) for (const x of X) gp.push(x, 0, z);
-  for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { if ((Z[j] < -size / 2 || Z[j + 1] > size / 2) && X[i + 1] > -size / 2) continue; const a = j * X.length + i, b = a + 1, c = a + X.length, d = c + 1; gi.push(a, c, b, b, c, d); }
+  for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { if ((Z[j] < -size / 2 || Z[j + 1] > size / 2) && X[i + 1] > -size / 2 + 130) continue; const a = j * X.length + i, b = a + 1, c = a + X.length, d = c + 1; gi.push(a, c, b, b, c, d); }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); geo.setIndex(gi); geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = y;

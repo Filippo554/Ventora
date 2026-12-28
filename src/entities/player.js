@@ -9,6 +9,7 @@ const ATK_CLIPS = [['1H_Melee_Attack_Slice_Diagonal', 0.12], ['1H_Melee_Attack_S
 import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/noise.js';
 import { rate } from '../engine/particles.js';
 import { arrowFlight } from './projectiles.js';
+import { flight } from '../game/glide.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -208,6 +209,8 @@ export class Player {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
+          if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
+          if (this.rollBuf > 0 && this.onGround && g.save.items.glider && g.level === g.overworld && g.sky.lift(this.pos) > 0.2) { this.rollBuf = 0; this.startGlide(true); break; }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
           if (inp.hit('KeyR')) { this.startAim(); break; }
           if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
@@ -277,6 +280,7 @@ export class Player {
         break;
       }
       case 'ride': this.ride(dt, wish, ctl); break;
+      case 'glide': this.glide(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
         this.locomotion(dt, wish, 2.4, 0);
@@ -351,9 +355,9 @@ export class Player {
     const g = this.game, L = g.level, C = L.collision;
     const nx = this.pos.x + this.vel.x * dt, nz = this.pos.z + this.vel.z * dt;
     // axis-separated move with slope/water blocking
-    let x = this.pos.x, z = this.pos.z;
+    let x = this.pos.x, z = this.pos.z; const fly = this.state === 'glide';
     const tryMove = (tx, tz) => {
-      if (L.isBlocked && L.isBlocked(tx, tz, this.pos.y, x, z)) return false;
+      if (!fly && L.isBlocked && L.isBlocked(tx, tz, this.pos.y, x, z)) return false;
       const hNew = C.heightAt(tx, tz, this.pos.y + 0.1);
       if (this.state === 'ride' && hNew < -0.45 && hNew < this.pos.y) return false;
       const d = Math.hypot(tx - x, tz - z);
@@ -364,10 +368,10 @@ export class Player {
     let blocked = false;
     if (tryMove(nx, z)) x = nx; else { blocked = true; }
     if (tryMove(x, nz)) z = nz; else { blocked = true; }
-    const res = C.resolve(x, z, this.radius, this.pos.y, this.height, this);
+    const res = C.resolve(x, z, this.radius, this.pos.y, this.height, this, 0.6, fly && this.pos.y > C.heightAt(x, z, this.pos.y) + 3);
     if (res.hit) blocked = true;
     x = res.x; z = res.z;
-    if (L.isBlocked && L.isBlocked(x, z, this.pos.y, this.pos.x, this.pos.z)) { x = this.pos.x; z = this.pos.z; }
+    if (!fly && L.isBlocked && L.isBlocked(x, z, this.pos.y, this.pos.x, this.pos.z)) { x = this.pos.x; z = this.pos.z; }
     if (blocked && this.state === 'roll' && this.t2 > 0.08) {
       const sp = Math.hypot(this.vel.x, this.vel.z);
       const moved = Math.hypot(x - this.pos.x, z - this.pos.z) / dt;
@@ -376,7 +380,7 @@ export class Player {
     this.pos.x = x; this.pos.z = z;
     // vertical
     const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.05);
-    this.vel.y -= 28 * dt;
+    if (fly) { this.flyT = g.time; if (blocked) this.gv = Math.min(this.gv, 3.5); } else this.vel.y -= 28 * dt;
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= ground + 0.001) {
       if (!this.onGround && this.vel.y < -9) {
@@ -425,7 +429,7 @@ export class Player {
     const g = this.game;
     this.pos.copy(this.lastSafe); this.vel.set(0, 0, 0); this.state = 'normal'; this.onGround = true;
     this.safeHistory = [this.lastSafe.clone()];
-    g.damagePlayer(2, null, true);
+    if (!(g.time - (this.flyT ?? -99) < 5)) g.damagePlayer(2, null, true); // a landing in the water only wets the wings
     this.iframes = 1.2;
     g.ui.flash('#000', 0.3);
   }
@@ -746,7 +750,7 @@ export class Player {
     if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
       const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
       this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
-    } else this.obj.rotation.order = 'XYZ';
+    } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else this.obj.rotation.order = 'XYZ';
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
     const restarted = key === this.animKey && this.t2 !== undefined && this.t2 < this.animT2 - 1e-4;
@@ -758,6 +762,7 @@ export class Player {
       else if (st === 'hurt' || st === 'bonk') R.shot(st === 'bonk' ? 'Hit_B' : 'Hit_A', { dur: 0.42, fade: 0.04 });
       else if (st === 'dead') R.shot('Death_A', { dur: 0.9, fade: 0.1 });
       else if (st === 'item') R.shot('Cheer', { from: 0.25, dur: 0.6, fade: 0.15, clampEnd: true });
+      else if (st === 'glide') R.shot('Cheer', { from: 0.25, dur: 0.45, fade: 0.15, clampEnd: true });
       else if (st === 'flute') R.shot('Use_Item', { from: 0.3, dur: 0.45, fade: 0.2, clampEnd: true });
       else if (st === 'frozenShot') R.shot('1H_Ranged_Shoot', { dur: 0.3, fade: 0.05 });
       else if (st === 'hook') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.3, fade: 0.05 });
@@ -771,6 +776,7 @@ export class Player {
     // base layer
     if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
+    else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish'].includes(st)) R.play('Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
@@ -783,7 +789,7 @@ export class Player {
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.update(dt);
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride'].includes(st);
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide'].includes(st);
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     this.sword.visible = !!S.items.sword;
@@ -806,3 +812,4 @@ export class Player {
   }
   shieldInHand() { return !!this.game.save.items.shield; }
 }
+Object.assign(Player.prototype, flight);

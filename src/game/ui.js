@@ -1,6 +1,7 @@
 import { bestiaryHTML } from './bestiary.js';
 import { CLOAKS } from './dream.js';
 import { frostN, FROST_HINTS } from './snow.js';
+import { featherN } from './glide.js';
 import { HEART_TOTAL } from './achievements.js';
 import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
@@ -38,6 +39,7 @@ export const ICONS = {
   bowString: '<svg viewBox="0 0 40 40"><path d="M12 4c14 6 14 26 0 32" fill="none" stroke="#8a5a32" stroke-width="3.5" stroke-linecap="round"/><path d="M12 4v32" stroke="#ffe9a8" stroke-width="1.8"/><path d="M12 4v32" stroke="#ffd24a" stroke-width="4" opacity=".3"/><path d="M6 20h25M27 16l6 4-6 4z" stroke="#d8dce4" stroke-width="1.8" fill="#d8dce4" stroke-linejoin="round"/></svg>',
   spyglass: '<svg viewBox="0 0 40 40"><g transform="rotate(-32 20 20)"><rect x="3" y="14" width="15" height="12" rx="1.5" fill="#5a3422" stroke="#2a160c" stroke-width="1.2"/><rect x="17" y="15.5" width="11" height="9" fill="#d8a83e" stroke="#6a4a10" stroke-width="1.2"/><rect x="27" y="17" width="9" height="6" fill="#e8c060" stroke="#6a4a10" stroke-width="1.2"/><path d="M3 13v14M17.5 14v12M27.5 15v10" stroke="#ffe49a" stroke-width="2"/></g></svg>',
   carrot: '<svg viewBox="0 0 40 40"><path d="M26 14C22 22 14 31 7 34c2-8 9-17 16-22z" fill="#f0862a" stroke="#a04c10" stroke-width="1.4"/><path d="M20 19l3 2M16 24l3 2M12 28l2 1.6" stroke="#a04c10" stroke-width="1.2"/><path d="M24 14c0-5 2-8 5-10 0 4-1 6-2 8 3-2 6-2 9-1-3 3-7 5-11 5z" fill="#5aa43c" stroke="#2f6a20" stroke-width="1.2"/></svg>',
+  glider: '<svg viewBox="0 0 40 40"><path d="M3 21 Q20 1 37 21 Q20 13 3 21Z" fill="#efe2c0" stroke="#8a5a2a" stroke-width="1.6"/><path d="M13 14 Q20 9 27 14 L20 17Z" fill="#d8742a"/><path d="M5 20 L16 33 H24 L35 20 M20 15 V33" fill="none" stroke="#7a5230" stroke-width="1.5"/></svg>',
   goldTack: '<svg viewBox="0 0 40 40"><path d="M10 32 C3 14 11 5 20 5 S37 14 30 32" fill="none" stroke="#7a5010" stroke-width="9" stroke-linecap="round"/><path d="M10 32 C3 14 11 5 20 5 S37 14 30 32" fill="none" stroke="#f0c44a" stroke-width="6" stroke-linecap="round"/><g fill="#7a5010"><circle cx="9.5" cy="26" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="14" cy="9" r="1.3"/><circle cx="26" cy="9" r="1.3"/><circle cx="31" cy="18" r="1.3"/><circle cx="30.5" cy="26" r="1.3"/></g></svg>',
   lens: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#9fd8e4" fill-opacity=".45" stroke="#c9983a" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="none" stroke="#dff6fa" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#f2fdff"/><path d="M20 5v30M5 20h30" stroke="#c9983a" stroke-width="1.3"/></svg>',
   map: '<svg viewBox="0 0 40 40"><path d="M5 9l9-3 12 3 9-3v25l-9 3-12-3-9 3z" fill="#f0dcae" stroke="#7a5a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6v25M26 9v25" stroke="#c8ac78" stroke-width="1.2"/><path d="M9 25c4-1 6-6 10-6s6 3 9 0" fill="none" stroke="#a0442a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M27 13l4 4m0-4l-4 4" stroke="#c0302a" stroke-width="2.2"/></svg>',
@@ -364,6 +366,7 @@ export class UI {
       ['spyglass', 'Cannocchiale', 'Tasto ' + (g.glyphs().spy || 'C').replace(/<[^>]+>/g, ''), ICONS.spyglass],
       ['gauntlet', 'Guanto del Vento', 'Tasto ' + (g.glyphs().gust || 'G').replace(/<[^>]+>/g, ''), ICONS.gauntlet],
       ['hook', 'Rampino', 'Tasto ' + (g.glyphs().hook || 'T').replace(/<[^>]+>/g, ''), ICONS.hook],
+      ['glider', 'Vela di Gino', 'In aria, ' + g.input.label('Space'), ICONS.glider],
       ['tidePearl', 'Perla delle Maree', 'Il respiro del mare', ICONS.tidePearl],
       ['lantern', 'Lanterna della Festa', 'Ti segue di notte', ICONS.lantern],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
@@ -425,6 +428,8 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (S.items.glider) { const n = featherN(F), md = F.skyMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.skyMedal] : '', best = S.skyBest ? `<small>miglior Giro del cielo ${S.skyBest.toFixed(1).replace('.', ',')} s${md}</small>` : ''; side.push(F.skyCloak ? q('done', 'La vela di Gino', 'Dodici piume d\'oro, e il cielo intero per giocare.', best) : q('on', 'La vela di Gino', n === 12 ? 'Hai tutte le piume! Mostrale a Gino.' : 'Strix ha lasciato dodici piume d\'oro nel cielo della valle. Le colonne d\'aria ti portano in alto.', bar(n, 12) + best)); }
+    else if (F.windDone && F.ginoDone) side.push(q('new', '???', 'Gino sta cucendo qualcosa di molto grande.'));
     if (F.ending) { const n = frostN(F), P = [0, 1, 2].map((i) => F['frost' + i] ? SONGS.snow.notes.slice(i * 2, i * 2 + 2).map((v) => v + 1).join(' ') : '· ·').join(' &nbsp; '), md = F.iceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.iceMedal] : '';
       side.push(F.snowman ? q('done', 'La prima neve', 'Brinetto fa la guardia al villaggio finché dura la neve. Sul lago ghiacciato aspetta un fiocco d\'oro.', S.iceBest ? `<small>miglior valzer ${S.iceBest.toFixed(1).replace('.', ',')} s${md}</small>` : '')
         : F.snowQuest ? q('on', 'La prima neve', !S.songs.snow ? 'Tre bucaneve di ghiaccio ricordano due note ciascuno. Insieme fanno il Canto della Neve.' : !F.snowSeen ? 'Suona il Canto della Neve all\'aperto.' : F.manQuest ? 'Fai rotolare tre palle di neve, una grande, una media e una piccola, fino al cerchio di Pia.' : 'Nevica! Corri da Pia, al villaggio.', S.songs.snow ? '' : bar(n, 3) + `<small>note: ${P}</small><ul class="qlist">${FROST_HINTS.map((h, i) => `<li class="${F['frost' + i] ? 'ok' : ''}">${F['frost' + i] ? '✓ ' : ''}${h}</li>`).join('')}</ul>`)

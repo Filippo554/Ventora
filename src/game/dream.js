@@ -20,6 +20,7 @@ export const CLOAKS = {
   tempesta: { scarf: '#c8d4f0', name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
   maree: { scarf: '#f0785a', name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
   festa: { scarf: '#ffe9a8', name: 'Manto della Festa', how: 'Medaglia d\'oro al Ballo della Valle', color: '#e8622a', look: { '1,1': '#e8622a', '0,1': '#7a2a4a' } },
+  strix: { scarf: '#ffd860', name: 'Manto di Strix', how: 'Trova le dodici piume d\'oro', color: '#3a4a78', look: { '1,1': '#33426e', '0,1': '#d8a030' } },
   neve: { scarf: '#8fd0ff', name: 'Manto d\'Inverno', how: 'Costruisci il pupazzo di Pia', color: '#dfe9f6', look: { '1,1': '#e6eef8', '0,1': '#5a7fb0' } },
   oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
 };
