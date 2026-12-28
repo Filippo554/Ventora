@@ -102,6 +102,13 @@ export const TRACKS = {
     lead: 'D5:2 F5:1 A5:3 G5:1.5 F5:.5 D5:1 E5:3 F5:2 A5:1 C6:2 A5:1 A#5:1.5 A5:.5 G5:1 E5:3 D6:2 A#5:1 C6:1.5 A5:.5 F5:1 G5:2 E5:1 F5:3 r:1 G5:1 A#5:1 A5:2 F5:1 E5:1.5 F5:.5 G5:1 C#5:3',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 4, 3], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the mountain that sleeps: a slow low walk, a bell like a drop on iron, hope that comes up at the end
+  ember: {
+    bpm: 76, bar: 4,
+    chords: 'Am:4 F:4 Dm:4 E:4 Am:4 F:4 G:4 E:4 C:4 G:4 F:4 Am:4 Dm:4 F:4 E:4 Am:4',
+    lead: 'A4:1.5 C5:.5 E5:2 F5:1.5 E5:.5 C5:2 D5:1.5 E5:.5 F5:1 A5:1 G#5:3 r:1 A5:1.5 G5:.5 E5:1 C5:1 F5:2 A5:1 C6:1 B5:1.5 A5:.5 G5:1 D5:1 E5:3 r:1 E5:1 G5:1 C6:2 B5:1.5 G5:.5 D5:2 A5:1 C6:1 F5:1 A5:1 E5:3 r:1 D5:1 F5:1 A5:1 G5:1 F5:1.5 E5:.5 C5:1 D5:1 E5:2 G#5:2 A5:3 r:1',
+    leadInst: 'bell', pad: 'strings', arp: [0, 2, 1, 3, 2, 4, 3, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   race: {
     bpm: 166, bar: 4,
     chords: 'A:4 G:4 D:4 A:4 A:4 G:4 D:4 E:4 F#m:4 D:4 A:4 E:4 F#m:4 D:4 E:4 E:4',
@@ -624,6 +631,13 @@ export class AudioEngine {
       case 'winch': for (let i = 0; i < 9; i++) { this.osc('square', 520 + i * 45, t + i * 0.045, 0.025, o, 0.045 * v, { a: 0.002, d: 0.01, s: 0.3, r: 0.01 }); this.noise(t + i * 0.045, 0.03, o, 0.07 * v, { type: 'bandpass', f: 3200, q: 3 }, { a: 0.002, d: 0.02, s: 0.2, r: 0.01 }); } break;
       case 'tide': this.noise(t, 3.2, o, 0.3 * v, { type: 'lowpass', f: 240, f2: 900 }, { a: 1.1, d: 0.6, s: 0.7, r: 1.3 }); this.noise(t + 0.3, 2.8, o, 0.1 * v, { type: 'bandpass', f: 1500, f2: 600, q: 0.7 }, { a: 0.9, d: 0.8, s: 0.5, r: 1.2 }); this.osc('sine', 58, t, 3, o, 0.16 * v, { slide: 42, a: 0.6, d: 0.6, s: 0.7, r: 1.2 }); break;
       case 'zap': this.noise(t, 0.28, o, 0.2 * v, { type: 'highpass', f: 2600, f2: 5200 }, { a: 0.003, d: 0.06, s: 0.5, r: 0.12 }); for (let i = 0; i < 4; i++) this.osc('sawtooth', 180 + Math.random() * 900, t + i * 0.05, 0.05, o, 0.06 * v, { slide: 90 }); break;
+      // fire that catches, fire that dies, ice that gives way, the breath of the grates, dry wings, the old tortoise
+      case 'ignite': this.noise(t, 0.55, o, 0.26 * v, { type: 'bandpass', f: 420 * p, f2: 2100 * p, q: 0.7 }, { a: 0.02, d: 0.16, s: 0.4, r: 0.3 }); this.osc('triangle', 392 * p, t + 0.04, 0.1, o, 0.05 * v, { slide: 784 * p, d: 0.1, s: 0.3, r: 0.2 }); for (let i = 0; i < 5; i++) this.noise(t + 0.18 + Math.random() * 0.5, 0.012, o, 0.12 * v, { type: 'bandpass', f: 1800 + Math.random() * 2600, q: 2 }, { a: 0.001, d: 0.008, s: 0.1, r: 0.01 }); break;
+      case 'snuff': this.noise(t, 0.4, o, 0.17 * v, { type: 'highpass', f: 5200 * p, f2: 1800 * p }, { a: 0.005, d: 0.14, s: 0.3, r: 0.2 }); this.osc('sine', 520 * p, t, 0.18, o, 0.05 * v, { slide: 170 * p, d: 0.1, s: 0.3, r: 0.1 }); break;
+      case 'melt': this.noise(t, 1.5, o, 0.14 * v, { type: 'highpass', f: 3600, f2: 1600 }, { a: 0.1, d: 0.5, s: 0.5, r: 0.6 }); for (let i = 0; i < 7; i++) { const f = 900 + Math.random() * 1500; this.osc('sine', f, t + 0.15 + i * 0.19, 0.03, o, 0.035 * v, { slide: f * 0.6, a: 0.002, d: 0.04, s: 0.1, r: 0.08 }); } break;
+      case 'coldJet': this.noise(t, 0.9, o, 0.2 * v, { type: 'bandpass', f: 2600 * p, f2: 900 * p, q: 0.6 }, { a: 0.05, d: 0.25, s: 0.5, r: 0.4 }); this.osc('sine', 1760 * p, t, 0.4, o, 0.012 * v, { slide: 1240 * p, a: 0.05, d: 0.2, s: 0.4, r: 0.3 }); break;
+      case 'moth': for (let i = 0; i < 6; i++) this.noise(t + i * 0.045, 0.03, o, 0.11 * v, { type: 'bandpass', f: (700 + i * 60) * p, q: 1.1 }, { a: 0.006, d: 0.015, s: 0.3, r: 0.015 }); this.osc('triangle', 1480 * p, t, 0.16, o, 0.02 * v, { slide: 1050 * p, a: 0.02, d: 0.08, s: 0.3, r: 0.1 }); break;
+      case 'tortoise': this.osc('sawtooth', 74 * p, t, 1.6, o, 0.2 * v, { slide: 46 * p, a: 0.18, d: 0.4, s: 0.7, r: 0.6 }); this.osc('triangle', 111 * p, t + 0.05, 1.4, o, 0.13 * v, { slide: 69 * p, a: 0.2, d: 0.4, s: 0.6, r: 0.6 }); this.noise(t, 1.7, o, 0.17 * v, { type: 'lowpass', f: 520, f2: 170 }, { a: 0.25, d: 0.4, s: 0.6, r: 0.6 }); break;
       case 'serpent': this.osc('sawtooth', 150, t, 1.3, o, 0.15 * v, { slide: 62, a: 0.08, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sawtooth', 157, t + 0.03, 1.2, o, 0.1 * v, { slide: 70, a: 0.1, d: 0.3, s: 0.6, r: 0.5 }); this.osc('triangle', 620, t + 0.1, 0.9, o, 0.06 * v, { slide: 260, a: 0.1, d: 0.3, s: 0.5, r: 0.4 }); this.noise(t, 1.3, o, 0.16 * v, { type: 'bandpass', f: 520, f2: 1500, q: 0.8 }, { a: 0.12, d: 0.4, s: 0.6, r: 0.5 }); break;
       case 'splash': this.noise(t, 0.4, o, 0.2, { type: 'lowpass', f: 2000, f2: 400 }, { d: 0.1, s: 0.4, r: 0.2 }); break;
       case 'sail': this.noise(t, 0.7, o, 0.09 * v, { type: 'bandpass', f: 240, f2: 520, q: 0.9 }, { a: 0.28, d: 0.2, s: 0.5, r: 0.2 }); break;

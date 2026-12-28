@@ -35,6 +35,8 @@ import { Pickup, makeItemModel, NPC } from './entities/props.js';
 import { Overworld } from './world/overworld.js';
 import { Dungeon } from './world/dungeon.js';
 import { WindTemple } from './world/temple2.js';
+import { EmberTemple } from './world/temple4.js';
+import { Flame } from './game/flame.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -46,7 +48,7 @@ const AREA_NAMES = {
   village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
   ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
   cliffs: ['Rupi del Vento', 'Dove nasce ogni brezza'], coast: ['Costa dell\'Ovest', 'Dove il fiume diventa mare'],
-  isles: ['Isole di Zefira', 'I prati sopra le nuvole'],
+  isles: ['Isole di Zefira', 'I prati sopra le nuvole'], mount: ['Monte Brace', 'La montagna che teneva caldo il mondo'],
 };
 const ITEMS = {
   sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
@@ -76,18 +78,23 @@ const ITEMS = {
   lantern: { name: 'Lanterna della Festa', text: 'La Lanterna della Festa ti fa compagnia!\nDi notte vola accanto a te e rischiara il cammino.', big: true, apply: (S) => (S.items.lantern = true) },
   glider: { name: 'Vela di Gino', text: 'Hai ottenuto la Vela di Gino!\nEntra in una colonna d\'aria e premi {Space}: ti porterà in alto. Si apre anche in caduta, da qualunque altezza.', big: true, apply: (S) => (S.items.glider = true) },
   tidePearl: { name: 'Perla delle Maree', text: 'Hai ottenuto la Perla delle Maree!\nDentro si sente il mare. Portala a Corrado, al faro.', big: true, apply: (S) => (S.items.tidePearl = true) },
+  favilla: { name: 'Favilla', text: 'Favilla viene con te!\nBrucia finché può: vicino a un fuoco riprende forza. Con {KeyE} accende bracieri e scioglie il ghiaccio, e se arde quando tendi l\'arco la freccia prende fuoco.', big: true, apply: (S) => (S.items.favilla = true) },
+  amber: { name: 'Goccia d\'Ambra', text: 'Hai trovato la Goccia d\'Ambra!\nFavilla ci dorme dentro al caldo: adesso non si consuma più. Attenzione però al gelo e alle falene, che la spengono ancora.', big: true, apply: (S) => (S.items.amber = true) },
+  bigKey4: { name: 'Chiave della Fornace', text: 'Hai trovato la Chiave della Fornace!\nApre la grande porta che conduce al cuore della montagna.', big: true, apply: (S) => (templeState(S).bigKey = true) },
+  emberHeart: { name: 'Cuore di Brace', text: 'Hai ottenuto il Cuore di Brace!\nÈ caldo come il pane appena sfornato. Posalo nella conca davanti al tempio.', big: true, apply: (S) => (S.items.emberHeart = true) },
+  emberBlade: { name: 'Lama di Brace', text: 'La tua spada è diventata la Lama di Brace!\nOgni colpo è più forte. E Favilla non si spegnerà mai più.', big: true, apply: (S) => (S.items.emberBlade = true) },
   seed: { name: 'Seme di Luce', text: 'Hai ottenuto il Seme di Luce!\nIl Cuore della Selva, finalmente libero dai rovi. Portalo all\'Albero Madre.', big: true, apply: (S) => (S.items.seed = true) },
 };
 // state of the temple the player is in (each temple keeps its own keys, flags and explored rooms)
-function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.level === 'dungeon3' ? S.dungeon3 : S.dungeon; }
+function templeState(S) { return S.level === 'dungeon2' ? S.dungeon2 : S.level === 'dungeon3' ? S.dungeon3 : S.level === 'dungeon4' ? S.dungeon4 : S.dungeon; }
 const freshTemple = () => ({ keys: 0, bigKey: false, flags: {}, visited: [] });
-const TEMPLE_SPAWNS = ['temple', 'windTemple', 'tideTemple'];
+const TEMPLE_SPAWNS = ['temple', 'windTemple', 'tideTemple', 'emberTemple'];
 function defaultSave() {
   return {
     v: 2, hp: 12, maxHp: 12, gems: 0, arrows: 0, maxArrows: 30, potions: 0, maxPotions: 1, fireflies: 0, heartPieces: 0,
     items: { sword: false, shield: false, flute: false, bow: false, seed: false, gauntlet: false, windHeart: false },
     songs: { awake: false, sun: false, breeze: false, gallop: false, tide: false, snow: false },
-    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: freshTemple(), dungeon3: freshTemple(),
+    flags: {}, dungeon: { keys: 0, bigKey: false, flags: {}, visited: [] }, dungeon2: freshTemple(), dungeon3: freshTemple(), dungeon4: freshTemple(),
     level: 'overworld', pos: null, time: 0.36, objective: '', playTime: 0, checkpoint: 'village',
   };
 }
@@ -134,7 +141,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -230,7 +237,7 @@ class Game {
     prog(0.95, 'Preparazione degli shader');
     await wait(20);
     const warm = new THREE.Group(); warm.position.set(0, -400, 0);
-    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'arrows', 'gem', 'gem5', 'gem20', 'gem50', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'favilla', 'amber', 'emberHeart', 'emberBlade', 'arrows', 'gem', 'gem5', 'gem20', 'gem50', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
     this.overworld.scene.add(warm);
     try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
     this.overworld.scene.remove(warm);
@@ -284,7 +291,7 @@ class Game {
     const s = n && loadJSON(slotKey(n)); if (!s) return null;
     const m = Math.floor((s.playTime || 0) / 60), h = Math.floor(m / 60);
     const time = h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${Math.max(1, m)} min`;
-    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : s.level === 'dungeon3' ? 'Tempio delle Maree' : 'Valle di Ventora';
+    const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : s.level === 'dungeon3' ? 'Tempio delle Maree' : s.level === 'dungeon4' ? 'Tempio della Brace' : 'Valle di Ventora';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const when = s.savedAt ? new Date(s.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending) };
@@ -401,7 +408,7 @@ class Game {
     if (await this.reloadFor('new')) return;
     this.save = defaultSave();
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
-    this.save.dungeon2 = freshTemple(); this.save.dungeon3 = freshTemple();
+    this.save.dungeon2 = freshTemple(); this.save.dungeon3 = freshTemple(); this.save.dungeon4 = freshTemple();
     this.overworld.sky.time = 0.36;
     if (this.overworld.temple) { this.overworld.temple.userData.seal.visible = true; this.overworld.temple.userData.seal.position.y = 5.3; this.overworld.temple.userData.sealCol.enabled = true; this.overworld.temple.userData.rune.material.opacity = 1; }
     for (const e of this.overworld.entities) if (e.opened !== undefined && e.flag) { e.opened = false; e.lid.rotation.x = 0; }
@@ -415,7 +422,7 @@ class Game {
     if (slot) this.setSlot(slot);
     const s = loadJSON(slotKey(this.slot)); if (!s) return;
     if (await this.reloadFor('continue')) return;
-    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) }, dungeon3: { ...defaultSave().dungeon3, ...(s.dungeon3 || {}) } };
+    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) }, dungeon3: { ...defaultSave().dungeon3, ...(s.dungeon3 || {}) }, dungeon4: { ...defaultSave().dungeon4, ...(s.dungeon4 || {}) } };
     this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
     migrateSave(this.save);
     this.overworld.sky.time = s.time ?? 0.36;
@@ -423,7 +430,7 @@ class Game {
     if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
     if (this.save.flags.windOpen) this.overworld.openWhirl(true);
     for (const e of this.overworld.entities) if (e.flag && e.lid) { e.opened = !!this.save.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
-    if (['dungeon', 'dungeon2', 'dungeon3'].includes(s.level)) { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
+    if (['dungeon', 'dungeon2', 'dungeon3', 'dungeon4'].includes(s.level)) { await this.startPlaying(null, true); await this.enterDungeon(true, s.level); return; }
     await this.startPlaying(s.pos ? 'saved' : 'home');
     this.ui.objective(this.save.objective);
   }
@@ -667,7 +674,7 @@ class Game {
     if (lv.indoor) {
       for (const e of lv.entities) if (e.onSong && e.onSong(id)) return;
       if (id === 'sun') { this.ui.toast('Qui sotto la luce del sole non arriva...'); return; }
-      this.ui.toast(lv.name === 'dungeon3' ? 'L\'eco della melodia si posa sull\'acqua e affonda.' : lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
+      this.ui.toast(lv.name === 'dungeon4' ? 'L\'eco della melodia si scalda appena, poi si posa nella cenere.' : lv.name === 'dungeon3' ? 'L\'eco della melodia si posa sull\'acqua e affonda.' : lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
     }
     const ow = this.overworld;
     // a song stone close by listens first
@@ -736,6 +743,29 @@ class Game {
     this.saveGame();
   }
   // the sea opens: the drowned temple comes up with its road of stone
+  // chapter 4: both bowls burn, the stone tongue goes down
+  async openEmberGate() {
+    const G = this.overworld.emberGate, d = G.door, y = G.y;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1); this.camRig.setCut(new THREE.Vector3(d.x - 13, y + 3.2, d.z + 7), new THREE.Vector3(d.x, y + 4, d.z), 1.6); await wait(1300);
+      this.audio.play('secret'); await wait(900); G.sliding = true; this.audio.play('door'); this.audio.play('push', { pitch: 0.7 }); this.camRig.shake(0.14, 3); await wait(3300); this.audio.play('tortoise', { vol: 0.5, pitch: 0.8 }); await wait(1200);
+    });
+    this.ui.objective('Entra nel Tempio della Brace'); this.updateMusic(true); this.saveGame();
+  }
+  // chapter 4 finale: the heart goes back to the mountain, the fire comes up, the springs fill
+  async emberFinale() {
+    const ow = this.overworld, S = this.save, G = ow.emberGate, F = this.flame, V = (x, y, z) => new THREE.Vector3(x, y, z), T = G.top, [mx, mz] = [112, 104], [px, , ] = [G.pools[0].x], pz = G.pools[0].z; this.endingMusic = true; const p = this.player;
+    await this.cutscene(async () => {
+      this.audio.stopMusic(1); ow.weather.set('clear', true); this.camRig.setCut(V(T.x - 5.5, T.y + 1.6, T.z + 4.5), V(T.x, T.y, T.z), 1.2); const m = makeItemModel('emberHeart'), a = V(p.pos.x, p.pos.y + 1.7, p.pos.z), t0 = performance.now(); m.add(new VLight('#ff8a30', 9, 12)); ow.scene.add(m); F.goTo = V(T.x + 0.5, T.y + 0.7, T.z + 0.6);
+      await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / 2200), e = k * k * (3 - 2 * k); m.position.lerpVectors(a, T, e); m.position.y += Math.sin(e * Math.PI) * 0.8; m.rotation.y += 0.04; if (k < 1) requestAnimationFrame(tick); else res(); }; tick(); });
+      this.audio.play('ignite'); this.audio.play('tortoise', { pitch: 0.7 }); this.particles.magic(T.x, T.y, T.z, '#ffb050', 70); await wait(1500); ow.scene.remove(m); S.items.emberHeart = false; S.flags.emberDone = true; S.flags.endTime4 = S.playTime; G.waking = true; this.camRig.shake(0.22, 4.5); this.audio.play('stomp', { pitch: 0.4 });
+      this.camRig.setCut(V(mx - 58, 27, mz + 30), V(mx, 21, mz), 0.9); await wait(1400); this.audio.playMusic('ending', 1); this.ui.flash('#ffd8a0', 0.3); for (let i = 0; i < 4; i++) { this.particles.emit({ x: mx, y: G.cy + 3, z: mz, count: 60, spread: 3, velSpread: 5, vy: 11, gravity: 7, color: '#ffd070', color2: '#ff4a10', size: 0.7, size1: 0.1, life: 3 }); this.audio.play('ignite', { pitch: 0.6 }); await wait(750); }
+      await wait(1200); this.camRig.setCut(V(px - 9, 10, pz + 9), V(px, 5.6, pz - 1), 0.8); this.audio.play('tide', { vol: 0.5, pitch: 1.3 }); await wait(3800); this.camRig.setCut(V(T.x - 5, T.y + 1.2, T.z - 4), V(p.pos.x, p.pos.y + 1.4, p.pos.z), 1); F.k = 1; F.hop = 1; F.goTo = V(p.pos.x + 0.5, p.pos.y + 1.1, p.pos.z + 0.4); await wait(1500); this.particles.magic(p.pos.x, p.pos.y + 1.2, p.pos.z, '#ffa040', 40); this.audio.play('ignite', { pitch: 1.3 }); await wait(700); F.goTo = null;
+    });
+    await this.itemGetAsync('emberBlade', true);
+    await this.say([{ s: '', t: 'La montagna respira di nuovo. Giù al borgo, uno dopo l\'altro, i camini tornano a fumare.' }, { s: '', t: 'Favilla gira due volte intorno alla spada, soddisfatta. Poi torna sulla tua spalla: a quanto pare, ha deciso di restare.' }]);
+    this.ui.objective('Il fuoco è tornato nella valle. Esplora in libertà'); this.saveGame(); this.showCredits(4); this.endingMusic = false;
+  }
   async raiseSeaTemple() {
     const ow = this.overworld, G = ow.seaTemple, p = this.player;
     await this.cutscene(async () => {
@@ -816,7 +846,9 @@ class Game {
     this.endingMusic = false;
   }
   showCredits(ch) {
-    const T = ch === 3
+    const T = ch === 4
+      ? ['Fine del Capitolo 4', 'Il Monte Brace è di nuovo sveglio, e nessun camino della valle resterà spento.', 'Brontea sonnecchia al caldo sotto la montagna, con la sua fornace accesa. Grazie per aver giocato.', 'Le terme ti aspettano, e Favilla non si spegnerà più: frecce di fuoco ovunque tu vada.']
+      : ch === 3
       ? ['Fine del Capitolo 3', 'La Perla delle Maree brilla nel faro, e il mare ha ritrovato il suo respiro.', 'Levania dorme sul fondo, senza più catene nel cuore. Grazie per aver giocato.', 'La valle è tutta tua: corse con Nuvola, tiro al bersaglio, pesca e segreti ti aspettano.']
       : ch === 2
       ? ['Fine del Capitolo 2', 'Il mulino gira di nuovo e il vento buono soffia su tutta la valle.', 'Strix è tornata una brezza tranquilla tra le Rupi. Grazie per aver giocato.', 'Puoi continuare a esplorare: pesca, lucciole, frammenti di cuore e forzieri nascosti ti aspettano.']
@@ -924,6 +956,7 @@ class Game {
     if (a === 'temple' && this.save.songs.awake && !this.save.flags.templeOpen) this.ui.objective('Sali i gradini e suona il Canto del Risveglio davanti al sigillo del tempio');
     if (a === 'cliffs') this.save.checkpoint = 'windTemple';
     if (a === 'coast' && this.save.flags.tideOpen) this.save.checkpoint = 'tideTemple';
+    if (a === 'mount' && this.save.flags.emberOpen) this.save.checkpoint = 'emberTemple';
     if (a === 'village') this.save.checkpoint = 'village';
     this.updateMusic();
   }
@@ -933,7 +966,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? 'snow' : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -943,12 +976,13 @@ class Game {
   buildDungeon(kind = 'dungeon') {
     if (this.dungeon) { this.disposeScene(this.dungeon.scene); }
     this.save.level = kind; // keys picked up from now on belong to this temple
-    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : kind === 'dungeon3' ? new TideTemple(this) : new Dungeon(this);
+    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : kind === 'dungeon3' ? new TideTemple(this) : kind === 'dungeon4' ? new EmberTemple(this) : new Dungeon(this);
     this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon;
   }
   // a temple left behind is freed for good: its geometry on the GPU, and its virtual lights, which would otherwise
   // keep the whole old scene alive through the global light set (Arin's own, if any, stay)
   disposeScene(scene) {
+    if (this.flame && this.flame.obj) this.flame.obj.removeFromParent(); // Favilla goes on living
     const keep = new Set(); if (this.player && this.player.obj) this.player.obj.traverse((o) => keep.add(o));
     scene.traverse((o) => { if (o.geometry && !keep.has(o)) o.geometry.dispose(); if (o.isVLight && !keep.has(o)) VLIGHTS.delete(o); });
   }
@@ -989,7 +1023,7 @@ class Game {
     this.audio.setAmbience('outdoor'); this.audio.setReverb(0.25);
     this.ui.bossBar(null);
     this.mode = 'play'; this.overworld.area = null; this.save.level = 'overworld';
-    { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); if (S.items.tidePearl && !S.flags.tideDone) this.ui.objective('Porta la Perla delle Maree a Corrado, al faro'); }
+    { const S = this.save; if (S.flags.windBossDead && S.items.windHeart && !S.flags.windDone) this.ui.objective('Porta il Cuore dei Venti al mulino di Gino, a ovest del villaggio'); if (S.items.tidePearl && !S.flags.tideDone) this.ui.objective('Porta la Perla delle Maree a Corrado, al faro'); if (S.items.emberHeart && !S.flags.emberDone) this.ui.objective('Posa il Cuore di Brace nella conca davanti al tempio'); }
     this.saveGame();
     await this.warmLevel();
     await this.ui.fade(false, 800);
@@ -1190,7 +1224,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.cooking.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.cooking.update(gdt); this.flame.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

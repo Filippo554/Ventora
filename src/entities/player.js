@@ -572,7 +572,7 @@ export class Player {
   swordTip() { const v = this.sword.userData.tipLocal.clone(); return this.sword.localToWorld(v); }
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
-    if (mealGives(this.game.save, 'forza')) dmg++;
+    if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++;
     const g = this.game; const fwd = this.facing.clone();
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;

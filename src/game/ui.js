@@ -29,6 +29,10 @@ export const ICONS = {
   shield: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#8a5a32" stroke="#b8bec6" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#d8a838"/><path d="M20 8a12 12 0 0 1 10 6M30 26a12 12 0 0 1-10 6M10 26a12 12 0 0 1 0-12" stroke="#e8d8b0" stroke-width="2" fill="none"/></svg>',
   bigKey: '<svg viewBox="0 0 20 24"><circle cx="10" cy="6" r="5" fill="none" stroke="#f0c040" stroke-width="3"/><circle cx="10" cy="6" r="1.8" fill="#ff3060"/><path d="M10 11v12M10 18h6M10 22h5" stroke="#f0c040" stroke-width="3"/></svg>',
   gauntlet: '<svg viewBox="0 0 40 40"><path d="M12 30V14a2 2 0 0 1 4 0v-3a2 2 0 0 1 4 0v-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v12c0 4-3 6-7 6h-3c-3 0-6-2-6-4z" fill="#8a6040" stroke="#3a2414" stroke-width="1.5"/><rect x="11" y="29" width="17" height="5" rx="1.5" fill="#d0a050"/><path d="M20 21m-3 0a3 3 0 1 0 6 0" fill="none" stroke="#9fe0ff" stroke-width="2"/></svg>',
+  favilla: '<svg viewBox="0 0 40 40"><path d="M21 4c2 7 11 11 11 20a12 12 0 0 1-24 0c0-6 4-8 5-13 3 2 4 4 4 7 3-3 5-8 4-14z" fill="#ff8a2a"/><path d="M20 17c1 4 6 5 6 11a6 6 0 0 1-12 0c0-5 5-6 6-11z" fill="#ffe08a"/><circle cx="17.6" cy="28" r="1.3" fill="#3a1606"/><circle cx="22.4" cy="28" r="1.3" fill="#3a1606"/></svg>',
+  amber: '<svg viewBox="0 0 40 40"><circle cx="20" cy="7" r="3" fill="none" stroke="#d0a050" stroke-width="2"/><path d="M20 10c3 7 10 11 10 18a10 9 0 0 1-20 0c0-7 7-11 10-18z" fill="#ffa626"/><path d="M20 19c1 4 4 5 4 9a4 4 0 0 1-8 0c0-4 3-5 4-9z" fill="#fff0b0"/></svg>',
+  emberHeart: '<svg viewBox="0 0 40 40"><path d="M20 5l11 6 4 11-8 11H13L5 22 9 11z" fill="#4a3632"/><path d="M20 5l-3 10 6 6-5 12M9 11l8 4M35 22l-12-1M5 22l12-7" fill="none" stroke="#ff8a2a" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  emberBlade: '<svg viewBox="0 0 40 40"><path d="M33 5l-3 9-14 14-4-4L26 10z" fill="#ffc890" stroke="#ff6a1a" stroke-width="1.6"/><path d="M9 21l10 10M12 28l-6 6" stroke="#d8aa48" stroke-width="3.4" stroke-linecap="round"/></svg>',
   hook: '<svg viewBox="0 0 40 40"><path d="M9 31l13-13" stroke="#8a5f38" stroke-width="6" stroke-linecap="round"/><path d="M12 28l3 3M17 23l3 3" stroke="#e0b050" stroke-width="2.4"/><path d="M22 18l6-6" stroke="#9aa3b0" stroke-width="3"/><path d="M22 8c4-3 11-1 12 5M32 18c3-3 2-9-3-12M24 9c-1 5 4 11 9 9" fill="none" stroke="#b8c2ce" stroke-width="2.6" stroke-linecap="round"/></svg>',
   lantern: '<svg viewBox="0 0 40 40"><path d="M20 3v5" stroke="#8a6040" stroke-width="2"/><path d="M15 8h10M15 32h10" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="11" ry="11.5" fill="#ffa83a" stroke="#c86a1a" stroke-width="1.4"/><path d="M20 8.6c-5 4-5 19 0 22.8M20 8.6c5 4 5 19 0 22.8M9.4 17h21.2M9.4 23h21.2" fill="none" stroke="#c86a1a" stroke-width="1" opacity=".7"/><ellipse cx="20" cy="21" rx="4" ry="6" fill="#fff2b0"/></svg>',
   tidePearl: '<svg viewBox="0 0 40 40"><path d="M5 25c4-4 7-4 10 0s6 4 10 0 7-4 10 0" fill="none" stroke="#38c8c0" stroke-width="2.2"/><path d="M7 31c4-3 6-3 9 0s6 3 9 0 5-3 8 0" fill="none" stroke="#38c8c0" stroke-width="1.6" opacity=".7"/><circle cx="20" cy="16" r="9" fill="#eafcff" stroke="#7ff0ea" stroke-width="1.6"/><path d="M15 13c1-3 4-4 6-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
@@ -375,6 +379,10 @@ export class UI {
       ['hook', 'Rampino', 'Tasto ' + (g.glyphs().hook || 'T').replace(/<[^>]+>/g, ''), ICONS.hook],
       ['glider', 'Vela di Gino', 'In aria, ' + g.input.label('Space'), ICONS.glider],
       ['tidePearl', 'Perla delle Maree', 'Il respiro del mare', ICONS.tidePearl],
+      ['favilla', 'Favilla', S.flags.emberDone ? 'Non si spegne più' : 'L\'ultima scintilla del monte', ICONS.favilla],
+      ['amber', 'Goccia d\'Ambra', 'Il nido caldo di Favilla', ICONS.amber],
+      ['emberHeart', 'Cuore di Brace', 'Il calore della montagna', ICONS.emberHeart],
+      ['emberBlade', 'Lama di Brace', 'Colpi più forti', ICONS.emberBlade],
       ['lantern', 'Lanterna della Festa', 'Ti segue di notte', ICONS.lantern],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
       ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
@@ -409,6 +417,7 @@ export class UI {
         : q('new', 'Capitolo 2 · ???', 'Da est soffia un vento inquieto. La Maestra Orla ha qualcosa da dirti.'));
     }
     if (F.windDone && F.lightDone) out.unshift(F.tideDone ? q('done', 'Capitolo 3 · Il Respiro del Mare', 'La Perla delle Maree brilla nel faro. Le onde vanno e vengono, come devono.') : F.tideQuest ? q('on', 'Capitolo 3 · Il Respiro del Mare', S.items.tidePearl ? 'Porta la Perla delle Maree a Corrado, al faro.' : F.tideOpen ? 'Il Tempio delle Maree è emerso davanti alla spiaggia dell\'ovest.' : 'Suona il Canto delle Maree sulla spiaggia dell\'ovest, davanti alla guglia che spunta dal mare.') : q('new', 'Capitolo 3 · ???', 'Il faro è acceso, ma il mare è immobile. Corrado scruta l\'orizzonte.'));
+    if (F.tideDone && F.festa === 2) out.unshift(F.emberDone ? q('done', 'Capitolo 4 · Il Fuoco che Dorme', 'Il Monte Brace è sveglio, e le terme fumano ai suoi piedi. Favilla ha deciso di restare con te.') : F.emberQuest ? q('on', 'Capitolo 4 · Il Fuoco che Dorme', S.items.emberHeart ? 'Posa il Cuore di Brace nella conca davanti al tempio.' : F.emberOpen ? 'Riporta la fiamma nel Tempio della Brace, sotto la montagna.' : S.items.favilla ? 'Porta Favilla al Monte Brace, a sud-est, e accendi i due bracieri davanti al portale.' : 'Al falò sulla strada del lago c\'è ancora una scintilla. Vai a vedere.') : q('new', 'Capitolo 4 · ???', 'La Maestra Orla ha freddo, e non è colpa della stagione.'));
     out.push(ch1);
     const side = [];
     if (F.tideDone) side.push(F.festa === 2 ? q('done', 'La Festa delle Lanterne', 'Le lanterne sono volate in cielo. Ogni notte il tamburo in piazza invita a ballare.', S.danceBest ? `<small>miglior ballo ${Math.round(S.danceBest * 100)}%${F.danceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.danceMedal] : ''}</small>` : '') : F.festa ? q('on', 'La Festa delle Lanterne', 'Il borgo è in festa! Batti il tamburo in piazza e balla.') : q('new', '???', 'Maestra Orla sorride più del solito.'));
@@ -636,7 +645,7 @@ export class UI {
       const vg = c.createRadialGradient(W / 2, W / 2, W * 0.3, W / 2, W / 2, W * 0.72); vg.addColorStop(0, 'rgba(40,24,8,0)'); vg.addColorStop(1, 'rgba(30,18,6,0.55)');
       c.fillStyle = vg; c.fillRect(0, 0, W, W);
       // labels
-      const LBL = [['Borgo di Ventora', 0, 40], ['Albero Madre', 0, 104], ['Rovine del Sole', -98, -2], ['Lago Specchio', 100, 30], ['Tempio delle Radici', 0, -128], ['Mulino', -48, 74], ['Selva Antica', -40, -78], ['Piana dei Venti', 60, -20], ['Rupi del Vento', 130, -60]];
+      const LBL = [['Borgo di Ventora', 0, 40], ['Albero Madre', 0, 104], ['Rovine del Sole', -98, -2], ['Lago Specchio', 100, 30], ['Tempio delle Radici', 0, -128], ['Mulino', -48, 74], ['Selva Antica', -40, -78], ['Piana dei Venti', 60, -20], ['Rupi del Vento', 130, -60], ['Monte Brace', 112, 122]];
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 36px Cinzel, Georgia, serif';
       for (const [n, x, z] of LBL) { let [mx, my] = toM(x, z); const hw = c.measureText(n).width / 2 + 12; mx = Math.max(hw, Math.min(W - hw, mx)); c.lineWidth = 8; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText(n, mx, my); c.fillStyle = '#fff1cf'; c.fillText(n, mx, my); }
       // compass
@@ -656,7 +665,7 @@ export class UI {
       for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
       arrow(0, 0, p.yaw); c.restore();
       c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText(lv.title || '', W / 2, 50);
-      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon3' ? ['#30e0d0', 'Levania', 'star'] : lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon4' ? ['#ff8a3a', 'Brontea', 'star'] : lv.name === 'dungeon3' ? ['#30e0d0', 'Levania', 'star'] : lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
     }
     c.restore();
     $('pmap-leg').innerHTML = leg.map(([col, n, shape]) => `<span>${legendIcon(col, shape)}${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');

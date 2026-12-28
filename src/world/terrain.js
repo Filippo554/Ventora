@@ -25,6 +25,8 @@ export const L = {
   pathLight: [[-30, 56], [-46, 46], [-70, 44], [-100, 48], [-124, 54], [-143, 57.5]],
   race: [[-58, 43], [-75, 49], [-92, 45], [-104, 33], [-117, 46], [-116, 61], [-102, 63], [-88, 68], [-81, 81], [-82, 92], [-70, 98], [-58, 98], [-61, 85], [-67, 75], [-61, 63]], // the gates of the race of the meadows, in order
   windTemple: [130, -76], windR: 15, windY: 7.5,
+  mount: [112, 104], ember: [84, 100], emberR: 9, emberY: 6.5, pools: [[79, 114.5, 3.4, 5.9], [72.4, 109.2, 2.7, 4.8]], // Monte Brace: the cone, the terrace of the temple, the hot springs
+  pathEmber: [[33, 40], [37, 53], [43, 68], [56, 83], [70, 96], [79, 100]],
   pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };
 
@@ -142,6 +144,18 @@ export function terrainHeight(x, z, first = false) {
       h = lerp(h, -4.5, smoothstep(L.lakeR, L.lakeR * 0.4, d));
     }
   }
+  // Monte Brace: a small volcano gone cold, a terrace on its western flank, two basins for the springs
+  if (!first && x > 14 && z > 42) {
+    const d = Math.hypot(x - L.mount[0], z - L.mount[1]), a = Math.atan2(z - L.mount[1], x - L.mount[0]);
+    if (d < 50) {
+      const e = d + sx.noise(x * 0.05, z * 0.05) * 3.2, rib = Math.pow(Math.abs(Math.sin(a * 5.5 + sx2.noise(x * 0.03, z * 0.03) * 1.6)), 0.7), k = clamp(1 - e / 47, 0, 1);
+      let c = 47 * Math.pow(k, 1.62) * (0.84 + 0.2 * rib * smoothstep(3, 20, d)); if (d < 12) c = lerp(c, 24, smoothstep(9.8, 5.5, e));
+      h = Math.max(h, h * (1 - k) + c + 1.5 * k);
+    }
+    const dt = Math.hypot(x - L.ember[0], z - L.ember[1]); if (dt < L.emberR + 14) { const bx = Math.max(0, 86 - x, x - 99.2), bz = Math.max(0, Math.abs(z - L.ember[1]) - 12.5), box = 1 - smoothstep(0, 5, Math.hypot(bx, bz)); h = lerp(h, L.emberY, Math.max(box, x > 86 ? 0 : 1 - smoothstep(L.emberR - 1, L.emberR + 7, dt))); }
+    const dp = distPolyline(x, z, L.pathEmber), w = 1 - smoothstep(2.4, 9, dp); if (w > 0 && dt > L.emberR - 2) { const u = smoothstep(46, 80, x), hp = lerp(Math.min(h, 3.4), L.emberY, u); h = lerp(h, x > 46 ? hp : h * 0.9 + 0.25, w * (x > 46 ? 0.92 : 0.5)); }
+    for (const [px, pz, r, y] of L.pools) { const q = Math.hypot(x - px, z - pz); if (q < r + 5) { h = lerp(h, y, 1 - smoothstep(r + 1.4, r + 5, q)); h -= 1.05 * (1 - smoothstep(r * 0.45, r + 0.5, q)); } }
+  }
   // the bay: dunes, a beach, then the sea and far lands on the other side
   if (!first && x < -124) {
     const g = seaMask(x, z);
@@ -172,7 +186,7 @@ export function woodland(x, z, h, slope) {
 // What the ground is made of at a point. w = weights of the layers: 0 meadow, 1 forest floor, 2 path, 3 rock, 4 sand,
 // 5 cobbles, laid one over the other; tint = the colour of the meadow there; map = all of it in one colour, for the map;
 // grass = how thick the blades grow
-const PC = Object.fromEntries(Object.entries({ grassA: '#4f9138', grassB: '#86b344', grassDry: '#b7b357', lush: '#3c8240', forest: '#3d6a2c', woods: '#2f5a2e', alp: '#8f9a58', dirt: '#9c7a52', rock: '#8a8580', rockDark: '#6b6763', sand: '#d8c48e', mud: '#6c6248', snow: '#f2f4f7', plaza: '#b8a585', stone: '#a8a296' }).map(([k, v]) => [k, new THREE.Color(v)]));
+const PC = Object.fromEntries(Object.entries({ grassA: '#4f9138', grassB: '#86b344', grassDry: '#b7b357', lush: '#3c8240', forest: '#3d6a2c', woods: '#2f5a2e', alp: '#8f9a58', dirt: '#9c7a52', basalt: '#57504f', rock: '#8a8580', rockDark: '#6b6763', sand: '#d8c48e', mud: '#6c6248', snow: '#f2f4f7', plaza: '#b8a585', stone: '#a8a296' }).map(([k, v]) => [k, new THREE.Color(v)]));
 function paint(x, z, h, slope, o) {
   const c = o.tint, m = o.map, w = o.w, r = Math.max(Math.abs(x), Math.abs(z)), far = r > HALF;
   const W = (layer, t, col) => { if (t <= 0) return; for (let q = 0; q < 6; q++) w[q] *= 1 - t; w[layer] += t; m.lerp(col, t); };
@@ -185,12 +199,14 @@ function paint(x, z, h, slope, o) {
   m.copy(c);
   W(1, forest * 0.85, PC.forest); W(1, trees * 0.85, PC.woods);
   if (!far) {
-    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6, distPolyline(x, z, L.pathLight) + 1);
+    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6, distPolyline(x, z, L.pathLight) + 1, distPolyline(x, z, L.pathEmber) + 0.7);
     const pathK = 1 - smoothstep(1.4 + n2 * 1.2, 3.2 + n2, dp); W(2, pathK * 0.95, PC.dirt); grass *= 1 - pathK;
     const plazaK = 1 - smoothstep(9, 12 + n2 * 2, Math.hypot(x - L.village[0], z - L.village[1])); W(5, plazaK * 0.9, PC.plaza); grass *= 1 - plazaK;
     const ruinK = (1 - smoothstep(6, 10 + n2 * 4, Math.hypot(x - L.ruins[0], z - L.ruins[1]))) * 0.7; W(5, ruinK, PC.stone); grass *= 1 - ruinK * 0.8;
     const templeK = (1 - smoothstep(L.templeR - 6, L.templeR - 2, Math.hypot((x - L.temple[0]) * 0.9, z - L.temple[1]))) * 0.8; W(5, templeK * (0.6 + n2 * 0.4), PC.stone); grass *= 1 - templeK * 0.7;
   }
+  // ash and black rock on the volcano
+  { const d = Math.hypot(x - L.mount[0], z - L.mount[1]); if (d < 52) { const k = (1 - smoothstep(19 + n2 * 9, 38 + n2 * 8, d)) * 0.95; W(3, k * 0.75, PC.basalt); W(2, k * 0.5 * n1, PC.basalt); m.lerp(PC.basalt, k * 0.7); grass *= 1 - k; const t = 1 - smoothstep(L.emberR - 2.5, L.emberR + 0.5, Math.hypot(x - L.ember[0], z - L.ember[1])); W(5, t * 0.85, PC.stone); grass *= 1 - t; } for (const [px, pz, r] of L.pools) { const t = 1 - smoothstep(r + 0.4, r + 2.2, Math.hypot(x - px, z - pz)); if (t > 0) { W(4, t * 0.8, PC.sand); grass *= 1 - t; } } }
   const dune = x < -128 ? seaMask(x, z) : 0, sandK = Math.max(smoothstep(1.1, 0.4, h), dune * smoothstep(3.4, 1.7, h + n2)); W(4, sandK, PC.sand); grass *= 1 - sandK;
   W(4, smoothstep(-0.3, -1.8, h), PC.mud);
   const rockK = smoothstep(0.75, 1.15, slope); W(3, rockK, n2 > 0.5 ? PC.rock : PC.rockDark); grass *= 1 - rockK;
@@ -210,7 +226,7 @@ export class Terrain {
     }
     // the first shape, where it differs
     this.h0 = this.h.slice();
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -HALF + i * this.step, z = -HALF + j * this.step; if (Math.max(Math.abs(x) * 0.95, Math.abs(z)) > 134 || x < -108) this.h0[j * N + i] = terrainHeight(x, z, true); }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -HALF + i * this.step, z = -HALF + j * this.step; if (Math.max(Math.abs(x) * 0.95, Math.abs(z)) > 134 || x < -108 || (x > 14 && z > 42)) this.h0[j * N + i] = terrainHeight(x, z, true); }
     this.buildMesh();
     this.buildMaps();
     this.buildSurface();

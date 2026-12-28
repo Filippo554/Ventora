@@ -1,5 +1,6 @@
 import { rate } from '../engine/particles.js';
 import * as THREE from 'three';
+import { VLight } from '../engine/vlights.js';
 import { makeArrow, mat } from './character.js';
 
 function segPointDist(a, b, p) {
@@ -16,7 +17,8 @@ export class Arrow {
     // Arin's arrows fly faster and drop less with Tomas's bowstring
     const f = owner === 'player' ? arrowFlight(game.save) : { speed: 44, grav: 4 }; this.grav = f.grav;
     this.pos = origin.clone(); this.vel = dir.clone().multiplyScalar(f.speed);
-    this.life = 3; this.stuck = false; this.alive = true; this.projectile = true;
+    this.life = 3; this.stuck = false; this.alive = true; this.projectile = true; this.fire = owner === 'player' && !!(game.flame && game.flame.here && game.flame.lit);
+    if (this.fire) { game.audio.play('ignite', { vol: 0.35, pitch: 1.5 }); this.obj.add(new VLight('#ff9a48', 7, 9, 1.4)); }
     this.obj.position.copy(this.pos);
     this.obj.lookAt(this.pos.clone().add(this.vel));
   }
@@ -26,6 +28,7 @@ export class Arrow {
     if (this.life <= 0) { this.remove = true; return; }
     if (this.stuck) { if (this.stuckTo && this.stuckTo.obj) { /* follow nothing */ } return; }
     const prev = this.pos.clone();
+    if (this.fire) g.particles.emit({ x: this.pos.x, y: this.pos.y, z: this.pos.z, count: 3, spread: 0.08, velSpread: 0.4, vy: 0.5, color: '#ffe080', color2: '#ff4a10', size: 0.26, size1: 0.03, life: 0.42 });
     this.vel.y -= this.grav * dt;
     this.pos.addScaledVector(this.vel, dt);
     // entity hits
@@ -33,8 +36,8 @@ export class Arrow {
       if (!e.alive || !e.hurt || e === this || e.projectile) continue;
       const c = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? (e.height || 1) * 0.5), e.pos.z);
       const rad = (e.arrowRadius ?? e.radius ?? 0.5) + 0.12;
-      if (segPointDist(prev, this.pos, c) < rad) {
-        const res = e.hurt(2, { kind: 'arrow', dir: this.vel.clone().setY(0).normalize(), point: this.pos.clone(), vel: this.vel });
+      if (e.arrowBox ? e.arrowBox(this.pos) : segPointDist(prev, this.pos, c) < rad) {
+        const res = e.hurt(this.fire ? 3 : 2, { kind: 'arrow', fire: this.fire, dir: this.vel.clone().setY(0).normalize(), point: this.pos.clone(), vel: this.vel });
         if (res === false) continue;
         if (res === 'blocked') { g.audio.play('hitMetal', { vol: 0.6 }); g.particles.spark(this.pos.x, this.pos.y, this.pos.z); this.vel.multiplyScalar(-0.2); this.vel.y = 4; this.stuck = false; this.life = Math.min(this.life, 0.6); this.deflected = true; return; }
         g.audio.play('arrowHit'); g.particles.hit(this.pos.x, this.pos.y, this.pos.z, '#ffe0a0');

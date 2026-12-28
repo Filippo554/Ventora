@@ -47,6 +47,12 @@ export const BEASTS = [
   { id: 'levania', name: 'Levania, Serpente delle Maree', boss: true, where: 'Abisso di Levania · Tempio delle Maree',
     desc: 'Custodisce la perla che dà il ritmo al mare. Da quando il faro si è spento non distingue più il giorno dalla notte, e trattiene ogni onda.',
     tip: 'Quando la perla brilla, agganciala con il rampino. Lo scudo le rimanda i getti d\'acqua, e il Canto delle Maree la lascia in secca.' },
+  { id: 'falena', name: 'Falena di Cenere', where: 'Tempio della Brace',
+    desc: 'Nata dalla cenere dei bracieri spenti. Ha freddo da così tanto tempo che si getta su qualunque fiamma, e finisce sempre per soffocarla.',
+    tip: 'Accendi un braciere: ci si tufferà dentro da sola. Oppure abbattila prima che raggiunga Favilla.' },
+  { id: 'brontea', name: 'Brontea, Testuggine della Fornace', boss: true, where: 'Fornace di Brontea · Tempio della Brace',
+    desc: 'Porta sul dorso la fornace che scaldava la valle. Quando il fuoco si è spento si è addormentata, e nei suoi sogni c\'è soltanto gelo.',
+    tip: 'Quando prende fiato, una freccia accesa nel camino la manda a gambe all\'aria: è allora che il cuore è scoperto.' },
 ];
 if (!MAGE_ON) BEASTS.splice(BEASTS.findIndex((b) => b.id === 'stregone'), 1);
 
@@ -64,6 +70,7 @@ function count(S, id) {
   if (id === 'morvath' && F.bossDead) return 1;
   if (id === 'strix' && F.windBossDead) return 1;
   if (id === 'levania' && F.tideBossDead) return 1;
+  if (id === 'brontea' && F.emberBossDead) return 1;
   if (id === 'regranchio' && F.kingCrab) return 1;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;

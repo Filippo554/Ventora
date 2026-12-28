@@ -9,8 +9,9 @@ export const GUARDIANS = {
   morvath: { kind: 'dungeon', slot: 'dungeon', name: 'Morvath', full: 'Morvath, Custode delle Radici', flag: 'bossDead', cloak: 'radici', times: [180, 120, 75], needs: ['sword', 'shield', 'bow'] },
   strix: { kind: 'dungeon2', slot: 'dungeon2', name: 'Strix', full: 'Strix, Signora della Tempesta', flag: 'windBossDead', cloak: 'tempesta', times: [180, 120, 75], needs: ['gauntlet'] },
   levania: { kind: 'dungeon3', slot: 'dungeon3', name: 'Levania', full: 'Levania, Serpente delle Maree', flag: 'tideBossDead', cloak: 'maree', times: [210, 140, 90], needs: ['hook'] },
+  brontea: { kind: 'dungeon4', slot: 'dungeon4', name: 'Brontea', full: 'Brontea, Testuggine della Fornace', flag: 'emberBossDead', cloak: 'brace', times: [240, 160, 105], needs: ['bow', 'favilla', 'amber'] },
 };
-const ORDER = ['morvath', 'strix', 'levania'];
+const ORDER = ['morvath', 'strix', 'levania', 'brontea'], THREE_K = ORDER.slice(0, 3);
 const TRIO = [600, 420, 270], MEDAL = ['', 'bronzo', 'argento', 'oro'];
 // look: cells of the hero's palette (tunic and cloak share one of them)
 // scarf: the loose end that flies behind
@@ -19,10 +20,11 @@ export const CLOAKS = {
   radici: { scarf: '#d8b04a', name: 'Manto delle Radici', how: 'Vinci il sogno di Morvath', color: '#4f8a3a', look: { '1,1': '#4f8a3a', '0,1': '#7a5a34' } },
   tempesta: { scarf: '#c8d4f0', name: 'Manto della Tempesta', how: 'Vinci il sogno di Strix', color: '#6a5ab8', look: { '1,1': '#6a5ab8', '0,1': '#39405c' } },
   maree: { scarf: '#f0785a', name: 'Manto delle Maree', how: 'Vinci il sogno di Levania', color: '#1f9aa0', look: { '1,1': '#1f9aa0', '0,1': '#1d4a78' } },
+  brace: { scarf: '#ffb84a', name: 'Manto di Brace', how: 'Vinci il sogno di Brontea', color: '#c2451c', look: { '1,1': '#b83c18', '0,1': '#3a2a2c' } },
   festa: { scarf: '#ffe9a8', name: 'Manto della Festa', how: 'Medaglia d\'oro al Ballo della Valle', color: '#e8622a', look: { '1,1': '#e8622a', '0,1': '#7a2a4a' } },
   strix: { scarf: '#ffd860', name: 'Manto di Strix', how: 'Trova le dodici piume d\'oro', color: '#3a4a78', look: { '1,1': '#33426e', '0,1': '#d8a030' } },
   neve: { scarf: '#8fd0ff', name: 'Manto d\'Inverno', how: 'Costruisci il pupazzo di Pia', color: '#dfe9f6', look: { '1,1': '#e6eef8', '0,1': '#5a7fb0' } },
-  oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
+  oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i primi tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
 };
 export const medalOf = (t, times) => (t <= times[2] ? 3 : t <= times[1] ? 2 : t <= times[0] ? 1 : 0);
 
@@ -31,7 +33,7 @@ export class Dream {
   get known() { return ORDER.filter((k) => this.game.save.flags[GUARDIANS[k].flag]); }
   record(k) { return this.game.save.dream?.best?.[k]; }
   label(k) {
-    const b = this.record(k), n = k === 'trio' ? 'Tutti e tre, di fila' : GUARDIANS[k].name, m = b ? medalOf(b, k === 'trio' ? TRIO : GUARDIANS[k].times) : 0;
+    const b = this.record(k), n = k === 'trio' ? 'I primi tre, di fila' : GUARDIANS[k].name, m = b ? medalOf(b, k === 'trio' ? TRIO : GUARDIANS[k].times) : 0;
     return n + (b ? ` · ${fmt(b)}${m ? ' · ' + MEDAL[m] : ''}` : '');
   }
   // under the tree: which dream?
@@ -41,10 +43,10 @@ export class Dream {
       S.flags.dreamMet = true;
       await g.say([{ s: '', t: 'L\'Albero Madre è in piena fioritura. I petali danzano nel vento, e tra le radici l\'erba è morbida come un letto.' }, { s: '', t: 'Chi si addormenta qui sogna i Custodi della valle. Nel sogno puoi sfidarli ancora: nulla di ciò che perdi è perduto davvero.' }]);
     }
-    const opts = [...K]; if (K.length === 3) opts.push('trio');
+    const opts = [...K]; if (THREE_K.every((k) => K.includes(k))) opts.push('trio');
     const r = await g.choose([...opts.map((k) => this.label(k)), 'Resta qui, tra i petali'], 'Il Sogno dei Custodi');
     if (r === undefined || r === null || r < 0 || r >= opts.length) return;
-    await this.start(opts[r] === 'trio' ? ORDER : [opts[r]]);
+    await this.start(opts[r] === 'trio' ? THREE_K : [opts[r]]);
   }
   async start(list) {
     const g = this.game; if (this.on || g.transitioning) return false;

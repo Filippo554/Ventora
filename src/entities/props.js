@@ -5,6 +5,7 @@ import { rate } from '../engine/particles.js';
 import * as THREE from 'three';
 import { VLight } from '../engine/vlights.js';
 import { bushModel } from '../world/trees.js';
+import { makeFire } from '../game/cooking.js';
 import { mat, mesh, sphere, makeSword, makeShield, makeBow, makeFlute, makeArrow, Humanoid } from './character.js';
 import { Rig, rigsReady } from './rig.js';
 import { damp, dampAngle, clamp } from '../engine/noise.js';
@@ -63,8 +64,14 @@ export function makeItemModel(type) {
       const pm = new THREE.MeshPhysicalMaterial({ color: '#f4fbff', emissive: '#38c8d0', emissiveIntensity: 0.6, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1 }); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.27, 30, 22), pm));
       for (let i = 0; i < 2; i++) { const P = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * 6.283; P.push(new THREE.Vector3(Math.cos(a) * (0.4 + i * 0.07), Math.sin(a * 5 + i * 2) * 0.05, Math.sin(a) * (0.4 + i * 0.07))); } const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, true), 90, 0.018, 6, true), mat('#8ff4ee', { e: '#30d8d0', ei: 1.4 })); w.rotation.set(0.35 - i * 0.7, 0, 0.2); g.add(w); } break;
     }
-    case 'smallKey': case 'bigKey': case 'bigKey2': case 'bigKey3': {
-      const big = type !== 'smallKey', wind = type === 'bigKey2' || type === 'bigKey3'; const km = mat(type === 'bigKey3' ? '#a8ece0' : wind ? '#c8e4f4' : big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: wind ? '#2a6a9a' : big ? '#a06010' : '#202428', ei: 0.4 });
+    case 'emberHeart': { // a lump of the mountain, cracked, with the fire inside
+      const co = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 2), mat('#ffb040', { e: '#ff6a10', ei: 2.4 })); g.add(co); const sh = mat('#3a2e2c', { r: 0.9 }); for (let i = 0; i < 14; i++) { const y = 1 - (i + 0.5) / 7, a = i * 2.4, q = Math.sqrt(1 - y * y), p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.105, 0), sh); p.position.set(Math.cos(a) * q * 0.24, y * 0.24, Math.sin(a) * q * 0.24); p.scale.setScalar(0.85 + (i % 3) * 0.12); p.lookAt(0, 0, 0); g.add(p); } break;
+    }
+    case 'amber': { const d = new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.3], [0.17, -0.24], [0.24, -0.1], [0.2, 0.06], [0.1, 0.22], [0.001, 0.36]].map((q) => new THREE.Vector2(q[0], q[1])), 28), new THREE.MeshPhysicalMaterial({ color: '#ffa626', emissive: '#ff7a10', emissiveIntensity: 0.7, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.9 })); g.add(d); const k = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), mat('#fff0b0', { e: '#ffd060', ei: 3 })); k.position.y = -0.06; k.scale.y = 1.5; g.add(k); const r = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 8, 20), mat('#d0a050', { m: 0.85, r: 0.3 })); r.position.y = 0.4; g.add(r); break; }
+    case 'favilla': { const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 22, 18), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); b.scale.y = 1.12; g.add(b); const f = makeFire(0.95, 1.1); f.position.y = -0.26; f.material.uniforms.t.value = 1.7; g.add(f); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshBasicMaterial({ color: '#2a0f06' })); e.scale.set(0.85, 1.35, 0.5); e.position.set(s * 0.078, 0.02, 0.19); g.add(e); } break; }
+    case 'emberBlade': { const s = makeSword(); s.position.y = -0.5; const m = s.children[0].material = s.children[0].material.clone(); m.emissive.set('#ff5a10'); m.emissiveIntensity = 0.9; m.color.set('#ffd8b0'); g.add(s); break; }
+    case 'smallKey': case 'bigKey': case 'bigKey2': case 'bigKey3': case 'bigKey4': {
+      const big = type !== 'smallKey', wind = type === 'bigKey2' || type === 'bigKey3'; const km = mat(type === 'bigKey4' ? '#e88a4a' : type === 'bigKey3' ? '#a8ece0' : wind ? '#c8e4f4' : big ? '#e8b838' : '#c8ccd4', { m: 0.9, r: 0.3, e: wind ? '#2a6a9a' : big ? '#a06010' : '#202428', ei: 0.4 });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(big ? 0.18 : 0.12, big ? 0.05 : 0.035, 8, 16), km); ring.position.y = 0.25; g.add(ring);
       g.add(mesh(new THREE.BoxGeometry(0.06, big ? 0.6 : 0.42, 0.05), km, 0, big ? -0.1 : 0, 0));
       g.add(mesh(new THREE.BoxGeometry(0.16, 0.06, 0.05), km, 0.08, big ? -0.32 : -0.17, 0)); g.add(mesh(new THREE.BoxGeometry(0.12, 0.06, 0.05), km, 0.06, big ? -0.2 : -0.08, 0));

@@ -107,6 +107,7 @@ vec3 cStone = cCob * rC * (0.88 + 0.24 * m2);
 vec3 cCliff = cRock * clamp(rR, 0.25, 1.9);
 cCliff = mix(cCliff, cMoss * (0.55 + 0.45 * lum(rR)), smoothstep(0.6, 0.86, N0.y + (lum(rR) - 1.0) * 0.18) * 0.65);
 diffuseColor.rgb = cGrass * hG + cFor * hF + cPath * hD + cCliff * hR + cShore * hS + cStone * hC;
+{ float ash = 1.0 - smoothstep(24.0, 41.0, length(wuv - vec2(112.0, 104.0)) + (m2 - 0.5) * 16.0); vec3 dk = vec3(lum(diffuseColor.rgb)) * mix(vec3(0.62, 0.54, 0.54), vec3(0.9, 0.74, 0.68), smoothstep(0.4, 0.7, m3)); diffuseColor.rgb = mix(diffuseColor.rgb, dk, ash * 0.85); }
 vec3 tilt = dG * hG + dF * hF + dD * hD + dR * hR + dS * hS + dC * hC + vec3(0.0, ledge * 0.5 * hR, 0.0);
 float gRough = mix(0.95, 0.42, wet * hS);
 // snow on the high ground, not on the steepest rock

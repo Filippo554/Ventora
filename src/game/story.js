@@ -177,6 +177,7 @@ export class Story {
       if (r !== 0) return g.say([{ s: 'Maestra Orla', t: 'Quando vuoi. Le lanterne hanno aspettato tanto, sanno aspettare ancora un poco.' }], { npc });
       return g.festa.open();
     }
+    if (F.tideDone && F.festa === 2 && await this.orlaEmber(npc)) return;
     if (F.windDone && S.items.glider && await this.orlaSky(npc)) return;
     if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
     if (F.ending && !F.ch2) {
@@ -449,6 +450,41 @@ export class Story {
     if (medal > won) { const n = [0, 30, 60, 120][medal]; S.gems = Math.min(999, S.gems + n); g.ui.gemPlus(n); g.ui.updateHud(); } g.saveGame();
   }
   // ---------------------------------------------------------------- the islands in the sky
+  // chapter 4: the fires of the valley are going out
+  async orlaEmber(npc) {
+    const g = this.game, F = this.F, S = this.S;
+    if (F.emberDone) {
+      if (F.orlaEmberEnd) return false; F.orlaEmberEnd = true;
+      await g.say([
+        { s: 'Maestra Orla', t: 'Vieni, siediti. Senti che tepore? Stamattina il camino si è acceso al primo colpo, come se non aspettasse altro.' },
+        { s: 'Maestra Orla', t: 'Radici, vento, mare, fuoco. Mia nonna diceva che la valle è una casa con quattro stanze. Tu le hai aperte tutte, Arin.' },
+      ], { npc }); g.saveGame(); return true;
+    }
+    if (!F.emberQuest) {
+      await g.say([
+        { s: 'Maestra Orla', t: 'Avvicinati, Arin, ma tieni il mantello. Da qualche notte il fuoco nel mio camino non scalda più. Brucia, eppure è freddo.' },
+        { s: 'Maestra Orla', t: 'Tutti i fuochi della valle sono figli del Monte Brace. Là sotto vive Brontea, la testuggine che porta sul dorso la fornace del mondo.' },
+        { s: 'Maestra Orla', t: 'Se la sua fornace si è spenta, un camino dopo l\'altro si spegnerà anche il nostro. Prima dell\'inverno saremo tutti al buio.' },
+        { s: 'Maestra Orla', t: 'Marta dice che nel falò sulla strada del lago c\'è una scintilla che si muove da sola. E che, quando si avvicina qualcuno, si nasconde. Va\' a vedere, con passo leggero.' },
+      ], { npc });
+      F.emberQuest = true; g.ui.objective('Cerca la scintilla nel falò sulla strada del lago, a est del borgo'); g.attachMarkers(); g.saveGame(); return true;
+    }
+    this.emberTurn = !this.emberTurn; if (!this.emberTurn) return false;
+    await g.say(S.items.emberHeart ? [{ s: 'Maestra Orla', t: 'Quello che porti con te lo sento fin da qui. Riportalo alla montagna: c\'è una conca di bronzo, davanti al portale.' }]
+      : S.items.favilla ? [{ s: 'Maestra Orla', t: 'Una figlia della montagna! Tienila vicina ai fuochi, che è piccina. Il Monte Brace è a sud-est: il sentiero parte dalla strada del lago.' }]
+        : [{ s: 'Maestra Orla', t: 'Il falò è lungo la strada che porta al lago. Se vedi una scintilla con gli occhi, non spaventarla.' }], { npc }); return true;
+  }
+  // the last spark of the mountain, shivering in a camp fire
+  async favilla() {
+    const g = this.game;
+    await g.say([
+      { s: '', t: 'Tra le braci c\'è una fiammella che trema. Ha due occhi piccoli e lucidi, e ti fissa trattenendo il respiro.' },
+      { s: '', t: 'Allunghi una mano. Lei annusa il calore delle tue dita, ci pensa un momento, e ci salta sopra.' },
+    ]);
+    await g.itemGetAsync('favilla');
+    await g.say([{ s: '', t: 'La fiammella si volta verso sud-est, dove la cima del Monte Brace è nera contro il cielo. Poi si stringe alla tua spalla. Vuole tornare a casa.' }]);
+    g.ui.objective('Porta Favilla al portale del Monte Brace, a sud-est, e accendi i due bracieri'); g.saveGame();
+  }
   async orlaSky(npc) {
     const g = this.game, F = this.F, S = this.S, n = bellN(F);
     if (S.songs.whale) {
