@@ -102,6 +102,22 @@ export const TRACKS = {
     lead: 'D5:2 F5:1 A5:3 G5:1.5 F5:.5 D5:1 E5:3 F5:2 A5:1 C6:2 A5:1 A#5:1.5 A5:.5 G5:1 E5:3 D6:2 A#5:1 C6:1.5 A5:.5 F5:1 G5:2 E5:1 F5:3 r:1 G5:1 A#5:1 A5:2 F5:1 E5:1.5 F5:.5 G5:1 C#5:3',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 4, 3], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the Song of the Valley: every verse that comes home adds its instruments (see valleyK in layerOn)
+  valley: {
+    bpm: 88, bar: 4,
+    chords: 'D:4 G:4 Bm:4 A:4 D:4 G:4 Em:4 A:4 G:4 D:4 Bm:4 F#m:4 G:4 Em:4 Asus4:4 D:4',
+    lead: 'D5:1 G5:1 C6:1.5 A5:.5 B5:1 G5:1 D5:2 F#5:1 B5:1 D6:1.5 C#6:.5 A5:3 r:1 D5:1 G5:1 C6:1.5 A5:.5 B5:1 D6:1 G6:2 E6:1.5 D6:.5 B5:1 G5:1 E6:3 r:1 B5:1 D6:1 G6:1.5 F#6:.5 F#6:1 D6:1 A5:2 D6:1 C#6:1 B5:1 F#5:1 A5:3 r:1 G5:1 B5:1 D6:1 E6:1 G6:1.5 F#6:.5 E6:1 B5:1 D6:1 E6:1 C#6:1 A5:1 D6:3 r:1',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 4, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft', counter: 'bell',
+  },
+  // the hall between two notes: one low chord, one drop at a time
+  hush: { bpm: 50, bar: 4, chords: 'Dm:8 Bb:8 Gm:8 A:8', lead: 'A5:1 r:7 F5:1 r:7 D5:1 r:7 E5:1 r:7', leadInst: 'bell', pad: 'dark', arp: null, bass: 'drone', drums: null },
+  // the fight with it: a march that keeps losing its melody
+  silence: {
+    bpm: 138, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 A:4 Dm:4 F:4 Gm:4 A:4 Bb:4 C:4 Dm:4 Dm:4 Gm:4 Bb:4 A:4 A:4',
+    lead: 'D5:1.5 F5:.5 A5:2 r:4 A#5:1.5 A5:.5 F5:2 E5:1 C#5:1 r:2 D5:1 E5:1 F5:1 A5:1 C6:2 A5:2 A#5:1 G5:1 D6:2 C#6:4 D6:1.5 A#5:.5 F5:2 E6:1.5 C6:.5 G5:2 F6:3 E6:1 D6:4 A#5:1 D6:1 G6:2 F6:1 D6:1 A#5:2 E6:2 C#6:2 A5:4',
+    leadInst: 'strings', altInst: 'brass', pad: 'dark', arp: [0, 2, 4, 2], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
   // the mountain that sleeps: a slow low walk, a bell like a drop on iron, hope that comes up at the end
   ember: {
     bpm: 76, bar: 4,
@@ -342,7 +358,7 @@ export class AudioEngine {
     this.track.events = this.buildEvents(this.track);
     this.track.evIdx = 0; this.track.loop = 0;
     const R = this.resumeAt && this.resumeAt[name], tr = this.track;
-    if (R && c.currentTime - R.at < 150 && R.beats > 0 && !['boss', 'ending', 'title'].includes(name)) {
+    if (R && c.currentTime - R.at < 150 && R.beats > 0 && !['boss', 'ending', 'title', 'silence'].includes(name)) {
       const bar = def.bar || 4, total = Math.floor(R.beats / bar) * bar;
       tr.loop = Math.floor(total / tr.loopLen); const b = total - tr.loop * tr.loopLen;
       tr.start = c.currentTime + 0.1 - total * spb;
@@ -431,6 +447,7 @@ export class AudioEngine {
   layerOn(tr, L) {
     const k = tr.loop, battle = tr.name === 'boss';
     if (battle) return L !== 'counter' || k % 2 === 1;
+    if (tr.name === 'valley' && this.valleyK !== undefined && this.valleyK < 4) return L === 'arp' || (L === 'pad' && this.valleyK > 1) || (L === 'bass' && this.valleyK > 1) || (L === 'counter' && this.valleyK > 2) || (L === 'drums' && this.valleyK > 2);
     if (L === 'counter') return k % 3 !== 0;
     if (tr.name === 'festa') return true;
     if (L === 'drums') return k > 0 || !tr.def.leadInst || tr.name === 'village';
@@ -635,6 +652,9 @@ export class AudioEngine {
       case 'ignite': this.noise(t, 0.55, o, 0.26 * v, { type: 'bandpass', f: 420 * p, f2: 2100 * p, q: 0.7 }, { a: 0.02, d: 0.16, s: 0.4, r: 0.3 }); this.osc('triangle', 392 * p, t + 0.04, 0.1, o, 0.05 * v, { slide: 784 * p, d: 0.1, s: 0.3, r: 0.2 }); for (let i = 0; i < 5; i++) this.noise(t + 0.18 + Math.random() * 0.5, 0.012, o, 0.12 * v, { type: 'bandpass', f: 1800 + Math.random() * 2600, q: 2 }, { a: 0.001, d: 0.008, s: 0.1, r: 0.01 }); break;
       case 'snuff': this.noise(t, 0.4, o, 0.17 * v, { type: 'highpass', f: 5200 * p, f2: 1800 * p }, { a: 0.005, d: 0.14, s: 0.3, r: 0.2 }); this.osc('sine', 520 * p, t, 0.18, o, 0.05 * v, { slide: 170 * p, d: 0.1, s: 0.3, r: 0.1 }); break;
       case 'melt': this.noise(t, 1.5, o, 0.14 * v, { type: 'highpass', f: 3600, f2: 1600 }, { a: 0.1, d: 0.5, s: 0.5, r: 0.6 }); for (let i = 0; i < 7; i++) { const f = 900 + Math.random() * 1500; this.osc('sine', f, t + 0.15 + i * 0.19, 0.03, o, 0.035 * v, { slide: f * 0.6, a: 0.002, d: 0.04, s: 0.1, r: 0.08 }); } break;
+      // the Silence: a breath drawn in, that swallows what was sounding; and a bronze bell
+      case 'hush': this.noise(t, 0.8, o, 0.26 * v, { type: 'bandpass', f: 420 * p, f2: 2600 * p, q: 0.9 }, { a: 0.55, d: 0.1, s: 0.6, r: 0.06 }); this.osc('sine', 92 * p, t, 0.8, o, 0.16 * v, { slide: 44 * p, a: 0.3, d: 0.2, s: 0.7, r: 0.12 }); break;
+      case 'bell': for (const [m, a, d] of [[1, 0.16, 2.2], [2.01, 0.09, 1.6], [2.76, 0.07, 1.1], [5.4, 0.03, 0.5]]) this.osc('sine', 392 * p * m, t, 0.05, o, a * v, { a: 0.002, d: d * 0.4, s: 0.25, r: d }); break;
       case 'coldJet': this.noise(t, 0.9, o, 0.2 * v, { type: 'bandpass', f: 2600 * p, f2: 900 * p, q: 0.6 }, { a: 0.05, d: 0.25, s: 0.5, r: 0.4 }); this.osc('sine', 1760 * p, t, 0.4, o, 0.012 * v, { slide: 1240 * p, a: 0.05, d: 0.2, s: 0.4, r: 0.3 }); break;
       case 'moth': for (let i = 0; i < 6; i++) this.noise(t + i * 0.045, 0.03, o, 0.11 * v, { type: 'bandpass', f: (700 + i * 60) * p, q: 1.1 }, { a: 0.006, d: 0.015, s: 0.3, r: 0.015 }); this.osc('triangle', 1480 * p, t, 0.16, o, 0.02 * v, { slide: 1050 * p, a: 0.02, d: 0.08, s: 0.3, r: 0.1 }); break;
       case 'tortoise': this.osc('sawtooth', 74 * p, t, 1.6, o, 0.2 * v, { slide: 46 * p, a: 0.18, d: 0.4, s: 0.7, r: 0.6 }); this.osc('triangle', 111 * p, t + 0.05, 1.4, o, 0.13 * v, { slide: 69 * p, a: 0.2, d: 0.4, s: 0.6, r: 0.6 }); this.noise(t, 1.7, o, 0.17 * v, { type: 'lowpass', f: 520, f2: 170 }, { a: 0.25, d: 0.4, s: 0.6, r: 0.6 }); break;

@@ -119,13 +119,13 @@ function moodLine(who, m) {
 
 // what the village says of the cold fires (chapter 4) and of the mountain awake
 const EMBER_NEWS = {
-  pia: [{ s: 'Pia', t: 'Ho soffiato sul camino, ma le fiamme mi hanno fatto venire i brividi. Il fuoco non dovrebbe essere freddo, vero?' }, { s: 'Pia', t: 'Hai visto il monte? Di notte sembra una torta con le candeline! Posso conoscere Favilla? Le presento le mie lucciole!' }],
-  gino: [{ s: 'Gino', t: 'Tre ore in forno, e il pane è uscito crudo e gelato. Crudo e gelato, Arin! In quarant\'anni non mi era mai successo.' }, { s: 'Gino', t: 'Il forno ruggisce come un leone! Stamattina ho sfornato tanto pane che le galline non sanno più da dove cominciare.' }],
-  bruno: [{ s: 'Bruno', t: 'Vendo candele che non scaldano e lanterne che fanno i ghiaccioli. Non è proprio il mio periodo migliore.' }, { s: 'Bruno', t: 'Terme calde ai piedi del monte! Sai quanti asciugamani potrei vendere, laggiù?' }],
-  marta: [{ s: 'Marta', t: 'Il falò sulla strada del lago fa una luce strana. E la scintilla che ci abita trema. Le scintille non dovrebbero tremare.' }, { s: 'Marta', t: 'Sono stata alle terme, sotto il monte. Un\'ora a mollo, e la schiena non mi fa più male. Meglio della pesca, ma non dirlo ai pesci.' }],
-  lena: [{ s: 'Lena', t: 'Ho le dita così gelate che ieri ho infilato due lettere nella stessa cassetta. Mi scaldo al falò, ma è come scaldarsi alla luna.' }, { s: 'Lena', t: 'Oggi ho consegnato la posta senza guanti! E ho visto una nuvoletta di vapore, laggiù: sono terme vere, Arin. Domani mi prendo un giorno di riposo.' }],
-  tomas: [{ s: 'Tomas', t: 'Le torce di guardia bruciano, ma le mani restano gelate. Se è colpa del Monte Brace, laggiù porta l\'arco: quello che non puoi toccare, puoi sempre colpirlo.' }, { s: 'Tomas', t: 'Ho sentito tremare la terra e ho impugnato la lancia. Poi ho visto il monte acceso, e l\'ho posata. Bel lavoro, Arin.' }],
-  corrado: [{ s: 'Corrado', t: 'La lampada del faro fa luce, ma il vetro è coperto di brina. Da dentro! Mio nonno non ha mai scritto niente del genere.' }, { s: 'Corrado', t: 'Adesso le barche hanno due fari: il mio, e il monte. Il mio, però, resta il più elegante.' }],
+  pia: [{ s: 'Pia', t: 'Ho soffiato sul camino, ma le fiamme mi hanno fatto venire i brividi. Il fuoco non dovrebbe essere freddo, vero?' }, { s: 'Pia', t: 'Hai visto il monte? Di notte sembra una torta con le candeline! Posso conoscere Favilla? Le presento le mie lucciole!' }, { s: 'Pia', t: 'Ho portato una coperta al piccolino bianco. Non ha detto niente, però ha chiuso gli occhi più forte. Vuol dire grazie, lo so.' }],
+  gino: [{ s: 'Gino', t: 'Tre ore in forno, e il pane è uscito crudo e gelato. Crudo e gelato, Arin! In quarant\'anni non mi era mai successo.' }, { s: 'Gino', t: 'Il forno ruggisce come un leone! Stamattina ho sfornato tanto pane che le galline non sanno più da dove cominciare.' }, { s: 'Gino', t: 'Sai che faccio adesso, tra un sacco e l\'altro? Fermo le mani e ascolto le pale. Quarant\'anni di mulino, e non le avevo mai sentite davvero.' }],
+  bruno: [{ s: 'Bruno', t: 'Vendo candele che non scaldano e lanterne che fanno i ghiaccioli. Non è proprio il mio periodo migliore.' }, { s: 'Bruno', t: 'Terme calde ai piedi del monte! Sai quanti asciugamani potrei vendere, laggiù?' }, { s: 'Bruno', t: 'Tre ore senza poter dire una parola, e ho venduto più del solito. Sto riflettendo sul significato di questa cosa.' }],
+  marta: [{ s: 'Marta', t: 'Il falò sulla strada del lago fa una luce strana. E la scintilla che ci abita trema. Le scintille non dovrebbero tremare.' }, { s: 'Marta', t: 'Sono stata alle terme, sotto il monte. Un\'ora a mollo, e la schiena non mi fa più male. Meglio della pesca, ma non dirlo ai pesci.' }, { s: 'Marta', t: 'Io l\'ho sempre saputo, che il silenzio è una buona compagnia. Vado a pesca con lui da vent\'anni.' }],
+  lena: [{ s: 'Lena', t: 'Ho le dita così gelate che ieri ho infilato due lettere nella stessa cassetta. Mi scaldo al falò, ma è come scaldarsi alla luna.' }, { s: 'Lena', t: 'Oggi ho consegnato la posta senza guanti! E ho visto una nuvoletta di vapore, laggiù: sono terme vere, Arin. Domani mi prendo un giorno di riposo.' }, { s: 'Lena', t: 'Le parole sono tornate tutte nelle lettere! Una, però, è rimasta bianca. L\'ho consegnata lo stesso, sotto l\'Albero Madre.' }],
+  tomas: [{ s: 'Tomas', t: 'Le torce di guardia bruciano, ma le mani restano gelate. Se è colpa del Monte Brace, laggiù porta l\'arco: quello che non puoi toccare, puoi sempre colpirlo.' }, { s: 'Tomas', t: 'Ho sentito tremare la terra e ho impugnato la lancia. Poi ho visto il monte acceso, e l\'ho posata. Bel lavoro, Arin.' }, { s: 'Tomas', t: 'Un soldato conosce due silenzi: quello prima della battaglia, e quello dopo. Tu ce ne hai fatto trovare un terzo, Arin. È il migliore.' }],
+  corrado: [{ s: 'Corrado', t: 'La lampada del faro fa luce, ma il vetro è coperto di brina. Da dentro! Mio nonno non ha mai scritto niente del genere.' }, { s: 'Corrado', t: 'Adesso le barche hanno due fari: il mio, e il monte. Il mio, però, resta il più elegante.' }, { s: 'Corrado', t: 'Stanotte ho posato il cannocchiale e ho ascoltato le onde. Tra un\'onda e l\'altra c\'è un respiro. Mio nonno, questo, l\'aveva scritto.' }],
 };
 
 export class Story {
@@ -189,6 +189,9 @@ export class Story {
       return g.festa.open();
     }
     if (F.tideDone && F.festa === 2 && await this.orlaEmber(npc)) return;
+    if (F.silQ && !F.silOn) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero Madre ti aspetta, a sud del borgo. Va\' con il cuore aperto.' }], { npc });
+    if (await g.silence.quest(npc)) return;
+    if (F.silDone) return g.say([{ s: 'Maestra Orla', t: 'Ogni sera vado a sedermi accanto a quel piccolino. Non ci diciamo niente. È la conversazione più bella della giornata.' }], { npc });
     if (F.windDone && S.items.glider && await this.orlaSky(npc)) return;
     if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
     if (F.ending && !F.ch2) {
@@ -237,7 +240,7 @@ export class Story {
   }
   // the news of the mountain, once each: while the fires go cold, and again when they are back
   async emberFirst(who, npc) {
-    const F = this.F, when = F.emberDone ? 1 : F.emberQuest ? 0 : -1; if (when < 0) return;
+    const F = this.F, when = F.silDone ? 2 : F.emberDone ? 1 : F.emberQuest ? 0 : -1; if (when < 0) return;
     const N = F.emberNews || (F.emberNews = {}), k = who + when; if (N[k]) return; N[k] = true;
     const l = EMBER_NEWS[who]; if (l && l[when]) await this.game.say([l[when]], { npc });
   }

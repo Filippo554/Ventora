@@ -17,7 +17,7 @@ export class Flame {
   get owned() { return !!(this.S && this.S.items && this.S.items.favilla); }
   get lit() { return this.owned && this.k > 0; }
   // she belongs to the valley and to her own temple; elsewhere (other temples, the dream of another guardian) she sleeps in the bag
-  get here() { const L = this.game.level; return this.owned && !!L && (L === this.game.overworld || L.name === 'dungeon4'); }
+  get here() { const L = this.game.level; return this.owned && !!L && (L === this.game.overworld || L.name === 'dungeon4' || L.name === 'silenzio'); }
   get tireless() { return !!(this.S.flags.emberDone || (this.S.items.amber && this.game.level && this.game.level.name === 'dungeon4')); }
   make() {
     const o = this.obj = new THREE.Group(); this.core = new THREE.MeshBasicMaterial({ color: '#ffd27a' }); this.coalM = new THREE.MeshStandardMaterial({ color: '#4a403c', roughness: 0.95, flatShading: true });
@@ -59,7 +59,7 @@ export class Flame {
     this.body.position.set(Math.sin(t * 40) * 0.03 * this.shake, Math.abs(Math.sin(this.hop * 6.28)) * 0.16, 0); this.body.rotation.y = Math.atan2(g.camera.position.x - o.position.x, g.camera.position.z - o.position.z); this.body.rotation.z = lit ? Math.sin(t * 3) * 0.08 : 0.25;
     this.drop.visible = this.sz > 0.05; this.drop.scale.set(this.sz, this.sz * 1.12 * fl, this.sz); this.coal.visible = !lit; this.fire.visible = this.sz > 0.05; this.fire.scale.setScalar(Math.max(0.01, this.sz * 1.15)); this.fire.position.y = -0.17 * this.sz + this.body.position.y; this.fire.rotation.y = this.body.rotation.y; this.fire.material.uniforms.t.value = t * 1.3; this.fire.material.uniforms.k.value = fl;
     const blink = (t % 3.7) < 0.12 ? 0.1 : lit ? (low ? 0.6 : 1) : 0.35; for (const e of this.eyes) { e.scale.set(1, blink, 1); e.position.z = lit ? 0.128 * Math.max(0.55, this.sz) : 0.115; }
-    this.light.intensity = this.sz > 0.03 ? (L.name === 'dungeon4' ? 11 : g.overworld.sky.isNight ? 6 : 1.4) * this.sz * fl : 0; this.light.distance = 8 + 7 * this.sz; o.visible = !p.indoorHidden;
+    this.light.intensity = this.sz > 0.03 ? (L.name === 'dungeon4' || L.name === 'silenzio' ? 11 : g.overworld.sky.isNight ? 6 : 1.4) * this.sz * fl : 0; this.light.distance = 8 + 7 * this.sz; o.visible = !p.indoorHidden;
     if (lit && rate(0.12, dt)) g.particles.emit({ x: o.position.x, y: o.position.y + 0.15, z: o.position.z, count: 1, spread: 0.06, velSpread: 0.15, vy: 0.7, color: '#ffc860', color2: '#ff5a18', size: 0.055, size1: 0.01, life: 0.8 });
   }
 }

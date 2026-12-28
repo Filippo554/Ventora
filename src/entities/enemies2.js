@@ -405,6 +405,13 @@ export class Strix extends Enemy {
     this.setState(Math.random() < (phase2 ? 0.55 : 0.6) ? 'diveWind' : 'feathers');
   }
   inArena(v) { const A = this.arena; v.x = clamp(v.x, A.minX + 2.5, A.maxX - 2.5); v.z = clamp(v.z, A.minZ + 2.5, A.maxZ - 2.5); return v; }
+  spread(open, fl = 0, lag = 0, flap = false) {
+    for (const { arm, hand, s } of this.wings) {
+      arm.rotation.z = s * (flap ? fl * 0.6 + 0.1 : (1 - open) * -1.1 + 0.05);
+      hand.rotation.z = s * (flap ? lag * 0.5 + 0.1 : (1 - open) * -1.6);
+      arm.rotation.y = s * (1 - open) * 0.9;
+    }
+  }
   update(dt) {
     const g = this.game, p = this.player;
     this.t += dt; this.st += dt; this.invuln -= dt;
@@ -497,12 +504,7 @@ export class Strix extends Enemy {
     // wings
     this.flapPh = (this.flapPh || 0) + dt * flap;
     const fl = Math.sin(this.flapPh), lag = Math.sin(this.flapPh - 0.8);
-    for (const { arm, hand, s } of this.wings) {
-      const open = wingOpen;
-      arm.rotation.z = s * (flap ? fl * 0.6 + 0.1 : (1 - open) * -1.1 + 0.05);
-      hand.rotation.z = s * (flap ? lag * 0.5 + 0.1 : (1 - open) * -1.6);
-      arm.rotation.y = s * (1 - open) * 0.9;
-    }
+    this.spread(wingOpen, flap ? fl : 0, lag, !!flap);
     this.tail.rotation.x = Math.sin(this.t * 2) * 0.1 + (this.state === 'dive' ? -0.3 : 0);
     this.body.rotation.x = this.state === 'dive' ? 0.35 : this.state === 'perched' || this.state === 'stunned' ? -0.15 : 0.08;
     this.body.position.y = 1.6 + (flap ? -fl * 0.15 : 0);

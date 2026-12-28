@@ -53,6 +53,12 @@ export const BEASTS = [
   { id: 'brontea', name: 'Brontea, Testuggine della Fornace', boss: true, where: 'Fornace di Brontea · Tempio della Brace',
     desc: 'Porta sul dorso la fornace che scaldava la valle. Quando il fuoco si è spento si è addormentata, e nei suoi sogni c\'è soltanto gelo.',
     tip: 'Quando prende fiato, una freccia accesa nel camino la manda a gambe all\'aria: è allora che il cuore è scoperto.' },
+  { id: 'ombra', name: 'Ombra Muta', where: 'Dove il canto si è spento',
+    desc: 'Un mantello vuoto con una maschera di porcellana. Non è cattiva: si è solo dimenticata che suono avesse la propria voce.',
+    tip: 'Quando è trasparente la lama la attraversa. Aspetta che si faccia solida per scattare: scansati, poi colpisci.' },
+  { id: 'silenzio', name: 'Il Silenzio', boss: true, where: 'Il Cuore del Silenzio',
+    desc: 'È più antico dell\'Albero Madre e abita tra una nota e l\'altra. Per cento anni nessuno si è mai fermato ad ascoltarlo.',
+    tip: 'Rimanda le sue note con lo scudo, fai suonare le campane, aggancialo quando si china, riaccendi la luce. E poi suona per lui.' },
 ];
 if (!MAGE_ON) BEASTS.splice(BEASTS.findIndex((b) => b.id === 'stregone'), 1);
 
@@ -71,6 +77,7 @@ function count(S, id) {
   if (id === 'strix' && F.windBossDead) return 1;
   if (id === 'levania' && F.tideBossDead) return 1;
   if (id === 'brontea' && F.emberBossDead) return 1;
+  if (id === 'silenzio' && F.silDone) return 1;
   if (id === 'regranchio' && F.kingCrab) return 1;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;

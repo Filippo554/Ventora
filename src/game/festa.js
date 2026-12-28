@@ -64,7 +64,7 @@ export class Festa {
   }
   scatter() { if (!this.saved) return; for (const [n, p, y, path, i] of this.saved) { n.pos.copy(p); n.baseYaw = n.yaw = y; n.path = path; n.pathI = i; n.obj.position.copy(p); n.collider.x = p.x; n.collider.z = p.z; } this.saved = null; }
   update(dt) {
-    const g = this.game, ow = g.overworld, want = !!this.F.festa && g.mode !== 'title'; if (g.level !== ow) { if (this.dance) this.stop(); return; }
+    const g = this.game, ow = g.overworld, want = !!this.F.festa && g.mode !== 'title' && !g.silence.on; if (g.level !== ow) { if (this.dance) this.stop(); return; }
     if (want && !this.root) this.build(); if (!this.root) return;
     if (this.root.visible !== want) { this.root.visible = want; for (const c of this.cols) c.enabled = want; }
     const party = want && this.on; if (party) { this.gather(); if (!ow.sky.transition && !(ow.sky.time > 0.8 && ow.sky.time < 0.93)) ow.sky.time = 0.85; ow.sky.time = Math.min(ow.sky.time, 0.9); } else this.scatter();

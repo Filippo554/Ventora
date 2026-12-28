@@ -99,11 +99,11 @@ export class PrintPass extends Pass {
     this.uniforms = {
       tDiffuse: { value: null }, tGlow: { value: null }, tRays: { value: null }, uPx: { value: new THREE.Vector2(1, 1) },
       uExp: { value: 1 }, uGlow: { value: 0 }, uRays: { value: new THREE.Color(0, 0, 0) }, uVig: { value: 0.2 }, uSharp: { value: 0.5 },
-      uSat: { value: 1.12 }, uShadow: { value: new THREE.Vector3(0.985, 1, 1.03) }, uLight: { value: new THREE.Vector3(1.02, 1, 0.97) }, uLift: { value: 0 }, uTime: { value: 0 },
+      uSat: { value: 1.12 }, uFull: { value: 1.12 }, uSpot: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uShadow: { value: new THREE.Vector3(0.985, 1, 1.03) }, uLight: { value: new THREE.Vector3(1.02, 1, 0.97) }, uLift: { value: 0 }, uTime: { value: 0 },
     };
     this.material = quadMat(`
       uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform sampler2D tRays; uniform vec2 uPx;
-      uniform float uExp; uniform float uGlow; uniform vec3 uRays; uniform float uVig; uniform float uSharp; uniform float uSat; uniform vec3 uShadow; uniform vec3 uLight; uniform float uLift; uniform float uTime;
+      uniform float uExp; uniform float uGlow; uniform vec3 uRays; uniform float uVig; uniform float uSharp; uniform float uSat; uniform float uFull; uniform vec4 uSpot[3]; uniform vec3 uShadow; uniform vec3 uLight; uniform float uLift; uniform float uTime;
       varying vec2 vUv;
       vec3 squash(vec3 c){ return c / (1.0 + max(c.r, max(c.g, c.b))); }
       vec3 unsquash(vec3 c){ return c / max(1.0 - max(c.r, max(c.g, c.b)), 0.02); }
@@ -132,7 +132,9 @@ export class PrintPass extends Pass {
         vec3 pc = film(c); float L = dot(c, vec3(0.2126, 0.7152, 0.0722)), T = film(vec3(L)).r;
         vec3 hp = c / max(L, 1e-5) * T; float mx = max(hp.r, max(hp.g, hp.b)); if (mx > 1.0) hp = T + (hp - T) * ((1.0 - T) / max(mx - T, 1e-5));
         vec3 o = mix(pc, hp, 0.45); L = dot(o, vec3(0.2126, 0.7152, 0.0722));
-        o = max(L + (o - L) * uSat, 0.0) * mix(uShadow, uLight, clamp(L * 1.6, 0.0, 1.0)) + uLift * pow(1.0 - clamp(L, 0.0, 1.0), 4.0);
+        // where the valley has lost its colours (chapter 5), a few round places keep them: around Arin, a Guardian, a verse
+        float sat = uSat; if (uSat < uFull) { float k = 0.0, asp = uPx.y / uPx.x; for (int i = 0; i < 3; i++) { vec4 q = uSpot[i]; float dd = length((vUv - q.xy) * vec2(asp, 1.0)); k = max(k, q.w * smoothstep(q.z, q.z * 0.4, dd)); } sat = mix(uSat, uFull, k); }
+        o = max(L + (o - L) * sat, 0.0) * mix(uShadow, uLight, clamp(L * 1.6, 0.0, 1.0)) + uLift * pow(1.0 - clamp(L, 0.0, 1.0), 4.0);
         o = mix(o * 12.92, 1.055 * pow(max(o, 1e-6), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, o));
         o += (fract(52.9829189 * fract(dot(gl_FragCoord.xy + fract(uTime) * 61.0, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
         gl_FragColor = vec4(o, 1.0);

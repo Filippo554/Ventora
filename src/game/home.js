@@ -31,9 +31,9 @@ export const ownedN = (S) => FURNITURE.filter((f) => owned(S, f.id)).length;
 const TUNES = [
   ['home', 'Casa', () => true], ['village', 'Il borgo', () => true], ['field', 'I prati', () => true], ['night', 'Notte nella valle', () => true], ['forest', 'La Selva', (S) => S.flags.gotGear],
   ['wind', 'Il Tempio dei Venti', (S) => S.flags.windBossDead], ['tide', 'Il Tempio delle Maree', (S) => S.flags.tideDone], ['race', 'La corsa dei prati', (S) => S.flags.raceMedal || S.raceBest], ['festa', 'Il Ballo della Valle', (S) => S.flags.festa],
-  ['snow', 'La prima neve', (S) => S.songs.snow], ['sky', 'La vela', (S) => S.items.glider], ['isles', 'Le isole', (S) => S.flags.skyOpen], ['whale', 'Zefira', (S) => S.songs.whale], ['ember', 'Il Tempio della Brace', (S) => S.flags.emberDone], ['ending', 'L\'Albero in fiore', (S) => S.flags.ending],
+  ['snow', 'La prima neve', (S) => S.songs.snow], ['sky', 'La vela', (S) => S.items.glider], ['isles', 'Le isole', (S) => S.flags.skyOpen], ['whale', 'Zefira', (S) => S.songs.whale], ['ember', 'Il Tempio della Brace', (S) => S.flags.emberDone], ['valley', 'Il Canto della Valle', (S) => S.flags.silDone], ['ending', 'L\'Albero in fiore', (S) => S.flags.ending],
 ];
-const TROPHY = [(S) => S.flags.bossDead, (S) => S.flags.windDone, (S) => S.flags.tideDone, (S) => S.flags.festa, (S) => S.dream?.cloaks?.neve, (S) => S.flags.skyCloak, (S) => S.songs.whale, (S) => S.dream?.cloaks?.oro, (S) => S.flags.emberDone, (S) => S.food && Object.keys(S.food.known).length >= 7];
+const TROPHY = [(S) => S.flags.bossDead, (S) => S.flags.windDone, (S) => S.flags.tideDone, (S) => S.flags.festa, (S) => S.dream?.cloaks?.neve, (S) => S.flags.skyCloak, (S) => S.songs.whale, (S) => S.dream?.cloaks?.oro, (S) => S.flags.emberDone, (S) => S.food && Object.keys(S.food.known).length >= 7, (S) => S.flags.silDone];
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0, p) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; if (p) p.add(o); return o; };
@@ -158,7 +158,9 @@ export class HomeLevel {
       // the ladle of whoever knows every dish
       (p) => { mesh(cyl(0.08, 0.1, 0.05, 18), M.dark, 0, 0.025, 0, p); const w = new THREE.Group(); w.position.y = 0.06; w.rotation.set(0, 0.5, -0.16); p.add(w); mesh(cyl(0.008, 0.011, 0.24, 10), M.brass, 0, 0.12, 0, w); const c = mesh(new THREE.SphereGeometry(0.052, 20, 10, 0, 6.3, 1.57, 1.57), std('#d8a840', { metalness: 0.8, roughness: 0.3, side: THREE.DoubleSide }), 0, 0.29, 0.03, w); c.rotation.x = 0.5; },
     ];
-    make.forEach((f, i) => { const p = new THREE.Group(); p.position.set(-0.86 + (i % 5) * 0.43, i < 5 ? 1.53 : 1.03, 0.02); G.add(p); if (TROPHY[i](S)) f(p); else { const e = mesh(cyl(0.06, 0.07, 0.02, 16), M.dark, 0, 0.01, 0, p); e.castShadow = false; } });
+    // the tuning fork, struck at last: it stands alone on the top board, and has no empty place before that day
+    make.push((p) => { mesh(cyl(0.08, 0.1, 0.05, 20), M.dark, 0, 0.025, 0, p); const m = std('#d4d8e4', { metalness: 0.9, roughness: 0.22, emissive: '#a8b4ff', emissiveIntensity: 0.18 }); mesh(cyl(0.011, 0.014, 0.08, 12), m, 0, 0.09, 0, p); mesh(new THREE.TorusGeometry(0.045, 0.011, 10, 24, Math.PI), m, 0, 0.175, 0, p).rotation.z = Math.PI; for (const s of [-1, 1]) mesh(cyl(0.0085, 0.011, 0.17, 12), m, s * 0.045, 0.26, 0, p); });
+    make.forEach((f, i) => { const p = new THREE.Group(); if (i > 9) p.position.set(0.93, 2.03, 0.02); else p.position.set(-0.86 + (i % 5) * 0.43, i < 5 ? 1.53 : 1.03, 0.02); G.add(p); if (TROPHY[i](S)) f(p); else if (i < 10) { const e = mesh(cyl(0.06, 0.07, 0.02, 16), M.dark, 0, 0.01, 0, p); e.castShadow = false; } });
     const cols = ['#8a3b2e', '#3c5c86', '#3f6e4a', '#c08a3a', '#6a4a7a']; const r = mulberry32(3); let x = -0.98; while (x < 0.2) { const w = 0.035 + r() * 0.035, h = 0.2 + r() * 0.12; const b = this.box(w, h, 0.2, std(cols[r() * 5 | 0], { roughness: 0.9 }), x + w / 2, 2.025 + h / 2, 0, G, 0.006); x += w + 0.004; if (r() < 0.1) b.rotation.z = 0.12; } mesh(lathe([[0.001, 0], [0.07, 0], [0.1, 0.1], [0.06, 0.2], [0.075, 0.24]]), M.clay, 0.6, 2.03, 0, G);
   }
   // one piece of the catalogue, put in its place
@@ -199,7 +201,7 @@ export class HomeLevel {
     const r = await g.choose([...L.map(([id, c]) => c.name + (((D.cloak || 'rosso') === id) ? ' · indosso' : '')), 'Chiudi'], 'L\'armadio'); if (!(r >= 0 && r < L.length)) return; D.cloak = L[r][0]; g.player.setCloak(D.cloak); g.audio.play('select'); g.particles.magic(g.player.pos.x, 1, g.player.pos.z, CLOAKS[D.cloak].color, 26); g.saveGame();
   }
   async memories() {
-    const g = this.game, n = TROPHY.filter((f) => f(g.save)).length; await g.say([{ s: '', t: n === 0 ? 'Dieci piccoli piedistalli, tutti vuoti. Aspettano le storie che porterai a casa.' : n < 10 ? 'Ogni oggetto è una giornata che non dimenticherai. Qualche piedistallo è ancora vuoto.' : 'Lo scaffale è pieno. A guardarlo tutto insieme, sembra impossibile che sia successo davvero.' }]);
+    const g = this.game, n = TROPHY.filter((f) => f(g.save)).length; await g.say([{ s: '', t: n === 0 ? 'Dieci piccoli piedistalli, tutti vuoti. Aspettano le storie che porterai a casa.' : n < TROPHY.length ? 'Ogni oggetto è una giornata che non dimenticherai. Qualche piedistallo è ancora vuoto.' : 'Lo scaffale è pieno. A guardarlo tutto insieme, sembra impossibile che sia successo davvero.' }]);
   }
   async catalogue() {
     const g = this.game, S = g.save; for (;;) {

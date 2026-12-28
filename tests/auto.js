@@ -1,7 +1,7 @@
 // in-page helpers appended to h.js usage
 module.exports = async (p) => p.evaluate(() => {
   const g = window.__game;
-  const SONG = { 'Canto del Risveglio': [0, 2, 3, 4, 3, 1], 'Canto del Sole': [4, 3, 1, 0, 1, 2], 'Canto della Brezza': [2, 4, 2, 1, 3, 0], 'Canto del Galoppo': [3, 4, 3, 4, 2, 1], 'Canto delle Maree': [0, 1, 3, 4, 1, 0] };
+  const SONG = { 'Canto del Risveglio': [0, 2, 3, 4, 3, 1], 'Canto del Sole': [4, 3, 1, 0, 1, 2], 'Canto della Brezza': [2, 4, 2, 1, 3, 0], 'Canto del Galoppo': [3, 4, 3, 4, 2, 1], 'Canto delle Maree': [0, 1, 3, 4, 1, 0], 'Canto della Valle': [0, 2, 4, 3, 1, 2, 3, 4] };
   window.autoUntil = async (cond, maxIter = 400) => {
     let noteI = 0;
     for (let i = 0; i < maxIter; i++) {
@@ -9,7 +9,7 @@ module.exports = async (p) => p.evaluate(() => {
       const msg = document.getElementById('flutemsg').textContent;
       const title = document.getElementById('flutetitle').textContent;
       const keys = [];
-      if (msg.startsWith('Ora tocca') && SONG[title]) { keys.push('Digit' + (SONG[title][noteI % 6] + 1)); noteI++; }
+      if (msg.startsWith('Ora tocca') && SONG[title]) { keys.push('Digit' + (SONG[title][noteI % SONG[title].length] + 1)); noteI++; }
       else { noteI = 0; if (i % 2 === 0 && (g.mode === 'dialog' || g.ui.dlgResolve || g.ui.choiceResolve)) keys.push('KeyE'); }
       step(2, 1 / 20); step(1, 1 / 30, keys);
       await tick(40);

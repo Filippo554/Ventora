@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612281929",
- "build": 1798486188,
+ "version": "1.0.2612282045",
+ "build": 1798490755,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -48,6 +48,10 @@
    "sha256": "eac1bba82ccdd46b190efc3ef4423379e1e51471f1b5e74d28b6eec07a864268",
    "size": 2786
   },
+  "assets/beasts/ombra.webp": {
+   "sha256": "be71f04a08328d80a2d2fa6044ba6f7ebb083a044e59fba6b912786b8ce21632",
+   "size": 4866
+  },
   "assets/beasts/pipistrello.webp": {
    "sha256": "5aa15cd7ac690de8c08306e10962150c1b869099f00271ca32c8c1b42ae1ebd0",
    "size": 2772
@@ -63,6 +67,10 @@
   "assets/beasts/sentinella.webp": {
    "sha256": "14ecd53146f72a405859846da9bec620c4f46da8cfcc7b73b8e06f8dbb887b49",
    "size": 6898
+  },
+  "assets/beasts/silenzio.webp": {
+   "sha256": "fc389046a2bdeb9bf6a5fa4c3e97462bfe48e8ba0cb435393a8141d3889808a0",
+   "size": 6646
   },
   "assets/beasts/stregone.webp": {
    "sha256": "56c2c427609fbda146620c7382033c64bb350d68fbd8c3a599529dec65ed670f",
@@ -337,8 +345,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "6120f525b917b2b548559825713a50bb438ab880001356d228197fd4e035305b",
-   "size": 2111160
+   "sha256": "e08742286017e7f4e3c148f16346ce42056d099e6c7f62346f25e4a87ac4e45e",
+   "size": 2185816
   },
   "index.html": {
    "sha256": "b0cb82ab5d5cec862a4d0cec6b3576e3c1969f0a8dc6109798ca1d2f6ccba399",

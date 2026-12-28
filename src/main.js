@@ -36,6 +36,8 @@ import { Overworld } from './world/overworld.js';
 import { Dungeon } from './world/dungeon.js';
 import { WindTemple } from './world/temple2.js';
 import { EmberTemple } from './world/temple4.js';
+import { SilenceHall } from './world/silencehall.js';
+import { Silence } from './game/silence.js';
 import { Flame } from './game/flame.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
@@ -141,7 +143,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -547,7 +549,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home ? 'overworld' : this.level.name;
+    S.level = this.level.home || this.level.name === 'silenzio' ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -674,7 +676,7 @@ class Game {
     if (lv.indoor) {
       for (const e of lv.entities) if (e.onSong && e.onSong(id)) return;
       if (id === 'sun') { this.ui.toast('Qui sotto la luce del sole non arriva...'); return; }
-      this.ui.toast(lv.name === 'dungeon4' ? 'L\'eco della melodia si scalda appena, poi si posa nella cenere.' : lv.name === 'dungeon3' ? 'L\'eco della melodia si posa sull\'acqua e affonda.' : lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
+      this.ui.toast(lv.name === 'silenzio' ? 'La melodia esce dal flauto e scompare, come neve sull\'acqua.' : lv.name === 'dungeon4' ? 'L\'eco della melodia si scalda appena, poi si posa nella cenere.' : lv.name === 'dungeon3' ? 'L\'eco della melodia si posa sull\'acqua e affonda.' : lv.name === 'dungeon2' ? 'L\'eco della melodia rimbalza tra le pietre e si perde nel vento.' : 'L\'eco della melodia si perde tra le radici.'); return;
     }
     const ow = this.overworld;
     // a song stone close by listens first
@@ -702,6 +704,7 @@ class Game {
       if (S.flags.tideQuest && !S.flags.tideOpen && d < 60) { this.ui.toast('Il mare risponde con un brivido... Avvicinati alla riva, davanti alla guglia, e suona di nuovo.', 3600); return; }
       this.ui.toast(d < 60 ? 'Le onde rallentano un istante, come in ascolto.' : 'Da lontano arriva il rumore del mare.'); return;
     }
+    if (id === 'valley') return this.silence.song();
     if (id === 'snow') return this.snow.toggle();
     if (id === 'whale') return this.isles.song();
     if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
@@ -846,7 +849,9 @@ class Game {
     this.endingMusic = false;
   }
   showCredits(ch) {
-    const T = ch === 4
+    const T = ch === 5
+      ? ['Il Canto della Valle', 'Quattro strofe e una pausa: adesso il canto è completo.', 'Sotto l\'Albero Madre c\'è qualcuno di piccolo e bianco che ascolta. Grazie, dal profondo del cuore, per aver giocato fino a qui.', 'La valle resta aperta: feste, voli, sogni dei Custodi, ricette e segreti ti aspettano. Ogni tanto, fermati ad ascoltare.']
+      : ch === 4
       ? ['Fine del Capitolo 4', 'Il Monte Brace è di nuovo sveglio, e nessun camino della valle resterà spento.', 'Brontea sonnecchia al caldo sotto la montagna, con la sua fornace accesa. Grazie per aver giocato.', 'Le terme ti aspettano, e Favilla non si spegnerà più: frecce di fuoco ovunque tu vada.']
       : ch === 3
       ? ['Fine del Capitolo 3', 'La Perla delle Maree brilla nel faro, e il mare ha ritrovato il suo respiro.', 'Levania dorme sul fondo, senza più catene nel cuore. Grazie per aver giocato.', 'La valle è tutta tua: corse con Nuvola, tiro al bersaglio, pesca e segreti ti aspettano.']
@@ -963,11 +968,12 @@ class Game {
   updateMusic(force = false) {
     if (this.endingMusic) return;
     let t;
-    if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
+    if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
       t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? 'snow' : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
+      if (this.silence.on) { t = this.silence.music; if (t === 'none') { if (this.audio.track) this.audio.stopMusic(1.5); return; } }
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
   }
@@ -976,7 +982,7 @@ class Game {
   buildDungeon(kind = 'dungeon') {
     if (this.dungeon) { this.disposeScene(this.dungeon.scene); }
     this.save.level = kind; // keys picked up from now on belong to this temple
-    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : kind === 'dungeon3' ? new TideTemple(this) : kind === 'dungeon4' ? new EmberTemple(this) : new Dungeon(this);
+    this.dungeon = kind === 'dungeon2' ? new WindTemple(this) : kind === 'dungeon3' ? new TideTemple(this) : kind === 'dungeon4' ? new EmberTemple(this) : kind === 'silenzio' ? new SilenceHall(this) : new Dungeon(this);
     this.dungeon.particles.setScale(innerHeight * this.renderer.getPixelRatio()); return this.dungeon;
   }
   // a temple left behind is freed for good: its geometry on the GPU, and its virtual lights, which would otherwise
@@ -1190,7 +1196,7 @@ class Game {
     for (const e of ow.entities) if (e.npc) e.update(dt);
     this.particles.update(dt);
     this.audio.ambienceTick(dt, ow.sky.isNight, ow.area, ow.winter.k > 0.5);
-    this.title.update(dt);
+    this.title.update(dt); this.silence.update(dt);
     // the brightness option previews live behind the title menu
     this.renderer.toneMappingExposure += ((this.settings.bright || 1) - this.renderer.toneMappingExposure) * Math.min(1, dt * 3);
   }
@@ -1224,7 +1230,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.cooking.update(gdt); this.flame.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

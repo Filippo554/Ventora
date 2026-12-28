@@ -192,6 +192,7 @@ export class Overworld {
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (S.flags.emberQuest && !S.flags.emberDone) { const c = CAMPS[2], a = S.items.favilla ? L.ember : c; out.push({ x: a[0], z: a[1], color: '#ff9a48', shape: 'star', r: 8 }); }
+    this.game.silence.markers(out);
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     const SN = this.game.snow, F = S.flags;

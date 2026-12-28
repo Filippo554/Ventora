@@ -6,6 +6,7 @@ import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } 
 import { Crab, KingCrab } from '../../src/entities/crab.js';
 import { Medusa, Levania } from '../../src/entities/enemies3.js';
 import { Falena, Brontea } from '../../src/entities/enemies4.js';
+import { Ombra, Silenzio } from '../../src/entities/enemies5.js';
 import { Nembo } from '../../src/entities/nembo.js';
 import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
 
@@ -38,6 +39,8 @@ const LIST = [
   ['levania', (g) => { const e = new Levania(g, 0, -18, { arena: { minX: -18, maxX: 18, minZ: -9, maxZ: 6 } }), H = e.M.H, P = [[0, -3.2, -2.6], [0, -1.4, -2.2], [0, 0.6, -2.3], [0, 1.6, -1.4], [0, 1.9, -0.4]].map((q) => new THREE.Vector3(...q)); e.neck.update(P, 0); H.position.set(0, 2, 0.4); H.rotation.set(0.18, 0, 0); e.M.jaw.rotation.x = 0.5; e.M.halo.visible = false; return e; }, { yaw: 0.6, zoom: 0.72, elev: 0.25 }],
   ['falena', (g) => { g.mode = 'x'; const e = new Falena(g, 0, 0, {}); e.update(1 / 30); e.wings.forEach((w) => 0); e.obj.position.set(0, 1, 0); e.obj.rotation.set(0.5, 0, 0); return e; }, { yaw: 0.35, zoom: 0.8, elev: 0.6 }],
   ['brontea', (g) => { const e = new Brontea(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }); e.setState('intro'); for (let i = 0; i < 80; i++) e.update(1 / 30); return e; }, { yaw: 0.6, zoom: 0.62, elev: 0.4 }],
+  ['ombra', (g) => { g.mode = 'x'; const e = new Ombra(g, 0, 0, {}); e.setState('rest'); e.fade = 0; for (let i = 0; i < 20; i++) e.update(1 / 30); return e; }, { yaw: 0.35, zoom: 0.8, elev: 0.25 }],
+  ['silenzio', (g) => { const e = new Silenzio(g, 0, 0, {}); e.setState('intro'); for (let i = 0; i < 100; i++) e.update(1 / 30); return e; }, { yaw: 0.35, zoom: 0.72, elev: 0.2 }],
   ['nembo', (g) => { const e = new Nembo(g, 0, 0, { y: 0 }); e.puffs.forEach((q) => q.material.color.set('#c4cde0')); return e; }, { yaw: 0.35, zoom: 0.9 }],
   ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
 ];

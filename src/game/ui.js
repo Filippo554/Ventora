@@ -103,7 +103,7 @@ export class UI {
     this.hearts.classList.toggle('low', S.hp <= 4);
     this.showGems(S.gems);
     const dun = !!(this.game.level && this.game.level.indoor), DS = (dun && this.game.level.D) || S.dungeon;
-    $('keyw').style.display = dun ? 'flex' : 'none';
+    $('keyw').style.display = dun && this.game.level.name !== 'silenzio' ? 'flex' : 'none';
     $('keys').textContent = DS.keys;
     $('bigkeyw').classList.toggle('hide', !(dun && DS.bigKey));
     // an item not found yet leaves no grey placeholder; its slot appears with a short glow
@@ -418,6 +418,8 @@ export class UI {
     }
     if (F.windDone && F.lightDone) out.unshift(F.tideDone ? q('done', 'Capitolo 3 · Il Respiro del Mare', 'La Perla delle Maree brilla nel faro. Le onde vanno e vengono, come devono.') : F.tideQuest ? q('on', 'Capitolo 3 · Il Respiro del Mare', S.items.tidePearl ? 'Porta la Perla delle Maree a Corrado, al faro.' : F.tideOpen ? 'Il Tempio delle Maree è emerso davanti alla spiaggia dell\'ovest.' : 'Suona il Canto delle Maree sulla spiaggia dell\'ovest, davanti alla guglia che spunta dal mare.') : q('new', 'Capitolo 3 · ???', 'Il faro è acceso, ma il mare è immobile. Corrado scruta l\'orizzonte.'));
     if (F.tideDone && F.festa === 2) out.unshift(F.emberDone ? q('done', 'Capitolo 4 · Il Fuoco che Dorme', 'Il Monte Brace è sveglio, e le terme fumano ai suoi piedi. Favilla ha deciso di restare con te.') : F.emberQuest ? q('on', 'Capitolo 4 · Il Fuoco che Dorme', S.items.emberHeart ? 'Posa il Cuore di Brace nella conca davanti al tempio.' : F.emberOpen ? 'Riporta la fiamma nel Tempio della Brace, sotto la montagna.' : S.items.favilla ? 'Porta Favilla al Monte Brace, a sud-est, e accendi i due bracieri davanti al portale.' : 'Al falò sulla strada del lago c\'è ancora una scintilla. Vai a vedere.') : q('new', 'Capitolo 4 · ???', 'La Maestra Orla ha freddo, e non è colpa della stagione.'));
+    if (F.silQ) { const V4 = F.silV || {}, nv = Object.keys(V4).length; out.unshift(F.silDone ? q('done', 'Capitolo 5 · Il Silenzio', 'Il Canto della Valle è completo: quattro strofe, e una pausa. Il piccolo Silenzio ascolta, sotto l\'Albero Madre.') : q('on', 'Capitolo 5 · Il Silenzio', !F.silOn ? 'La Maestra Orla teme per l\'Albero Madre, a sud del borgo.' : S.songs.valley ? 'Suona il Canto della Valle sotto l\'Albero Madre.' : 'Il canto è svanito, e con lui i colori. Ogni Custode ne ha conservata una strofa, presso il proprio tempio.', F.silOn ? bar(nv, 4) + `<small>${nv}/4 strofe</small>` : '')); }
+    else if (F.orlaEmberEnd) out.unshift(q('new', 'Capitolo 5 · ???', 'La Maestra Orla ha fatto un sogno strano. Parlale.'));
     out.push(ch1);
     const side = [];
     if (F.tideDone) side.push(F.festa === 2 ? q('done', 'La Festa delle Lanterne', 'Le lanterne sono volate in cielo. Ogni notte il tamburo in piazza invita a ballare.', S.danceBest ? `<small>miglior ballo ${Math.round(S.danceBest * 100)}%${F.danceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.danceMedal] : ''}</small>` : '') : F.festa ? q('on', 'La Festa delle Lanterne', 'Il borgo è in festa! Batti il tamburo in piazza e balla.') : q('new', '???', 'Maestra Orla sorride più del solito.'));
@@ -665,7 +667,7 @@ export class UI {
       for (const m of lv.mapMarkers ? lv.mapMarkers() : []) marker(m, (m.x - p.pos.x) * sc, (m.z - p.pos.z) * sc);
       arrow(0, 0, p.yaw); c.restore();
       c.textAlign = 'center'; c.font = '600 30px Cinzel, Georgia, serif'; c.fillStyle = '#f0cc78'; c.fillText(lv.title || '', W / 2, 50);
-      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'dungeon4' ? ['#ff8a3a', 'Brontea', 'star'] : lv.name === 'dungeon3' ? ['#30e0d0', 'Levania', 'star'] : lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
+      leg.splice(1, 2, ['#ffd24a', 'Forziere', 'square'], ['#d0d4dc', 'Porta chiusa a chiave', 'tri'], lv.name === 'silenzio' ? ['#f4f0ff', 'Il Silenzio', 'star'] : lv.name === 'dungeon4' ? ['#ff8a3a', 'Brontea', 'star'] : lv.name === 'dungeon3' ? ['#30e0d0', 'Levania', 'star'] : lv.name === 'dungeon2' ? ['#40c0ff', 'Strix', 'star'] : ['#ff4060', 'Il custode', 'star']);
     }
     c.restore();
     $('pmap-leg').innerHTML = leg.map(([col, n, shape]) => `<span>${legendIcon(col, shape)}${n}</span>`).join('') + (g.save.objective ? `<span style="flex-basis:100%;text-align:center;color:#f0cc78">${g.save.objective.replace(/</g, '&lt;')}</span>` : '');
