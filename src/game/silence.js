@@ -98,7 +98,7 @@ export class Silence {
     const g = this.game, S = g.save; this.g = damp(this.g, this.want(), 0.9, dt); if (Math.abs(this.g) < 0.002) this.g = 0; const u = g.print && g.print.uniforms; if (u) { this.sat0 = this.sat0 ?? u.uSat.value; u.uSat.value = this.sat0 * (1 - this.g * 0.94); this.spots(dt, u.uSpot.value); }
     if (!S || !S.flags) return;
     if (g.audio) g.audio.valleyK = this.on ? (S.songs.valley ? 4 : this.count) : undefined;
-    if (g.mode === 'title') return; if (g.level === g.overworld && this.key !== this.stamp()) this.sync();
+    if (g.mode === 'title') { this.busy = false; if (this.tick) { g.removeTicker(this.tick); this.tick = null; } return; } if (g.level === g.overworld && this.key !== this.stamp()) this.sync();
     const F = this.F, p = g.player; if (F.silQ && !F.silOn && !this.busy && g.mode === 'play' && g.level === g.overworld && p.state === 'normal' && Math.hypot(p.pos.x - L.tree[0], p.pos.z - L.tree[1]) < 15) this.steal();
   }
   // the round places where colour survives
