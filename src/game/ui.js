@@ -2,6 +2,7 @@ import { bestiaryHTML } from './bestiary.js';
 import { CLOAKS } from './dream.js';
 import { frostN, FROST_HINTS } from './snow.js';
 import { featherN } from './glide.js';
+import { bellN } from './isles.js';
 import { HEART_TOTAL } from './achievements.js';
 import { lettersFound, LETTER_N, LETTER_HINTS } from '../entities/letters.js';
 import * as THREE from 'three';
@@ -428,6 +429,7 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (F.skyQuest) { const n = bellN(F); side.push(S.songs.whale ? q('done', 'Il canto del cielo', 'Le campane suonano di nuovo e Zefira è tornata. Suona il Canto del Cielo all\'aperto: verrà a prenderti.') : q('on', 'Il canto del cielo', !F.skyOpen ? 'La girandola di pietra a ovest del mulino aspetta il Canto della Brezza.' : n < 4 ? 'Quattro campane su quattro isole: una per la spada, una per il coraggio, una per l\'arco, una per il vento.' : 'Le campane si rispondono. L\'altare del santuario ti aspetta, sull\'isola più alta.', bar(n, 4))); }
     if (S.items.glider) { const n = featherN(F), md = F.skyMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.skyMedal] : '', best = S.skyBest ? `<small>miglior Giro del cielo ${S.skyBest.toFixed(1).replace('.', ',')} s${md}</small>` : ''; side.push(F.skyCloak ? q('done', 'La vela di Gino', 'Dodici piume d\'oro, e il cielo intero per giocare.', best) : q('on', 'La vela di Gino', n === 12 ? 'Hai tutte le piume! Mostrale a Gino.' : 'Strix ha lasciato dodici piume d\'oro nel cielo della valle. Le colonne d\'aria ti portano in alto.', bar(n, 12) + best)); }
     else if (F.windDone && F.ginoDone) side.push(q('new', '???', 'Gino sta cucendo qualcosa di molto grande.'));
     if (F.ending) { const n = frostN(F), P = [0, 1, 2].map((i) => F['frost' + i] ? SONGS.snow.notes.slice(i * 2, i * 2 + 2).map((v) => v + 1).join(' ') : '· ·').join(' &nbsp; '), md = F.iceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.iceMedal] : '';

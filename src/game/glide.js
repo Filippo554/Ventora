@@ -69,7 +69,7 @@ export class Sky {
   get on() { return !!this.game.save?.items?.glider; }
   build(ow) {
     const g = this.game, T = ow.terrain; this.U = { uT: { value: 0 }, uA: { value: 1 } };
-    const mat = new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: DVS, fragmentShader: DFS, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    const mat = this.mat = new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: DVS, fragmentShader: DFS, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
     this.drafts = DRAFTS.map(([x, z], i) => { const y = Math.max(0, T.heightAt(x, z)), h = TOP - y, o = new THREE.Mesh(new THREE.CylinderGeometry(DR * 1.25, DR * 0.8, h, 40, 1, true).translate(0, h / 2, 0), mat); o.position.set(x, y, z); o.renderOrder = 6; o.visible = false; ow.scene.add(o);
       const e = { pos: new THREE.Vector3(x, y, z), alive: true, draft: true, id: i, update() {}, interact: { label: 'Spicca il volo', range: 3, can: () => this.on && g.player.onGround && g.player.state === 'normal', do: () => g.player.startGlide(true) } }; ow.staticEntities.push(e); return { x, y, z, o }; });
     this.feathers = FEATHERS.map(([x, up, z], i) => { const o = featherModel(), y = Math.max(0, T.heightAt(x, z)) + up; o.position.set(x, y, z); o.scale.setScalar(1.25); o.visible = false; ow.scene.add(o); return { x, y, z, o, i }; });
@@ -81,8 +81,14 @@ export class Sky {
     const sx = DRAFTS[0][0] + 5.2, sz = DRAFTS[0][1] - 1.5; s.position.set(sx, T.heightAt(sx, sz), sz); s.rotation.y = 0.5; s.visible = false; ow.scene.add(s);
     ow.staticEntities.push({ pos: s.position, alive: true, update() {}, interact: { label: 'Giro del cielo', range: 2.4, can: () => this.on && !this.race, do: () => g.story.skyOffer() } });
   }
+  // one more column: from a base height up to its own top, there only when the story has opened it. The point where Arin
+  // takes off is where the column stands (on the rim of an island, or on the ground)
+  addDraft(ow, x, z, y, top, when, ground = true) {
+    const g = this.game, y0 = ground ? y : y - 7, h = top - y0, o = new THREE.Mesh(new THREE.CylinderGeometry(DR * 1.25, DR * 0.8, h, 40, 1, true).translate(0, h / 2, 0), this.mat); o.position.set(x, y0, z); o.renderOrder = 6; o.visible = false; ow.scene.add(o);
+    ow.staticEntities.push({ pos: new THREE.Vector3(x, y, z), alive: true, draft: true, update() {}, interact: { label: 'Spicca il volo', range: 3, can: () => this.on && when() && g.player.onGround && g.player.state === 'normal', do: () => g.player.startGlide(true) } }); this.drafts.push({ x, y: y0, z, o, top, when, high: !ground });
+  }
   // how strongly the air rises at a point, 0..1
-  lift(p) { this.near = null; if (!this.on || !this.drafts) return 0; for (const d of this.drafts) { const r = Math.hypot(p.x - d.x, p.z - d.z); if (r < DR && p.y < TOP) { this.near = d; return clamp((DR - r) / 1.2, 0, 1) * clamp((TOP - p.y) / 4, 0, 1); } } return 0; }
+  lift(p) { this.near = null; if (!this.on || !this.drafts) return 0; for (const d of this.drafts) { const r = Math.hypot(p.x - d.x, p.z - d.z); const top = d.top || TOP; if (r < DR && p.y < top && p.y > d.y - 1 && (!d.when || d.when())) { this.near = d; return clamp((DR - r) / 1.2, 0, 1) * clamp((top - p.y) / 4, 0, 1); } } return 0; }
 
   // ---------------------------------------------------------------- the race through the rings
   start() {
@@ -105,7 +111,7 @@ export class Sky {
   update(dt) {
     const g = this.game, ow = g.overworld, p = g.player; if (!this.kite || !p) return; const here = g.level === ow && g.mode !== 'title', on = here && this.on, fly = here && p.state === 'glide'; this.t += dt; this.U.uT.value = this.t;
     if (this.race && (!here || p.state === 'dead')) this.stop();
-    const night = ow.sky && ow.sky.isNight; this.U.uA.value = night ? 0.5 : 0.95; for (const d of this.drafts) { d.o.visible = on; if (!on) continue; const r = Math.hypot(p.pos.x - d.x, p.pos.z - d.z); if (r < 45 && rate(0.12, dt)) { const a = Math.random() * 6.28, q = 1 + Math.random() * 2.2; g.particles.emit({ x: d.x + Math.sin(a) * q, y: d.y + 0.3 + Math.random() * 8, z: d.z + Math.cos(a) * q, count: 1, vx: Math.cos(a) * 2, vz: -Math.sin(a) * 2, vy: 6.5, vyr: 2, color: ow.winter.on ? '#f2f8ff' : ['#8ac050', '#d8b050', '#eef8ff'][Math.random() * 3 | 0], alpha: 0.5, alpha2: 0, size: 0.1, size1: 0.05, life: 2.2 }); } }
+    const night = ow.sky && ow.sky.isNight; this.U.uA.value = night ? 0.5 : 0.95; for (const d of this.drafts) { const live = on && (!d.when || d.when()); d.o.visible = live; if (!live) continue; const r = Math.hypot(p.pos.x - d.x, p.pos.z - d.z); if (r < 45 && rate(0.12, dt)) { const a = Math.random() * 6.28, q = 1 + Math.random() * 2.2; g.particles.emit({ x: d.x + Math.sin(a) * q, y: d.y + 0.3 + Math.random() * 8, z: d.z + Math.cos(a) * q, count: 1, vx: Math.cos(a) * 2, vz: -Math.sin(a) * 2, vy: 6.5, vyr: 2, color: ow.winter.on ? '#f2f8ff' : ['#8ac050', '#d8b050', '#eef8ff'][Math.random() * 3 | 0], alpha: 0.5, alpha2: 0, size: 0.1, size1: 0.05, life: 2.2 }); } }
     this.sign.visible = on;
     // feathers
     const F = this.F; for (const f of this.feathers) {
@@ -149,7 +155,7 @@ export const flight = {
     if (D && W < 0.1) { this.vel.x += (D.x - this.pos.x) * 1.6; this.vel.z += (D.z - this.pos.z) * 1.6; }
     // a headwind keeps the flight inside the valley, and under the clouds
     const r = Math.hypot(this.pos.x, this.pos.z), e = Math.max(0, r - 160); if (e > 0) { const k = Math.min(17, e * 1.5); this.vel.x -= this.pos.x / r * k; this.vel.z -= this.pos.z / r * k; if (!(this.windT > g.time)) { this.windT = g.time + 6; g.audio.play('gust', { vol: 0.6 }); g.ui.toast('Un vento contrario ti riporta verso la valle.', 2600); } }
-    const lim = HALF - 14; this.pos.x = clamp(this.pos.x, -lim, lim); this.pos.z = clamp(this.pos.z, -lim, lim); if (this.pos.y > TOP + 6) this.vel.y = Math.min(this.vel.y, -1);
+    const lim = HALF - 14; this.pos.x = clamp(this.pos.x, -lim, lim); this.pos.z = clamp(this.pos.z, -lim, lim); if (this.pos.y > (g.save.flags.skyOpen ? 122 : TOP + 6)) this.vel.y = Math.min(this.vel.y, -1);
     if (lift > 0.3 && !(this.liftT > g.time)) { this.liftT = g.time + 1.6; g.audio.play('breeze', { vol: 1.3, pitch: 1.2 }); } g.camRig.fovKick = damp(g.camRig.fovKick, clamp((this.gv - 8.5) * 1.7, 0, 13), 3, dt);
   },
 };

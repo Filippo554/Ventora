@@ -22,6 +22,8 @@ export const ACH = [
   { id: 'valzer', name: 'Valzer sul ghiaccio', desc: 'Medaglia d\'oro sul Lago Specchio ghiacciato.', ok: (S) => S.flags.iceMedal >= 3 },
   { id: 'volo', name: 'Coi piedi per aria', desc: 'Spicca il volo con la Vela di Gino.', ok: (S) => S.flags.flown },
   { id: 'piume', name: 'Piuma dopo piuma', desc: 'Trova le dodici piume d\'oro nel cielo.', ok: (S) => [...Array(12).keys()].every((i) => S.flags['piuma' + i]) },
+  { id: 'campane', name: 'Sopra le nuvole', desc: 'Fai suonare le quattro campane del cielo.', ok: (S) => [0, 1, 2, 3].every((i) => S.flags['skybell' + i]) },
+  { id: 'zefira', name: 'In groppa al cielo', desc: 'Vola sulla balena Zefira.', ok: (S) => S.flags.whaleRode },
   { id: 'anelli', name: 'Il giro del cielo', desc: 'Medaglia d\'oro nel Giro del cielo.', ok: (S) => S.flags.skyMedal >= 3 },
   { id: 'venti', name: 'Dove nasce ogni brezza', desc: 'Apri il vortice del Tempio dei Venti.', ok: (S) => S.flags.windOpen },
   { id: 'guanto', name: 'Pugno di vento', desc: 'Trova il Guanto del Vento.', ok: (S) => S.items.gauntlet },

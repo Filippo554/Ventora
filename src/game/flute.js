@@ -5,6 +5,7 @@ export const SONGS = {
   breeze: { name: 'Canto della Brezza', notes: [2, 4, 2, 1, 3, 0], color: '#a8f0c8', desc: 'Chiama il vento buono: apre la Porta dei Venti e rimette in moto ciò che gira.' },
   tide: { name: 'Canto delle Maree', notes: [0, 1, 3, 4, 1, 0], color: '#7ff0ea', desc: 'Il mare lo ascolta: fa salire e scendere la marea.' },
   snow: { name: 'Canto della Neve', notes: [3, 1, 4, 2, 0, 3], color: '#cfe8ff', desc: 'Chiama l\'inverno sulla valle, e lo rimanda a dormire.' },
+  whale: { name: 'Canto del Cielo', notes: [0, 3, 4, 2, 3, 1], color: '#b8d4ff', desc: 'Chiama Zefira, la balena del cielo, ovunque ci sia spazio per lei.' },
   gallop: { name: 'Canto del Galoppo', notes: [3, 4, 3, 4, 2, 1], color: '#f4e6c8', desc: 'Chiama Nuvola, la cavalla dei prati, ovunque ti trovi all\'aperto.' },
 };
 export const NOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];

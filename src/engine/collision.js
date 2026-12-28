@@ -19,14 +19,14 @@ export class CollisionWorld {
       }
   }
   addCircle(x, z, r, yMin = -100, yMax = 100, extra = {}) {
-    const o = { type: 'c', x, z, r, yMin, yMax, enabled: true, ...extra };
+    const o = { type: 'c', x, z, r, yMin, yMax, enabled: true, tall: yMax === 100, ...extra };
     o.bounds = [x - r, x + r, z - r, z + r];
     if (extra.dynamic) this.dynamic.push(o); else this._insert(o);
     return o;
   }
   // box centered at cx,cz with half sizes hx,hz rotated by rot (radians, around Y)
   addBox(cx, cz, hx, hz, rot = 0, yMin = -100, yMax = 100, extra = {}) {
-    const o = { type: 'b', cx, cz, hx, hz, rot, cos: Math.cos(rot), sin: Math.sin(rot), yMin, yMax, enabled: true, ...extra };
+    const o = { type: 'b', cx, cz, hx, hz, rot, cos: Math.cos(rot), sin: Math.sin(rot), yMin, yMax, enabled: true, tall: yMax === 100, ...extra };
     const R = Math.hypot(hx, hz);
     o.bounds = [cx - R, cx + R, cz - R, cz + R];
     if (extra.dynamic) this.dynamic.push(o); else this._insert(o);
@@ -54,6 +54,8 @@ export class CollisionWorld {
   // walkable surface height at (x,z) given current feet y
   heightAt(x, z, y = 1e9, step = 0.6) {
     let h = this.ground(x, z);
+    // the islands in the sky: only for whoever is already up there
+    if (this.sky && y > 55 && y < 1e8) { const q = this.sky(x, z); if (q > h && q <= y + step) h = q; }
     for (const o of this.near(x, z, 0.5)) {
       if (!o.top) continue;
       if (o.yMax > y + step) continue;
@@ -77,7 +79,7 @@ export class CollisionWorld {
       let moved = false;
       for (const o of this.near(x, z, r + 1)) {
         if (o === ignore || o.owner === ignore || o.ghost) continue;
-        if (o.yMin > y + hgt || o.yMax <= y + step || (air && o.yMax >= 100)) continue;
+        if (o.yMin > y + hgt || o.yMax <= y + step || (air && o.tall)) continue;
         if (o.type === 'c') {
           const dx = x - o.x, dz = z - o.z; const d = Math.hypot(dx, dz); const m = r + o.r;
           if (d < m) {

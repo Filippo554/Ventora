@@ -6,6 +6,7 @@ import { MEDALS, fmt } from './race.js';
 import { DANCE_MEDALS } from './festa.js';
 import { ICE_MEDALS, frostN } from './snow.js';
 import { SKY_MEDALS, featherN } from './glide.js';
+import { bellN } from './isles.js';
 import { lettersFound, LETTER_N } from '../entities/letters.js';
 
 // Non-player characters of Borgo di Ventora. Dialogue uses gender-neutral phrasing for the hero (Arin).
@@ -15,7 +16,7 @@ export const NPCS = [
     rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78 },
     look: { skin: '#e8c0a0', hair: '#e8e4dc', hairStyle: 'bun', top: '#6a4a9a', bottom: '#4a3070', boots: '#3a2a20', belt: '#d8b040', dress: true, dressW: 1.1, scale: 0.95, eyes: '#4a6a8a' },
     talk: (npc) => npc.game.story.orla(npc),
-    marker: (g) => (g.save.flags.tideDone && !g.save.flags.festa) || !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
+    marker: (g) => (g.save.items.glider && g.save.flags.windDone && (!g.save.flags.skyQuest || (g.save.songs.whale && !g.save.flags.orlaWhale))) || (g.save.flags.tideDone && !g.save.flags.festa) || !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
     extra: (npc) => { // staff
       const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.7, 6), new THREE.MeshStandardMaterial({ color: '#6a4a2a' })); s.position.y = -0.55; npc.H.arms[1].hand.add(s);
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshStandardMaterial({ color: '#80e0ff', emissive: '#40a0ff', emissiveIntensity: 1.5 })); gem.position.y = 0.35; npc.H.arms[1].hand.add(gem);
@@ -176,6 +177,7 @@ export class Story {
       if (r !== 0) return g.say([{ s: 'Maestra Orla', t: 'Quando vuoi. Le lanterne hanno aspettato tanto, sanno aspettare ancora un poco.' }], { npc });
       return g.festa.open();
     }
+    if (F.windDone && S.items.glider && await this.orlaSky(npc)) return;
     if (F.windDone) return g.say([{ s: 'Maestra Orla', t: 'L\'Albero in fiore, il mulino che gira, la Signora della Tempesta in pace. La valle ha trovato in te la sua voce, Arin.' }], { npc });
     if (F.ending && !F.ch2) {
       await g.say([
@@ -445,6 +447,27 @@ export class Story {
     const g = this.game, S = this.S, F = this.F, medal = t <= SKY_MEDALS[3] ? 3 : t <= SKY_MEDALS[2] ? 2 : t <= SKY_MEDALS[1] ? 1 : 0, rec = !S.skyBest || t < S.skyBest, won = F.skyMedal || 0; if (rec) S.skyBest = +t.toFixed(2);
     if (medal > won) F.skyMedal = medal; g.audio.play(medal ? 'fanfare' : 'smallItem'); g.ui.toast(`${t.toFixed(1).replace('.', ',')} secondi${medal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][medal] : ''}${rec ? ' · nuovo record!' : ''}`, 4200);
     if (medal > won) { const n = [0, 30, 60, 120][medal]; S.gems = Math.min(999, S.gems + n); g.ui.gemPlus(n); g.ui.updateHud(); } g.saveGame();
+  }
+  // ---------------------------------------------------------------- the islands in the sky
+  async orlaSky(npc) {
+    const g = this.game, F = this.F, S = this.S, n = bellN(F);
+    if (S.songs.whale) {
+      if (F.orlaWhale) return false; F.orlaWhale = true;
+      await g.say([
+        { s: 'Maestra Orla', t: 'L\'ho sentita, Arin. Ero sulla porta, e ho sentito la sua voce sopra i tetti. Come quando ero bambina.' },
+        { s: 'Maestra Orla', t: 'Credevo di averla sognata. Grazie. Certe cose, alla mia età, è bello sapere che sono vere.' },
+      ], { npc }); g.saveGame(); return true;
+    }
+    if (!F.skyQuest) {
+      await g.say([
+        { s: 'Maestra Orla', t: 'Dunque Gino ha rimesso le ali a qualcuno. Allora posso raccontarti di quelle isole lassù.' },
+        { s: 'Maestra Orla', t: 'Ci viveva il popolo delle nuvole. Avevano quattro campane, e quando suonavano insieme arrivava Zefira, la balena del cielo.' },
+        { s: 'Maestra Orla', t: 'Poi le campane hanno taciuto. Lei le ha aspettate a lungo, girando in tondo. Un giorno non è più tornata.' },
+        { s: 'Maestra Orla', t: 'Sulla riva a ovest del mulino c\'è una girandola di pietra. Il popolo delle nuvole la faceva girare con la Brezza, per salire a casa.' },
+      ], { npc });
+      F.skyQuest = true; g.isles.objective(); g.saveGame(); return true;
+    }
+    await g.say([{ s: 'Maestra Orla', t: !F.skyOpen ? 'La girandola di pietra è a ovest del mulino, vicino al fiume. Suonale il Canto della Brezza, e tieni pronta la vela.' : n < 4 ? 'Quattro campane, su quattro isole. Una chiede la spada, una il coraggio, una l\'arco. E una soltanto il vento.' : 'Le ho sentite, tutte e quattro! Sali al santuario, sull\'isola più alta. L\'altare si ricorderà il resto.' }], { npc }); return true;
   }
   // ---------------------------------------------------------------- the first snow
   async piaNeve(npc) {

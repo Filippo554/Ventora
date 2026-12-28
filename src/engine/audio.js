@@ -129,6 +129,20 @@ export const TRACKS = {
     lead: 'B5:1 D6:1 G6:1 F#6:2 E6:1 E6:1 C6:1 G5:1 A5:3 B5:1 D6:1 G6:1 F#6:1.5 E6:.5 D6:1 E6:2 C6:1 D6:3 G6:1 F#6:1 E6:1 D6:2 B5:1 C6:1 E6:1 G6:1 D6:3 E6:1 C6:1 A5:1 G5:1 C6:1 E6:1 D6:1.5 C6:.5 A5:1 G5:3',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // among the islands: thin air, bells far away
+  isles: {
+    bpm: 72, bar: 4,
+    chords: 'C:4 D:4 Bm:4 Em:4 C:4 D:4 G:4 G:4 Am:4 Bm:4 C:4 D:4 Em:4 C:4 D:4 G:4',
+    lead: 'E5:1.5 G5:.5 B5:2 A5:1.5 F#5:.5 D5:2 F#5:1 B5:1 D6:2 B5:3 r:1 G5:1.5 E5:.5 C6:2 B5:1 A5:1 F#5:2 G5:4 r:4 C6:1.5 B5:.5 A5:2 D6:1.5 C6:.5 B5:2 E6:1.5 D6:.5 C6:1 G5:1 A5:3 r:1 B5:1.5 A5:.5 G5:1 E5:1 E5:1 G5:1 C6:2 A5:1.5 G5:.5 F#5:1 A5:1 G5:4',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 4, 3, 2, 4, 3, 1], arpInst: 'bell', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
+  // on Zefira's back: a broad song, as slow as her breathing
+  whale: {
+    bpm: 88, bar: 3,
+    chords: 'D:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 A:3 Bm:3 F#m:3 G:3 A:3 D:3 D:3 G:3 A:3 F#m:3 Bm:3 G:3 A:3 D:3 D:3 G:3 A:3 F#m:3 Bm:3 Em:3 G:3 A:3 A:3',
+    lead: 'D5:1 F#5:1 A5:1 C#6:2 A5:1 B5:2 F#5:1 A5:3 G5:1 B5:1 D6:1 F#6:2 D6:1 E6:1 D6:1 B5:1 C#6:3 D6:1 F#6:1 A6:1 G6:1 F#6:1 E6:1 D6:2 B5:1 C#6:2 A5:1 B5:1 D6:1 G6:1 F#6:1 E6:1 C#6:1 D6:3 r:3 B5:2 D6:1 C#6:2 E6:1 A5:2 C#6:1 D6:3 B5:1 D6:1 G6:1 E6:2 C#6:1 F#6:3 D6:3 B5:2 D6:1 C#6:2 E6:1 F#6:2 C#6:1 D6:3 G6:2 E6:1 D6:2 B5:1 C#6:3 E6:2 A5:1',
+    leadInst: 'strings', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   ending: {
     bpm: 80, bar: 4,
     chords: 'D:4 Bm:4 G:4 A:4 D:4 Bm:4 G:4 Asus4:2 A:2 G:4 A:4 F#m:4 Bm:4 G:4 Em:4 A:4 D:4',
@@ -634,6 +648,10 @@ export class AudioEngine {
       case 'push': this.noise(t, 0.6, o, 0.18, { type: 'lowpass', f: 300 }, { a: 0.05, d: 0.2, s: 0.8, r: 0.1 }); break;
       case 'fall': this.osc('sine', 800, t, 0.8, o, 0.1, { slide: 150 }); break;
       case 'lowHp': this.osc('sine', 880, t, 0.06, o, 0.04, { d: 0.05, s: 0.2 }); this.osc('sine', 880, t + 0.18, 0.06, o, 0.03, { d: 0.05, s: 0.2 }); break;
+      // a bell as tall as Arin, heard from one island to the next
+      case 'skybell': { const f = 196 * p; [[1, 0.2, 3.2], [2, 0.13, 2.6], [2.4, 0.09, 2.0], [3.01, 0.07, 1.6], [4.52, 0.05, 1.0], [5.43, 0.03, 0.7]].forEach(([k, a, l]) => { this.osc('sine', f * k, t, l * 0.35, o, a * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); this.osc('sine', f * k * 1.003, t, l * 0.35, o, a * 0.5 * v, { a: 0.004, d: l * 0.5, s: 0.35, r: l * 0.55 }); }); this.noise(t, 0.05, o, 0.12 * v, { type: 'bandpass', f: 2600, q: 1 }); break; }
+      // Zefira: two long calls that slide, with a breath underneath
+      case 'whale': { const w = (f0, f1, at, d, a) => { this.osc('sine', f0, t + at, d, o, a * v, { slide: f1, slideT: d * 0.9, a: d * 0.28, d: 0.3, s: 0.8, r: 0.5 }); this.osc('triangle', f0 * 2.01, t + at, d, o, a * 0.28 * v, { slide: f1 * 2.01, slideT: d * 0.9, a: d * 0.35, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sine', f0 * 0.5, t + at, d, o, a * 0.7 * v, { slide: f1 * 0.5, slideT: d * 0.9, a: d * 0.3, d: 0.3, s: 0.8, r: 0.6 }); }; w(196, 294, 0, 1.5, 0.2); w(294, 220, 1.45, 1.1, 0.17); w(330, 494, 2.7, 0.9, 0.1); w(440, 247, 3.5, 1.9, 0.14); this.noise(t, 3.6, o, 0.03 * v, { type: 'bandpass', f: 500, f2: 260, q: 0.7 }, { a: 1.2, d: 0.6, s: 0.6, r: 1.2 }); break; }
       case 'warp': for (let i = 0; i < 8; i++) this.inst('bell', 72 + [0, 4, 7, 11, 12, 16, 19, 24][i], t + i * 0.07, 0.4, 0.8, o); break;
       case 'gameOver': [64, 63, 62, 61].forEach((m, i) => this.inst('strings', m, t + i * 0.45, 0.5, 1.4, o)); this.inst('bass', 37, t + 1.8, 2, 1, o); break;
       case 'heartContainer': [72, 76, 79, 84, 88].forEach((m, i) => this.inst('bell', m, t + i * 0.09, 0.5, 1, o)); [60, 64, 67, 72].forEach((m) => this.inst('strings', m, t + 0.45, 1.6, 1.3, o)); break;

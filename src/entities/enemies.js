@@ -30,7 +30,8 @@ export class Enemy {
   }
   init() { this.mats = ownMaterials(this.obj); this.obj.position.copy(this.pos); }
   get player() { return this.game.player; }
-  distToPlayer() { return Math.hypot(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
+  // whoever flies high above, or stands on an island in the sky, is out of reach
+  distToPlayer() { return Math.abs(this.player.pos.y - this.pos.y) > 13 ? 999 : Math.hypot(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
   angleToPlayer() { return Math.atan2(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
   setState(s) { this.state = s; this.st = 0; }
   hurt(dmg, info) {
@@ -68,7 +69,7 @@ export class Enemy {
     const dv = this.deathVel, L = this.game.level, C = L.collision;
     let nx = this.pos.x + dv.x * dt, nz = this.pos.z + dv.z * dt;
     const h = C.heightAt(nx, nz, this.pos.y + 0.3);
-    if (h < -40 || (h < this.pos.y - 1.2 && !this.flying) || h - this.pos.y > 0.6 || (L.waterAt && L.waterAt(nx, nz))) { nx = this.pos.x; nz = this.pos.z; dv.x = 0; dv.z = 0; }
+    if (h < -40 || (h < this.pos.y - 1.2 && !this.flying) || h - this.pos.y > 0.6 || (L.waterAt && L.waterAt(nx, nz, this.pos.y))) { nx = this.pos.x; nz = this.pos.z; dv.x = 0; dv.z = 0; }
     const r = C.resolve(nx, nz, this.radius, this.pos.y, this.height, this); this.pos.x = r.x; this.pos.z = r.z;
     const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.3);
     if (ground < -40) dv.y = 0; else { dv.y -= 22 * dt; this.pos.y += dv.y * dt; }
@@ -84,7 +85,7 @@ export class Enemy {
       const h = C.heightAt(x, z, this.pos.y + 0.1);
       if (h < this.pos.y - 1.2 && !this.flying) return false; // don't walk into pits
       if (h - this.pos.y > 0.6) return false;
-      if (L.waterAt && L.waterAt(x, z) && !this.flying) return false;
+      if (L.waterAt && L.waterAt(x, z, this.pos.y) && !this.flying) return false;
       return true;
     };
     if (!ok(nx, this.pos.z)) { nx = this.pos.x; this.vel.x *= -0.3; this.bumped = true; }

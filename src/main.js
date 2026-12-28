@@ -17,6 +17,7 @@ import { Dream } from './game/dream.js';
 import { Festa } from './game/festa.js';
 import { Snow } from './game/snow.js';
 import { Sky } from './game/glide.js';
+import { Isles } from './game/isles.js';
 import { Race } from './game/race.js';
 import { Achievements } from './game/achievements.js';
 import { TitleScreen } from './game/title.js';
@@ -43,6 +44,7 @@ const AREA_NAMES = {
   village: ['Borgo di Ventora', 'Dove il vento si ferma a riposare'], field: ['Piana dei Venti', ''], forest: ['Selva Antica', 'Gli alberi qui ricordano ogni canzone'],
   ruins: ['Rovine del Sole', ''], lake: ['Lago Specchio', ''], tree: ['Albero Madre', ''], temple: ['Altopiano del Tempio', ''],
   cliffs: ['Rupi del Vento', 'Dove nasce ogni brezza'], coast: ['Costa dell\'Ovest', 'Dove il fiume diventa mare'],
+  isles: ['Isole di Zefira', 'I prati sopra le nuvole'],
 };
 const ITEMS = {
   sword: { name: 'Spada di Frassino', text: 'Hai ottenuto la Spada di Frassino!\nClic sinistro per colpire: premi a ritmo per una combinazione di tre colpi. Tieni premuto per caricare il fendente rotante.', big: true, apply: (S) => (S.items.sword = true) },
@@ -56,6 +58,7 @@ const ITEMS = {
   heartPiece: { name: 'Frammento di Cuore', big: true,
     text: (S) => (S.heartPieces % 4 === 0 ? 'Hai raccolto il quarto Frammento di Cuore!\nI frammenti si uniscono in un Cuore Intero: la tua salute massima aumenta di un cuore.' : `Hai trovato un Frammento di Cuore!\nNe hai ${S.heartPieces % 4} su 4: raccoglierne quattro ti darà un cuore in più.`),
     apply: (S) => { S.heartPieces = (S.heartPieces || 0) + 1; if (S.heartPieces % 4 === 0) { S.maxHp = Math.min(80, S.maxHp + 4); S.hp = S.maxHp; } } },
+  gem50: { name: 'Gemma d\'oro', text: 'Hai trovato una gemma d\'oro!\nVale 50 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 50)) },
   gem20: { name: 'Gemma rossa', text: 'Hai trovato una gemma rossa!\nVale 20 gemme.', apply: (S) => (S.gems = Math.min(999, S.gems + 20)) },
   arrows10: { name: 'Frecce', text: 'Hai trovato un fascio di 10 frecce!', apply: (S) => { S.arrows = Math.min(S.maxArrows, S.arrows + 10); }, model: 'arrows' },
   bowString: { name: 'Corda di Tomas', text: 'Hai ottenuto la Corda di Tomas!\nMontata sull\'Arco di Betulla, scocca frecce più veloci e più dritte.', big: true, apply: (S) => (S.items.bowString = true), model: 'bow' },
@@ -129,7 +132,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.sky = new Sky(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.festa = new Festa(this); this.snow = new Snow(this); this.sky = new Sky(this); this.isles = new Isles(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -225,7 +228,7 @@ class Game {
     prog(0.95, 'Preparazione degli shader');
     await wait(20);
     const warm = new THREE.Group(); warm.position.set(0, -400, 0);
-    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'arrows', 'gem', 'gem5', 'gem20', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'arrows', 'gem', 'gem5', 'gem20', 'gem50', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
     this.overworld.scene.add(warm);
     try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
     this.overworld.scene.remove(warm);
@@ -428,7 +431,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
-    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync();
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -691,6 +694,7 @@ class Game {
       this.ui.toast(d < 60 ? 'Le onde rallentano un istante, come in ascolto.' : 'Da lontano arriva il rumore del mare.'); return;
     }
     if (id === 'snow') return this.snow.toggle();
+    if (id === 'whale') return this.isles.song();
     if (id === 'gallop') { if (!S.flags.horse) { this.ui.toast('Da lontano arriva un nitrito...'); return; } if (!ow.mare.call()) this.ui.toast('Nuvola non riesce a raggiungerti fin qui. Prova in un posto più aperto.', 3200); return; }
     if (id === 'sun' && S.flags.lensSet && !S.flags.lightDone) {
       const d = Math.hypot(p.pos.x - L.light[0], p.pos.z - L.light[1]);
@@ -927,7 +931,7 @@ class Game {
     if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? 'boss' : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast')) ? 'snow' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
     }
     if (force || this.audio.track?.name !== t) { if (this.musicTimer === undefined || force || this.time - this.musicTimer > 2) { this.audio.playMusic(t, 2); this.musicTimer = this.time; } }
@@ -1175,7 +1179,7 @@ class Game {
     }
     // separation
     for (const e of lv.entities) {
-      if (!e.enemy || !e.alive || e.flying) continue;
+      if (!e.enemy || !e.alive || e.flying || Math.abs(p.pos.y - e.pos.y) > 3) continue;
       const dx = p.pos.x - e.pos.x, dz = p.pos.z - e.pos.z; const d = Math.hypot(dx, dz); const m = p.radius + e.radius;
       if (d < m && d > 0.001 && !(e instanceof Bat)) { const k = (m - d) / d; p.pos.x += dx * k * 0.5; p.pos.z += dz * k * 0.5; e.pos.x -= dx * k * 0.5; e.pos.z -= dz * k * 0.5; }
     }
@@ -1184,7 +1188,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

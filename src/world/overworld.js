@@ -31,6 +31,8 @@ import { Chicken, PEN } from '../entities/chicken.js';
 import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
+import { isleTrees, isleAt, SKY_Y } from './isles.js';
+import { WHEEL } from '../game/isles.js';
 import { Crab, KingCrab } from '../entities/crab.js';
 import { Horse, HORSE_HOME } from '../entities/horse.js';
 import { lighthouse, updateLighthouse, keeperYard, rowboat, sailShip } from './lighthouse.js';
@@ -95,7 +97,7 @@ export class Overworld {
     this.buildNature();
     // how tall the woods are around a point, for what the water mirrors
     const crowns = new Uint8Array(96 * 96), cell = (v) => clamp(Math.floor(((v + HALF) / WORLD) * 96), 0, 95);
-    for (const t of this.treeList) { const k = cell(t.z) * 96 + cell(t.x); crowns[k] = Math.max(crowns[k], (t.type === 'pine' ? 9 : 6.5) * t.s); }
+    for (const t of this.treeList) { if (t.sky) continue; const k = cell(t.z) * 96 + cell(t.x); crowns[k] = Math.max(crowns[k], (t.type === 'pine' ? 9 : 6.5) * t.s); }
     this.terrain.treeline = (x, z) => crowns[cell(z) * 96 + cell(x)];
     this.water = createWater(this.terrain, WORLD, 0, this.sky);
     this.scene.add(this.water);
@@ -130,7 +132,7 @@ export class Overworld {
     const T = this.terrain;
     for (const list of this.collision.grid.values()) for (const o of list) {
       if (seen.has(o)) continue; seen.add(o);
-      if (o.tree || o.ghost) continue;
+      if (o.tree || o.ghost || o.yMin > SKY_Y - 20 || o.isle) continue;
       if (o.type === 'c' && o.r > 12) continue;
       T.clearFootprint(o, o.rock ? 0.25 : 0.45);
     }
@@ -146,8 +148,8 @@ export class Overworld {
   // soft shade on the ground under the crowns, along the walls and around boulders
   shadeGround() {
     const T = this.terrain, seen = new Set();
-    for (const t of this.treeList) if (!t.gone) T.shadeSpot(t.x, t.z, (t.type === 'broad' ? 4.3 : t.type === 'pine' ? 2.7 : 2.6) * t.s, t.type === 'birch' ? 0.34 : 0.5, 0.12);
-    for (const list of this.collision.grid.values()) for (const o of list) { if (seen.has(o)) continue; seen.add(o); if (o.tree || o.ghost || (o.type === 'c' && o.r > 12)) continue; if (o.rock) { T.shadeSpot(o.x, o.z, o.r * 1.15, 0.3, 0.6); continue; } const tall = o.yMax - o.yMin; T.shadeWall(o, tall > 50 ? 0.5 : 0.35 + Math.min(3.8, tall) * 0.35, 0.5); }
+    for (const t of this.treeList) if (!t.gone && !t.sky) T.shadeSpot(t.x, t.z, (t.type === 'broad' ? 4.3 : t.type === 'pine' ? 2.7 : 2.6) * t.s, t.type === 'birch' ? 0.34 : 0.5, 0.12);
+    for (const list of this.collision.grid.values()) for (const o of list) { if (seen.has(o)) continue; seen.add(o); if (o.tree || o.ghost || o.isle || o.yMin > SKY_Y - 20 || (o.type === 'c' && o.r > 12)) continue; if (o.rock) { T.shadeSpot(o.x, o.z, o.r * 1.15, 0.3, 0.6); continue; } const tall = o.yMax - o.yMin; T.shadeWall(o, tall > 50 ? 0.5 : 0.35 + Math.min(3.8, tall) * 0.35, 0.5); }
     T.shadeSpot(L.tree[0], L.tree[1], 15, 0.5, 0.35);
     T.maskTex.needsUpdate = true;
   }
@@ -190,8 +192,11 @@ export class Overworld {
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     const SN = this.game.snow, F = S.flags;
     if (F.snowQuest && !S.songs.snow) FROST.forEach(([x, z], i) => { if (!F['frost' + i]) out.push({ x, z, color: '#bfe4ff', shape: 'star', r: 7 }); });
-    const SK = this.game.sky;
-    if (SK.on) for (const d of SK.drafts) out.push({ x: d.x, z: d.z, color: '#a8f0ff', r: 4.5 });
+    const SK = this.game.sky, IS = this.game.isles, p0 = this.game.player.pos;
+    if (F.skyQuest && !F.skyOpen) out.push({ x: WHEEL[0], z: WHEEL[1], color: '#a8f0c8', shape: 'star', r: 8 });
+    if (F.skyOpen && !S.songs.whale) for (const b of IS.bells) if (!b.done) out.push({ x: b.base.x, z: b.base.z, color: '#ffd98a', shape: 'star', r: 7, near: p0.y < SKY_Y });
+    if (F.skyOpen && !S.songs.whale && IS.bells.every((b) => b.done)) out.push({ x: IS.land.altar.x, z: IS.land.altar.z, color: '#a8e4ff', shape: 'star', r: 8 });
+    if (SK.on) for (const d of SK.drafts) if (d.high ? p0.y > SKY_Y && d.when() : !d.when || d.when()) out.push({ x: d.x, z: d.z, color: '#a8f0ff', r: 4.5 });
     if (SK.race) { const R = RINGS[SK.race.n]; out.push({ x: R[0], z: R[2], color: '#ffd24a', shape: 'star', r: 8 }); }
     else if (SK.on) for (const f of SK.feathers) if (!F['piuma' + f.i]) out.push({ x: f.x, z: f.z, color: '#ffc830', shape: 'square', r: 4.5, near: true });
     if (SN.building) out.push({ x: MAN[0], z: MAN[1], color: '#d8ecff', shape: 'star' });
@@ -209,18 +214,18 @@ export class Overworld {
     return out;
   }
   // ---------------------------------------------------------------- queries
-  isBlocked(x, z) {
-    if (Math.abs(x) > HALF - 12 || Math.abs(z) > HALF - 12) return true;
+  isBlocked(x, z, y = 0) {
+    if (Math.abs(x) > HALF - 12 || Math.abs(z) > HALF - 12) return true; if (y > SKY_Y) return false;
     const h = this.terrain.heightAt(x, z);
     if (h < -0.75 && !this.winter.ice(x, z) && !this.collision.onPlatform(x, z, 1)) { if (!this.onBridge(x, z)) return true; }
     return false;
   }
   onBridge(x, z) { return Math.abs(x - this.bridgePos[0]) < 1.8 && Math.abs(z - this.bridgePos[1]) < 11.5; }
   isUnsafe(x, z) { return this.winter.ice(x, z); } // the ice is no place to come back to: it may melt
-  waterAt(x, z) { return this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z) && !this.winter.ice(x, z); }
+  waterAt(x, z, y = 0) { return y < SKY_Y && this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z) && !this.winter.ice(x, z); }
   cameraFloor(x, z) { return Math.max(this.terrain.heightAt(x, z), 0.2); }
   // what Arin walks on, for the footsteps: planks of the bridges and the pier, stone steps, else the terrain's layers
-  surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : this.winter.ice(x, z) ? 'ice' : this.winter.k > 0.6 ? 'snow' : this.terrain.surfaceAt(x, z); }
+  surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : y > SKY_Y ? (this.winter.k > 0.6 ? 'snow' : 'grass') : this.winter.ice(x, z) ? 'ice' : this.winter.k > 0.6 ? 'snow' : this.terrain.surfaceAt(x, z); }
   cutGrassAt(x, z, g) {
     const N = this.terrain.N, s = this.terrain.step;
     const i = Math.round((x + HALF) / s), j = Math.round((z + HALF) / s);
@@ -253,10 +258,10 @@ export class Overworld {
     const sx = L.lake[0] + ex / de * L.lakeR / 0.85, sz = L.lake[1] + ez / de * L.lakeR;
     const cliff = Math.hypot(lp.x - L.windTemple[0], lp.z - L.windTemple[1]);
     const w = clamp(Math.max((lp.y - 7) / 10, 1 - (cliff - 25) / 45), 0, 1);
-    A.setPlaces({ river: [rv, pan(bx, bz)], lake: [lv, sea > 0.05 ? pan(-165, lp.z) : shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
+    const up = clamp(1 - (lp.y - 14) / 34, 0.02, 1); A.setPlaces({ river: [rv * up, pan(bx, bz)], lake: [lv * up, sea > 0.05 ? pan(-165, lp.z) : shore < 0 ? pan(L.lake[0], L.lake[1]) * 0.3 : pan(sx, sz)], wind: w });
     if (rv > 0.03 && Math.random() < dt * 4 * rv / 0.16) A.play('gurgle', { vol: rv / 0.16, pan: pan(bx + (Math.random() - 0.5) * 6, bz + (Math.random() - 0.5) * 6), pitch: 0.8 + Math.random() * 0.5 });
     // a sail sweeps down every quarter turn of the hub; the timber creaks now and then
-    const md = Math.hypot(lp.x - L.mill[0], lp.z - L.mill[1]), mk = clamp(1 - md / 38, 0, 1);
+    const md = Math.hypot(lp.x - L.mill[0], lp.z - L.mill[1]), mk = clamp(1 - md / 38, 0, 1) * clamp(1 - (lp.y - 24) / 26, 0, 1);
     this.millPh = (this.millPh || 0) + dt * (this.millSpin || 0);
     if (this.millPh > Math.PI / 2) { this.millPh -= Math.PI / 2; if (mk > 0.05) A.play('sail', { vol: mk * mk * 1.4, pan: pan(L.mill[0], L.mill[1]) }); }
     if (mk > 0.15 && this.millSpin > 0.1 && Math.random() < dt * 0.15) A.play('creak', { vol: mk * mk * 1.5, pan: pan(L.mill[0], L.mill[1]), pitch: 0.85 + Math.random() * 0.3 });
@@ -320,7 +325,7 @@ export class Overworld {
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
     // the lighthouse and its path came after the woods were sown: what grew there is taken away, nothing else moves
     const lap = [...L.race, L.race[0]], cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || distPolyline(x, z, lap) < w + 0.6 || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
-    this.treeList = trees.filter((t) => !t.gone && !cleared(t.x, t.z, 3.6));
+    this.treeList = trees.filter((t) => !t.gone && !cleared(t.x, t.z, 3.6) && Math.hypot(t.x - WHEEL[0], t.z - WHEEL[1]) > 11); this.treeList.push(...isleTrees());
     this.trees = createForest(this.treeList, this.scene, this.collision);
     this.woods = createWoods(this.game.renderer, this.treeList, raw('bark'), this.game.settings.quality); this.scene.add(this.woods);
     // rocks
@@ -551,7 +556,9 @@ export class Overworld {
     HEART_PIECES.forEach(([x, z], i) => this.staticEntities.push(new HeartPiece(g, x, z, i)));
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
-    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this); g.sky.build(this);
+    this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality);
+    // walls and fences without a top of their own end well below the islands
+    for (const l of [...this.collision.grid.values(), this.collision.dynamic]) for (const o of l) if (o.yMax >= 100 && !o.isle && o.yMin < 30) o.yMax = 45;
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));
     for (const e of this.staticEntities) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); }
   }
@@ -560,7 +567,7 @@ export class Overworld {
     const g = this.game;
     // remove old enemies
     // enemies, their shots and loose drops all go (a dropped gem must not stay in the scene with no update)
-    for (const e of this.entities) if (e.enemy || e.projectile || e.pickup) { if (e.obj) this.scene.remove(e.obj); e.remove = true; }
+    for (const e of this.entities) if (e.enemy || e.projectile || e.pickup) { if (e.obj) this.scene.remove(e.obj); if (e.dispose) e.dispose(); e.remove = true; }
     this.entities = this.entities.filter((e) => !e.enemy && !e.projectile && !e.pickup);
     const list = [];
     // ground spawns never start in water: step outward until dry land
@@ -577,6 +584,7 @@ export class Overworld {
     this.kingFight = false;
     if (g.save && g.save.flags.gotGear) for (const [x, z] of [[-150, 13], [-146, 20], [-147, 38], [-152, 45]]) list.push(new Crab(g, x, z));
     if (F && F.lightQuest && !F.kingCrab) list.push(new KingCrab(g, ...L.crabKing));
+    if (F && F.skyOpen) list.push(...g.isles.foes());
     for (const e of list) { this.entities.push(e); this.scene.add(e.obj); }
   }
   // ---------------------------------------------------------------- per-frame
@@ -653,7 +661,7 @@ export class Overworld {
     // rune pulse
     this.temple.userData.rune.rotation.z += dt * 0.2;
     // area
-    const a = this.areaAt(p.pos.x, p.pos.z);
+    const a = p.pos.y > SKY_Y && isleAt(p.pos.x, p.pos.z, 4) ? 'isles' : this.areaAt(p.pos.x, p.pos.z);
     if (g.mode === 'play' && a !== this.area) { this.area = a; g.onAreaChange(a); }
     // music day/night switching
     if (g.mode === 'play') g.updateMusic();

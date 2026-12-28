@@ -31,11 +31,11 @@ function heartQuarter() {
   quarterGeo.translate(0, -0.035, -0.095);
   return quarterGeo;
 }
-export const GEM_COLORS = { gem: '#40e060', gem5: '#4080ff', gem20: '#ff4050' };
+export const GEM_COLORS = { gem: '#40e060', gem5: '#4080ff', gem20: '#ff4050', gem50: '#ffc020' };
 export function makeItemModel(type) {
   const g = new THREE.Group();
   switch (type) {
-    case 'gem': case 'gem5': case 'gem20': {
+    case 'gem': case 'gem5': case 'gem20': case 'gem50': {
       const c = GEM_COLORS[type];
       const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.3, flatShading: true }));
       m.scale.set(0.75, 1.3, 0.75); g.add(m); break;
