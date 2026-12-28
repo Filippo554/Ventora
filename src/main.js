@@ -177,7 +177,7 @@ class Game {
     this.aoPass.enabled = ao; this.renderPass.enabled = !ao;
     if (ao) { const c = this.aoPass.configuration; const half = s.quality !== 'ultra'; if (c.halfRes !== half) c.halfRes = half; const n = half ? 8 : 16; if (c.aoSamples !== n) c.aoSamples = n; }
     this.renderer.shadowMap.type = s.quality === 'bassa' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    if (this.overworld && this.overworld.grass) this.overworld.setGrass(s.quality);
+    if (this.overworld && this.overworld.grass) { this.overworld.setGrass(s.quality); this.overworld.setReach(s.quality); }
     if (this.overworld) { this.overworld.sky.setShadowQuality(s.quality); this.overworld.weather.enabled = s.weather !== false; }
     saveJSON(SET_KEY, s);
     if (qualityChanged) this.resize();

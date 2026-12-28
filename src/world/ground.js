@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { raw } from '../engine/assets.js';
 import { ripples } from './wavemap.js';
+import { windUniforms } from './vegetation.js';
 
 // The ground of the valley and of the mountains around it. Six materials (meadow, forest floor, path, rock, sand,
 // cobbles), each a photograph used only for its relief of light and dark over a colour of our own. Where two meet, the
@@ -17,7 +18,7 @@ float gustAt(vec2 p, float t){
 }`;
 
 export const groundUniforms = {
-  uTime: { value: 0 }, uReach: { value: 60 }, uShadowR: { value: 42 }, uRain: { value: 0 }, uWind: { value: 1 },
+  uTime: windUniforms.uTime, uWind: windUniforms.uWind, uReach: { value: 60 }, uShadowR: { value: 42 }, uRain: { value: 0 },
 };
 
 const LAYERS = { Grass: ['grass'], Forest: ['forest', 'grass'], Dirt: ['dirt'], Rock: ['rock'], Sand: ['sand', 'dirt'], Cobble: ['cobble', 'dirt'] };
@@ -109,7 +110,8 @@ diffuseColor.rgb = cGrass * hG + cFor * hF + cPath * hD + cCliff * hR + cShore *
 vec3 tilt = dG * hG + dF * hF + dD * hD + dR * hR + dS * hS + dC * hC + vec3(0.0, ledge * 0.5 * hR, 0.0);
 float gRough = mix(0.95, 0.42, wet * hS);
 // snow on the high ground, not on the steepest rock
-float snow = smoothstep(84.0, 118.0, vWPos.y + (m1 - 0.5) * 46.0 + (lum(rR) - 1.0) * 10.0) * smoothstep(0.42, 0.62, N0.y + tilt.y * 0.25 + (m2 - 0.5) * 0.2);
+float m0 = texture2D(uCloudTex, wuv / 410.0 + 0.2).r, soft = smoothstep(120.0, 500.0, vd);
+float snow = smoothstep(80.0, 122.0, vWPos.y + (m0 - 0.5) * 60.0 + (m1 - 0.5) * mix(40.0, 16.0, soft) + (lum(rR) - 1.0) * 10.0 * (1.0 - soft)) * smoothstep(0.4 - 0.08 * soft, 0.62 + 0.1 * soft, N0.y + (tilt.y * 0.25 + (m2 - 0.5) * 0.2) * (1.0 - soft));
 diffuseColor.rgb = mix(diffuseColor.rgb, cSnow, snow); gRough = mix(gRough, 0.8, snow); tilt *= 1.0 - 0.7 * snow;
 // rain darkens earth and stone and makes them shine
 float soak = uRain * (hD * 0.9 + hC + hR * 0.7 + hF * 0.4) * inside;

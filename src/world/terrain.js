@@ -159,6 +159,11 @@ export function slopeAt(x, z, first = false) {
   return Math.hypot(dx, dz) / (2 * e);
 }
 
+// how thick the woods are on the mountains around the valley, 0..1: clearings, no trees on cliffs, none above the tree line
+export function woodland(x, z, h, slope) {
+  const n = sx.fbm(x * 0.0085 + 31, z * 0.0085, 3) * 0.5 + 0.5, line = 72 + (sx2.noise(x * 0.012, z * 0.012 + 5)) * 14;
+  return smoothstep(0.36, 0.56, n) * smoothstep(line, line - 26, h) * smoothstep(1.25, 0.8, slope) * smoothstep(3, 6, h);
+}
 // What the ground is made of at a point. w = weights of the layers: 0 meadow, 1 forest floor, 2 path, 3 rock, 4 sand,
 // 5 cobbles, laid one over the other; tint = the colour of the meadow there; map = all of it in one colour, for the map;
 // grass = how thick the blades grow
@@ -171,9 +176,9 @@ function paint(x, z, h, slope, o) {
   const forest = smoothstep(-32, -48, z) * smoothstep(-132, -118, z) * smoothstep(176, 150, Math.abs(x));
   c.copy(PC.grassA).lerp(PC.grassB, n1).lerp(PC.lush, smoothstep(0.55, 0.2, n3) * 0.5).lerp(PC.grassDry, smoothstep(0.62, 0.85, n3) * 0.6).lerp(PC.forest, forest * 0.75);
   // up on the rim: woods seen from afar, then high pastures
-  const up = smoothstep(9, 17, h) * smoothstep(138, 158, r); c.lerp(PC.woods, up * (0.55 + 0.35 * n2) * smoothstep(74, 52, h)).lerp(PC.alp, smoothstep(50, 78, h) * 0.8);
+  const up = smoothstep(6, 14, h) * smoothstep(138, 158, r), trees = up > 0 ? woodland(x, z, h, slope) : 0; c.lerp(PC.woods, up * (0.25 + 0.7 * trees) * smoothstep(80, 52, h)).lerp(PC.alp, smoothstep(50, 78, h) * 0.8);
   m.copy(c);
-  W(1, forest * 0.85, PC.forest); W(1, up * 0.6 * smoothstep(70, 50, h), PC.woods);
+  W(1, forest * 0.85, PC.forest); W(1, trees * 0.85, PC.woods);
   if (!far) {
     const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6);
     const pathK = 1 - smoothstep(1.4 + n2 * 1.2, 3.2 + n2, dp); W(2, pathK * 0.95, PC.dirt); grass *= 1 - pathK;

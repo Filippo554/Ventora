@@ -40,7 +40,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
   const uniforms = {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(sky ? sky.uniforms : {}),
     uTime: { value: 0 },
-    uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#33482f') },
+    uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#3f5a34') }, uLandFar: { value: new THREE.Color('#a59478') },
     uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
     uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
     uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
@@ -59,9 +59,9 @@ export function createWater(terrain, size, y = 0, sky = null) {
         #include <fog_vertex>
       }`,
     fragmentShader: `
-      uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uLand; uniform vec3 uSpecDir; uniform vec3 uSpecCol; uniform vec3 uAmb;
+      uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uLand; uniform vec3 uLandFar; uniform vec3 uSpecDir; uniform vec3 uSpecCol; uniform vec3 uAmb;
       uniform sampler2D uWater; uniform sampler2D uFlow; uniform sampler2D uLine; uniform sampler2D uHeight; uniform float uWorld; uniform float uHN;
-      uniform sampler2D uCloudTex; uniform vec4 uCloudP;
+      uniform vec4 uCloudP;
       varying vec3 vW;
       #include <fog_pars_fragment>
       ${SKY_PARS}
@@ -81,9 +81,12 @@ export function createWater(terrain, size, y = 0, sky = null) {
         vec4 c = texture2D(uWater, p * 0.05 + vec2(uTime * 0.011, uTime * 0.007)), e = texture2D(uWater, p.yx * 0.13 - vec2(uTime * 0.017, -uTime * 0.012));
         vec4 g = texture2D(uWater, p * 0.62 + vec2(-uTime * 0.05, uTime * 0.04) - fl * uTime * 0.35);
         float calm = smoothstep(0.0, 0.5, depth);
-        vec2 s = ((a.xy - 0.5) * (0.35 + churn * 0.7) + (b.xy - 0.5) * (0.25 + churn * 0.75) + (c.xy - 0.5) * 0.5 + (e.xy - 0.5) * 0.42 + (g.xy - 0.5) * 0.32) * (0.35 + 0.65 * calm);
+        float brisk = 0.3 + 0.7 * smoothstep(0.02, 0.3, length(fl)) , rough = smoothstep(8.0, 130.0, dist);
+        // breaths of wind roughen the still water in patches
+        brisk = max(brisk, 0.62 * smoothstep(0.5, 0.68, texture2D(uCloudTex, p * 0.013 + vec2(uTime * 0.004, 0.0)).r));
+        vec2 s = ((a.xy - 0.5) * (0.35 + churn * 0.7) + (b.xy - 0.5) * (0.25 + churn * 0.6) + (c.xy - 0.5) * 0.5 + (e.xy - 0.5) * 0.36 + (g.xy - 0.5) * 0.22) * (0.35 + 0.65 * calm) * brisk * (1.0 - 0.45 * rough);
         vec3 n = normalize(vec3(s.x, 1.9, s.y));
-        float NdV = max(dot(n, V), 0.0), rough = smoothstep(8.0, 130.0, dist);
+        float NdV = max(dot(n, V), 0.0);
         float fres = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) * (1.0 - 0.35 * rough);
         // under the surface
         float vd = depth / max(NdV, 0.28);
@@ -92,10 +95,12 @@ export function createWater(terrain, size, y = 0, sky = null) {
         vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
         vec3 sk = skyClouds(R, skyBase(R));
         vec2 ln = texture2D(uLine, vec2(atan(R.z, R.x) / 6.2832 + 0.5, uv.x)).rg;
-        float el = R.y / max(length(R.xz), 1e-3) + (c.b - 0.5) * 0.05;
-        vec3 land = uLand * uAmb;
-        sk = mix(mix(fogColor, uAirSun, 0.3 * pow(max(dot(R, uAirDir), 0.0), 4.0)) * 0.55 + land * 0.6, sk, smoothstep(ln.x * 0.85, ln.x * 1.02 + 0.012, el));
-        sk = mix(land * 0.75 + fogColor * 0.12, sk, smoothstep(ln.y * 0.7, ln.y * 0.95 + 0.02, el));
+        float el = R.y / max(length(R.xz), 1e-3), blur = 0.03 + 0.1 * rough + 0.08 * brisk;
+        // mountains lit by the same sun, paler with distance; in front of them the dark woods along the shore
+        vec2 az = normalize(R.xz + 1e-5); float lit = 0.45 + 0.55 * clamp(0.5 - dot(az, uSpecDir.xz) * 0.9, 0.0, 1.0);
+        vec3 far = mix(uLandFar * (uAmb * 0.55 + uSpecCol * 0.42 * lit), fogColor, 0.3);
+        sk = mix(far, sk, smoothstep(ln.x - blur, ln.x + blur * 0.6, el));
+        sk = mix(uLand * uAmb + fogColor * 0.05, sk, smoothstep(ln.y - blur * 0.7, ln.y + blur * 0.35, el));
         vec3 col = mix(body, sk, clamp(fres, 0.0, 0.92));
         // the sun on the ripples: a hard glitter close by, a broad path of light far away
         float shade = 1.0 - uCloudP.w * smoothstep(0.46, 0.66, texture2D(uCloudTex, (p + uCloudP.xy) * uCloudP.z).r);

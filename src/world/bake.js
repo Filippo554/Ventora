@@ -3,13 +3,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Merge every static mesh under `root` into one mesh per material (keeps root's transform).
 // Objects in `keep` (and their subtrees) stay untouched. Multi-material meshes are kept as is.
-function norm(geo) {
+function norm(geo, tinted) {
   let g = geo.index ? geo.toNonIndexed() : geo.clone();
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', g.getAttribute('position'));
   if (!g.getAttribute('normal')) g.computeVertexNormals();
   out.setAttribute('normal', g.getAttribute('normal'));
   out.setAttribute('uv', g.getAttribute('uv') || new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+  if (tinted) out.setAttribute('color', g.getAttribute('color') || new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 3).fill(1), 3));
   return out;
 }
 export function bakeStatic(root, keep = []) {
@@ -20,7 +21,7 @@ export function bakeStatic(root, keep = []) {
   root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || skip.has(o) || Array.isArray(o.material) || o.userData.keep) return;
     const mat = o.material; const key = mat.uuid + (o.castShadow ? 's' : '');
-    const g = norm(o.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    const g = norm(o.geometry, mat.vertexColors); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     if (!groups.has(key)) groups.set(key, { mat, geos: [], cast: o.castShadow });
     groups.get(key).geos.push(g); victims.push(o);
   });

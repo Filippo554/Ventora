@@ -3,13 +3,13 @@ import * as THREE from 'three';
 // Split world-wide InstancedMeshes into grid chunks so that frustum culling
 // (main view and shadow pass) can skip what is off-screen, and small props
 // can be hidden at distance.
-export function chunkInstances(root, cell = 96) {
+export function chunkInstances(root, side = 96) {
   const list = [];
   root.traverse((o) => { if (o.isInstancedMesh && o.count > 24 && !o.userData.noChunk) list.push(o); });
   const chunks = [];
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), col = new THREE.Color();
   for (const im of list) {
-    const buckets = new Map();
+    const buckets = new Map(), cell = im.userData.tree ? 60 : side;
     for (let i = 0; i < im.count; i++) {
       im.getMatrixAt(i, m4); p.setFromMatrixPosition(m4);
       const k = Math.floor(p.x / cell) + ',' + Math.floor(p.z / cell);
@@ -49,14 +49,14 @@ export function chunkInstances(root, cell = 96) {
 }
 
 class ChunkCuller {
-  constructor(chunks) { this.chunks = chunks; this.t = 0; this.small = chunks.filter((c) => c.userData.small); this.far = 95; }
+  constructor(chunks) { this.chunks = chunks; this.t = 0; this.small = chunks.filter((c) => c.userData.small || c.userData.tree); this.far = 95; this.trees = 104; }
   update(dt, cam) {
     this.t -= dt; if (this.t > 0) return; this.t = 0.25;
-    const cp = cam.position, f2 = this.far * this.far;
+    const cp = cam.position;
     for (const c of this.small) {
       const s = c.boundingSphere; const dx = s.center.x - cp.x, dz = s.center.z - cp.z;
       const d = Math.max(0, Math.sqrt(dx * dx + dz * dz) - s.radius);
-      c.visible = d * d < f2;
+      c.visible = d < (c.userData.tree ? this.trees + 3 : this.far);
     }
   }
 }

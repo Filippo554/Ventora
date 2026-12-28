@@ -5,7 +5,19 @@ import { tex } from '../engine/assets.js';
 import { mulberry32, Simplex2 } from '../engine/noise.js';
 import { windUniforms } from './vegetation.js';
 
-export const foliageUniforms = { uSunView: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(0, 0, 0) } };
+// where the models of the trees give way to their pictures (see woods.js): from, to
+export const treeLod = { value: new THREE.Vector2(90, 102) };
+export const TREE_LOD = { bassa: [40, 48], media: [60, 70], alta: [92, 104], ultra: [150, 166] };
+// light on leaves: it wraps round the crown, and shines through the leaves that stand between the eye and the sun
+export const LEAF_LIGHT = `
+void RE_Direct_Crown( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
+	float nl = dot( geometryNormal, directLight.direction ), back = saturate( - dot( geometryViewDir, directLight.direction ) );
+	vec3 c = directLight.color * RECIPROCAL_PI;
+	reflectedLight.directDiffuse += c * material.diffuseColor * ( saturate( ( nl + 0.3 ) / 1.3 ) + vec3( 1.25, 1.2, 0.45 ) * uThru * ( 0.16 * saturate( 0.6 - nl ) + 0.95 * back * back * back ) );
+	reflectedLight.directDiffuse += c * pow( saturate( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ) ), 20.0 ) * 0.07 * uThru;
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Crown`;
 
 // ---------------------------------------------------------------- textures
 const texCache = {};
@@ -79,22 +91,22 @@ export function needleTexture() {
 const matCache = {};
 // per-instance dithered fade (iFade 0..1): trees that hide Arin or swallow the camera dissolve.
 // Meshes without the attribute read 0 and are unaffected; the shadow pass never fades.
-const FADE_V = 'attribute float iFade;\nvarying float vFade;\n';
+const FADE_V = 'attribute float iFade;\nvarying float vFade;\nuniform vec2 uLod;\n';
 const FADE_F = `
   if (vFade > 0.002) { float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (ign < vFade) discard; }`;
-function addFade(sh) {
-  sh.vertexShader = FADE_V + sh.vertexShader.replace('void main() {', 'void main() {\n  vFade = iFade;');
+function addFade(sh, lod) {
+  sh.uniforms.uLod = treeLod;
+  sh.vertexShader = FADE_V + sh.vertexShader.replace('void main() {', 'void main() {\n  vFade = iFade;' + (lod ? '\n#ifdef USE_INSTANCING\n  vFade = max(vFade, smoothstep(uLod.x, uLod.y, distance(cameraPosition.xz, vec2(instanceMatrix[3][0], instanceMatrix[3][2]))));\n#endif' : ''));
   sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + FADE_F);
 }
 
-export function foliageMaterial(map, strength = 1, key = '') {
+export function foliageMaterial(map, strength = 1, key = '', { lod = false, thru = 1 } = {}) {
   const k = map.uuid + strength + key;
   if (matCache[k]) return matCache[k];
-  const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.78, metalness: 0, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide });
+  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide });
   const size = map.userData.size || 512;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = windUniforms.uTime; sh.uniforms.uWind = windUniforms.uWind;
-    sh.uniforms.uSunView = foliageUniforms.uSunView; sh.uniforms.uSunCol = foliageUniforms.uSunCol;
     sh.vertexShader = 'uniform float uTime; uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
       vec3 transformed = vec3(position);
       #ifdef USE_INSTANCING
@@ -112,27 +124,24 @@ export function foliageMaterial(map, strength = 1, key = '') {
       transformed += normal * fl * 0.045 * S;
       transformed.y += fl * 0.018 * S;
     `);
-    sh.fragmentShader = 'uniform vec3 uSunView; uniform vec3 uSunCol;\n' + sh.fragmentShader
+    sh.fragmentShader = `const float uThru = ${thru.toFixed(2)};\n` + sh.fragmentShader
+      .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LEAF_LIGHT)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
       .replace('#include <alphatest_fragment>', `
         float lodA = log2(max(max(fwidth(vMapUv.x), fwidth(vMapUv.y)) * ${size}.0, 1e-4));
         diffuseColor.a = clamp(diffuseColor.a * (1.0 + max(lodA, 0.0) * 0.32), 0.0, 1.0);
         diffuseColor.a *= smoothstep(1.1, 3.4, length(vViewPosition));
-        #include <alphatest_fragment>`)
-      .replace('#include <opaque_fragment>', `
-        float bl = pow(max(dot(normalize(-vViewPosition), uSunView), 0.0), 3.0);
-        outgoingLight += diffuseColor.rgb * uSunCol * bl * (0.35 + 0.65 * max(dot(normal, -uSunView), 0.0));
-        #include <opaque_fragment>`);
-    addFade(sh);
+        #include <alphatest_fragment>`);
+    addFade(sh, lod);
   };
+  m.customProgramCacheKey = () => 'foglia' + strength + '|' + size + '|' + thru + lod;
   matCache[k] = m;
   return m;
 }
-export function barkMaterial() {
-  if (matCache.bark) return matCache.bark;
-  matCache.bark = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+export function barkMaterial(lod = false) {
+  const id = lod ? 'barkLod' : 'bark'; if (matCache[id]) return matCache[id];
+  const m = matCache[id] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const bt = tex('bark');
-  const m = matCache.bark;
   if (bt) {
     m.map = bt.map; m.normalMap = bt.normal; m.normalScale.set(1.2, 1.2);
     // keep the painted bark colours: texture only adds photographic detail (divided by its average)
@@ -140,11 +149,11 @@ export function barkMaterial() {
       sh.uniforms.uBarkAvg = { value: bt.avg };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uBarkAvg;')
         .replace('#include <map_fragment>', 'vec4 barkT = texture2D(map, vMapUv); diffuseColor.rgb *= clamp(barkT.rgb / uBarkAvg, 0.25, 2.2);');
-      addFade(sh);
+      addFade(sh, lod);
     };
-    m.customProgramCacheKey = () => 'bark-photo-fade';
-  } else { m.onBeforeCompile = addFade; m.customProgramCacheKey = () => 'bark-fade'; }
-  return matCache.bark;
+    m.customProgramCacheKey = () => 'bark-photo-fade' + lod;
+  } else { m.onBeforeCompile = (sh) => addFade(sh, lod); m.customProgramCacheKey = () => 'bark-fade' + lod; }
+  return m;
 }
 
 // ---------------------------------------------------------------- geometry builder
@@ -190,7 +199,7 @@ export function tube(B, pts, radii, radial, colFn, closeTop = true) {
   return curve;
 }
 // a single leaf card: centre, size, random orientation; normals blended toward canopy volume
-function card(B, c, size, rnd, volC, clusterC, col, opts = {}) {
+export function card(B, c, size, rnd, volC, clusterC, col, opts = {}) {
   let nrm;
   if (opts.normal) nrm = opts.normal.clone();
   else { const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u); nrm = V(s * Math.cos(th), u, s * Math.sin(th)); }
@@ -238,9 +247,9 @@ function broadleaf(seed) {
   const T = new Builder(); const F = new Builder();
   const top = V(lean.x, h, lean.z);
   const trunkPts = [V(0, -0.4, 0), V(0, 0.4, 0), V(lean.x * 0.3 + (rnd() - 0.5) * 0.2, h * 0.45, lean.z * 0.3), V(lean.x * 0.8, h * 0.8, lean.z * 0.8), top];
-  tube(T, trunkPts, [0.5, 0.33, 0.26, 0.2, 0.14], 9, bark('#3c2a1e', '#6b4c35', 0.3, seed));
+  tube(T, trunkPts, [0.62, 0.36, 0.27, 0.2, 0.14], 10, bark('#4f4033', '#8a7059', 0.3, seed));
   // roots
-  for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd(); tube(T, [V(Math.cos(a) * 0.15, 0.6, Math.sin(a) * 0.15), V(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55), V(Math.cos(a) * 0.95, -0.25, Math.sin(a) * 0.95)], [0.16, 0.1, 0.04], 5, bark('#3c2a1e', '#4e3828', 0.2, seed + i)); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.57 + rnd(); tube(T, [V(Math.cos(a) * 0.15, 0.6, Math.sin(a) * 0.15), V(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55), V(Math.cos(a) * 0.95, -0.25, Math.sin(a) * 0.95)], [0.16, 0.1, 0.04], 5, bark('#4a4a2c', '#5f4f3c', 0.2, seed + i)); }
   const volC = V(lean.x, h + 1.7, lean.z); const volR = 3.2;
   const clusters = [{ c: volC.clone().add(V(0, 1.2, 0)), r: 1.6 }, { c: volC.clone(), r: 1.5 }];
   const nb = 6 + Math.floor(rnd() * 2);
@@ -251,7 +260,7 @@ function broadleaf(seed) {
     // branch from trunk to cluster
     const from = V(lean.x * (0.6 + rnd() * 0.3), h * (0.62 + rnd() * 0.3), lean.z * 0.7);
     const mid = from.clone().lerp(end, 0.5).add(V(0, 0.4, 0));
-    tube(T, [from, mid, end.clone().lerp(volC, 0.25)], [0.12, 0.07, 0.03], 5, bark('#4a3424', '#6b4c35', 0.2, seed + i));
+    tube(T, [from, mid, end.clone().lerp(volC, 0.25)], [0.12, 0.07, 0.03], 5, bark('#6a5542', '#86705a', 0.2, seed + i));
   }
   for (let i = 0; i < 3; i++) { const a = rnd() * 6.28; clusters.push({ c: volC.clone().add(V(Math.cos(a) * 1.2, 1.6 + rnd() * 0.5, Math.sin(a) * 1.2)), r: 1.1 }); }
   canopy(F, clusters, volC, volR, rnd, ['#24461b', '#86b84a', '#c8d468'], { size: 1.75 });
@@ -275,7 +284,7 @@ function birch(seed) {
 function pine(seed) {
   const rnd = mulberry32(seed);
   const h = 7 + rnd() * 2.5; const T = new Builder(), F = new Builder();
-  tube(T, [V(0, -0.4, 0), V(0, h * 0.5, 0), V(0, h + 0.8, 0)], [0.34, 0.18, 0.03], 8, bark('#3a2a20', '#5a4030', 0.25, seed));
+  tube(T, [V(0, -0.4, 0), V(0, h * 0.5, 0), V(0, h + 0.8, 0)], [0.34, 0.18, 0.03], 8, bark('#4a382c', '#735743', 0.25, seed));
   // dark inner core so the silhouette never looks hollow
   const coreCol = new THREE.Color('#10301c');
   tube(T, [V(0, 2.2, 0), V(0, h * 0.6, 0), V(0, h + 0.4, 0)], [1.1, 0.7, 0.08], 7, () => coreCol.clone());
@@ -316,16 +325,19 @@ function pine(seed) {
   return { trunk: T.geo(), fol: F.geo(), map: 'needle', h: h + 1.2 };
 }
 // pine cards use u along the branch: rotate needle texture so u = length
-function mapFor(kind) { return kind === 'needle' ? needleTexture() : leafTexture(kind); }
+export function mapFor(kind) { return kind === 'needle' ? needleTexture() : leafTexture(kind); }
 
 // ---------------------------------------------------------------- forest
+// the nine models: four broad-leaved, three conifers, two birches
+let kindsCache = null;
+export function treeKinds() { return kindsCache || (kindsCache = [broadleaf(1), broadleaf(2), broadleaf(3), broadleaf(4), pine(4), pine(5), pine(9), birch(6), birch(8)]); }
 export function createForest(placements, scene, collision) {
   const kinds = { broad: [], pine: [], birch: [] };
   for (const p of placements) kinds[p.type].push(p);
   const group = new THREE.Group();
-  const variants = { broad: [broadleaf(1), broadleaf(2), broadleaf(3), broadleaf(4)], pine: [pine(4), pine(5), pine(9)], birch: [birch(6), birch(8)] };
+  const all = treeKinds(), variants = { broad: all.slice(0, 4), pine: all.slice(4, 7), birch: all.slice(7, 9) };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
-  const trunkMat = barkMaterial();
+  const trunkMat = barkMaterial(true);
   const fade = new TreeFade();
   for (const [kind, list] of Object.entries(kinds)) {
     const vs = variants[kind];
@@ -333,12 +345,12 @@ export function createForest(placements, scene, collision) {
       const items = list.filter((_, i) => i % vs.length === vi);
       if (!items.length) return;
       const tr = new THREE.InstancedMesh(v.trunk, trunkMat, items.length);
-      const fo = new THREE.InstancedMesh(v.fol, foliageMaterial(mapFor(v.map), kind === 'pine' ? 0.6 : 1), items.length);
+      const fo = new THREE.InstancedMesh(v.fol, foliageMaterial(mapFor(v.map), kind === 'pine' ? 0.6 : 1, 'albero', { lod: true, thru: kind === 'pine' ? 0.45 : 1 }), items.length);
       const fTr = new THREE.InstancedBufferAttribute(new Float32Array(items.length), 1), fFo = new THREE.InstancedBufferAttribute(new Float32Array(items.length), 1);
       fTr.setUsage(THREE.DynamicDrawUsage); fFo.setUsage(THREE.DynamicDrawUsage);
       tr.geometry.setAttribute('iFade', fTr); fo.geometry.setAttribute('iFade', fFo);
       // chunkInstances() splits these meshes later: it moves each record's slot to the chunk's own attribute
-      const recs = []; tr.userData.fadeRecs = recs; tr.userData.fadeSlot = 0; fo.userData.fadeRecs = recs; fo.userData.fadeSlot = 1;
+      const recs = []; tr.userData.fadeRecs = recs; tr.userData.fadeSlot = 0; fo.userData.fadeRecs = recs; fo.userData.fadeSlot = 1; tr.userData.tree = fo.userData.tree = true;
       if (!v.fol.boundingSphere) v.fol.computeBoundingSphere();
       const bs = v.fol.boundingSphere;
       items.forEach((p, i) => {

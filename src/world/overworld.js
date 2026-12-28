@@ -10,7 +10,9 @@ import { Ripples } from './ripples.js';
 import { createRocks, windUniforms } from './vegetation.js';
 import { createGrass, createFlowers, createReeds } from './meadow.js';
 import { groundUniforms } from './ground.js';
-import { createForest, foliageUniforms } from './trees.js';
+import { createForest, treeLod, TREE_LOD } from './trees.js';
+import { createWoods } from './woods.js';
+import { raw } from '../engine/assets.js';
 import { createDecor } from './decor.js';
 import { Wildlife, FishJumps } from './life.js';
 import * as B from './buildings.js';
@@ -105,7 +107,6 @@ export class Overworld {
     this.shadeGround();
     await onProgress(0.91, 'Erba e fiori');
     const T = this.terrain, dry = (x, z) => this.collision.onPlatform(x, z, 1.5) || this.onBridge(x, z);
-    groundUniforms.uTime = windUniforms.uTime; groundUniforms.uWind = windUniforms.uWind;
     this.setGrass(game.settings.quality);
     this.flowers = createFlowers(T, groundUniforms, game.settings.quality); this.reeds = createReeds(T, groundUniforms, dry);
     this.scene.add(this.flowers, this.reeds);
@@ -113,7 +114,7 @@ export class Overworld {
     this.buildMapImage();
     await onProgress(0.95, 'Ultimi ritocchi');
     this.culler = chunkInstances(this.scene);
-    if (game.settings.quality === 'ultra') this.culler.far = 160;
+    this.setReach(game.settings.quality);
   }
   clearGrassUnderStructures() {
     const seen = new Set();
@@ -131,11 +132,13 @@ export class Overworld {
     if (this.grass) { if (this.grassQ === quality) return; this.scene.remove(this.grass); for (const m of this.grass.children) m.geometry.dispose(); this.grass.children[0].material.dispose(); }
     this.grassQ = quality; this.grass = createGrass(this.terrain, groundUniforms, quality); this.grass.survey(); this.scene.add(this.grass);
   }
+  // how far the real models of the trees and the small things go
+  setReach(quality) { const d = TREE_LOD[quality] || TREE_LOD.alta; treeLod.value.set(...d); if (this.culler) { this.culler.trees = d[1]; this.culler.far = quality === 'ultra' ? 160 : 95; } }
   // soft shade on the ground under the crowns, along the walls and around boulders
   shadeGround() {
     const T = this.terrain, seen = new Set();
     for (const t of this.treeList) if (!t.gone) T.shadeSpot(t.x, t.z, (t.type === 'broad' ? 4.3 : t.type === 'pine' ? 2.7 : 2.6) * t.s, t.type === 'birch' ? 0.34 : 0.5, 0.12);
-    for (const list of this.collision.grid.values()) for (const o of list) { if (seen.has(o)) continue; seen.add(o); if (o.tree || o.ghost || (o.type === 'c' && o.r > 12)) continue; const tall = (o.y1 ?? 3) - (o.y0 ?? 0); T.shadeWall(o, Math.min(1.7, 0.35 + tall * 0.35), 0.5); }
+    for (const list of this.collision.grid.values()) for (const o of list) { if (seen.has(o)) continue; seen.add(o); if (o.tree || o.ghost || (o.type === 'c' && o.r > 12)) continue; if (o.rock) { T.shadeSpot(o.x, o.z, o.r * 1.15, 0.3, 0.6); continue; } const tall = o.yMax - o.yMin; T.shadeWall(o, tall > 50 ? 0.5 : 0.35 + Math.min(3.8, tall) * 0.35, 0.5); }
     T.shadeSpot(L.tree[0], L.tree[1], 15, 0.5, 0.35);
     T.maskTex.needsUpdate = true;
   }
@@ -288,6 +291,7 @@ export class Overworld {
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
     this.treeList = trees.filter((t) => !t.gone);
     this.trees = createForest(this.treeList, this.scene, this.collision);
+    this.woods = createWoods(this.game.renderer, this.treeList, raw('bark'), this.game.settings.quality); this.scene.add(this.woods);
     // rocks
     const rocks = [];
     for (let i = 0; i < 900 && rocks.length < 260; i++) {
@@ -544,7 +548,6 @@ export class Overworld {
     this.water.update(dt, this.sky);
     this.ripples.update(dt);
     windUniforms.uTime.value += dt; windUniforms.uPlayer.value.copy(p.pos);
-    if (this.sky.lightDir) { foliageUniforms.uSunView.value.copy(this.sky.lightDir).transformDirection(g.camera.matrixWorldInverse); const k = this.sky.sun.intensity * (this.sky.isNight ? 0.25 : 0.55); foliageUniforms.uSunCol.value.copy(this.sky.sun.color).multiplyScalar(k); }
     groundUniforms.uShadowR.value = this.sky.shadowHalf || 42; groundUniforms.uRain.value = damp(groundUniforms.uRain.value, this.weather.w || 0, 0.4, dt);
     const tf = this.trees && this.trees.userData.fade;
     if (tf) { if (g.mode === 'title') tf.update(g.camera.position, g.camera.position, dt); else { this._head = this._head || { x: 0, y: 0, z: 0 }; this._head.x = p.pos.x; this._head.y = p.pos.y + 1.4; this._head.z = p.pos.z; tf.update(g.camera.position, this._head, dt); } }
