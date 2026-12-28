@@ -33,6 +33,7 @@ import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, Tra
 import { SONGS } from '../game/flute.js';
 import { isleTrees, isleAt, isleY, SKY_Y } from './isles.js';
 import { WHEEL } from '../game/isles.js';
+import { CAMPS } from '../game/cooking.js';
 
 import { Crab, KingCrab } from '../entities/crab.js';
 import { Horse, HORSE_HOME } from '../entities/horse.js';
@@ -194,6 +195,7 @@ export class Overworld {
     const SN = this.game.snow, F = S.flags;
     if (F.snowQuest && !S.songs.snow) FROST.forEach(([x, z], i) => { if (!F['frost' + i]) out.push({ x, z, color: '#bfe4ff', shape: 'star', r: 7 }); });
     const SK = this.game.sky, IS = this.game.isles, p0 = this.game.player.pos;
+    for (const c of CAMPS) out.push({ x: c[0], z: c[1], color: '#ff9a48', r: 4 });
     if (F.skyQuest && !F.skyOpen) out.push({ x: WHEEL[0], z: WHEEL[1], color: '#a8f0c8', shape: 'star', r: 8 });
     if (F.skyOpen && !S.songs.whale) for (const b of IS.bells) if (!b.done) out.push({ x: b.base.x, z: b.base.z, color: '#ffd98a', shape: 'star', r: 7, near: p0.y < SKY_Y });
     if (F.skyOpen && !S.songs.whale && IS.bells.every((b) => b.done)) out.push({ x: IS.land.altar.x, z: IS.land.altar.z, color: '#a8e4ff', shape: 'star', r: 8 });
@@ -325,7 +327,7 @@ export class Overworld {
     // a few hand-placed trees around village
     for (const [x, z] of [[-30, 30], [30, 22], [-34, 60], [34, 64], [-6, 82], [10, 80], [-40, 40], [38, 40]]) trees.push({ x, y: this.terrain.heightAt(x, z), z, s: 1.1, rot: x, type: 'broad', tint: null });
     // the lighthouse and its path came after the woods were sown: what grew there is taken away, nothing else moves
-    const lap = [...L.race, L.race[0]], cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || distPolyline(x, z, lap) < w + 0.6 || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
+    const lap = [...L.race, L.race[0]], cleared = (x, z, w) => distPolyline(x, z, L.pathLight) < w || CAMPS.some((c) => Math.hypot(x - c[0], z - c[1]) < w + 1.9) || distPolyline(x, z, lap) < w + 0.6 || Math.hypot(x - L.coast[0], z - L.coast[1]) < L.coastR + 2 || Math.hypot(x - L.crabKing[0], z - L.crabKing[1]) < 17;
     this.treeList = trees.filter((t) => !t.gone && !cleared(t.x, t.z, 3.6) && Math.hypot(t.x - WHEEL[0], t.z - WHEEL[1]) > 11); this.treeList.push(...isleTrees());
     this.trees = createForest(this.treeList, this.scene, this.collision);
     this.woods = createWoods(this.game.renderer, this.treeList, raw('bark'), this.game.settings.quality); this.scene.add(this.woods);
@@ -558,7 +560,7 @@ export class Overworld {
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
     this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); { const h = this.houses.find((q) => q.userData.id === 'home'), d = h.localToWorld(new THREE.Vector3(0, 0.4, 3.9)); this.staticEntities.push({ pos: d, alive: true, update() {}, interact: { label: 'Entra in casa', range: 1.9, can: () => g.player.state === 'normal', do: () => g.goHome() } }); }
-    g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality);
+    g.snow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality); g.cooking.build(this);
     // walls and fences without a top of their own end well below the islands
     for (const l of [...this.collision.grid.values(), this.collision.dynamic]) for (const o of l) if (o.yMax >= 100 && !o.isle && o.yMin < 30) o.yMax = 45;
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));

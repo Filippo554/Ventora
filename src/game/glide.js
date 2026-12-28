@@ -2,6 +2,7 @@
 // old sail of the mill. This file holds the glider itself, the updrafts, the twelve golden feathers left in the sky by
 // the storm owl, and the race through the rings from the mill to the lighthouse.
 // save.items.glider; save.flags: skyMedal, skyCloak, piuma0..11, flown; save.skyBest.
+import { mealGives } from './cooking.js';
 import * as THREE from 'three';
 import { L, HALF } from '../world/terrain.js';
 import { clamp, damp, lerp, angleDiff, mulberry32 } from '../engine/noise.js';
@@ -149,7 +150,7 @@ export const flight = {
     // height becomes speed in a dive, and speed becomes height again when it ends
     const lift = K.lift(this.pos), D = lift > 0.05 && !dive ? K.near : null, want = D && W < 0.1 ? 3.6 : brake ? 4.6 : dive ? 16.5 : 9.8; if (D && W < 0.1) { this.yaw += 1.5 * dt; this.bank = damp(this.bank, 0.5, 3, dt); }
     this.gv = damp(this.gv, want, dive ? 1.3 : D || brake ? 2.6 : 0.75, dt); const over = Math.max(0, this.gv - 10.4);
-    let vy = brake ? -2.3 : dive ? -7.5 : -(keen ? 1.15 : 1.65) + over * 0.75; vy -= Math.abs(this.bank) * 0.9; if (lift > 0) vy = lerp(vy, 8.8, dive ? lift * 0.5 : lift); this.vel.y = damp(this.vel.y, vy, vy > this.vel.y ? 4.5 : 3, dt);
+    let vy = brake ? -2.3 : dive ? -7.5 : -(keen ? 1.15 : 1.65) * (mealGives(g.save, 'piuma') ? 0.55 : 1) + over * 0.75; vy -= Math.abs(this.bank) * 0.9; if (lift > 0) vy = lerp(vy, 8.8, dive ? lift * 0.5 : lift); this.vel.y = damp(this.vel.y, vy, vy > this.vel.y ? 4.5 : 3, dt);
     this.vel.x = Math.sin(this.yaw) * this.gv; this.vel.z = Math.cos(this.yaw) * this.gv;
     // with the hands off, a column of air holds the glider in its middle and turns it slowly on the way up
     if (D && W < 0.1) { this.vel.x += (D.x - this.pos.x) * 1.6; this.vel.z += (D.z - this.pos.z) * 1.6; }

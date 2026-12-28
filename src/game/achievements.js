@@ -1,5 +1,6 @@
 // Achievements ("Traguardi"): checked against the save once a second, kept across games.
 import { ownedN } from './home.js';
+import { knownN } from './cooking.js';
 import { MAGE_ON } from './features.js';
 const KEY = 'ventora-ach-v1';
 // heart pieces in the whole game: seven loose in the valley, Marta's, and four behind the valley's secrets
@@ -23,6 +24,7 @@ export const ACH = [
   { id: 'valzer', name: 'Valzer sul ghiaccio', desc: 'Medaglia d\'oro sul Lago Specchio ghiacciato.', ok: (S) => S.flags.iceMedal >= 3 },
   { id: 'volo', name: 'Coi piedi per aria', desc: 'Spicca il volo con la Vela di Gino.', ok: (S) => S.flags.flown },
   { id: 'piume', name: 'Piuma dopo piuma', desc: 'Trova le dodici piume d\'oro nel cielo.', ok: (S) => [...Array(12).keys()].every((i) => S.flags['piuma' + i]) },
+  { id: 'cucina', name: 'Il sapore della valle', desc: 'Scopri tutte e sette le ricette.', ok: (S) => knownN(S) === 7 },
   { id: 'casa', name: 'Casa dolce casa', desc: 'Arreda la casa di Arin con tutto il catalogo.', ok: (S) => ownedN(S) === 10 },
   { id: 'campane', name: 'Sopra le nuvole', desc: 'Fai suonare le quattro campane del cielo.', ok: (S) => [0, 1, 2, 3].every((i) => S.flags['skybell' + i]) },
   { id: 'zefira', name: 'In groppa al cielo', desc: 'Vola sulla balena Zefira.', ok: (S) => S.flags.whaleRode },

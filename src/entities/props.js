@@ -1,3 +1,4 @@
+import { mealGives } from '../game/cooking.js';
 import { makeGlider } from '../game/glide.js';
 import { grapnelModel } from './hook.js';
 import { rate } from '../engine/particles.js';
@@ -164,10 +165,11 @@ export class Pickup {
     // gems picked up in a row climb a semitone each (up to seven), like a little scale
     if (/^gem/.test(this.type)) { g.gemChain = g.time - (g.gemChainT ?? -9) < 1.2 ? Math.min(7, (g.gemChain || 0) + 1) : 0; g.gemChainT = g.time; }
     const up = 2 ** ((g.gemChain || 0) / 12);
+    const luck = mealGives(S, 'fortuna') ? 2 : 1;
     switch (this.type) {
-      case 'gem': S.gems = Math.min(999, S.gems + 1); g.audio.play('gem', { pitch: up }); break;
-      case 'gem5': S.gems = Math.min(999, S.gems + 5); g.audio.play('gem', { pitch: 1.12 * up }); g.ui.gemPlus(5); break;
-      case 'gem20': S.gems = Math.min(999, S.gems + 20); g.audio.play('gem', { pitch: 1.25 * up }); g.ui.gemPlus(20); break;
+      case 'gem': S.gems = Math.min(999, S.gems + 1 * luck); g.audio.play('gem', { pitch: up }); break;
+      case 'gem5': S.gems = Math.min(999, S.gems + 5 * luck); g.audio.play('gem', { pitch: 1.12 * up }); g.ui.gemPlus(5 * luck); break;
+      case 'gem20': S.gems = Math.min(999, S.gems + 20 * luck); g.audio.play('gem', { pitch: 1.25 * up }); g.ui.gemPlus(20 * luck); break;
       case 'heart': S.hp = Math.min(S.maxHp, S.hp + 4); g.audio.play('heart'); break;
       case 'arrows': if (S.items.bow) { S.arrows = Math.min(S.maxArrows, S.arrows + 5); } g.audio.play('pickup'); break;
       case 'firefly': g.collectFirefly(this); break;

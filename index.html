@@ -351,6 +351,11 @@ select{font:inherit;font-size:16px;padding:8px;border-radius:3px;background:#1c1
 .gpuwarn{margin:8px 0 0;padding:10px 12px;border:1px solid rgba(255,120,100,.5);border-radius:4px;background:rgba(120,30,20,.3);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.talking #objective,body.talking #hint,body.cine #objective,body.cine #hint,body.cine #items,body.cine #minimap,body.cine #wallet,body.cine #hearts{opacity:0!important;transition:opacity .4s}
+#meal{position:absolute;left:24px;top:100px;display:flex;gap:10px;align-items:center;opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .4s;text-shadow:0 2px 3px #000;pointer-events:none}
+#meal.on{opacity:1;transform:none}#meal.end i{animation:mealEnd .6s ease-in-out infinite alternate}@keyframes mealEnd{to{filter:brightness(1.8)}}
+#meal i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:radial-gradient(circle,#17130f 60%,transparent 62%),conic-gradient(var(--c,#ffd860) calc(var(--p,100)*1%),#0008 0)}
+#meal b{display:block;font-size:14px}#meal small{display:block;font-size:12px;opacity:.85}
+body.cine #meal,body.talking #meal{opacity:0}
 body.indoor #minimap,body.indoor #hint{display:none}
 #objective,#hint,#items,#minimap{transition:opacity .4s}
 #errnote{position:fixed;left:12px;bottom:12px;max-width:46vw;padding:8px 12px;background:rgba(60,10,10,.86);color:#ffd9d0;font:12px/1.35 system-ui,sans-serif;border:1px solid rgba(255,120,100,.5);border-radius:6px;z-index:90;opacity:0;transition:opacity .4s;pointer-events:none}#errnote.on{opacity:1}#errnote b{color:#fff}
@@ -438,6 +443,7 @@ body.indoor #minimap,body.indoor #hint{display:none}
     <div class="slot" id="s-flute"><svg viewBox="0 0 40 40"><rect x="4" y="17" width="32" height="7" rx="3.5" fill="#8ab8d8" transform="rotate(-30 20 20)"/><g fill="#123" transform="rotate(-30 20 20)"><circle cx="13" cy="20.5" r="1.4"/><circle cx="18" cy="20.5" r="1.4"/><circle cx="23" cy="20.5" r="1.4"/><circle cx="28" cy="20.5" r="1.4"/></g></svg><b>F</b></div>
     <div class="slot" id="s-potion"><svg viewBox="0 0 40 40"><path d="M16 6h8v8c6 2 9 6 9 12a13 13 0 0 1-26 0c0-6 3-10 9-12z" fill="#ff4a64" stroke="#fff" stroke-width="1.5" opacity=".95"/><rect x="15" y="3" width="10" height="5" rx="1.5" fill="#8a5a3a"/></svg><b>H</b><em id="potcount" style="display:none"></em></div>
   </div>
+  <div id="meal"><i></i><span><b></b><small></small></span></div>
   <div id="minimap"><canvas id="mm" width="380" height="380"></canvas></div>
   <div id="savenote" aria-hidden="true"><svg viewBox="-12 -12 24 24"><g fill="none" stroke="#f0cc78" stroke-width="2.4" stroke-linecap="round"><path d="M0-9a9 9 0 0 1 7.8 4.5"/><path d="M7.8 4.5A9 9 0 0 1 0 9"/><path d="M-7.8 4.5a9 9 0 0 1 0-9"/></g></svg>Salvataggio</div>
   <div id="hint"></div>

@@ -1,3 +1,4 @@
+import { DISHES, INGR, food } from './cooking.js';
 import { bestiaryHTML } from './bestiary.js';
 import { CLOAKS } from './dream.js';
 import { frostN, FROST_HINTS } from './snow.js';
@@ -147,6 +148,11 @@ export class UI {
   prompt(label, key) {
     if (!label) return this.hide('prompt');
     $('prompttxt').textContent = label; const k = $('prompt').querySelector('kbd'), want = key || this.talkKey; if (want && k && k.textContent !== want) k.textContent = want; this.show('prompt');
+  }
+  // the dish at work: its name, and a ring that empties
+  showMeal(m) {
+    const e = this.mealEl || (this.mealEl = $('meal')), on = !!(m && m.t > 0 && DISHES[m.id]), key = on ? m.id : ''; if (!e) return; if (this.mealKey !== key) { this.mealKey = key; e.classList.toggle('on', on); if (on) { e.querySelector('b').textContent = DISHES[m.id].name; e.querySelector('small').textContent = DISHES[m.id].what; e.style.setProperty('--c', DISHES[m.id].color); } }
+    if (on) { const s = Math.ceil(m.t); if (s !== this.mealS) { this.mealS = s; e.style.setProperty('--p', (m.t / DISHES[m.id].time * 100).toFixed(1)); e.querySelector('i').textContent = s > 59 ? Math.ceil(s / 60) + '′' : s; e.classList.toggle('end', s <= 15); } }
   }
   toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
   // one-time tips (save.flags.tips): a small card under the objective. Its time only runs while playing,
@@ -378,9 +384,11 @@ export class UI {
       return `<div class="${has ? '' : 'off'}">${ic}<b>${has ? n : '???'}</b><small>${has ? s : ''}</small></div>`;
     }).join('');
     const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => this.noteGlyph(n)).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
+    const FD = food(S), pantry = `<h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Dispensa</h3><div class="inv">${Object.entries(INGR).map(([id, i]) => `<div class="${FD.bag[id] ? '' : 'off'}"><b style="color:${i.color}">${i.name}${FD.bag[id] ? ' × ' + FD.bag[id] : ''}</b><small>${i.where}</small></div>`).join('')}</div>
+      <h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Ricette</h3><div class="inv">${Object.entries(DISHES).map(([id, d]) => `<div class="${FD.known[id] ? '' : 'off'}"><b>${FD.known[id] ? d.name : '???'}</b><small>${FD.known[id] ? d.of.map((k) => INGR[k].name.toLowerCase()).join(' + ') : d.hint}</small>${FD.known[id] ? `<small>${d.what}</small>` : ''}</div>`).join('')}</div>`;
     const hp = S.maxHp / 4, DR = S.dream, worn = (DR && DR.cloak) || 'rosso';
     const cloaks = DR ? `<h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Mantelli</h3><div class="cloaks">${Object.entries(CLOAKS).map(([id, c]) => { const has = id === 'rosso' || DR.cloaks[id]; return `<button class="btn cloak${id === worn ? ' on' : ''}" data-cloak="${id}"${has ? '' : ' disabled'}><i style="background:${has ? c.color : '#444'}"></i><b>${has ? c.name : '???'}</b><small>${has ? (id === worn ? 'Indossato' : 'Indossa') : c.how}</small></button>`; }).join('')}</div>` : '';
-    $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>${cloaks}
+    $('p-inv').innerHTML = `<div class="inv">${html}</div><h3 class="cz" style="margin:18px 0 8px;color:var(--gold)">Melodie</h3><div class="inv">${songs}</div>${pantry}${cloaks}
       <p style="margin-top:16px;opacity:.85">Cuori: <b>${hp}</b> · Frammenti di cuore: <b>${(S.heartPieces || 0) % 4}/4</b> (trovati ${S.heartPieces || 0}/${HEART_TOTAL}) · Gemme: <b>${S.gems}</b> · Lucciole dorate: <b>${S.fireflies + (S.flags.fireflyReward ? 5 : 0)}/5</b>${S.fish && S.fish.caught ? ` · Pesci pescati: <b>${S.fish.caught}</b>` : ''} · Tempo di gioco: <b>${Math.floor(S.playTime / 60)} min</b></p>`;
   }
   wearCloak(id) {

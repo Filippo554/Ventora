@@ -10,6 +10,7 @@ import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/n
 import { rate } from '../engine/particles.js';
 import { arrowFlight } from './projectiles.js';
 import { flight } from '../game/glide.js';
+import { mealGives } from '../game/cooking.js';
 import { whaleback } from '../game/isles.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -213,17 +214,17 @@ export class Player {
           if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
           if (this.rollBuf > 0 && this.onGround && g.save.items.glider && g.level === g.overworld && g.sky.lift(this.pos) > 0.2) { this.rollBuf = 0; this.startGlide(true); break; }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
-          if (inp.hit('KeyR')) { this.startAim(); break; }
+          if (inp.hit('KeyR') && !g.level.home) { this.startAim(); break; }
           if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
-          if (inp.hit('KeyG')) { this.startGust(); break; }
-          if (inp.hit('KeyT') && S.items.hook) { this.throwHook(); break; }
+          if (inp.hit('KeyG') && !g.level.home) { this.startGust(); break; }
+          if (inp.hit('KeyT') && S.items.hook && !g.level.home) { this.throwHook(); break; }
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
           if (inp.hit('KeyE')) g.tryInteract();
         }
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
-        const base = this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2;
+        const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1);
         speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1);
         this.locomotion(dt, wish, speedTarget, this.lockTarget ? 0 : 14);
         g.camRig.fovKick = damp(g.camRig.fovKick, sprint && wish.lengthSq() > 0.1 ? 6 : 0, 4, dt);
@@ -571,6 +572,7 @@ export class Player {
   swordTip() { const v = this.sword.userData.tipLocal.clone(); return this.sword.localToWorld(v); }
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
+    if (mealGives(this.game.save, 'forza')) dmg++;
     const g = this.game; const fwd = this.facing.clone();
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;
@@ -620,7 +622,7 @@ export class Player {
       }
     }
     const dm = { facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1;
-    amount = Math.max(1, Math.round(amount * dm));
+    amount = Math.max(1, Math.round(amount * dm * (mealGives(g.save, 'corazza') ? 0.5 : 1)));
     g.save.hp = Math.max(0, g.save.hp - amount);
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);

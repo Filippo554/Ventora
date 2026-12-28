@@ -337,9 +337,9 @@ export class Fishing {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
     g.camRig.setCut(new THREE.Vector3(p.pos.x + rx * 3.2 + fx * 1.2, p.pos.y + 1.9, p.pos.z + rz * 3.2 + fz * 1.2), new THREE.Vector3(p.pos.x, p.pos.y + 1.75, p.pos.z), 7);
     this.ui.classList.add('hide');
-    const gems = Math.max(1, Math.round(f.cm / 6));
+    const gems = Math.max(1, Math.round(f.cm / 6)); g.cooking.give('pesce', f.sp.legend ? 3 : 1);
     S.gems = Math.min(999, S.gems + gems); g.ui.updateHud();
-    const lines = [{ s: '', t: `Hai pescato ${f.sp.legend ? 'il leggendario' : 'un esemplare di'} ${f.sp.name}: ${f.cm} cm!${isRec && rec ? ' È il tuo nuovo record!' : ''}\nMarta te lo scambia con ${gems} gemme.` }];
+    const lines = [{ s: '', t: `Hai pescato ${f.sp.legend ? 'il leggendario' : 'un esemplare di'} ${f.sp.name}: ${f.cm} cm!${isRec && rec ? ' È il tuo nuovo record!' : ''}\nMarta te lo scambia con ${gems} gemme, e un filetto resta a te per la cucina.` }];
     await this.wait(900);
     if (!this.active) return;
     g.mode = 'dialog'; await g.say(lines);
