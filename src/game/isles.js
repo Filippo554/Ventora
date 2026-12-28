@@ -142,13 +142,13 @@ export class Isles {
     this.whale = new Zefira(this); ow.scene.add(this.whale.obj); ow.staticEntities.push(this.whale.mount);
   }
   // the Nembi are born again with the other creatures of the valley; those that hold the bell of the garden only until it rings
-  foes() { const F = this.F, g = this.game; return FOES.map(([k, a, d]) => { const I = ISLES[k], [x, z] = at(I, a, d); return new Nembo(g, x, z, { y: topOf(I, x, z), isle: I, guard: k === 1 }); }).filter((n, i) => { n.guard = FOES[i][0] === 1; return true; }); }
-  get guards() { return this.game.overworld.entities.filter((e) => e.guard && e.alive).length; }
+  foes() { const F = this.F, g = this.game; return FOES.map(([k, a, d]) => { const I = ISLES[k], [x, z] = at(I, a, d); return new Nembo(g, x, z, { y: topOf(I, x, z), isle: I, bellGuard: k === 1 }); }).filter((n, i) => { n.bellGuard = FOES[i][0] === 1; return true; }); }
+  get guards() { return this.game.overworld.entities.filter((e) => e.bellGuard && e.alive).length; }
   sync() { const w = this.whale; if (!w) return; if (this.game.player?.whale) this.game.player.leapWhale(true); w.state = this.game.save?.songs?.whale ? 'orbit' : 'away'; w.st = 0; this.music = null; this.inside = false; this.hub.rotation.z = 0; }
   objective() { const g = this.game, F = this.F, n = bellN(F); if (!F.skyQuest || g.save.songs.whale) return; g.ui.objective(!F.skyOpen ? 'Suona la Brezza davanti alla girandola di pietra, sulla riva a ovest del mulino' : n < 4 ? `Fai suonare le campane del cielo (${n} di 4)` : 'Raggiungi il santuario, sull\'isola più alta'); }
   look() { const g = this.game; return g.say([{ s: '', t: g.save.items.glider ? 'Una girandola di pietra, ferma da chissà quanto. Alla base è inciso un soffio di vento: aspetta una melodia leggera.' : 'Una girandola di pietra, ferma da chissà quanto. Le pale puntano tutte verso il cielo.' }]); }
   async open() {
-    const g = this.game, F = this.F, W = this.wheel.position, V = (x, y, z) => new THREE.Vector3(x, y, z); F.skyOpen = true; F.skyQuest = true; this.wheelV = 0.5;
+    const g = this.game, F = this.F, W = this.wheel.position, V = (x, y, z) => new THREE.Vector3(x, y, z); F.skyOpen = true; F.skyQuest = true; this.wheelV = 0.5; for (const e of this.foes()) g.addEntity(e);
     await g.cutscene(async () => {
       g.camRig.setCut(V(W.x + 5, W.y + 2.6, W.z + 6), V(W.x, W.y + 2.6, W.z), 2.5); await wait(900); this.wheelV = 9; g.audio.play('gust', { vol: 1 }); g.audio.play('secret'); g.camRig.shake(0.12, 1.2); await wait(2100);
       g.camRig.setCut(V(WHEEL[0] + 13, W.y + 3, WHEEL[1] + 17), V(WHEEL[0], W.y + 26, WHEEL[1]), 2, { snap: true, lookDrift: V(3, 9, -1) }); await wait(3600);

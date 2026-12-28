@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612281600",
- "build": 1798473649,
+ "version": "1.0.2612281700",
+ "build": 1798477242,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -31,6 +31,10 @@
   "assets/beasts/morvath.webp": {
    "sha256": "4d1a1bbe08aaf9fc2e9176e28be802c211f2fdc08a9d63ef20a86887a3995d5b",
    "size": 4438
+  },
+  "assets/beasts/nembo.webp": {
+   "sha256": "b628ae7f4faddaa227ce4d4e96cee06d6d8a893f633e0ca64b836498a165aa63",
+   "size": 3524
   },
   "assets/beasts/occhio.webp": {
    "sha256": "eac1bba82ccdd46b190efc3ef4423379e1e51471f1b5e74d28b6eec07a864268",
@@ -325,8 +329,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "6d1d5e7434024fd7cf3f9ee5be9e4f19d60dbf8efbff21fb38560a96a9c5a9af",
-   "size": 1894232
+   "sha256": "41db2c90cf3afde8dd662d74ad83a8bdd048775abc5bdc98bab91255719c9f94",
+   "size": 1952601
   },
   "index.html": {
    "sha256": "7c3bb4827e5fc7be01d080c69485ec1223bce23046cb8598e39c881240d4734f",

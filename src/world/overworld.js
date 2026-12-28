@@ -31,7 +31,7 @@ import { Chicken, PEN } from '../entities/chicken.js';
 import { WindLetter } from '../entities/letters.js';
 import { Chest, Pot, Bush, NPC, Readable, GoldenFirefly, Pickup, HeartPiece, TrainingDummy, ValleyEye, SongStone } from '../entities/props.js';
 import { SONGS } from '../game/flute.js';
-import { isleTrees, isleAt, SKY_Y } from './isles.js';
+import { isleTrees, isleAt, isleY, SKY_Y } from './isles.js';
 import { WHEEL } from '../game/isles.js';
 import { Crab, KingCrab } from '../entities/crab.js';
 import { Horse, HORSE_HOME } from '../entities/horse.js';
@@ -223,7 +223,7 @@ export class Overworld {
   onBridge(x, z) { return Math.abs(x - this.bridgePos[0]) < 1.8 && Math.abs(z - this.bridgePos[1]) < 11.5; }
   isUnsafe(x, z) { return this.winter.ice(x, z); } // the ice is no place to come back to: it may melt
   waterAt(x, z, y = 0) { return y < SKY_Y && this.terrain.heightAt(x, z) < -0.75 && !this.onBridge(x, z) && !this.winter.ice(x, z); }
-  cameraFloor(x, z) { return Math.max(this.terrain.heightAt(x, z), 0.2); }
+  cameraFloor(x, z) { const h = Math.max(this.terrain.heightAt(x, z), 0.2), y = this.game.player ? this.game.player.pos.y : 0; if (y < SKY_Y) return h; const q = isleY(x, z); return q < y + 1.5 ? Math.max(h, q) : h; }
   // what Arin walks on, for the footsteps: planks of the bridges and the pier, stone steps, else the terrain's layers
   surfaceAt(x, z, y) { const o = this.collision.onPlatform(x, z, y); return o ? o.surf || 'stone' : y > SKY_Y ? (this.winter.k > 0.6 ? 'snow' : 'grass') : this.winter.ice(x, z) ? 'ice' : this.winter.k > 0.6 ? 'snow' : this.terrain.surfaceAt(x, z); }
   cutGrassAt(x, z, g) {

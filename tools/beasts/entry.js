@@ -5,6 +5,7 @@ import { loadRigs } from '../../src/entities/rig.js';
 import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } from '../../src/entities/enemies.js';
 import { Crab, KingCrab } from '../../src/entities/crab.js';
 import { Medusa, Levania } from '../../src/entities/enemies3.js';
+import { Nembo } from '../../src/entities/nembo.js';
 import { Wisp, StoneSentinel, Strix } from '../../src/entities/enemies2.js';
 
 const noop = () => {};
@@ -34,6 +35,7 @@ const LIST = [
   ['sentinella', (g) => new StoneSentinel(g, 0, 0), { yaw: 0.5 }],
   ['medusa', (g) => new Medusa(g, 0, 0), { yaw: 0.3, zoom: 0.8 }],
   ['levania', (g) => { const e = new Levania(g, 0, -18, { arena: { minX: -18, maxX: 18, minZ: -9, maxZ: 6 } }), H = e.M.H, P = [[0, -3.2, -2.6], [0, -1.4, -2.2], [0, 0.6, -2.3], [0, 1.6, -1.4], [0, 1.9, -0.4]].map((q) => new THREE.Vector3(...q)); e.neck.update(P, 0); H.position.set(0, 2, 0.4); H.rotation.set(0.18, 0, 0); e.M.jaw.rotation.x = 0.5; e.M.halo.visible = false; return e; }, { yaw: 0.6, zoom: 0.72, elev: 0.25 }],
+  ['nembo', (g) => { const e = new Nembo(g, 0, 0, { y: 0 }); e.puffs.forEach((q) => q.material.color.set('#c4cde0')); return e; }, { yaw: 0.35, zoom: 0.9 }],
   ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
 ];
 

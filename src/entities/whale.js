@@ -35,14 +35,14 @@ function bodyGeo() {
     const n = sx.fbm(z * 0.35 + ca, sa * 1.3 + z * 0.1, 3), v = Y + n * 0.22; c.copy(side).lerp(back, smoothstep(-0.05, 0.65, v)); c.lerp(belly, smoothstep(-0.18, -0.52, v + (t > 0.5 ? (t - 0.5) * 0.9 : 0))); if (throat > 0) c.lerp(belly, throat * 0.9).lerp(groove, throat * (1 - g) * 0.75);
     const f = sx.noise(z * 2.1 + ca * 3, sa * 5 + z); if (f > 0.55 && Y > -0.2) c.lerp(pale, (f - 0.55) * 1.4); if (t < 0.36) { const m = Math.abs(Y - jaw); c.lerp(dark, smoothstep(0.045, 0.012, m) * smoothstep(0.37, 0.33, t) * 0.92); }
     pos.push(x, y, z); col.push(c.r, c.g, c.b); } }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(idx); G.computeVertexNormals(); const nn = G.attributes.normal; for (let i = 0; i <= N; i++) { const a = i * (M + 1), b = a + M; const v = new THREE.Vector3(nn.getX(a) + nn.getX(b), nn.getY(a) + nn.getY(b), nn.getZ(a) + nn.getZ(b)).normalize(); nn.setXYZ(a, v.x, v.y, v.z); nn.setXYZ(b, v.x, v.y, v.z); } return G;
 }
 // a fin along +x: chord, thickness and sweep change along its length; bumps on the leading edge like a humpback's
-function finGeo(len, ch, th, sweep, bump, droop = 0) {
+function finGeo(len, ch, th, sweep, bump, droop = 0, pale = 1) {
   const N = 30, M = 20, pos = [], col = [], idx = [], c = new THREE.Color(), A = new THREE.Color('#1f4c72'), B = new THREE.Color('#f1e8d2'), C2 = new THREE.Color('#7fc0d8');
-  for (let i = 0; i <= N; i++) { const t = i / N, q = ch * (1 - 0.72 * Math.pow(t, 1.5)) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 7))), cz = -sweep * Math.pow(t, 1.6), y0 = -droop * t * t; for (let j = 0; j <= M; j++) { const a = j / M * Math.PI * 2, lead = Math.max(0, Math.cos(a)), z = Math.cos(a) * q * 0.5 * (1 + lead * lead * bump * Math.sin(t * 26)), y = Math.sin(a) * th * q * (0.55 + 0.45 * Math.cos(a)) * 0.9; pos.push(t * len, y0 + y, cz + z); c.copy(A).lerp(B, smoothstep(0.1, -0.35, Math.sin(a))).lerp(C2, smoothstep(0.7, 1, t) * 0.5); col.push(c.r, c.g, c.b); } }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  for (let i = 0; i <= N; i++) { const t = i / N, q = ch * (1 - 0.72 * Math.pow(t, 1.5)) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 7))), cz = -sweep * Math.pow(t, 1.6), y0 = -droop * t * t; for (let j = 0; j <= M; j++) { const a = j / M * Math.PI * 2, lead = Math.max(0, Math.cos(a)), z = Math.cos(a) * q * 0.5 * (1 + lead * lead * bump * Math.sin(t * 26)), y = Math.sin(a) * th * q * (0.55 + 0.45 * Math.cos(a)) * 0.9; pos.push(t * len, y0 + y, cz + z); c.copy(A).lerp(B, smoothstep(0.1, -0.35, Math.sin(a)) * pale).lerp(C2, smoothstep(0.7, 1, t) * 0.5); col.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 const flip = (g) => { g = g.clone().scale(-1, 1, 1); const i = g.index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } g.computeVertexNormals(); return g; };
@@ -52,7 +52,7 @@ export function whaleModel() {
   const add = (g, mt, p = root) => { const o = new THREE.Mesh(g, mt); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; p.add(o); return o; }; add(bodyGeo(), m);
   // flukes and the small dorsal fin are baked into the space of the body, so that they swim with it
   const fk = finGeo(3.3, 1.9, 0.12, 1.7, 0.02), tz = Z0 - LEN + 0.35; for (const s of [1, -1]) add((s > 0 ? fk.clone() : flip(fk)).translate(-s * 0.05, midY(1), tz), m2);
-  add(finGeo(1.15, 1.7, 0.13, 0.95, 0).rotateZ(Math.PI / 2).translate(0, backY(-3.7) - 0.16, -3.6), m2);
+  add(finGeo(1.15, 1.7, 0.13, 0.95, 0, 0, 0).rotateZ(Math.PI / 2).translate(0, backY(-3.7) - 0.16, -3.6), m2);
   const fins = [1, -1].map((s) => { const h = new THREE.Group(); h.position.set(s * 2.05, -0.95, 4.1); const f = finGeo(5.4, 1.75, 0.13, 1.9, 0.07, 0.5); add(s > 0 ? f : flip(f), m2, h); h.userData.s = s; root.add(h); return h; });
   // the eyes: dark and wet, under a heavy lid that sometimes closes
   const lids = [], ink = std({ color: '#0c1420', roughness: 0.08 }), iris = std({ color: '#2f6f8a', roughness: 0.25, emissive: '#1a4a60', emissiveIntensity: 0.5 }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' }), lidM = std({ color: '#2f6a90', roughness: 0.55 });
