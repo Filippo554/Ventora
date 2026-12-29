@@ -19,7 +19,7 @@ export const TOYS = {
   trottola: ['Trottola di legno', [21, 60]], soldato: ['Soldatino di latta', [-30, 21]], fischio: ['Fischietto a uccellino', [-62, 50]], biglia: ['Biglia di vetro', [40, 65]],
   bambola: ['Bambola di pezza', [-84, -30]], cavallo: ['Cavallino a dondolo', [22, -95]], sonaglio: ['Sonaglio d\'argento', [108, -46]], barca: ['Barchetta di sughero', [-128, 50]],
 };
-const LOOSE = [[9, 11], [-19, -22], [34, -30], [-45, -44], [-20, -86], [52, 20], [48, 71], [-36, 88], [28, 98], [-78, 30], [-104, 62], [86, -32], [60, -60], [-72, -88], [94, 62], [-52, 82]];
+const LOOSE = [[9, 11], [-19, -22], [34, -30], [-45, -44], [-20, -86], [52, 20], [48, 71], [-98, 14], [28, 98], [-78, 30], [-104, 62], [86, -32], [60, -60], [-72, -88], [94, 62], [-52, 82]];
 const AGAIN = 1500, NEED = [3, 6, 8]; // seconds before something new is buried in an old hole; toys for each cub
 const toyModel = (id) => {
   const G = new THREE.Group(), add = (g, c, x = 0, y = 0, z = 0, o) => { const m = new THREE.Mesh(g, typeof c === 'string' ? std(c, o) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); return m; }, S = (r) => new THREE.SphereGeometry(r, 18, 14), C = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, n);
