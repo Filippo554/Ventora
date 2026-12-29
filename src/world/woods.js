@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32, smoothstep } from '../engine/noise.js';
 import { windUniforms } from './vegetation.js';
+import { SEASON } from '../engine/atmos.js';
 import { treeLod, LEAF_LIGHT, treeKinds, mapFor } from './trees.js';
 import { terrainHeight, slopeAt, woodland } from './terrain.js';
 
@@ -46,13 +47,13 @@ function bakeAtlas(renderer, bark, cell) {
 }
 
 function woodsMaterial(atlas, near) {
-  const m = new THREE.MeshLambertMaterial({ alphaTest: 0.5, alphaToCoverage: true });
+  const m = new THREE.MeshLambertMaterial({ alphaTest: 0.5, alphaToCoverage: true, defines: { NOLITTER: '' } });
   const U = { uAtl: { value: atlas.col.texture }, uRel: { value: atlas.rel.texture }, uDim: { value: atlas.dims }, uLod: treeLod, uTime: windUniforms.uTime, uWind: windUniforms.uWind, uThru: { value: 0.45 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = `attribute vec4 iPos; attribute vec4 iVar; attribute vec3 iTint;
 uniform vec4 uDim[${atlas.dims.length}]; uniform vec2 uLod; uniform float uTime; uniform float uWind;
-varying vec2 vCell; varying vec3 vTint; varying vec3 vR; varying vec3 vF; varying vec3 vWay; varying float vSnow;
+varying vec2 vCell; varying vec3 vTint; varying vec3 vR; varying vec3 vF; varying vec3 vWay; varying float vSnow; varying vec2 vTree;
 ` + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);').replace('#include <begin_vertex>', `
   vec4 dm = uDim[int(iVar.x)]; vec3 toC = cameraPosition - iPos.xyz; float dh = max(length(toC.xz), 1e-3);
   vec3 F = vec3(toC.x, 0.0, toC.z) / dh, R = vec3(F.z, 0.0, -F.x), Up = normalize(vec3(0.0, 1.0, 0.0) - F * clamp(toC.y / dh, -0.6, 0.6) * 0.6);
@@ -60,15 +61,16 @@ varying vec2 vCell; varying vec3 vTint; varying vec3 vR; varying vec3 vF; varyin
   vec3 transformed = iPos.xyz + (R * position.x * dm.x + Up * (dm.z + position.y * dm.y)) * s;
   transformed.xz += R.xz * sin(uTime * 1.1 + iVar.w) * 0.09 * position.y * position.y * uWind * s;
   vCell = vec2(mod(iVar.x, ${COLS}.0) + 0.5 + position.x * iVar.y * 0.996, floor(iVar.x / ${COLS}.0) + 0.002 + position.y * 0.996) / vec2(${COLS}.0, ${ROWS}.0);
-  vTint = iTint; vR = R * iVar.y; vF = F; vWay = vec3(smoothstep(uLod.x, uLod.y, dh), position.y, 0.0); vSnow = smoothstep(66.0, 100.0, iPos.y + sin(iVar.w * 7.0) * 8.0);`);
+  vTree = vec2(fract(iPos.x * 1.31 + iPos.z * 2.17), step(3.5, iVar.x) * step(iVar.x, 6.5)); vTint = iTint; vR = R * iVar.y; vF = F; vWay = vec3(smoothstep(uLod.x, uLod.y, dh), position.y, 0.0); vSnow = smoothstep(66.0, 100.0, iPos.y + sin(iVar.w * 7.0) * 8.0);`);
     sh.fragmentShader = `uniform sampler2D uAtl; uniform sampler2D uRel; uniform float uThru;
-varying vec2 vCell; varying vec3 vTint; varying vec3 vR; varying vec3 vF; varying vec3 vWay; varying float vSnow;
+varying vec2 vCell; varying vec3 vTint; varying vec3 vR; varying vec3 vF; varying vec3 vWay; varying float vSnow; varying vec2 vTree;
 ` + sh.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LEAF_LIGHT)
+      .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LEAF_LIGHT + SEASON)
       .replace('#include <map_fragment>', `
   ${near ? 'if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= vWay.x) discard;' : ''}
   vec4 pic = texture2D(uAtl, vCell); vec2 px = fwidth(vCell) * vec2(textureSize(uAtl, 0)); float lv = log2(max(max(px.x, px.y), 1e-4));
   diffuseColor = vec4(pic.rgb * pic.rgb * vTint, clamp(pic.a * (1.0 + max(lv, 0.0) * 0.2), 0.0, 1.0));
+  { vec3 lc = pic.rgb * pic.rgb; diffuseColor.rgb = mix(diffuseColor.rgb, seasonLeaf(diffuseColor.rgb, vTree.x, vTree.y), smoothstep(-0.01, 0.025, lc.g - lc.r * 0.92)); }
   vec3 rl = texture2D(uRel, vCell).xyz * 2.0 - 1.0, wn = normalize(vR * rl.x + vec3(0.0, rl.y, 0.0) + vF * rl.z);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.93), vSnow * smoothstep(0.0, 0.6, wn.y) * 0.8);`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); vec3 nonPerturbedNormal = normal;')

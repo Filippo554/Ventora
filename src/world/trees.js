@@ -1,6 +1,7 @@
 // Stylised foliage: leaf-card canopies with spherified normals, alpha-to-coverage edges,
 // wind, and back-light translucency. Used for forest trees, bushes and the Great Tree.
 import * as THREE from 'three';
+import { SEASON } from '../engine/atmos.js';
 import { tex } from '../engine/assets.js';
 import { mulberry32, Simplex2 } from '../engine/noise.js';
 import { windUniforms } from './vegetation.js';
@@ -105,14 +106,22 @@ export function foliageMaterial(map, strength = 1, key = '', { lod = false, thru
   if (matCache[k]) return matCache[k];
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide });
   const size = map.userData.size || 512;
+  if (key !== 'great') m.defines = { NOLITTER: '' };
+  // which tree this is: where it stands; ivy goes red all together, what rides on the back of somebody keeps one colour
+  const one = key === 'edera' ? '0.74' : key === 'zefira' ? '0.2' : '0.12', ever = thru === 0.45 ? '1.0' : key === 'fern' ? '-0.01' : '0.0', // ferns never blossom
+     season = key !== 'great';
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = windUniforms.uTime; sh.uniforms.uWind = windUniforms.uWind;
-    sh.vertexShader = 'uniform float uTime; uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+    sh.vertexShader = 'uniform float uTime; uniform float uWind; varying float vTree;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
       vec3 transformed = vec3(position);
       #ifdef USE_INSTANCING
         vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
       #else
         vec3 ip = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      #endif
+      vTree = ${one};
+      #ifdef USE_INSTANCING
+        vTree = fract(ip.x * 1.31 + ip.z * 2.17);
       #endif
       float hk = max(position.y - 0.8, 0.0);
       float ph = ip.x * 0.11 + ip.z * 0.07;
@@ -124,8 +133,9 @@ export function foliageMaterial(map, strength = 1, key = '', { lod = false, thru
       transformed += normal * fl * 0.045 * S;
       transformed.y += fl * 0.018 * S;
     `);
-    sh.fragmentShader = `const float uThru = ${thru.toFixed(2)};\n` + sh.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LEAF_LIGHT)
+    sh.fragmentShader = `const float uThru = ${thru.toFixed(2)}; varying float vTree;\n` + sh.fragmentShader
+      .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LEAF_LIGHT + (season ? SEASON : ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>' + (season ? `\n diffuseColor.rgb = seasonLeaf(diffuseColor.rgb, vTree, ${ever});` : ''))
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
       .replace('#include <alphatest_fragment>', `
         float lodA = log2(max(max(fwidth(vMapUv.x), fwidth(vMapUv.y)) * ${size}.0, 1e-4));
@@ -134,7 +144,7 @@ export function foliageMaterial(map, strength = 1, key = '', { lod = false, thru
         #include <alphatest_fragment>`);
     addFade(sh, lod);
   };
-  m.customProgramCacheKey = () => 'foglia' + strength + '|' + size + '|' + thru + lod;
+  m.customProgramCacheKey = () => 'foglia' + strength + '|' + size + '|' + thru + lod + one + ever + season;
   matCache[k] = m;
   return m;
 }

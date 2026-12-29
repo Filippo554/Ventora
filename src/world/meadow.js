@@ -126,6 +126,7 @@ tip = mix(tip, vec3(0.52, 0.43, 0.19), step(0.93, rnd) * 0.55);
 vLeaf = mix(g * vec3(0.3, 0.37, 0.3), tip, smoothstep(0.0, 1.0, t * 0.75 + 0.25 * t * t));
 vLeaf = mix(vLeaf, g * (1.0 + 0.12 * hue), smoothstep(uReach * 0.35, uReach * 0.95, d) * 0.85);
 vLeaf += g * gust * t * 0.35;
+vLeaf = mix(vLeaf, dot(vLeaf, vec3(0.3, 0.6, 0.1)) * vec3(1.85, 1.08, 0.34), uSnow.z * (0.45 + 0.45 * smoothstep(0.35, 0.65, wild))); vLeaf *= mix(vec3(1.0), vec3(0.95, 1.14, 0.8), uSnow.w);
 vThru = t * (1.0 - 0.5 * smoothstep(20.0, 70.0, d)); vShade = mk.a * mix(0.42 + 0.58 * t, 1.0, smoothstep(10.0, 45.0, d));` });
   const levels = LOD.map((l) => {
     const n = Math.ceil(blades.length * Math.min(1, SHARE(l.from) + 0.02)), g = bladeGeometry(blades.slice(0, n), l.segs), cap = 1400, a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
@@ -209,7 +210,7 @@ export function createFlowers(terrain, ground, quality) {
     key: 'flowers-2', pars: 'attribute vec3 aCol; attribute vec4 iPos; attribute vec2 iRnd; uniform float uReachF;',
     main: `
 vec2 wp = iPos.xz; float d = distance(wp, uEye.xz), gone = step(0.02, texture2D(uMask, wp / uWorld + 0.5).b), gust, push;
-float sc = iPos.w * gone * (1.0 - smoothstep(0.25, 0.7, uSnow.x)) * (1.0 - smoothstep(uReachF * 0.7, uReachF, d)) * (1.0 + 0.5 * smoothstep(12.0, 45.0, d));
+float sc = iPos.w * gone * (1.0 - smoothstep(0.25, 0.7, uSnow.x)) * (1.0 - smoothstep(uReachF * 0.7, uReachF, d)) * (1.0 + 0.5 * smoothstep(12.0, 45.0, d)) * (1.0 - uSnow.z * step(0.3, iRnd.x)) * (1.0 + 0.4 * uSnow.w);
 vec2 lean = sway(wp, iPos.y, iRnd.x, gust, push) * 0.55 + (iRnd - 0.5) * 0.5;
 float ca = cos(iRnd.y * 6.2832), sa = sin(iRnd.y * 6.2832); vec3 q = position * sc; q.xz = mat2(ca, -sa, sa, ca) * q.xz;
 float ty = position.y * sc; vec3 leafPos = iPos.xyz + q; leafPos.xz += lean * ty * ty * 1.6; leafPos.y -= dot(lean, lean) * ty * ty * 0.7;

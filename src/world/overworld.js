@@ -24,6 +24,7 @@ import { Slime, BrambleKnight, Bat, NightSkeleton, SkeletonMage } from '../entit
 import { MAGE_ON } from '../game/features.js';
 import { Weather } from './weather.js';
 import { Winter, ICE_Y } from './winter.js';
+import { Seasons } from './seasons.js';
 import { FROST, MAN } from '../game/snow.js';
 import { RINGS } from '../game/glide.js';
 import { Wisp } from '../entities/enemies2.js';
@@ -98,7 +99,7 @@ export class Overworld {
     this.particles = new Particles(this.scene);
     await onProgress(0.2, 'Cielo e acqua');
     this.sky = new Sky(this.scene, game.renderer);
-    this.weather = new Weather(game, this.scene, this.sky); this.winter = new Winter(game, this);
+    this.weather = new Weather(game, this.scene, this.sky); this.winter = new Winter(game, this); this.seasons = new Seasons(game, this);
     this.ripples = new Ripples(this.scene);
     await onProgress(0.3, 'Alberi e rocce');
     this.buildNature();
@@ -616,7 +617,7 @@ export class Overworld {
     const hold = g.mode !== 'title' && F && !F.templeOpen && !F.usedSun && this.sky.time >= 0.665 && this.sky.time < 0.68;
     this.sky.update(dt, fp, g.mode === 'dialog' || g.mode === 'cutscene' || hold);
     this.weather.update(dt, g.camera, g.mode !== 'title' && g.level === this);
-    this.winter.update(dt, g.camera, g.mode !== 'title' && g.level === this);
+    this.winter.update(dt, g.camera, g.mode !== 'title' && g.level === this); this.seasons.update(dt, g.camera);
     if (this.culler) this.culler.update(dt, g.camera);
     this.water.update(dt, this.sky);
     this.ripples.update(dt);
