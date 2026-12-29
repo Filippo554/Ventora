@@ -203,6 +203,13 @@ export const TRACKS = {
     lead: 'D5:.5 r:.5 G5:.5 B5:.5 D6:1 B5:1 C6:.5 B5:.5 A5:.5 G5:.5 E5:2 D5:.5 r:.5 G5:.5 B5:.5 D6:1 G6:1 F#6:.5 E6:.5 D6:.5 C#6:.5 D6:2 E6:.5 r:.5 E6:.5 D6:.5 B5:1 G5:1 C6:.5 r:.5 C6:.5 B5:.5 G5:1 E5:1 A5:.5 B5:.5 C6:.5 E6:.5 D6:1 C6:1 B5:.5 A5:.5 G5:.5 F#5:.5 A5:2 B5:1.5 C6:.5 D6:1 G5:1 F#5:1.5 G5:.5 B5:2 E6:1 D6:.5 C6:.5 G5:1 C6:1 B5:1 A5:.5 G5:.5 D5:2 C6:.5 r:.5 A5:.5 r:.5 E6:1 C6:1 B5:.5 r:.5 A5:.5 r:.5 F#5:1 A5:1 G5:.5 B5:.5 D6:.5 B5:.5 G5:2 G5:1 r:3',
     leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
+  // the Shadow Theatre: a barrel organ on tiptoe, with a bass that sneaks
+  ombre: {
+    bpm: 116,
+    chords: 'Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 Gm:2 A:2 Dm:4 F:4 C:4 Gm:4 Dm:4 Bb:4 Gm:4 A:4 A:4',
+    lead: 'D5:.5 r:.5 F5:.5 r:.5 A5:1 G#5:.5 A5:.5 F5:.5 r:.5 D5:.5 r:.5 A4:2 G5:.5 r:.5 Bb5:.5 r:.5 D6:1 C#6:.5 D6:.5 C#6:.5 A5:.5 G5:.5 E5:.5 A5:2 F5:.5 r:.5 A5:.5 r:.5 D6:1 C6:.5 Bb5:.5 D6:.5 Bb5:.5 F5:.5 D5:.5 F5:2 G5:.5 Bb5:.5 A5:.5 G5:.5 E5:.5 C#5:.5 E5:.5 G5:.5 F5:.5 E5:.5 D5:1 r:2 C6:1.5 A5:.5 F5:1 A5:1 G5:1.5 E5:.5 C5:1 E5:1 Bb5:1.5 G5:.5 D5:1 G5:1 F5:.5 A5:.5 D6:1 A5:2 D6:1.5 Bb5:.5 F5:1 Bb5:1 G5:.5 Bb5:.5 D6:1 Bb5:1 G5:1 A5:.5 r:.5 C#6:.5 r:.5 E6:1 C#6:1 A5:.5 G5:.5 F5:.5 E5:.5 A4:2',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   // the Book of Words: a music box waltz that somebody hums while turning pages
   libro: {
     bpm: 132, bar: 3,
@@ -754,6 +761,9 @@ export class AudioEngine {
       // the Silence: a breath drawn in, that swallows what was sounding; and a bronze bell
       case 'hush': this.noise(t, 0.8, o, 0.26 * v, { type: 'bandpass', f: 420 * p, f2: 2600 * p, q: 0.9 }, { a: 0.55, d: 0.1, s: 0.6, r: 0.06 }); this.osc('sine', 92 * p, t, 0.8, o, 0.16 * v, { slide: 44 * p, a: 0.3, d: 0.2, s: 0.7, r: 0.12 }); break;
       case 'bell': for (const [m, a, d] of [[1, 0.16, 2.2], [2.01, 0.09, 1.6], [2.76, 0.07, 1.1], [5.4, 0.03, 0.5]]) this.osc('sine', 392 * p * m, t, 0.05, o, a * v, { a: 0.002, d: d * 0.4, s: 0.25, r: d }); break;
+      case 'applauso': for (let i = 0; i < 90; i++) { const d = Math.pow(Math.random(), 1.25) * 2.4, k = Math.min(1, d * 5) * (1 - d / 2.6); this.noise(t + d, 0.03, o, (0.03 + Math.random() * 0.075) * k * v, { type: 'bandpass', f: (900 + Math.random() * 1500) * p, q: 1.1 }, { a: 0.001, d: 0.018, s: 0.1, r: 0.012 }); } break;
+      case 'sipario': this.noise(t, 1.5, o, 0.17 * v, { type: 'bandpass', f: 380 * p, f2: 900 * p, q: 0.7 }, { a: 0.25, d: 0.5, s: 0.6, r: 0.5 }); for (let i = 0; i < 12; i++) this.noise(t + 0.1 + i * 0.1 + Math.random() * 0.04, 0.03, o, 0.05 * v, { type: 'bandpass', f: 3200 + Math.random() * 1200, q: 3 }, { a: 0.001, d: 0.02, s: 0.1, r: 0.02 }); break;
+      case 'stella': for (const [f, d] of [[1047, 0], [1319, 0.06], [1568, 0.12], [2093, 0.18]]) { this.osc('sine', f * p, t + d, 0.5, o, 0.11 * v, { a: 0.003, d: 0.25, s: 0.2, r: 0.25 }); this.osc('triangle', f * 2 * p, t + d, 0.2, o, 0.03 * v, { a: 0.002, d: 0.1, s: 0.1, r: 0.08 }); } break;
       case 'carta': for (let i = 0; i < 4; i++) this.noise(t + i * 0.035 * (1 + Math.random() * 0.5), 0.05, o, (0.16 - i * 0.025) * v, { type: 'bandpass', f: (2400 + Math.random() * 1800) * p, q: 1.2 }, { a: 0.003, d: 0.03, s: 0.2, r: 0.02 }); break;
       case 'piega': this.noise(t, 0.34, o, 0.2 * v, { type: 'bandpass', f: 900 * p, f2: 3400 * p, q: 0.9 }, { a: 0.06, d: 0.12, s: 0.5, r: 0.1 }); this.noise(t + 0.24, 0.05, o, 0.34 * v, { type: 'bandpass', f: 1700 * p, q: 1 }, { a: 0.002, d: 0.03, s: 0.1, r: 0.02 }); this.osc('sine', 150 * p, t + 0.24, 0.12, o, 0.2 * v, { slide: 80 * p, a: 0.002, d: 0.08, s: 0.1, r: 0.04 }); break;
       case 'pagina': this.noise(t, 1.1, o, 0.2 * v, { type: 'bandpass', f: 500, f2: 2600, q: 0.7 }, { a: 0.4, d: 0.3, s: 0.7, r: 0.3 }); for (let i = 0; i < 7; i++) this.noise(t + 0.3 + i * 0.09, 0.04, o, 0.06 * v, { type: 'bandpass', f: 2600 + Math.random() * 1600, q: 1.4 }, { a: 0.003, d: 0.02, s: 0.2, r: 0.02 }); this.noise(t + 1.2, 0.16, o, 0.28 * v, { type: 'lowpass', f: 700 }, { a: 0.004, d: 0.09, s: 0.2, r: 0.06 }); break;

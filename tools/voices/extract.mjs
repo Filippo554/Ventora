@@ -6,6 +6,8 @@ const str = (n) => n && (n.type === 'Literal' && typeof n.value === 'string' ? n
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8'); const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' });
   walk.full(ast, (n) => {
+    // the short forms of the pop-up book: L_('…') is the book that reads itself, Vi('…') the comma
+    if (n.type === 'CallExpression' && ({ L_: 1, Vi: 1 })[n.callee.name]) { const who = n.callee.name === 'L_' ? 'Il Libro' : 'Virgola', all = (x) => x.type === 'ConditionalExpression' ? [...all(x.consequent), ...all(x.alternate)] : [str(x)]; for (const t of all(n.arguments[0])) if (t !== null) lines.push({ s: who, t, f: path.relative(root, f) }); else dyn.push({ s: who, src: src.slice(n.start, n.end).slice(0, 90), f: path.relative(root, f) }); return; }
     if (n.type !== 'ObjectExpression') return;
     const P = Object.fromEntries(n.properties.filter((p) => p.type === 'Property' && p.key).map((p) => [p.key.name || p.key.value, p.value]));
     if ('t' in P && 's' in P) {

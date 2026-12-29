@@ -195,6 +195,8 @@ export class Player {
     // movement wish
     let ix = 0, iz = 0;
     if (ctl) { if (inp.down('KeyW')) iz += 1; if (inp.down('KeyS')) iz -= 1; if (inp.down('KeyA')) ix -= 1; if (inp.down('KeyD')) ix += 1; if (inp.axis.on) { ix += inp.axis.x; iz += inp.axis.y; } }
+    const flat = g.level.flat; if (flat) iz = 0; // seen from the side there is only left and right
+    this.coyT = this.onGround ? 0.1 : (this.coyT || 0) - dt; if (this.hopping && (this.onGround || this.vel.y < 3)) this.hopping = false; if (this.hopping && !inp.down('Space')) { this.vel.y = Math.min(this.vel.y, 4.4); this.hopping = false; }
     const f = g.camRig.forward(), r = g.camRig.right();
     const wish = new THREE.Vector3().addScaledVector(f, iz).addScaledVector(r, ix);
     if (wish.lengthSq() > 1) wish.normalize();
@@ -225,7 +227,7 @@ export class Player {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
-          if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
+          if (this.rollBuf > 0 && flat) { if (this.coyT > 0) this.hop(); } else if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
           if (this.rollBuf > 0 && this.onGround && g.save.items.glider && g.level === g.overworld && g.sky.lift(this.pos) > 0.2) { this.rollBuf = 0; this.startGlide(true); break; }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
           if (inp.hit('KeyR') && !g.level.home) { this.startAim(); break; }
@@ -423,7 +425,7 @@ export class Player {
         if (L.ripples && ground < -0.05) { g.audio.play('wade', { vol: 1.6, pitch: 0.8 }); g.particles.splash(this.pos.x, 0.05, this.pos.z); L.ripples.spawn(this.pos.x, 0, this.pos.z, 2.2, 1.3, 0.6); L.ripples.spawn(this.pos.x, 0, this.pos.z, 1.2, 0.9, 0.4); }
         else { g.audio.play('land', { vol: Math.min(1.6, 0.4 + impact * 0.07), s: L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, ground) : 'stone' }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
         // a real drop (about two metres) bends the knees: a short landing that slows Arin down
-        if (impact > 11 && this.state === 'normal') { this.landT = 0.22; g.camRig.dip = Math.min(0.25, (impact - 9) * 0.03); }
+        if (impact > 11 && this.state === 'normal' && !L.flat) { this.landT = 0.22; g.camRig.dip = Math.min(0.25, (impact - 9) * 0.03); }
       }
       this.pos.y = ground; this.vel.y = 0; this.onGround = true;
     } else if (this.pos.y - ground > 0.35) this.onGround = false;
@@ -477,7 +479,10 @@ export class Player {
     if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
   }
   startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.game.forge.spin(); this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
+  // only where the valley is seen from the side (the shadow theatre): a real jump, higher the longer the key is held
+  hop() { const g = this.game; this.rollBuf = 0; this.coyT = 0; if (this.state !== 'normal') this.state = 'normal'; this.vel.y = 11.9; this.onGround = false; this.hopping = true; this.pos.y += 0.02; g.audio.play('swing', { vol: 0.25, pitch: 1.5 }); g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 3, g.level.dustColor); }
   startRoll(wish) {
+    if (this.game.level.flat) { if (this.onGround || this.coyT > 0) this.hop(); else this.state = 'normal'; return; }
     this.did('roll'); this.state = 'roll'; this.t2 = 0; this.rollCut = false;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
     if (!this.lockTarget) this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);
