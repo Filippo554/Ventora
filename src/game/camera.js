@@ -101,8 +101,8 @@ export class CameraRig {
     const origin = look.clone().addScaledVector(right, side * 0.8);
     const desired = origin.clone().addScaledVector(offset, this.dist).addScaledVector(right, side);
     // collision with walls / houses
-    const t = level.collision.raycast(origin.x, origin.y, origin.z, desired.x, desired.y, desired.z);
-    let d = this.dist;
+    let t = level.collision.raycast(origin.x, origin.y, origin.z, desired.x, desired.y, desired.z);
+    let d = this.dist; if (level.collision.movers) for (const m of level.collision.movers) t = Math.min(t, m.ray(origin, desired));
     if (t < 1) d = Math.max(0.8, this.dist * t - 0.35);
     this.curD = this.curD === undefined ? d : (d < this.curD ? d : damp(this.curD, d, 3, dt));
     const final = origin.clone().addScaledVector(offset, this.curD).addScaledVector(right, side * Math.min(1, this.curD / this.dist));

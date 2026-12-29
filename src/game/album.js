@@ -35,6 +35,7 @@ export const SUBJECTS = [
   { id: 'scheletro', g: 'creature', name: 'Scheletro notturno', hint: 'Nei campi, quando fa buio. Non sta mai fermo in posa.', at: beast('scheletro', 1, 0.9) },
   { id: 'favilla', g: 'creature', name: 'Favilla', hint: 'La piccola fiamma del Monte Brace.', at: (g) => { const o = g.flame.here && g.flame.obj; return o && o.visible ? [[...o.getWorldPosition(V()).toArray(), 0.45]] : []; } },
   { id: 'zefira', g: 'creature', name: 'Zefira', hint: 'La balena che nuota tra le isole del cielo.', at: (g) => (over(g) && g.isles.whale?.obj.visible ? [[g.isles.whale.pos.x, g.isles.whale.pos.y + 1, g.isles.whale.pos.z, 7]] : []) },
+  { id: 'lenta', g: 'creature', name: 'Nonna Lenta', hint: 'Una collina, nei prati a sud. Aspetta, si è mossa?', at: (g) => { const N = g.lenta; if (!over(g) || !N.ready || !N.up) return []; const h = N.rings[N.rings.length - 9]; return [[N.pos.x, N.pos.y + 5, N.pos.z, 7], [h.x, h.t + 1, h.z, 2.5]]; } },
   { id: 'ottone', g: 'creature', name: 'Ottone', hint: 'Otto braccia e un cappello, nel gorgo a ponente.', at: (g) => { const O = g.sea.octo; return over(g) && O.up > 0.4 ? [[-470, 3, -74, 4]] : []; } },
   { id: 'teodora', g: 'creature', name: 'Teodora', hint: 'Duecento anni, e nessuna fretta. Sotto il mare.', at: (g) => { const D = deep(g); return D ? [[...D.turtle.pos.toArray(), 1.8]] : []; } },
   { id: 'manta', g: 'creature', name: 'Manta', hint: 'Gira intorno al campanile di Marena.', at: (g) => { const D = deep(g); return D ? [[...D.manta.obj.position.toArray(), 2.6]] : []; } },

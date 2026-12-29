@@ -56,6 +56,7 @@ export class CollisionWorld {
     let h = this.ground(x, z);
     // the islands in the sky: only for whoever is already up there
     if (this.sky && y > 55 && y < 1e8) { const q = this.sky(x, z); if (q > h && q <= y + step) h = q; }
+    if (this.movers && y < 1e8) for (const m of this.movers) { const q = m.top(x, z, y + step); if (q > h) h = q; } // a floor that walks
     for (const o of this.near(x, z, 0.5)) {
       if (!o.top) continue;
       if (o.yMax > y + step || (y >= 1e8 && this.sky && o.yMax > 55)) continue; // no height given: the valley, not what floats above it
@@ -69,6 +70,7 @@ export class CollisionWorld {
       if (Math.abs(o.yMax - y) > 0.7) continue;
       if (o.type === 'b' ? this.inBox(o, x, z) : Math.hypot(x - o.x, z - o.z) < o.r) return o;
     }
+    if (this.movers) for (const m of this.movers) if (Math.abs(m.top(x, z, y + 0.1) - y) < 0.3) return m;
     return null;
   }
   // push a circle (x,z,r) at feet y with height hgt out of obstacles. returns {x,z,hit}
@@ -104,6 +106,7 @@ export class CollisionWorld {
       }
       if (!moved) break;
     }
+    if (this.movers) for (const m of this.movers) { const q = m.push(x, z, r, y, hgt); if (q) { x = q.x; z = q.z; hit = m; } }
     return { x, z, hit };
   }
   // segment vs boxes flagged cam (or all if any=true). returns t in [0,1]

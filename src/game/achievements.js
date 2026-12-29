@@ -48,6 +48,8 @@ export const ACH = [
   { id: 'forgia', name: 'Tu il martello, io la pinza', desc: 'Forgia una lama con il ferro di stella.', ok: (S) => (S.forge || 0) >= 1 },
   { id: 'mattino', name: 'Stella del Mattino', desc: 'Porta la spada alla sua forma più bella.', ok: (S) => (S.forge || 0) >= 3 },
   { id: 'filo', name: 'Colpi da maestro', desc: 'Cinque battute perfette su sei all\'incudine.', ok: (S) => S.flags.filoPerfetto },
+  { id: 'lenta', name: 'La collina che cammina', desc: 'Sveglia Nonna Lenta.', ok: (S) => S.flags.lentaUp },
+  { id: 'lentagiro', name: 'Chi va piano', desc: 'Resta tre minuti sul guscio di Nonna Lenta mentre cammina.', ok: (S) => (S.lenta?.t || 0) >= 180 },
   { id: 'orto', name: 'Pollice verde', desc: 'Raccogli trenta frutti dal tuo orto.', ok: (S) => (S.orto?.picked || 0) >= 30 },
   { id: 'zuccona', name: 'Zuccona', desc: 'Fai crescere e intaglia la zucca gigante.', ok: (S) => S.flags.zuccaFatta },
   { id: 'bacheca', name: 'A chilometro zero', desc: 'Evadi tutti gli ordini della bacheca.', ok: (S) => (S.orto?.done || 0) >= 9 },

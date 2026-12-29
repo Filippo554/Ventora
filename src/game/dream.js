@@ -28,6 +28,7 @@ export const CLOAKS = {
   marena: { scarf: '#ffd89a', name: 'Manto di Marena', how: 'Riaccendi le luci del borgo sotto il mare', color: '#2a8f9a', look: { '1,1': '#1f7f8c', '0,1': '#e08a78' } },
   echi: { scarf: '#8fc8ff', name: 'Manto degli Echi', how: 'Vinci il dodicesimo piano della Torre degli Echi', color: '#33456f', look: { '1,1': '#28365c', '0,1': '#5a78b8' } },
   miniera: { scarf: '#e8c8ff', name: 'Manto dei Cristalli', how: 'Medaglia d\'oro nella miniera di Monte Brace', color: '#7a4ac0', look: { '1,1': '#6a3fb0', '0,1': '#3a3a5c' } },
+  lenta: { scarf: '#ffd9a0', name: 'Manto della Chiocciola', how: 'Bussa a una porta sul guscio di Nonna Lenta', color: '#c4683a', look: { '1,1': '#b85a34', '0,1': '#6f8f3c' } },
   ricordi: { scarf: '#ff8a5a', name: 'Manto dei Ricordi', how: 'Riempi venti pagine dell\'album di Pia', color: '#c86aa8', look: { '1,1': '#b85a9c', '0,1': '#4a7ac0' } },
   aurora: { scarf: '#8ff0d8', name: 'Manto dell\'Aurora', how: 'Porta il Canto della Valle al Silenzio', color: '#f2ecff', look: { '1,1': '#ece6fb', '0,1': '#6a62b0' } },
   oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i primi tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
