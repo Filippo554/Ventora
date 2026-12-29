@@ -98,6 +98,7 @@ export class GamepadInput {
       for (const [k, a, b] of [['KeyA', B.LEFT, B.X], ['KeyS', B.DOWN, B.A], ['KeyW', B.UP, B.Y], ['KeyD', B.RIGHT, B.B]]) if (this.hit(a) || this.hit(b)) this.tap(k);
       if (this.hit(B.START)) this.tap('Escape'); return;
     }
+    if (g.mode === 'forge') { this.releaseHolds(); inp.axis.on = false; if (this.hit(B.A) || this.hit(B.X) || this.hit(B.RT)) this.tap('KeyJ'); return; }
     if (g.mode === 'fishing') {
       const a = inp.axis; a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05;
       this.hold('KeyJ', this.btn(B.X) || this.btn(B.A) || this.btn(B.RT));

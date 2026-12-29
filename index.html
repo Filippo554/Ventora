@@ -258,6 +258,11 @@ body.dancing #hud{opacity:0}
 #fishui .fmsg{margin-top:6px;color:#ffd9a0;font:italic 600 calc(17px * var(--txt,1)) 'Cormorant Garamond',serif}
 #fishui .frec{margin-top:6px;font:500 12px Nunito,sans-serif;opacity:.55}
 body.fishing #hint,body.fishing #objective,body.fishing #items{opacity:0}
+#forgehud{position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);width:min(560px,80vw);z-index:36;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}#forgehud.on{opacity:1}
+#forgehud p{margin:0 0 12px;color:#fff2d8;font:600 calc(15px * var(--txt,1)) Nunito,sans-serif;text-shadow:0 1px 5px #000}
+#forgehud .bar{position:relative;height:16px;border-radius:9px;background:rgba(14,9,8,.82);box-shadow:0 0 0 1px rgba(255,190,110,.4),0 6px 22px rgba(0,0,0,.5)}#forgehud .bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:rgba(255,140,50,.42)}#forgehud .bar .gold{background:#ffd24a;box-shadow:0 0 14px #ffb030}
+#forgehud .bar b{position:absolute;top:-7px;width:6px;height:30px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff,0 0 26px #8fc4ff}
+#forgehud .dots{margin-top:14px}#forgehud u{display:inline-block;width:12px;height:12px;margin:0 6px;transform:rotate(45deg);border:1.500px solid rgba(255,220,160,.6);text-decoration:none}#forgehud u.q0{background:#5a4a44}#forgehud u.q1{background:#ff9a40}#forgehud u.q2{background:#ffe27a;box-shadow:0 0 12px #ffc030}
 #lens{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s}#lens.on{opacity:1}
 body.talking #lens,body.cine #lens{opacity:0}
 #lens p{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);margin:0;padding:8px 18px;border-radius:3px;background:rgba(10,10,12,.62);color:#f4ecd8;font:500 calc(14px * var(--txt,1)) Nunito,sans-serif;white-space:nowrap}#lens p:empty{display:none}
@@ -272,6 +277,7 @@ body.talking #lens,body.cine #lens{opacity:0}
 .alb img,.alb .noimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px;background:rgba(0,0,0,.3)}.alb .noimg{display:grid;place-items:center;font:400 28px Cinzel,serif;color:rgba(240,204,120,.3)}
 .alb b{display:block;margin-top:7px;font:400 calc(14.5px * var(--txt,1)) 'Marcellus SC',Cinzel,serif}.alb small{display:block;margin-top:2px;opacity:.72;line-height:1.35}
 .alb.got{cursor:pointer;background:#f3ead6;border-color:#f3ead6;color:#3a2c1c;transition:transform .15s,box-shadow .15s}.alb.got:hover,.alb.got:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.45)}.alb.got em{color:#c07a10}.alb.got em i{color:rgba(60,40,20,.2)}.alb.got.hung{box-shadow:0 0 0 2px #ffd24a}
+body:has(#spyglass.on) #tipcard{opacity:0!important}
 body.photo #hud,body.photo #fps,body.photo #clickhint,body.photo #fishui{display:none!important}
 #photohint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 22px;background:rgba(10,10,12,.72);border:1px solid rgba(240,204,120,.35);border-radius:3px;color:#f4ecd8;font:500 calc(14px * var(--txt,1)) Nunito,sans-serif;z-index:40;transition:opacity .8s;pointer-events:none}
 #photohint.dim{opacity:0}

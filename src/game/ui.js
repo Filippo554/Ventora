@@ -1,6 +1,7 @@
 import { ISLETS } from '../world/archipelago.js';
 import { DISHES, INGR, food } from './cooking.js';
 import { bestiaryHTML } from './bestiary.js';
+import { BLADES } from './forge.js';
 import { CLOAKS } from './dream.js';
 import { frostN, FROST_HINTS } from './snow.js';
 import { featherN } from './glide.js';
@@ -33,6 +34,8 @@ export const ICONS = {
   favilla: '<svg viewBox="0 0 40 40"><path d="M21 4c2 7 11 11 11 20a12 12 0 0 1-24 0c0-6 4-8 5-13 3 2 4 4 4 7 3-3 5-8 4-14z" fill="#ff8a2a"/><path d="M20 17c1 4 6 5 6 11a6 6 0 0 1-12 0c0-5 5-6 6-11z" fill="#ffe08a"/><circle cx="17.6" cy="28" r="1.3" fill="#3a1606"/><circle cx="22.4" cy="28" r="1.3" fill="#3a1606"/></svg>',
   amber: '<svg viewBox="0 0 40 40"><circle cx="20" cy="7" r="3" fill="none" stroke="#d0a050" stroke-width="2"/><path d="M20 10c3 7 10 11 10 18a10 9 0 0 1-20 0c0-7 7-11 10-18z" fill="#ffa626"/><path d="M20 19c1 4 4 5 4 9a4 4 0 0 1-8 0c0-4 3-5 4-9z" fill="#fff0b0"/></svg>',
   emberHeart: '<svg viewBox="0 0 40 40"><path d="M20 5l11 6 4 11-8 11H13L5 22 9 11z" fill="#4a3632"/><path d="M20 5l-3 10 6 6-5 12M9 11l8 4M35 22l-12-1M5 22l12-7" fill="none" stroke="#ff8a2a" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  starBlade: '<svg viewBox="0 0 40 40"><path d="M34 4l-4 10-14 14-4-4L26 8z" fill="#eaf0ff" stroke="#8a7aff" stroke-width="1.6"/><path d="M9 21l10 10M12 28l-6 6" stroke="#d8aa48" stroke-width="3.4" stroke-linecap="round"/><path d="M30 24l1.6 4.4L36 30l-4.4 1.6L30 36l-1.6-4.4L24 30l4.4-1.6z" fill="#ffe9a0"/></svg>',
+  starIron: '<svg viewBox="0 0 40 40"><path d="M8 24l6-13 11-3 8 10-3 12-13 3z" fill="#4c4860" stroke="#2a2638" stroke-width="1.5"/><path d="M16 14l4 7-5 6M27 13l-3 8 5 5" fill="none" stroke="#8fc4ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 5l1.2 3.4L35.6 9.600l-3.400 1.200L31 14.200l-1.200-3.400-3.400-1.200 3.400-1.200z" fill="#dcecff"/></svg>',
   emberBlade: '<svg viewBox="0 0 40 40"><path d="M33 5l-3 9-14 14-4-4L26 10z" fill="#ffc890" stroke="#ff6a1a" stroke-width="1.6"/><path d="M9 21l10 10M12 28l-6 6" stroke="#d8aa48" stroke-width="3.4" stroke-linecap="round"/></svg>',
   hook: '<svg viewBox="0 0 40 40"><path d="M9 31l13-13" stroke="#8a5f38" stroke-width="6" stroke-linecap="round"/><path d="M12 28l3 3M17 23l3 3" stroke="#e0b050" stroke-width="2.4"/><path d="M22 18l6-6" stroke="#9aa3b0" stroke-width="3"/><path d="M22 8c4-3 11-1 12 5M32 18c3-3 2-9-3-12M24 9c-1 5 4 11 9 9" fill="none" stroke="#b8c2ce" stroke-width="2.6" stroke-linecap="round"/></svg>',
   lantern: '<svg viewBox="0 0 40 40"><path d="M20 3v5" stroke="#8a6040" stroke-width="2"/><path d="M15 8h10M15 32h10" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="20" rx="11" ry="11.5" fill="#ffa83a" stroke="#c86a1a" stroke-width="1.4"/><path d="M20 8.6c-5 4-5 19 0 22.8M20 8.6c5 4 5 19 0 22.8M9.4 17h21.2M9.4 23h21.2" fill="none" stroke="#c86a1a" stroke-width="1" opacity=".7"/><ellipse cx="20" cy="21" rx="4" ry="6" fill="#fff2b0"/></svg>',
@@ -384,12 +387,13 @@ export class UI {
       ['amber', 'Goccia d\'Ambra', 'Il nido caldo di Favilla', ICONS.amber],
       ['emberHeart', 'Cuore di Brace', 'Il calore della montagna', ICONS.emberHeart],
       ['emberBlade', 'Lama di Brace', 'Colpi più forti', ICONS.emberBlade],
+      ...(g.save.forge ? [['forge', BLADES[g.save.forge - 1].name, BLADES[g.save.forge - 1].what, ICONS.starBlade]] : []), ...(g.save.star ? [['star', 'Ferro di stella', `${g.save.star}: per Brando, il fabbro`, ICONS.starIron]] : []),
       ['lantern', 'Lanterna della Festa', 'Ti segue di notte', ICONS.lantern],
       ['seed', 'Seme di Luce', 'Il cuore della Selva', ICONS.seed],
       ['windHeart', 'Cuore dei Venti', 'Il respiro delle Rupi', ICONS.windHeart],
     ];
     const html = items.map(([id, n, s, ic]) => {
-      const has = id === 'potion' ? S.potions > 0 : id === 'carrots' ? S.carrots > 0 : !!S.items[id];
+      const has = id === 'potion' ? S.potions > 0 : id === 'carrots' ? S.carrots > 0 : id === 'forge' || id === 'star' ? true : !!S.items[id];
       return `<div class="${has ? '' : 'off'}">${ic}<b>${has ? n : '???'}</b><small>${has ? s : ''}</small></div>`;
     }).join('');
     const songs = Object.entries(SONGS).map(([id, s]) => `<div class="${S.songs[id] ? '' : 'off'}"><b style="color:${s.color}">${S.songs[id] ? s.name : '???'}</b><small>${S.songs[id] ? s.notes.map((n) => this.noteGlyph(n)).join(' · ') : ''}</small><small>${S.songs[id] ? s.desc : ''}</small></div>`).join('');
@@ -449,6 +453,7 @@ export class UI {
     side.push(F.hp7 ? q('done', 'Il Baffo d\'Argento', 'Hai preso il pesce leggendario del Lago Specchio. Il nonno di Marta sarebbe fiero.', `<small>${caught} pesci presi · record ${best} cm</small>`)
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
+    if (F.brando || S.star) { const n = S.forge || 0, B = BLADES[n]; side.push(q(B ? 'on' : 'done', 'Ferro di stella', !F.brando ? 'Hai trovato un metallo caduto dal cielo. Un fabbro lavora lungo la strada del Monte Brace: segui il fumo.' : B ? `Nelle notti serene cadono le stelle: spacca la pietra nel cratere e porta il ferro a Brando. ${B.name}: ${S.star || 0} di ${B.iron} ferri di stella, e ${B.gems} gemme.` : 'La Stella del Mattino splende: più di così, nessuna spada ha mai cantato.')); }
     if (F.album) { const A = this.game.album, n = A.n, m = n >= 20 ? 36 : n >= 10 ? 20 : 10; side.push(q((F.albumPrize || 0) >= 3 ? 'done' : 'on', 'L\'album di Pia', n >= 36 ? ((F.albumPrize || 0) >= 3 ? 'Trentasei foto: c\'è la valle intera.' : 'L\'album è pieno! Pia non sta nella pelle.') : `Hai fotografato ${n} soggetti su 36 con la lente di Pia. Il prossimo regalo arriva a quota ${m}. Gli indizi sono nella scheda Album.`)); }
     if (F.perla) { const n = [0, 1, 2, 3, 4].filter((k) => F['conch' + k]).length, m = Array.from({ length: 10 }, (_, k) => F['perl' + k]).filter(Boolean).length; side.push(q(F.carillon ? 'done' : 'on', 'La ninna nanna di Marena', (F.carillon ? 'Le lampade di Marena sono di nuovo accese, e le conchiglie cantano intonate.' : F.conchIn ? 'Le conchiglie sono in piazza. Ripeti la ninna nanna di Teodora.' : F.marena ? `Sotto il mare c'è Marena, il primo borgo. Riporta in piazza le cinque conchiglie canterine: ${n} di 5.` : 'Ottone indica il fondo del mare. Tuffati accanto a lui e guarda.') + (m ? ` Perle trovate: ${m} di 10.` : ''))); }
     if (F.sughero) side.push(q(F.secchio ? 'done' : 'on', 'La campana del molo', F.secchio ? 'La campana suona di nuovo sul molo, e Ottone porta con orgoglio un secchio di rame. Storto.' : F.campana ? 'Ottone è rimasto senza cappello. Portagli il secchio di rame di Corrado.' : F.polpo ? 'La campana è a bordo. Riportala a Corrado.' : 'Dove il mare gira in tondo, a sud-ovest dell\'Atollo, galleggia una campana. Sotto la campana, dicono, ci sono due occhi.'));

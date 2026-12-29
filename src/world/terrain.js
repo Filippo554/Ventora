@@ -26,6 +26,7 @@ export const L = {
   race: [[-58, 43], [-75, 49], [-92, 45], [-104, 33], [-117, 46], [-116, 61], [-102, 63], [-88, 68], [-81, 81], [-82, 92], [-70, 98], [-58, 98], [-61, 85], [-67, 75], [-61, 63]], // the gates of the race of the meadows, in order
   windTemple: [130, -76], windR: 15, windY: 7.5,
   mount: [112, 104], ember: [84, 100], emberR: 9, emberY: 6.5, pools: [[79, 114.5, 3.4, 5.9], [72.4, 109.2, 2.7, 4.8]], // Monte Brace: the cone, the terrace of the temple, the hot springs
+  forge: [50, 88], // Brando's smithy, beside the road to Monte Brace
   pathEmber: [[33, 40], [37, 53], [43, 68], [56, 83], [70, 96], [79, 100]],
   pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };

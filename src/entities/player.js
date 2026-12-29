@@ -246,6 +246,7 @@ export class Player {
         else if (u < 0.2 && wish.lengthSq() > 0.1) this.yaw = dampAngle(this.yaw, Math.atan2(wish.x, wish.z), 25, dt);
         const lunge = u < 0.45 ? A.lunge * (1 - u / 0.45) : 0;
         this.vel.x = damp(this.vel.x, this.facing.x * lunge, 20, dt); this.vel.z = damp(this.vel.z, this.facing.z * lunge, 20, dt);
+        if (!this.waved && this.t2 >= A.hit[0]) { this.waved = true; g.forge.slash(this.attackIdx); }
         if (this.t2 >= A.hit[0] && this.t2 <= A.hit[1]) this.swingHits(A.range, Math.cos(1.3), A.dmg, 'sword', A);
         if (this.t2 >= A.dur) {
           if (this.queued && this.attackIdx < 2) this.startAttack(this.attackIdx + 1);
@@ -268,7 +269,7 @@ export class Player {
         this.t2 += dt; const u = this.t2 / 0.5;
         this.spinAngle = easeOut(Math.min(1, u)) * Math.PI * 2;
         this.vel.x = damp(this.vel.x, wish.x * 2, 8, dt); this.vel.z = damp(this.vel.z, wish.z * 2, 8, dt);
-        if (u > 0.05 && u < 0.85) this.swingHits(2.9, -1.1, 2, 'spin', SPIN);
+        if (u > 0.05 && u < 0.85) this.swingHits(2.9 + g.forge.spinReach, -1.1, 2, 'spin', SPIN);
         if (u >= 1) { this.state = 'normal'; this.spinAngle = 0; }
         break;
       }
@@ -451,11 +452,11 @@ export class Player {
   // ---------------------------------------------------------------- actions
   startAttack(i) {
     const g = this.game; if (g.level.home) return;
-    this.state = 'attack'; this.attackIdx = i; this.t2 = 0; this.queued = false; this.hitSet.clear();
+    this.state = 'attack'; this.attackIdx = i; this.waved = false; this.t2 = 0; this.queued = false; this.hitSet.clear();
     g.audio.play(i === 2 ? 'swingBig' : 'swing', { pitch: 0.9 + Math.random() * 0.2 });
     if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
   }
-  startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
+  startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.game.forge.spin(); this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
   startRoll(wish) {
     this.did('roll'); this.state = 'roll'; this.t2 = 0;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
@@ -588,7 +589,7 @@ export class Player {
   swordTip() { const v = this.sword.userData.tipLocal.clone(); return this.sword.localToWorld(v); }
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
-    if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++;
+    if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++; dmg += this.game.forge.bonus;
     const g = this.game; const fwd = this.facing.clone();
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;

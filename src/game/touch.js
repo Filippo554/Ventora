@@ -129,7 +129,7 @@ export class TouchControls {
   onStart(e) {
     e.preventDefault(); this.game.audio.init?.();
     const mode = this.game.mode;
-    if (mode === 'dialog' || mode === 'cutscene') { this.tap('Enter'); return; }
+    if (mode === 'dialog' || mode === 'cutscene' || mode === 'forge') { this.tap('Enter'); return; }
     for (const t of e.changedTouches) {
       if (t.clientX < innerWidth * 0.42 && !this.stick && (mode === 'play' || mode === 'fishing')) {
         this.stick = { id: t.identifier, x: t.clientX, y: t.clientY };

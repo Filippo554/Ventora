@@ -41,7 +41,7 @@ export class Flame {
   }
   // the sword keeps some of her warmth
   blade() {
-    const p = this.game.player, on = !!(p && this.S.items.emberBlade); if (!p || !p.sword || this.bladeOn === on) return; const b = p.sword.children[0]; if (!this.bladeM) { this.bladeM = [b.material, b.material.clone()]; this.bladeM[1].emissive.set('#ff5a10'); this.bladeM[1].emissiveIntensity = 0.7; this.bladeM[1].color.set('#ffd8b0'); } b.material = this.bladeM[on ? 1 : 0]; this.bladeOn = on;
+    const p = this.game.player, on = !!(p && this.S.items.emberBlade); if (!p || !p.sword || this.S.forge || this.bladeOn === on) return; const b = p.sword.children[0]; if (!this.bladeM) { this.bladeM = [b.material, b.material.clone()]; this.bladeM[1].emissive.set('#ff5a10'); this.bladeM[1].emissiveIntensity = 0.7; this.bladeM[1].color.set('#ffd8b0'); } b.material = this.bladeM[on ? 1 : 0]; this.bladeOn = on;
   }
   update(dt) {
     const g = this.game; if (!this.S) return; this.blade(); const on = this.here && g.mode !== 'title'; if (!on) { if (this.obj) { this.obj.visible = false; this.light.intensity = 0; } return; }

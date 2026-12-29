@@ -1,3 +1,4 @@
+import { SMITH, YAW } from './forge.js';
 import { MAGE_ON } from './features.js';
 import * as THREE from 'three';
 import { L } from '../world/terrain.js';
@@ -52,6 +53,12 @@ export const NPCS = [
     talk: (npc) => npc.game.story.lena(npc),
     // from chapter two she has lost her letters to the wind; the marker comes back when all four are found
     marker: (g) => { const F = g.save.flags; return !!F.ch2 && (!F.lenaQuest || (!F.lenaDone && lettersFound(F) >= LETTER_N)); },
+  },
+  {
+    id: 'brando', name: 'Brando', x: SMITH[0], z: SMITH[1], yaw: YAW,
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#5a4032', '2,1': '#7a3228', '1,0': '#4a2a1c', '7,0': '#3a2a22' }, scale: 0.86, show: ['1H_Axe'] },
+    look: { skin: '#c98f6a', hair: '#4a2a1c', hairStyle: 'short', beard: '#4a2a1c', top: '#7a3228', bottom: '#3a2a22', apron: '#5a4032', belly: 1.2, scale: 1.1 },
+    talk: (npc) => npc.game.forge.talk(npc), marker: (g) => g.forge.marker(),
   },
   {
     id: 'gino', name: 'Gino', x: -38, z: 56, yaw: 1.2,
