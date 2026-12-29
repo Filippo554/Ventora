@@ -88,7 +88,7 @@ export class ReTarlo extends Enemy {
   pdir() { return V().copy(this.player.pos).applyMatrix4(this.B.I).normalize(); }
   hide() { this.trail = []; const p = this.pt(this.dir, this.B.r - 6); for (let i = 0; i < N * 3; i++) this.trail.push(p.clone()); this.obj.visible = false; }
   hurt(d, info) {
-    if (this.state !== 'incastrato' || this.arc < 0.8) return false; const r = super.hurt(d, info); if (!r) return r; this.game.audio.play('tarlo', { vol: 1, pitch: 0.42 }); this.game.particles.magic(this.pos.x, this.pos.y + 1, this.pos.z, '#ffd060', 14); this.game.ui.bossBar(Math.max(0, this.hp / this.maxHp)); const want = this.maxHp * (1 - this.fase / 3); if (this.hp <= want && this.hp > 0) { this.hp = Math.max(this.hp, want - 1); this.fase++; this.setState('libera'); } return r;
+    if (this.state !== 'incastrato' || this.arc < 0.8) return false; const r = super.hurt(d, info); if (!r) return r; this.game.audio.play('tarlo', { vol: 1, pitch: 0.42 }); this.game.particles.magic(this.pos.x, this.pos.y + 1, this.pos.z, '#ffd060', 14); if (this.alive) this.game.ui.bossBar(Math.max(0, this.hp / this.maxHp)); const want = this.maxHp * (1 - this.fase / 3); if (this.hp <= want && this.hp > 0) { this.hp = Math.max(this.hp, want - 1); this.fase++; this.setState('libera'); } return r;
   }
   die() { if (!this.alive) return; this.alive = false; this.dying = undefined; this.setState('vinto'); this.targetable = false; if (this.game.player.lockTarget === this) this.game.player.setLock(null); this.game.onEnemyKilled?.(this); this.on.vinto?.(); }
   go(s) { this.setState(s); if (s === 'sotto') { this.obj.visible = false; this.targetable = false; } }

@@ -17,7 +17,7 @@ import { wait } from './flute.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, TAU = PI * 2, UP = V(0, 1, 0), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), QI = new THREE.Quaternion();
 const n3 = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
-export const SCALA = [-30, 62];
+export const SCALA = [-76, 71];
 const SEMI = ['casa', 'groviera', 'goccia', 'dado', 'bacca4'], NOMI = { casa: 'Primizia', groviera: 'Groviera', goccia: 'Goccia', dado: 'Dado', bacca4: 'Ultima Bacca', piena: 'Luna Piena' };
 const LOOK = { rig: { model: 'Mage', recolor: { '1,0': '#4a5a9a', '0,1': '#f0dca0' }, scale: 0.72, iris: '#7a6ab0', hair: ['orla', '#e8e4f0'] }, look: { hair: '#e8e4f0', top: '#4a5a9a', bottom: '#4a5a9a', scale: 0.9 } };
 // where a bud grows on each moon, and where the grubs are
