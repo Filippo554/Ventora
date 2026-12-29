@@ -423,7 +423,7 @@ export class NPC {
     this.pos = new THREE.Vector3(x, y, z); this.yaw = o.yaw || 0; this.baseYaw = this.yaw;
     this.radius = 0.45; this.height = 1.8;
     this.collider = game.level.collision.addCircle(x, z, 0.45, y - 1, y + 2, { dynamic: true, owner: this });
-    this.interact = { label: o.label || (o.name ? 'Parla con ' + (/^Maestr/.test(o.name) ? 'la ' : '') + o.name : 'Parla'), range: 2.4, can: () => !o.can || o.can(), do: () => (game.silence?.on ? game.silence.mute(this) : game.festa?.on ? game.story.festaTalk(this) : o.talk(this)) };
+    this.interact = { label: o.label || (o.name ? 'Parla con ' + (/^Maestr/.test(o.name) ? 'la ' : '') + o.name : 'Parla'), range: 2.4, can: () => !o.can || o.can(), do: () => (game.silence?.on ? game.silence.mute(this) : game.festa?.on ? game.story.festaTalk(this) : this.meet(o)) };
     this.path = o.path; this.pathI = 0; this.wait = 0; this.speed = o.speed || 1.4;
     this.extra = o.extra; if (this.extra && !this.rigged) this.extra(this);
     this.obj.position.copy(this.pos);
@@ -431,6 +431,8 @@ export class NPC {
     this.talking = false;
     this.marker = o.marker;
   }
+  // a word about the mask first, then whatever there is to say
+  meet(o) { const M = this.game.masks; return M?.on && !M.S.said[this.name === 'Pia' ? 'Pia ' + M.on : this.name] ? M.react(this).then(() => o.talk(this)) : o.talk(this); }
   update(dt) {
     const g = this.game, p = g.player;
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);

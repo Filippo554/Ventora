@@ -234,7 +234,7 @@ export class Player {
         }
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
-        const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1) * g.tower.speed;
+        const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1) * g.tower.speed * g.masks.speed;
         speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1);
         this.locomotion(dt, wish, speedTarget, this.lockTarget ? 0 : 14);
         g.camRig.fovKick = damp(g.camRig.fovKick, sprint && wish.lengthSq() > 0.1 ? 6 : 0, 4, dt);
@@ -281,7 +281,7 @@ export class Player {
       }
       case 'roll': {
         this.t2 += dt; const u = this.t2 / 0.48;
-        const sp = 11.5 * (1 - u * 0.6);
+        const sp = 11.5 * (1 - u * 0.6); g.masks.charge(this);
         this.vel.x = this.rollDir.x * sp; this.vel.z = this.rollDir.z * sp;
         if (u >= 1) { this.state = 'normal'; this.vel.multiplyScalar(0.4); }
         break;
@@ -477,7 +477,7 @@ export class Player {
     }
     this.iframes = Math.max(this.iframes, 0.32);
     this.game.audio.play('roll');
-    this.game.particles.dust(this.pos.x, this.pos.y + 0.05, this.pos.z, 5, this.game.level.dustColor);
+    this.game.particles.dust(this.pos.x, this.pos.y + 0.05, this.pos.z, 5, this.game.level.dustColor); this.game.masks.roll(this);
   }
   startAim() {
     const g = this.game;

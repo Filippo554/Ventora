@@ -189,6 +189,13 @@ export const TRACKS = {
     lead: 'E5:1.5 G5:.5 B5:2 A5:1.5 F#5:.5 D5:2 F#5:1 B5:1 D6:2 B5:3 r:1 G5:1.5 E5:.5 C6:2 B5:1 A5:1 F#5:2 G5:4 r:4 C6:1.5 B5:.5 A5:2 D6:1.5 C6:.5 B5:2 E6:1.5 D6:.5 C6:1 G5:1 A5:3 r:1 B5:1.5 A5:.5 G5:1 E5:1 E5:1 G5:1 C6:2 A5:1.5 G5:.5 F#5:1 A5:1 G5:4',
     leadInst: 'flute', pad: 'strings', arp: [0, 2, 4, 3, 2, 4, 3, 1], arpInst: 'bell', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the Moon Market: plucked strings and a bell, a step out of the ordinary
+  mercato: {
+    bpm: 104, bar: 3,
+    chords: 'Dm:3 Dm:3 A#:3 A:3 Dm:3 F:3 Gm:3 A:3 Dm:3 Dm:3 A#:3 F:3 Gm:3 Dm:3 A:3 Dm:3 F:3 C:3 Gm:3 Dm:3 A#:3 F:3 G:3 A:3',
+    lead: 'A4:1 D5:1 F5:1 E5:1.5 F5:.5 D5:1 D5:1 F5:1 A#5:1 A5:3 A5:.5 A#5:.5 A5:1 F5:1 A5:1 F5:1 C5:1 D5:1 G5:1 F5:1 E5:2 C#5:1 A4:1 D5:1 F5:1 E5:1.5 F5:.5 D5:1 D6:1 A#5:1 F5:1 C6:2 A5:1 A#5:.5 A5:.5 G5:1 D5:1 F5:1 E5:1 D5:1 C#5:1 E5:1 G5:1 D5:3 C6:1.5 A5:.5 F5:1 G5:1 E5:1 C5:1 A#5:1.5 G5:.5 D5:1 A5:2 F5:1 D5:1 F5:1 A#5:1 A5:1 F5:1 C5:1 B4:1 D5:1 G5:1 E5:1 C#5:1 A4:1',
+    leadInst: 'harp', pad: 'strings', arp: [0, 2, 3], arpInst: 'harp', arpRate: 1, bass: 'long', drums: 'none',
+  },
   // on Nonna Lenta's shell: an old walking song, in no hurry at all
   lenta: {
     bpm: 66, bar: 3,
@@ -699,6 +706,7 @@ export class AudioEngine {
       case 'moth': for (let i = 0; i < 6; i++) this.noise(t + i * 0.045, 0.03, o, 0.11 * v, { type: 'bandpass', f: (700 + i * 60) * p, q: 1.1 }, { a: 0.006, d: 0.015, s: 0.3, r: 0.015 }); this.osc('triangle', 1480 * p, t, 0.16, o, 0.02 * v, { slide: 1050 * p, a: 0.02, d: 0.08, s: 0.3, r: 0.1 }); break;
       case 'lenta': for (const [f0, f1, at, d, a] of [[87, 110, 0, 1.5, 0.24], [110, 82, 1.25, 2.1, 0.26]]) { this.osc('triangle', f0 * p, t + at, d, o, a * v, { slide: f1 * p, slideT: d * 0.7, a: d * 0.25, d: 0.4, s: 0.8, r: 0.7 }); this.osc('sine', f0 * 2.01 * p, t + at, d, o, a * 0.5 * v, { slide: f1 * 2.01 * p, slideT: d * 0.7, a: d * 0.3, d: 0.4, s: 0.7, r: 0.7 }); this.osc('sine', f0 * 3 * p, t + at, d, o, a * 0.16 * v, { slide: f1 * 3 * p, slideT: d * 0.7, a: d * 0.35, d: 0.4, s: 0.6, r: 0.7 }); this.noise(t + at, d, o, 0.03 * v, { type: 'bandpass', f: 420 * p, f2: 300 * p, q: 1.2 }, { a: d * 0.3, d: 0.4, s: 0.6, r: 0.6 }); } break;
       case 'snore': this.noise(t, 1.7, o, 0.3 * v, { type: 'lowpass', f: 170, f2: 380 }, { a: 0.8, d: 0.4, s: 0.8, r: 0.4 }); this.osc('sawtooth', 46, t + 0.3, 1.3, o, 0.05 * v, { slide: 58, a: 0.5, d: 0.3, s: 0.7, r: 0.4 }); this.noise(t + 2.3, 1.9, o, 0.2 * v, { type: 'lowpass', f: 420, f2: 160 }, { a: 0.3, d: 0.6, s: 0.6, r: 0.8 }); break;
+      case 'cloth': this.noise(t, 0.34, o, 0.2 * v, { type: 'bandpass', f: 700 * p, f2: 1900 * p, q: 0.8 }, { a: 0.05, d: 0.1, s: 0.5, r: 0.16 }); this.noise(t + 0.16, 0.12, o, 0.16 * v, { type: 'lowpass', f: 420 }, { a: 0.01, d: 0.05, s: 0.3, r: 0.06 }); break;
       case 'squelch': this.noise(t, 0.4, o, 0.3 * v, { type: 'bandpass', f: 260, f2: 720, q: 2.2 }, { a: 0.08, d: 0.12, s: 0.5, r: 0.18 }); this.osc('sine', 120, t + 0.05, 0.28, o, 0.16 * v, { slide: 210, a: 0.05, d: 0.1, s: 0.4, r: 0.12 }); break;
       case 'knock': for (const [q, k] of [[0, 1], [0.17, 0.96], [0.36, 1.04]]) { this.osc('triangle', 310 * k * p, t + q, 0.09, o, 0.34 * v, { slide: 190 * k * p, a: 0.001, d: 0.05, s: 0.15, r: 0.05 }); this.noise(t + q, 0.05, o, 0.2 * v, { type: 'bandpass', f: 1100, q: 1.4 }, { a: 0.001, d: 0.03, s: 0.1, r: 0.03 }); } break;
       case 'tortoise': this.osc('sawtooth', 74 * p, t, 1.6, o, 0.2 * v, { slide: 46 * p, a: 0.18, d: 0.4, s: 0.7, r: 0.6 }); this.osc('triangle', 111 * p, t + 0.05, 1.4, o, 0.13 * v, { slide: 69 * p, a: 0.2, d: 0.4, s: 0.6, r: 0.6 }); this.noise(t, 1.7, o, 0.17 * v, { type: 'lowpass', f: 520, f2: 170 }, { a: 0.25, d: 0.4, s: 0.6, r: 0.6 }); break;

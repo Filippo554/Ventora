@@ -17,11 +17,11 @@ export const DANCE_MEDALS = [0, 0.55, 0.75, 0.92]; // share of the points
 const LEAD_IN = 4, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
 
 // a paper lantern: ribbed oval with two dark caps; vertex colour 1 = paper, dark = wood
-function lanternGeo(k = 1) {
+export function lanternGeo(k = 1, seg = 14) {
   const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; pts.push(new THREE.Vector2((0.05 + Math.sin(a) * 0.17 + (i % 2 ? 0.008 : 0)) * k, -Math.cos(a) * 0.2 * k)); }
   const shade = (g, k) => { const P = g.attributes.position, A = g.attributes.color; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / (0.2 * k), v = 0.62 + 0.55 * (1 - y * y) - (Math.round((y + 1) * 5) % 2 ? 0.1 : 0); A.setXYZ(i, v, v, v); } return g; };
   const paint = (g, c) => { const n = g.attributes.position.count, A = new Float32Array(n * 3).fill(c); g.setAttribute('color', new THREE.BufferAttribute(A, 3)); return g.index ? g.toNonIndexed() : g; };
-  return mergeGeometries([shade(paint(new THREE.LatheGeometry(pts, 14), 1), k), paint(new THREE.CylinderGeometry(0.07 * k, 0.07 * k, 0.035 * k, 10).translate(0, 0.205 * k, 0), 0.1), paint(new THREE.CylinderGeometry(0.06 * k, 0.06 * k, 0.03 * k, 10).translate(0, -0.205 * k, 0), 0.1)]);
+  return mergeGeometries([shade(paint(new THREE.LatheGeometry(pts, seg), 1), k), paint(new THREE.CylinderGeometry(0.07 * k, 0.07 * k, 0.035 * k, 10).translate(0, 0.205 * k, 0), 0.1), paint(new THREE.CylinderGeometry(0.06 * k, 0.06 * k, 0.03 * k, 10).translate(0, -0.205 * k, 0), 0.1)]);
 }
 const paper = () => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true });
 
