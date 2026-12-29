@@ -14,7 +14,7 @@ module.exports = async function open(opt = {}) {
     g._render = g.composer.render.bind(g.composer);
     g.composer.render = () => { if (!window.__norender) g._render(); };
     window.__norender = true;
-    window.step = (n, dt = 1 / 30, keys = []) => { for (let i = 0; i < n; i++) { for (const k of keys) { if (k.startsWith('+')) { g.input.keys.add(k.slice(1)); } else if (i === 0) g.input.pressed.add(k); } g.frame(dt); } };
+    window.step = (n, dt = 1 / 30, keys = []) => { for (let i = 0; i < n; i++) { for (const k of keys) { if (k.startsWith('+')) { g.input.keys.add(k.slice(1)); } else if (k.startsWith('-')) g.input.keys.delete(k.slice(1)); else if (i === 0) g.input.pressed.add(k); } g.frame(dt); } };
     window.tick = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   const shot = async (name) => { await p.evaluate(() => { window.__game._render(); }); await p.screenshot({ path: name + '.png', timeout: 180000 }); };
