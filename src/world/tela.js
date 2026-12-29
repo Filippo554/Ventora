@@ -23,12 +23,12 @@ const cap = (a, b, r, r2 = r, k = 0.4) => ({ t: 'c', a, b, r, r2, k });
 export const POSTI = { inizio: [-41, 0, 27], schizzo: [-20, 1, 22], giardino: [3, 1.5, 23], altopiano: [4, 8.5, 3], fonte: [6.5, 8.5, -5.5], conca: [-14, 4, -5], paese: [-36, 7, -8], radura: [9, 9, -29] };
 const PIETRE = [[-32.2, 0.35, 25.6, 1.7], [-28.2, 0.7, 23, 1.6]], PILASTRI = [[15.4, 9, 6.4, 1.35], [18.6, 9.5, 2.4, 1.25], [20.2, 9.9, -2.6, 1.25], [20.4, 10, -8.6, 2.6]];
 // leaves that open on the cliff, once the seed has met some green
-export const FOGLIE = [[2.4, 3.2, 13.6, 1.5], [-1.4, 5, 12.2, 1.45], [2, 6.8, 11, 1.5]];
+export const FOGLIE = [[2.6, 3.2, 14.8, 1.5], [-1.4, 5, 13.6, 1.5], [2.2, 6.75, 13.3, 1.55]];
 export const NINFEE = [[-7.4, 0.4], [-11.4, -2.6], [-15.2, -7], [-19.6, -4.6], [-23, -8]];
 export const RAGGI = [[-26.4, 7.5, -17.6], [-21.6, 7.9, -20.4], [-16.6, 8.3, -22.6], [-11.4, 8.6, -24.6], [-6, 8.9, -26.4]];
 export const ACQUA = [1.6, 6.75]; // the level of the pond, dry and full
 export const CASE = [[-41.5, -14.2, 0.5, 2.6, 2.3, 2.7, '#f0d8a8', '#c8503a'], [-33.6, -16, -0.15, 2.4, 2.1, 2.4, '#e8e4dc', '#3f7ab0'], [-43.6, -4.6, 1.35, 2.3, 2.2, 2.6, '#f4c8b0', '#5a8a4a'], [-34, 0.6, 2.9, 2.5, 2.2, 2.4, '#d8e8e4', '#b8602e']];
-export const TORRE = [-39.4, -9.2];
+export const TORRE = [-45.4, -9.8];
 
 function forme() {
   const I = [], add = (n, P, h, col, rough = bump) => I.push({ n, f: new Forma(P, { rough, pad: 0.4 }), h, col });
@@ -83,7 +83,7 @@ export function dipinto(m, U, o = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp;${o.erba ? '\nuniform highp sampler3D uPv; uniform vec4 uTut; uniform float uTt;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>${o.erba ? `\n{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float m = texture(uPv, (ip - vec3(${VO.map((v) => v.toFixed(1)).join(', ')})) / vec3(${VN.map((v) => (v * VC).toFixed(1)).join(', ')})).r; m = max(m, (uTut.w - distance(ip, uTut.xyz)) * 0.4); float q = smoothstep(0.5, 0.85, m); transformed *= q; transformed.x += sin(uTt * 1.6 + ip.x * 0.8 + ip.z * 0.5) * 0.16 * max(position.y, 0.0) * q; }` : ''}`)
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n wq = instanceMatrix * wq;\n#endif\n vWp = (modelMatrix * wq).xyz; }');
-    if (o.vela) s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float vq = length(vViewPosition); if (vq < 5.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(2.2, 5.0, vq)) discard; }');
+    if (o.vela) s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float vq = length(vViewPosition); if (vq < 4.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(1.8, 4.0, vq)) discard; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uBia;${FUNZ}`).replace('#include <color_fragment>', '#include <color_fragment>\n{ float t1 = texture2D(uPn, vWp.xz * vec2(0.55, 0.16) + vWp.y * 0.31).r, t2 = texture2D(uPn, vWp.zx * vec2(1.3, 0.3) + vWp.y * 0.6).r; diffuseColor.rgb *= 0.74 + 0.62 * mix(t1, t2, 0.45); }').replace('#include <opaque_fragment>', o.erba ? '#include <opaque_fragment>' : FINE);
   }; m.customProgramCacheKey = () => 'tela' + (o.erba ? 'e' : '') + (o.k || ''); m.defines = { ...m.defines, NOSNOW: '' }; return m;
 }
@@ -170,5 +170,7 @@ export class TelaLevel {
   drawMap(c, sc, p) { c.save(); c.translate(-p.pos.x * sc, -p.pos.z * sc); c.fillStyle = '#eeece6'; c.fillRect((p.pos.x - 200) * sc, (p.pos.z - 200) * sc, 400 * sc, 400 * sc); const n = 26, w = VN[0] * VC / 60; void n; for (let i = 0; i < 60; i++) for (let j = 0; j < 58; j++) { const x = VO[0] + (i + 0.5) * w, z = VO[2] + (j + 0.5) * w, m = this.mappa?.[j * 60 + i]; if (!m) continue; c.fillStyle = m; c.fillRect((x - w / 2) * sc, (z - w / 2) * sc, w * sc + 0.6, w * sc + 0.6); } c.restore(); }
   // the map shows only what has been painted; it is looked over again now and then
   rilievo() { const w = VN[0] * VC / 60, A = this.quote ||= Array.from({ length: 60 * 58 }, (_, i) => { const x = VO[0] + (i % 60 + 0.5) * w, z = VO[2] + (Math.floor(i / 60) + 0.5) * w, y = this.top(x, z, 13.5); return y < -50 ? null : { y, n: this.F.find((q) => q.f.at(x, y - 0.05, z) < 0.05)?.col || 'prato' }; }), p = V(); this.mappa = A.map((a, i) => { if (!a) return null; p.set(VO[0] + (i % 60 + 0.5) * w, a.y, VO[2] + (Math.floor(i / 60) + 0.5) * w); return this.copre(p) > 0.5 || this.U.uTut.value.w > 90 ? PAL[a.n][0] : null; }); }
+  // painted, it can be seen from one end to the other
+  nebbia(k) { const F = this.scene.fog; F.color.set(BIANCO).lerp(this._cf ||= C('#8fc0e0'), k); F.near = lerp(46, 80, k); F.far = lerp(150, 420, k); this.scene.background.copy(F.color); }
   mapMarkers() { return this.game.tela ? this.game.tela.marks() : []; }
 }
