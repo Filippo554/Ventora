@@ -20,13 +20,13 @@ export const LEDGES = [
   { id: 'T3', a: 45, b: 75, y: 21, ends: [1, 0], open: [[50, 70]] }, { id: 'S3', a: 75, b: 150, y: 21, y1: 30 }, { id: 'T4', a: 150, b: 210, y: 30, ends: [0, 1], open: [[174.5, 185.5]] },
   { id: 'T5', a: 335, b: 385, y: 30, ends: [1, 0], open: [[354.5, 365.5]] }, { id: 'S6', a: 25, b: 100, y: 30, y1: 39 }, { id: 'T7', a: 100, b: 130, y: 39, ends: [0, 0], open: [] }, { id: 'T8', a: 145.8, b: 218, y: 50, ends: [0, 1], open: [] },
 ];
-export const STAIR = { a: 20, b: 100, y: 0, y1: 7, n: 24 }, PESO = { deg: 257.8, r: 15.7, h: 2.02, lo: 7, hi: 21 }, GIOSTRA = { y: 21, r0: 8.7, r1: 12.92, n: 3, span: 46, w: 0.3 }, CASCATA = { deg: 137.9, r: 15.9, h: 2.0, top: 50.25, gap: 8.8, n: 6, v: 3 }, LIFT = { deg: 196, r: 17.1 };
+export const STAIR = { a: 20, b: 100, y: 0, y1: 7, n: 24 }, PESO = { deg: 257.8, r: 15.7, h: 2.02, lo: 7, hi: 21 }, GIOSTRA = { y: 21, r0: 8.7, r1: 12.92, n: 3, span: 46, w: 0.3 }, CASCATA = { deg: 137.9, r: 15.9, h: 2.0, top: 53.4, gap: 8.8, n: 6, v: 3 }, LIFT = { deg: 196, r: 17.1 };
 export const DIALS = [[180, 18.4, 6], [292, 33.5, 6], [65, 49, 5.4], [335, 46, 5]];
 
 // ---------------------------------------------------------------- where feet can stand: floors are arcs and boxes, some of them move
 export class Strati {
   constructor() { this.s = []; }
-  arc(a, b, r0, r1, y, o = {}) { const q = { k: 'a', a: a * D, w: (b - a) * D, r0, r1, y, y1: o.y1 ?? y, th: 0.5, on: true, ...o }; this.s.push(q); return q; }
+  arc(a, b, r0, r1, y, o = {}) { const q = { k: 'a', a: a * D, w: (b - a) * D, r0, r1, y, th: 0.5, on: true, ...o, y1: o.y1 ?? y }; this.s.push(q); return q; }
   box(x, z, hx, hz, rot, y, o = {}) { const q = { k: 'b', x, z, hx, hz, c: Math.cos(rot), e: Math.sin(rot), y, th: 1.2, on: true, mob: true, ...o }; this.s.push(q); return q; }
   // height of a floor under (x, z), or null
   h(q, x, z, pad = 0) {
@@ -131,7 +131,7 @@ export class ClockLevel {
   openGate(k) { this.gate.position.y = 3.6 * k; this.gateBox.enabled = k < 0.5; }
 
   // ---------------------------------------------------------------- things that remember
-  own(o) { o.own = this; return this.game.tempo.add(o); }
+  own(o) { const c = o.can, q = V(); o.can = () => (!c || c()) && (!this.up || (o.aim(q), q.y > ARENA - 1)); o.own = this; return this.game.tempo.add(o); }
   // whoever stands on a floor that moves goes with it
   lift(q, y) { const p = this.game.player, r = this.rider(q); q.y = q.y1 = y; if (r && y > p.pos.y - 0.4 && p.vel.y <= 0.1) { p.pos.y = y; p.vel.y = 0; p.onGround = true; p.obj.position.copy(p.pos); } }
   rider(q) { const p = this.game.player; if (!q.on || this.game.level !== this || Math.abs(p.pos.y - q.y) > 0.35) return false; return this.F.h(q, p.pos.x, p.pos.z) !== null; }
@@ -178,6 +178,8 @@ export class ClockLevel {
     const K = CASCATA, c = at(K.deg, K.r), B = this.blocks = []; for (let i = 0; i < K.n; i++) { const G = this.drum(K.h, K.h, 1.0, roman[(i + 1) % 12]); G.position.set(c.x, 0, c.z); G.rotation.y = K.deg * D; this.scene.add(G); B.push({ G, q: this.F.box(c.x, c.z, K.h, K.h, K.deg * D, 0, { th: 1.6 }) }); } const L = K.gap * K.n, bot = K.top - L;
     const y = (s, i) => K.top - mod(s + i * K.gap, L), idx = () => { const h = this.game.player.pos.y; let b = 0, bd = 1e9; const s = o.st[0]; for (let i = 0; i < K.n; i++) { const d = Math.abs(y(s, i) - h - 0.4); if (d < bd) { bd = d; b = i; } } return b; };
     const o = this.casc = this.own({ name: 'I pesi che cadono', st: [0], size: 3, hold: 6, max: 12, speed: 1.5, aim: (v) => v.set(c.x, y(o.st[0], idx()) - 0.6, c.z), at: (s, v) => { const i = o.ix ?? 0; return v.set(c.x, Math.min(K.top, y(o.st[0], i) + (o.st[0] - s[0])), c.z); }, onBack: () => { o.ix = idx(); }, rides: () => B.some((b) => this.rider(b.q)), step: (dt) => { o.st[0] += K.v * dt; }, pose: () => {
+      // the one going up stops level with the last landing: from there it is one step
+      if (o.mode === 'back' && this.game.player.pos.y > 38) { const m = K.top - y(o.st[0], o.ix ?? 0); if (m <= K.top - 50) { o.st[0] += K.top - 50 - m; this.game.tempo.stop(o); } }
       for (let i = 0; i < K.n; i++) { const b = B[i], h = y(o.st[0], i), k = clamp((K.top - h) / 0.9, 0.02, 1) * clamp((h - bot) / 3, 0.02, 1); if (Math.abs(h - b.q.y) < 3) this.lift(b.q, h); else b.q.y = b.q.y1 = h; b.q.on = k > 0.3; b.G.position.y = h; b.G.scale.setScalar(k); } } });
     // the mouth they come out of
     const m = new THREE.Group(); this.scene.add(m); at(K.deg, 0, 0, m.position); m.position.set(c.x, K.top + 0.9, c.z); m.rotation.y = K.deg * D; this.put(new RoundedBoxGeometry(5, 1.4, 5, 2, 0.15), this.M.iron, 0, 0.4, 0, m); this.put(new THREE.BoxGeometry(5.2, 0.24, 5.2), this.M.brass, 0, -0.3, 0, m); this.put(gear(1.5, 14, 0.3, 5), this.M.brass, 0, 0.5, -2.65, m); for (const s of [-1, 1]) { const u = V(s * 2.25, 0, 0).applyAxisAngle(V(0, 1, 0), K.deg * D); this.put(chain(46), this.M.old, c.x + u.x, 4, c.z + u.z); } bakeStatic(m);
@@ -227,6 +229,8 @@ export class ClockLevel {
   drawMap(c, sc, p) { // the floor you are on, drawn on brass
     c.save(); c.translate(-p.pos.x * sc, -p.pos.z * sc); c.strokeStyle = '#8a6432'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, RW * sc, 0, 7); c.stroke(); for (const q of this.F.s) { if (!q.on || q.k !== 'a') continue; const lo = Math.min(q.y, q.y1), near = Math.abs((lo + Math.max(q.y, q.y1)) / 2 - p.pos.y) < 5; if (q.r0 < 1 && !near) continue; c.fillStyle = near ? 'rgba(210,160,74,.55)' : 'rgba(120,90,50,.16)'; c.beginPath(); const a0 = PI / 2 - q.a, a1 = PI / 2 - q.a - q.w; c.arc(0, 0, Math.min(RW, q.r1) * sc, a0, a1, true); c.arc(0, 0, Math.max(0.01, q.r0) * sc, a1, a0, false); c.closePath(); c.fill(); } if (Math.abs(p.pos.y - 30) < 5) { c.fillStyle = 'rgba(210,160,74,.55)'; c.fillRect(-1.35 * sc, -RI * sc, 2.7 * sc, RI * 2 * sc); } c.restore();
   }
+  // whatever happens, the camera stays inside the tower
+  cameraClamp(v) { const r = Math.hypot(v.x, v.z), R = RW - 0.6; if (r > R) { v.x *= R / r; v.z *= R / r; } }
   mapMarkers() { return this.game.ora.marks(); }
   update(dt) {
     this.t += dt; const p = this.game.player.pos; this.turn(this.t); for (const g of this.gears) g.o.rotation.z += g.w * dt; const h = this.game.ora.clock ?? 0; for (const [a, b, i] of this.hands) { a.rotation.z = 0.02 + i * 0.01; b.rotation.z = h * 0.1; } this.bigHands[0].rotation.z = 0; this.bigHands[1].rotation.z = h * 0.1;

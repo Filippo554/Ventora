@@ -115,6 +115,7 @@ export class CameraRig {
       if (!o.top || !o.enabled || o.ghost || o.yMax - final.y > 3.2 || o.yMax < final.y - 0.45 || (o.yMin !== undefined && o.yMin > final.y + 0.4)) continue;
       if (o.type === 'b' ? col.inBox(o, final.x, final.z, 0.3) : Math.hypot(final.x - o.x, final.z - o.z) < o.r + 0.3) final.y = Math.max(final.y, o.yMax + 0.45);
     }
+    if (level.cameraClamp) level.cameraClamp(final);
     if (level.cameraCeil) final.y = Math.min(final.y, level.cameraCeil);
     this.pos.copy(final);
     cam.position.copy(final);

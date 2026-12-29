@@ -94,6 +94,7 @@ export class Ora {
     { const q = wedge(0, 16.4, ARENA); L.put(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 32), M.copper, q.x, ARENA + 0.05, q.z); L.put(new THREE.TorusGeometry(0.3, 0.05, 8, 20).rotateX(PI / 2), M.brass, q.x, ARENA + 0.16, q.z); add({ pos: q, alive: true, update() {}, interact: { label: 'Scendi', range: 1.7, can: () => g.mode === 'play' && !(this.B && this.B.awake) && g.player.pos.y > ARENA - 1, do: () => this.climb(true) } }); }
     if (F.cucu) this.settle();
   }
+  tinAt(deg, r, y) { const p = at(deg, r, y); return this.L.add(new Soldatino(this.game, p.x, p.z, y)); }
   settle() { const B = this.B; B.alive = false; B.obj.visible = false; B.arm.visible = B.pins.visible = false; B.remove = true; this.B = null; }
 
   async ride(from) {

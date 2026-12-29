@@ -107,7 +107,7 @@ export class Enemy {
     if (this.flashT > 0) {
       this.flashT -= dt;
       const on = this.flashT > 0;
-      for (const m of this.mats) { if (m.emissive) { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.clone(); m.userData.ei0 = m.emissiveIntensity; } if (on) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 1.5; } else { m.emissive.copy(m.userData.e0); m.emissiveIntensity = m.userData.ei0; } } }
+      for (const m of this.mats) { if (m.emissive) { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.clone(); m.userData.ei0 = m.emissiveIntensity; } if (on) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = this.flashK || 1.5; } else { m.emissive.copy(m.userData.e0); m.emissiveIntensity = m.userData.ei0; } } }
     }
     // reeling after a perfect parry: open to anything
     if (this.dazeT > 0 && this.dying === undefined) { this.dazeT -= dt; this.obj.position.copy(this.pos); this.obj.rotation.z = this.dazeT > 0 ? Math.sin(this.t * 16) * 0.13 * Math.min(1, this.dazeT * 2) : 0; if (rate(0.12, dt)) this.game.particles.emit({ x: this.pos.x + Math.sin(this.t * 6) * 0.4, y: this.pos.y + this.height + 0.25, z: this.pos.z + Math.cos(this.t * 6) * 0.4, count: 1, velSpread: 0.1, color: '#fff2a0', size: 0.2, size1: 0, life: 0.5 }); return false; }

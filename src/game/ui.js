@@ -111,7 +111,7 @@ export class UI {
     this.hearts.classList.toggle('low', S.hp <= 4);
     this.showGems(S.gems);
     const dun = !!(this.game.level && this.game.level.indoor), DS = (dun && this.game.level.D) || S.dungeon;
-    $('keyw').style.display = dun && !['silenzio', 'torre', 'miniera'].includes(this.game.level.name) ? 'flex' : 'none';
+    $('keyw').style.display = dun && !['silenzio', 'torre', 'miniera', 'orologio'].includes(this.game.level.name) ? 'flex' : 'none';
     $('keys').textContent = DS.keys;
     $('bigkeyw').classList.toggle('hide', !(dun && DS.bigKey));
     // an item not found yet leaves no grey placeholder; its slot appears with a short glow
