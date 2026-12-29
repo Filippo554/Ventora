@@ -122,7 +122,7 @@ export class GamepadInput {
     // right stick → camera (as mouse delta)
     const sp = 1400 * dt;
     inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7;
-    if (this.hit(B.R3)) this.tap('KeyQ');
+    if (this.hit(B.R3)) this.tap(!flute && !dialog && g.save?.items?.cipolla ? 'KeyX' : 'KeyQ');
 
     if (this.hit(B.START)) { if (g.mode === 'play') g.pause(); return; }
     if (this.hit(B.BACK) && g.mode === 'play') { g.pause(); g.ui.openPauseTab && g.ui.openPauseTab('map'); return; }

@@ -33,6 +33,7 @@ export const CLOAKS = {
   specchio: { scarf: '#e8f4ff', name: 'Manto dello Specchio', how: 'Arriva in fondo al Secondo Canto', color: '#b8d4e8', look: { '1,1': '#c4dcec', '0,1': '#3a5a7a' } },
   sabbia: { scarf: '#2f8a96', name: 'Manto delle Dune', how: 'Trova le dodici rose del deserto', color: '#d89a4a', look: { '1,1': '#d0903e', '0,1': '#1f5f6a' } },
   petali: { scarf: '#fff0f6', name: 'Manto di Petali', how: 'Riporta gli otto oggetti smarriti nel Regno nell\'Erba', color: '#f088b8', look: { '1,1': '#ec80b2', '0,1': '#6f9f3c' } },
+  ora: { scarf: '#d8a83a', name: 'Manto della Mezzanotte', how: 'Ascolta il Cucù, in cima all\'Ora Zero', color: '#2a2f5a', look: { '1,1': '#232850', '0,1': '#d8b04a' } },
   airone: { scarf: '#a8362f', name: 'Manto dell\'Airone', how: 'Vinci il duello con il Maestro Airone', color: '#7f90aa', look: { '1,1': '#6d7f9c', '0,1': '#efece2' } },
   stelle: { scarf: '#ffe9a8', name: 'Manto delle Stelle', how: 'Trova le sei costellazioni con Elpidio', color: '#24356f', look: { '1,1': '#1e2c62', '0,1': '#c8a04a' } },
   storie: { scarf: '#ff9a4a', name: 'Manto delle Storie', how: 'Ascolta tutte le storie della veglia', color: '#7a2f45', look: { '1,1': '#6e2a40', '0,1': '#d89a4a' } },

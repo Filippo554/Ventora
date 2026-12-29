@@ -79,6 +79,14 @@ export function makeItemModel(type) {
       if (big) { const gem = mesh(new THREE.OctahedronGeometry(0.07), wind ? mat('#80e0ff', { e: '#30a0ff', ei: 1.8 }) : mat('#ff3060', { e: '#ff1040', ei: 1.5 }), 0, 0.25, 0); g.add(gem); }
       break;
     }
+    case 'cipolla': {
+      // a pocket watch with a lid, a crown and hands that go the wrong way
+      const sil = mat('#d8d4cc', { m: 0.95, r: 0.22 }), gold = mat('#e0b050', { m: 0.9, r: 0.25 }), ink = mat('#2a2230', { r: 0.5 }), face = mat('#f6edd6', { e: '#ffe0a0', ei: 0.25, r: 0.5 }), W = new THREE.Group(); g.add(W); W.rotation.x = 0.15;
+      const c = mesh(new THREE.SphereGeometry(0.3, 32, 20), sil, 0, 0, 0); c.scale.z = 0.42; W.add(c); W.add(mesh(new THREE.TorusGeometry(0.29, 0.03, 10, 40), gold, 0, 0, 0.05)); const f = mesh(new THREE.CylinderGeometry(0.255, 0.255, 0.05, 40), face, 0, 0, 0.115); f.rotation.x = Math.PI / 2; W.add(f);
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, t = mesh(new THREE.BoxGeometry(0.014, i % 3 ? 0.03 : 0.055, 0.01), ink, Math.sin(a) * 0.215, Math.cos(a) * 0.215, 0.143); t.rotation.z = -a; W.add(t); } const h1 = mesh(new THREE.BoxGeometry(0.018, 0.17, 0.01), ink, 0, 0.075, 0.147); W.add(h1); const h2 = mesh(new THREE.BoxGeometry(0.024, 0.11, 0.01), ink, -0.045, 0.02, 0.15); h2.rotation.z = 1.15; W.add(h2); W.add(mesh(new THREE.SphereGeometry(0.022, 10, 8), gold, 0, 0, 0.15));
+      W.add(mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 14), gold, 0, 0.33, 0)); W.add(mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 24), gold, 0, 0.43, 0));
+      break;
+    }
     case 'gauntlet': {
       // leather glove with a brass cuff and a spiral wind crystal on the back
       const lea = mat('#6a4a30', { r: 0.8 }), brass = mat('#d0a050', { m: 0.85, r: 0.3 }), cry = mat('#bfeaff', { e: '#40b0ff', ei: 1.6, r: 0.2 });

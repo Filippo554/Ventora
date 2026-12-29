@@ -57,6 +57,8 @@ import { Desert } from './game/desert.js';
 import { Meadow } from './game/erba.js';
 import { Borgo } from './game/borgo.js';
 import { Maestro } from './game/maestro.js';
+import { Tempo } from './game/tempo.js';
+import { Ora } from './game/ora.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -91,6 +93,7 @@ const ITEMS = {
   lens: { name: 'Lente del faro', text: 'Hai recuperato la grande Lente del faro!\nRiportala a Corrado, sul promontorio.', big: true, apply: (S) => { S.items.lens = true; S.flags.kingCrab = true; } },
   goldTack: { name: 'Finimenti d\'oro', text: 'Hai ottenuto i Finimenti d\'oro!\nNuvola li porta con orgoglio: ora galoppa ancora più veloce.', big: true, apply: (S) => (S.items.goldTack = true) },
   spyglass: { name: 'Cannocchiale di Corrado', text: 'Hai ottenuto il Cannocchiale di Corrado!\nPremi {KeyC} per guardare lontano, la rotellina per avvicinare. Muoviti per riporlo.', big: true, apply: (S) => (S.items.spyglass = true) },
+  cipolla: { name: 'La Cipolla', text: 'Hai ottenuto la Cipolla, l\'orologio che va all\'indietro!\nGuarda qualcosa che si è mosso e premi {KeyX}: ripercorrerà il suo passato. Premi di nuovo per fermarlo.', big: true, apply: (S) => (S.items.cipolla = true) },
   gauntlet: { name: 'Guanto del Vento', text: 'Hai trovato il Guanto del Vento!\nPremi {KeyG} per scagliare una folata: fa girare le pale, spinge le sfere di pietra e abbatte i nemici in volo.', big: true, apply: (S) => (S.items.gauntlet = true) },
   bigKey2: { name: 'Chiave dei Venti', text: 'Hai trovato la Chiave dei Venti!\nApre la grande porta che conduce alla vetta del tempio.', big: true, apply: (S) => (templeState(S).bigKey = true) },
   windHeart: { name: 'Cuore dei Venti', text: 'Hai ottenuto il Cuore dei Venti!\nIl respiro delle Rupi, finalmente calmo. Portalo al mulino di Gino.', big: true, apply: (S) => (S.items.windHeart = true) },
@@ -168,7 +171,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -264,7 +267,7 @@ class Game {
     prog(0.95, 'Preparazione degli shader');
     await wait(20);
     const warm = new THREE.Group(); warm.position.set(0, -400, 0);
-    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'favilla', 'amber', 'emberHeart', 'emberBlade', 'arrows', 'gem', 'gem5', 'gem20', 'gem50', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
+    for (const t of ['gear', 'sword', 'shield', 'bow', 'flute', 'potion', 'heartContainer', 'heartPiece', 'seed', 'windHeart', 'gauntlet', 'cipolla', 'smallKey', 'bigKey', 'bigKey2', 'bigKey3', 'hook', 'tidePearl', 'glider', 'favilla', 'amber', 'emberHeart', 'emberBlade', 'arrows', 'gem', 'gem5', 'gem20', 'gem50', 'heart', 'firefly']) { try { warm.add(makeItemModel(t)); } catch (e) {} }
     this.overworld.scene.add(warm);
     try { await Promise.race([this.renderer.compileAsync(this.overworld.scene, this.camera), wait(9000)]); } catch (e) { try { this.renderer.compile(this.overworld.scene, this.camera); } catch (e2) {} }
     this.overworld.scene.remove(warm);
@@ -476,7 +479,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
-    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync(); this.desert.sync(); this.meadow.sync(); this.borgo.sync(); this.maestro.sync();
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync(); this.desert.sync(); this.meadow.sync(); this.borgo.sync(); this.maestro.sync(); this.ora.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -583,7 +586,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera', 'deserto', 'erba'].includes(this.level.name) ? 'overworld' : this.level.name;
+    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera', 'deserto', 'erba', 'orologio'].includes(this.level.name) ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -951,7 +954,7 @@ class Game {
     await this.ui.fade(true, 400);
     const S = this.save; S.hp = Math.min(S.maxHp, 12);
     const p = this.player; p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
-    if (this.desert.on) this.desert.again(); else if (this.meadow.on) this.meadow.again();
+    if (this.desert.on) this.desert.again(); else if (this.meadow.on) this.meadow.again(); else if (this.ora.on) this.ora.again();
     else if (this.level.indoor) {
       this.dungeon.bossOn = false; this.dungeon.arenaOn = false;
       this.setLevel(this.buildDungeon(this.level.name));
@@ -1009,7 +1012,7 @@ class Game {
   updateMusic(force = false) {
     if (this.endingMusic) return;
     let t;
-    if (this.level.indoor) t = this.level.name === 'torre' ? 'torre' : this.level.name === 'miniera' ? (this.mine.B && !['over', 'gone', 'dizzy'].includes(this.mine.B.st) ? 'boss' : 'miniera') : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
+    if (this.level.indoor) t = this.level.name === 'orologio' ? this.ora.music : this.level.name === 'torre' ? 'torre' : this.level.name === 'miniera' ? (this.mine.B && !['over', 'gone', 'dizzy'].includes(this.mine.B.st) ? 'boss' : 'miniera') : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
       t = this.desert.on ? this.desert.music : this.meadow.on ? this.meadow.music : this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.lenta.music ? this.lenta.music : this.mercato.music ? this.mercato.music : this.giornata.music ? this.giornata.music : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : (this.overworld.winter.on || this.stagioni.music) && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? (this.overworld.winter.on ? 'snow' : this.stagioni.music) : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
@@ -1276,7 +1279,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {
@@ -1291,7 +1294,7 @@ class Game {
     // interaction prompt
     if (this.mode === 'play' && ['normal', 'charge', 'swim'].includes(p.state)) {
       const e = this.findInteractable();
-      if (e || !p.hookAim) this.ui.prompt(e ? e.interact.label : null); else this.ui.prompt(p.hookAim.enemy ? 'Tira a te' : 'Aggancia', this.hookKey);
+      if (e || !p.hookAim) this.ui.prompt(e ? e.interact.label : this.tempo.hint, e || !this.tempo.hint ? undefined : this.rewKey); else this.ui.prompt(p.hookAim.enemy ? 'Tira a te' : 'Aggancia', this.hookKey);
     } else this.ui.prompt(this.mode === 'play' && p.state === 'sail' ? p.seaHint : null);
     // NPC markers
     if (this.markers) for (const { e, m } of this.markers) {
@@ -1318,10 +1321,10 @@ class Game {
     const st = this.gamepad && this.gamepad.active ? this.gamepad.style : 'kb', k = (t, c = '') => `<kbd${c ? ` class="${c}"` : ''}>${t}</kbd>`;
     if (st === 'kb') {
       const L = (c) => this.input.label(c), mv = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(L);
-      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), hook: k(L('KeyT')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), left: k(L('KeyA')), right: k(L('KeyD')) };
+      return { move: k(mv.every((x) => x.length === 1) ? mv.join('') : mv.join(' ')), run: k(L('ShiftLeft')), talk: k(L('KeyE')), atk: k('Clic sx'), shield: k('Clic dx'), lock: k(L('KeyQ')), roll: k(L('Space')), next: k(L('Tab')), shoot: k('Clic sx'), bow: k(L('KeyR')), gust: k(L('KeyG')), hook: k(L('KeyT')), flute: k(L('KeyF')), pause: k('Esc'), potion: k(L('KeyH')), spy: k(L('KeyC')), rew: k(L('KeyX')), left: k(L('KeyA')), right: k(L('KeyD')) };
     }
     const ps = st === 'ps', f = (x, p) => k(ps ? p : x, 'pb');
-    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), hook: k('◀'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀') };
+    return { left: k('L'), right: '', move: k('L'), run: k('L3'), talk: f('A', '✕'), atk: f('X', '□'), shield: k(ps ? 'R1' : 'RB'), lock: k(ps ? 'L1' : 'LB'), roll: f('B', '○'), next: k(this.save?.items?.gauntlet ? '◀' : '◀ ▶'), shoot: k(ps ? 'R2' : 'RT'), bow: f('Y', '△'), gust: k('▶'), hook: k('◀'), flute: k('▲'), pause: k(ps ? 'Options' : 'Start'), potion: k('▼'), spy: k('◀'), rew: k('R3') };
   }
   // {KeyF} in a text becomes the key the player bound to that action
   keyText(t) { return t.replace(/\{(Key[A-Z]|Digit\d|Space|ShiftLeft|Tab)\}/g, (m, c) => this.input.label(c)); }
@@ -1329,7 +1332,7 @@ class Game {
     const K = this.glyphs(), strip = (h) => h.replace(/<[^>]+>/g, '');
     const set = (id, v) => { const b = document.querySelector('#' + id + ' b'); if (b) b.textContent = strip(v); };
     set('s-sword', K.atk); set('s-bow', K.bow); set('s-flute', K.flute); set('s-potion', K.potion);
-    const pk = document.querySelector('#prompt kbd'); if (pk) pk.textContent = strip(K.talk); this.ui.talkKey = strip(K.talk); this.hookKey = strip(K.hook || 'T');
+    const pk = document.querySelector('#prompt kbd'); if (pk) pk.textContent = strip(K.talk); this.ui.talkKey = strip(K.talk); this.hookKey = strip(K.hook || 'T'); this.rewKey = strip(K.rew || 'X');
     this.hintT = -1; this.lastHint = null;
     if (this.ui.fluteRelabel) this.ui.fluteRelabel();
   }

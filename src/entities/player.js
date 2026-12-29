@@ -232,6 +232,7 @@ export class Player {
           if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
           if (inp.hit('KeyG') && !g.level.home) { this.startGust(); break; }
           if (inp.hit('KeyT') && S.items.hook && !g.level.home) { this.throwHook(); break; }
+          if (inp.hit('KeyX') && S.items.cipolla && !g.level.home) g.tempo.press();
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
           if (inp.hit('KeyE')) g.tryInteract();
