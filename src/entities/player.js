@@ -227,7 +227,7 @@ export class Player {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
-          if (this.rollBuf > 0 && flat) { if (this.coyT > 0) this.hop(); } else if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
+          if (this.rollBuf > 0 && (flat || g.level.salto)) { if (this.coyT > 0) this.hop(); } else if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
           if (this.rollBuf > 0 && this.onGround && g.save.items.glider && g.level === g.overworld && g.sky.lift(this.pos) > 0.2) { this.rollBuf = 0; this.startGlide(true); break; }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
           if (inp.hit('KeyR') && !g.level.home) { this.startAim(); break; }
@@ -417,7 +417,7 @@ export class Player {
     this.pos.x = x; this.pos.z = z;
     // vertical
     const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.05);
-    if (fly) { this.flyT = g.time; if (blocked) this.gv = Math.min(this.gv, 3.5); } else this.vel.y -= 28 * dt;
+    if (fly) { this.flyT = g.time; if (blocked) this.gv = Math.min(this.gv, 3.5); } else this.vel.y -= (L.peso ?? 28) * dt;
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= ground + 0.001) {
       if (!this.onGround && this.vel.y < -9) {
@@ -425,7 +425,7 @@ export class Player {
         if (L.ripples && ground < -0.05) { g.audio.play('wade', { vol: 1.6, pitch: 0.8 }); g.particles.splash(this.pos.x, 0.05, this.pos.z); L.ripples.spawn(this.pos.x, 0, this.pos.z, 2.2, 1.3, 0.6); L.ripples.spawn(this.pos.x, 0, this.pos.z, 1.2, 0.9, 0.4); }
         else { g.audio.play('land', { vol: Math.min(1.6, 0.4 + impact * 0.07), s: L.surfaceAt ? L.surfaceAt(this.pos.x, this.pos.z, ground) : 'stone' }); g.particles.dust(this.pos.x, ground + 0.05, this.pos.z, 6, L.dustColor); }
         // a real drop (about two metres) bends the knees: a short landing that slows Arin down
-        if (impact > 11 && this.state === 'normal' && !L.flat) { this.landT = 0.22; g.camRig.dip = Math.min(0.25, (impact - 9) * 0.03); }
+        if (impact > 11 && this.state === 'normal' && !L.flat && !L.salto) { this.landT = 0.22; g.camRig.dip = Math.min(0.25, (impact - 9) * 0.03); }
       }
       this.pos.y = ground; this.vel.y = 0; this.onGround = true;
     } else if (this.pos.y - ground > 0.35) this.onGround = false;
@@ -482,7 +482,7 @@ export class Player {
   // only where the valley is seen from the side (the shadow theatre): a real jump, higher the longer the key is held
   hop() { const g = this.game; this.rollBuf = 0; this.coyT = 0; if (this.state !== 'normal') this.state = 'normal'; this.vel.y = 11.9; this.onGround = false; this.hopping = true; this.pos.y += 0.02; g.audio.play('swing', { vol: 0.25, pitch: 1.5 }); g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 3, g.level.dustColor); }
   startRoll(wish) {
-    if (this.game.level.flat) { if (this.onGround || this.coyT > 0) this.hop(); else this.state = 'normal'; return; }
+    if (this.game.level.flat || this.game.level.salto) { if (this.onGround || this.coyT > 0) this.hop(); else this.state = 'normal'; return; }
     this.did('roll'); this.state = 'roll'; this.t2 = 0; this.rollCut = false;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
     if (!this.lockTarget) this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);

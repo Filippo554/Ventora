@@ -144,7 +144,7 @@ export class GamepadInput {
     // gameplay
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
     // on the shadow stage the button is a jump: how long it is held decides how high
-    if (g.level?.flat) { if (this.hit(B.A) && canTalk) this.tap('KeyE'); else this.hold('Space', this.btn(B.B) || this.btn(B.A) && (this.held.has('Space') || this.hit(B.A))); }
+    if (g.level?.flat || g.level?.salto) { if (this.hit(B.A) && canTalk) this.tap('KeyE'); else this.hold('Space', this.btn(B.B) || this.btn(B.A) && (this.held.has('Space') || this.hit(B.A))); }
     else { this.hold('Space', false); if (this.hit(B.A)) this.tap(canTalk ? 'KeyE' : 'Space'); if (this.hit(B.B)) this.tap('Space'); }
     const aiming = g.player?.state === 'aim';
     this.hold('KeyJ', this.btn(B.X) || this.btn(B.RT) && !aiming);

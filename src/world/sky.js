@@ -36,7 +36,7 @@ void main(){
   gl_Position = p.xyww; // at far plane
 }`;
 const skyFrag = `
-uniform vec3 uAirSun; uniform vec3 uBottom; uniform vec3 uMoonDir; uniform float uTime; uniform float uStars; uniform float uVeil;
+uniform vec3 uAirSun; uniform vec3 uBottom; uniform vec3 uMoonDir; uniform float uTime; uniform float uStars; uniform float uVeil; uniform float uOrto;
 varying vec3 vDir;
 ${SKY_PARS}
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -78,6 +78,9 @@ void main(){
       }
     }
   }
+  // Ersilia's orchard: three little ripe moons beside the great one
+  if (uOrto > 0.01 && uStars > 0.01) { vec3 ox = normalize(cross(vec3(0.0, 1.0, 0.0), uMoonDir)), oy = cross(uMoonDir, ox);
+    for (int i = 0; i < 3; i++) { float fi = float(i), an = 0.5 + fi * 1.35 + uTime * 0.004; vec3 c = normalize(uMoonDir + (ox * cos(an) + oy * sin(an)) * (0.075 + fi * 0.026)); float rr = 0.0088 - fi * 0.0018; vec2 q = vec2(dot(d, ox) - dot(c, ox), dot(d, oy) - dot(c, oy)) / rr; float r2 = dot(q, q); if (dot(d, uMoonDir) > 0.5) { col += vec3(0.9, 0.66, 0.3) * exp(-r2 * 0.16) * 0.10 * uStars * uOrto; if (r2 < 1.0) { vec3 n = vec3(q, sqrt(1.0 - r2)); vec3 mc = vec3(1.5, 1.22, 0.62) * (0.8 + 0.35 * fbm(q * 1.8 + fi * 7.0)) * (0.15 + 0.85 * smoothstep(-0.2, 0.5, dot(n, normalize(vec3(-0.62, 0.3, 0.55))))); col = mix(col, mc, smoothstep(1.0, 0.8, r2) * uStars * uOrto); } } } }
   // the sun
   float sd = dot(d, uSunDir);
   col += uSunColor * smoothstep(0.99962, 0.99978, sd) * 16.0 * smoothstep(-0.02, 0.01, h);
@@ -118,7 +121,7 @@ export class Sky {
     this.clouds = new Clouds();
     this.uniforms = {
       uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uBottom: { value: new THREE.Color('#2a3a28') },
-      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uGlowK: { value: 1 },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uGlowK: { value: 1 }, uOrto: { value: 0 },
       uTime: { value: 0 }, uStars: { value: 0 }, uVeil: { value: 0.3 }, uCloudSun: { value: new THREE.Color() }, uCloudAmb: { value: new THREE.Color() }, ...this.clouds.shared,
       uAirSun: ATMOS.uAirSun, uCloudTex: ATMOS.uCloudTex,
     };
@@ -149,6 +152,7 @@ export class Sky {
     this.transition = null;
     this.update(0, new THREE.Vector3());
   }
+  orto(k) { this.uniforms.uOrto.value = k; }
   get isNight() { return this.time < 0.235 || this.time > 0.77; }
   get hour() { return (this.time * 24) % 24; }
   setShadowQuality(q) {

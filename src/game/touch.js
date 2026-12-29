@@ -191,7 +191,7 @@ export class TouchControls {
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
     this.btns.talk.el.classList.toggle('off', !canTalk);
     this.btns.sword.el.querySelector('span').textContent = lens ? 'Unisci' : fishing ? 'Lancia' : g.player?.state === 'aim' ? 'Scocca' : 'Spada';
-    this.btns.roll.el.querySelector('span').textContent = g.level?.flat ? 'Salta' : 'Capriola';
+    this.btns.roll.el.querySelector('span').textContent = g.level?.flat || g.level?.salto ? 'Salta' : 'Capriola';
     if (g.player?.state === 'aim') this.btns.sword.el.style.display = 'flex';
     this.pauseBtn.el.style.display = playing || m === 'pause' ? 'flex' : 'none';
     root_hint(this.root, playing && !this.stick && (S.playTime || 0) < 120);
