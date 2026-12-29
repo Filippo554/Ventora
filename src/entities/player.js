@@ -819,7 +819,7 @@ export class Player {
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home;
+    this.sword.visible = !!S.items.sword && !home && !g.fox.busy;
     this.shield.visible = !!S.items.shield && !home;
     this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';

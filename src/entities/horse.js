@@ -8,7 +8,7 @@ import { rate } from '../engine/particles.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // a closed tube through rings [y, z, half width, half height] lying in the middle plane of the animal
-function loft(rings, M = 18, tint) {
+export function loft(rings, M = 18, tint) {
   const pos = [], col = [], idx = [], N = rings.length;
   for (let i = 0; i < N; i++) {
     const a = rings[Math.max(0, i - 1)], b = rings[Math.min(N - 1, i + 1)], [y, z, rx, ry, x = 0] = rings[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ty = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
@@ -19,7 +19,7 @@ function loft(rings, M = 18, tint) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (tint) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 // smooth the few hand-set rings into many
-function smooth(K, n = 5) {
+export function smooth(K, n = 5) {
   const out = []; for (let i = 0; i < K.length - 1; i++) { const p = [K[Math.max(0, i - 1)], K[i], K[i + 1], K[Math.min(K.length - 1, i + 2)]];
     for (let k = 0; k < n; k++) { const t = k / n; out.push(K[i].map((_, c) => { const [a, b, d, e] = p.map((q) => q[c]); return 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); })); } }
   out.push(K[K.length - 1]); return out;
