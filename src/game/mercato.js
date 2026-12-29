@@ -100,7 +100,7 @@ export class Mercato {
     for (const n of this.folk) n.pos.y = n.base; if (this.hide) g.player.obj.visible = false;
     // the night waits for whoever is still shopping
     if (want && this.near && ow.sky.time > 0.19 && ow.sky.time < 0.3) ow.sky.time = 0.19;
-    if (d < 21 && want) { let b = null, m = 99; for (const s of this.stalls) { const q = Math.hypot(s.x - p.x, s.z - p.z); if (q < m) { m = q; b = s; } } this.lights[1].position.set(b.x + Math.sin(b.a) * 2.1, b.y + 2.1, b.z + Math.cos(b.a) * 2.1); if (rate(0.25, dt)) { const a = Math.random() * 6.283, r = Math.random() * 9; g.particles.emit({ x: CX + Math.sin(a) * r, y: this.y0 + 0.4, z: CZ + Math.cos(a) * r, count: 1, spread: 0.3, velSpread: 0.2, vy: 0.5, color: '#ffe2a0', color2: '#ffb060', size: 0.07, size1: 0, life: 4, gravity: -0.05 }); } }
+    if (d < 21 && want) { let b = null, m = 99; for (const s of this.stalls) { const q = Math.hypot(s.x - p.x, s.z - p.z); if (q < m) { m = q; b = s; } } this.lights[1].position.set(b.x + Math.sin(b.a) * 1.9, b.y + 3.1, b.z + Math.cos(b.a) * 1.9); if (rate(0.25, dt)) { const a = Math.random() * 6.283, r = Math.random() * 9; g.particles.emit({ x: CX + Math.sin(a) * r, y: this.y0 + 0.4, z: CZ + Math.cos(a) * r, count: 1, spread: 0.3, velSpread: 0.2, vy: 0.5, color: '#ffe2a0', color2: '#ffb060', size: 0.07, size1: 0, life: 4, gravity: -0.05 }); } }
     if (g.mode !== 'play' || g.player.state !== 'normal') return; if (!this.F.mercatoVisto && !this.F.mercato && d < 170 && d > 30 && g.time > 4) { this.F.mercatoVisto = true; g.ui.toast('A ovest, sopra le Rovine del Sole, si è accesa una luna in più.', 5200); g.audio.play('campana', { vol: 0.25, pitch: 1.6 }); }
     if (!this.F.mercato && d < 13 && this.k > 0.2 && !this.busy) this.first();
   }
