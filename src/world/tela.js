@@ -95,7 +95,7 @@ export class TelaLevel {
     this.U = { uPv: { value: T }, uPn: ATMOS.uCloudTex, uTut: { value: new THREE.Vector4(0, 0, 0, -99) }, uArin: { value: V() }, uBia: { value: C(BIANCO) }, uMac: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, -999, 0, 0.01)) }, uTin: { value: Array.from({ length: 12 }, () => C(HUES.ocra)) }, uTt: { value: 0 } };
     this.collision = new CollisionWorld(8); this.collision.ground = () => -1e8; this.collision.movers = [this]; S.userData.free = () => T.dispose();
     CACHE ||= forme().map((q) => ({ ...q, g: tinge(q.f.mesh(q.h, { ao: 0.9 }), q.col) })); this.mat = this.dip({ vertexColors: true, roughness: 0.92 }); this.F = CACHE; for (const q of CACHE) { const m = new THREE.Mesh(q.g, this.mat); m.castShadow = m.receiveShadow = true; S.add(m); }
-    this.luci(); this.cielo(); this.boschi(); this.erba(); this.case(); this.stagno();
+    this.luci(); this.cielo(); this.boschi(); this.erba(); this.case(); this.stagno(); this.rilievo();
   }
   get indoor() { return true; } get outdoors() { return false; } get title() { return 'La Tela Bianca'; } get subtitle() { return 'C\'era un quadro, qui'; } get music() { return 'tela'; } get peso() { return 26; }
   surfaceAt() { return 'grass'; } isUnsafe() { return false; } isBlocked() { return false; } cutGrassAt() {} fires() { return []; } add(o) { this.entities.push(o); if (o.obj) this.scene.add(o.obj); return o; } playerSpawn() { return { x: POSTI.inizio[0], y: 0.3, z: POSTI.inizio[2], yaw: PI / 2 }; }
