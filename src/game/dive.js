@@ -117,8 +117,25 @@ export const swimmer = {
   swimPose(dt) {
     const v = this.swimV, sp = v.length(), h = Math.hypot(v.x, v.z), k = this.lay = damp(this.lay || 0, smoothstep(0.5, 3.2, sp), 4, dt), pit = Math.atan2(v.y, Math.max(h, 0.4)); this.dive2 = damp(this.dive2 || 0, sp > 0.8 ? clamp(pit, -1.25, 1.25) : 0, 5, dt); const turn = angleDiff(this.yawWas ?? this.yaw, this.yaw) / Math.max(dt, 1e-3); this.yawWas = this.yaw; this.bankS = damp(this.bankS || 0, clamp(-turn * 0.22, -0.7, 0.7), 4, dt); const a = k * (1.18 - this.dive2) + (1 - k) * 0.12, o = this.obj; o.rotation.order = 'YXZ'; o.rotation.set(a, this.yaw, this.bankS * k); const c = 0.85, sa = Math.sin(a), ca = Math.cos(a); o.position.set(this.pos.x - Math.sin(this.yaw) * sa * c, this.pos.y + 0.95 - ca * c + Math.sin(this.t * 1.3) * 0.06 * (1 - k), this.pos.z - Math.cos(this.yaw) * sa * c);
   },
+  // the clips only write what changes: give every bone back as it was before the stroke, on land too
+  swimUndo() { if (this.limbs) { for (const [b, q] of this.limbs) b.quaternion.copy(q); this.limbs = null; } },
   swimLimbs() {
-    const B = this.model.bones, w = this.stroke || 0, k = this.lay || 0, pull = 0.5 + 0.5 * Math.sin(w), kick = Math.max(0, Math.sin(w - 1.1)), idle = Math.sin(this.t * 2.2) * 0.22; const rot = (n, x, y, z) => { const b = B[n]; if (b) { _q.setFromEuler(_e.set(x, y, z)); b.quaternion.multiply(_q); } }; const dash = smoothstep(0.35, 0.8, this.dashT || 0); for (const [s, d] of [['l', 1], ['r', -1]]) { const open = lerp(pull, 0, dash); rot('upperarm.' + s, -k * (2.3 - open * 1.5) - (1 - k) * (0.35 + idle * 0.5), 0, d * (k * open * 1.1 + (1 - k) * (0.75 + idle))); rot('lowerarm.' + s, -k * open * 0.7 - (1 - k) * 0.5, 0, 0); const g = lerp(kick, 0, dash); rot('upperleg.' + s, -k * g * 0.75 + (1 - k) * Math.sin(this.t * 2.6 + d * 1.57) * 0.4, 0, d * k * g * 0.5); rot('lowerleg.' + s, k * (g * 1.25 + 0.1) + (1 - k) * (0.35 + Math.sin(this.t * 2.6 + d * 1.57 + 1) * 0.3), 0, 0); } if (B.head) rot('head', -k * 0.75, 0, 0);
+    this.limbs = LIMBS.map((n) => this.model.bones[n]).filter(Boolean).map((b) => [b, b.quaternion.clone()]); const B = this.model.bones, k = this.lay || 0, w = ((this.stroke || 0) / 6.28318) % 1, t = this.t, dash = smoothstep(0.35, 0.75, this.dashT || 0); this.obj.updateMatrixWorld(true); const root = this.obj.quaternion;
+    // point a bone along a direction given in the body's own frame: y towards the head, z out of the chest
+    const aim = (n, x, y, z) => { const b = B[n], c = b && b.children[0]; if (!c) return; b.parent.getWorldQuaternion(_q).invert(); _a.set(x, y, z).normalize().applyQuaternion(root).applyQuaternion(_q); _b.copy(c.position).normalize(); b.quaternion.setFromUnitVectors(_b, _a); b.updateMatrixWorld(true); };
+    // the stroke: glide, sweep wide down to the hips, gather at the chest, reach again; the frog kick comes with the reach
+    const key = (K) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < w) i++; const A = K[i], C = K[i + 1], q = smoothstep(A[0], C[0], w); return [1, 2, 3].map((j) => lerp(A[j], C[j], q)); };
+    const U = key(ARM), L = key(FORE), T = key(THIGH), S = key(SHIN);
+    for (const [s, d] of [['l', 1], ['r', -1]]) {
+      const i = Math.sin(t * 2.1 + (d > 0 ? 0 : 0.5)), c = Math.sin(t * 2.6 + d * 1.57), mix = (P, x, y, z, gx, gy, gz) => [lerp(lerp(x, P[0], k), gx, dash) * d, lerp(lerp(y, P[1], k), gy, dash), lerp(lerp(z, P[2], k), gz, dash)];
+      aim('upperarm.' + s, ...mix(U, 0.95, -0.42 + i * 0.22, 0.3, 0.22, -1, 0.05)); aim('lowerarm.' + s, ...mix(L, 0.75, -0.2 - i * 0.3, 0.75, 0.12, -1, 0.12));
+      aim('upperleg.' + s, ...mix(T, 0.16, -1, 0.28 + c * 0.42, 0.05, -1, 0)); aim('lowerleg.' + s, ...mix(S, 0.1, -1, -0.35 + c * 0.35, 0.05, -1, -0.05));
+    }
+    const h = B.head; if (h) { _q.setFromEuler(_e.set(-k * 0.75, 0, 0)); h.quaternion.multiply(_q); }
   },
 };
-const _q = new THREE.Quaternion(), _e = new THREE.Euler(); void KELP; void GARDEN; void WRECK;
+// phase, then direction: out to the side, up to the head, out of the chest
+const ARM = [[0, 0.2, 1, 0.12], [0.3, 0.2, 1, 0.12], [0.5, 1, 0.45, 0.15], [0.68, 0.75, -0.7, 0.3], [0.82, 0.35, -0.55, 0.75], [1, 0.2, 1, 0.12]], FORE = [[0, 0.02, 1, 0.1], [0.3, 0.02, 1, 0.1], [0.5, 0.9, 0.35, 0.45], [0.68, 0.1, -0.5, 0.8], [0.82, -0.35, 0.75, 0.55], [1, 0.02, 1, 0.1]];
+const THIGH = [[0, 0.07, -1, -0.02], [0.55, 0.07, -1, -0.02], [0.8, 0.6, -0.6, 0.55], [0.92, 0.5, -0.9, 0.12], [1, 0.07, -1, -0.02]], SHIN = [[0, 0.03, -1, -0.12], [0.55, 0.03, -1, -0.12], [0.8, 0.25, -0.75, -0.75], [0.92, 0.55, -1, -0.1], [1, 0.03, -1, -0.12]];
+const LIMBS = ['head', 'upperarm.l', 'upperarm.r', 'lowerarm.l', 'lowerarm.r', 'upperleg.l', 'upperleg.r', 'lowerleg.l', 'lowerleg.r'];
+const _a = V(), _b = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(); void KELP; void GARDEN; void WRECK;

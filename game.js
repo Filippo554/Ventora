@@ -67148,13 +67148,14 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     for (const k of Object.keys(q.attributes)) if (!["position", "normal", "color"].includes(k)) q.deleteAttribute(k);
     return q;
   };
-  function branchCoral(seed) {
+  function branchCoral(seed, far) {
     const r = mulberry32(seed), out = [], grow = (p, d, len, rad, lv) => {
-      const q = p.clone().addScaledVector(d, len), g = new CylinderGeometry(rad * 0.72, rad, len, 7, 1, true);
+      const q = p.clone().addScaledVector(d, len), g = new CylinderGeometry(rad * 0.72, rad, len, far ? 4 : 7, 1, true);
       g.translate(0, len / 2, 0);
       g.applyQuaternion(new Quaternion().setFromUnitVectors(V10(0, 1, 0), d));
       g.translate(p.x, p.y, p.z);
       out.push(plain(g));
+      if (!lv && far) return;
       if (!lv) {
         const t = new SphereGeometry(rad * 0.86, 7, 5);
         t.translate(q.x, q.y, q.z);
@@ -67169,15 +67170,15 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     };
     for (let i = 0; i < 4; i++) {
       const a = i / 4 * 6.283 + r(), d = V10(Math.sin(a) * 0.55, 1, Math.cos(a) * 0.55).normalize();
-      grow(V10(Math.sin(a) * 0.08, -0.08, Math.cos(a) * 0.08), d, 0.34 + r() * 0.12, 0.072, 3);
+      grow(V10(Math.sin(a) * 0.08, -0.08, Math.cos(a) * 0.08), d, 0.34 + r() * 0.12, 0.072, far ? 2 : 3);
     }
     return paintGeo(mergeGeometries(out), (x, y, z) => {
       const k = smoothstep2(0.35, 1.25, Math.hypot(x, y, z));
       return C5("#8f8a84").lerp(C5("#ffffff"), k);
     });
   }
-  function brainCoral() {
-    const g = new SphereGeometry(0.7, 60, 34, 0, 6.2832, 0, Math.PI * 0.6), P2 = g.attributes.position, m = [];
+  function brainCoral(far) {
+    const g = new SphereGeometry(0.7, far ? 18 : 46, far ? 9 : 26, 0, 6.2832, 0, Math.PI * 0.6), P2 = g.attributes.position, m = [];
     for (let i = 0; i < P2.count; i++) {
       const x = P2.getX(i), y = P2.getY(i), z = P2.getZ(i), n = Math.abs(sx8.noise(x * 3.4 + sx8.noise(y * 4, z * 4) * 0.8, z * 3.4 + y * 2.6)), k = smoothstep2(0.02, 0.26, n);
       m.push(k);
@@ -67191,10 +67192,10 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     g.deleteAttribute("uv");
     return g;
   };
-  function tableCoral(seed) {
+  function tableCoral(seed, far) {
     const r = mulberry32(seed), out = [];
     for (let k = 0; k < 3; k++) {
-      const R3 = 1 - k * 0.24, y = 0.42 + k * 0.3, g = new CylinderGeometry(R3, R3 * 0.72, 0.07, 64, 1), P2 = g.attributes.position, ox = (r() - 0.5) * 0.5 * k, oz = (r() - 0.5) * 0.5 * k;
+      const R3 = 1 - k * 0.24, y = 0.42 + k * 0.3, g = new CylinderGeometry(R3, R3 * 0.72, 0.07, far ? 20 : 56, 1), P2 = g.attributes.position, ox = (r() - 0.5) * 0.5 * k, oz = (r() - 0.5) * 0.5 * k;
       for (let i = 0; i < P2.count; i++) {
         const x = P2.getX(i), z = P2.getZ(i), d = Math.hypot(x, z), a = Math.atan2(x, z), q = 1 + 0.13 * Math.sin(a * 5 + k) + 0.07 * Math.sin(a * 11 + seed);
         P2.setXYZ(i, x * q + ox, P2.getY(i) + y + d * d * 0.11 + Math.sin(a * 17) * 0.012, z * q + oz);
@@ -67206,10 +67207,10 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     }
     return paintGeo(mergeGeometries(out), (x, y, z) => C5("#a89c90").lerp(C5("#ffffff"), smoothstep2(0.45, 1.05, Math.hypot(x, z))));
   }
-  function tubeSponge(seed) {
+  function tubeSponge(seed, far) {
     const r = mulberry32(seed), out = [];
     for (let i = 0; i < 9; i++) {
-      const h = 0.5 + r() * 0.95, a = r() * 6.283, d = Math.sqrt(r()) * 0.42, R3 = 0.1 + r() * 0.06, pr = [[R3 * 0.7, 0], [R3 * 0.95, h * 0.35], [R3 * 1.12, h * 0.8], [R3 * 1.18, h], [R3 * 1.02, h * 1.015], [R3 * 0.82, h * 0.95], [R3 * 0.6, h * 0.45], [1e-3, h * 0.4]].map((p) => new Vector2(p[0], p[1])), g = new LatheGeometry(pr, 20);
+      const h = 0.5 + r() * 0.95, a = r() * 6.283, d = Math.sqrt(r()) * 0.42, R3 = 0.1 + r() * 0.06, pr = [[R3 * 0.7, 0], [R3 * 0.95, h * 0.35], [R3 * 1.12, h * 0.8], [R3 * 1.18, h], [R3 * 1.02, h * 1.015], [R3 * 0.82, h * 0.95], [R3 * 0.6, h * 0.45], [1e-3, h * 0.4]].map((p) => new Vector2(p[0], p[1])), g = new LatheGeometry(pr, far ? 7 : 16);
       g.rotateZ((r() - 0.5) * 0.35);
       g.rotateX((r() - 0.5) * 0.35);
       g.translate(Math.sin(a) * d, -0.05, Math.cos(a) * d);
@@ -67217,18 +67218,18 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     }
     return paintGeo(mergeGeometries(out), (x, y) => C5("#7a6a78").lerp(C5("#ffffff"), smoothstep2(0, 1.1, y)));
   }
-  function anemone() {
-    const pos = [], idx = [], col = [], n = 74, r = mulberry32(6);
+  function anemone(far) {
+    const pos = [], idx = [], col = [], n = far ? 30 : 74, N4 = far ? 2 : 5, J = far ? 3 : 5, W = far ? 1.7 : 1, r = mulberry32(6);
     for (let k = 0; k < n; k++) {
       const a = k * 2.39996, d = Math.sqrt(k / n) * 0.3, L2 = 0.34 + r() * 0.16, lx = Math.sin(a) * d * 1.9, lz = Math.cos(a) * d * 1.9;
-      for (let i = 0; i <= 6; i++) {
-        const s = i / 6, o = pos.length / 3, R3 = 0.026 * (1 - s * 0.35) + (i === 6 ? 8e-3 : 0), cx = Math.sin(a) * d + lx * s * L2 * 0.9, cz = Math.cos(a) * d + lz * s * L2 * 0.9, cy = 0.14 + s * L2 * (1 - d * 0.6);
-        for (let j = 0; j < 5; j++) {
-          const q = j / 5 * 6.283;
+      for (let i = 0; i <= N4; i++) {
+        const s = i / N4, o = pos.length / 3, R3 = W * (0.026 * (1 - s * 0.35) + (i === N4 ? 8e-3 : 0)), cx = Math.sin(a) * d + lx * s * L2 * 0.9, cz = Math.cos(a) * d + lz * s * L2 * 0.9, cy = 0.14 + s * L2 * (1 - d * 0.6);
+        for (let j = 0; j < J; j++) {
+          const q = j / J * 6.283;
           pos.push(cx + Math.sin(q) * R3, cy, cz + Math.cos(q) * R3);
           const c = C5("#7a5068").lerp(C5("#ffffff"), s * s);
           col.push(c.r, c.g, c.b);
-          if (i < 6) idx.push(o + j, o + (j + 1) % 5, o + 5 + j, o + (j + 1) % 5, o + 5 + (j + 1) % 5, o + 5 + j);
+          if (i < N4) idx.push(o + j, o + (j + 1) % J, o + J + j, o + (j + 1) % J, o + J + (j + 1) % J, o + J + j);
         }
       }
     }
@@ -67237,7 +67238,7 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     g.setAttribute("color", new Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
-    const b = plain(new CylinderGeometry(0.36, 0.27, 0.24, 26).translate(0, 0.05, 0));
+    const b = plain(new CylinderGeometry(0.36, 0.27, 0.24, far ? 10 : 26).translate(0, 0.05, 0));
     paintGeo(b, () => C5("#a86a86"));
     return mergeGeometries([plain(g), b]);
   }
@@ -67265,8 +67266,8 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     t.anisotropy = 8;
     return t;
   }
-  function kelpGeo() {
-    const pos = [], idx = [], col = [], N4 = 30, A2 = C5("#3f4a12"), B3 = C5("#7d8a26"), D = C5("#6a6f18"), E3 = C5("#d0b23a"), r = mulberry32(12);
+  function kelpGeo(far) {
+    const pos = [], idx = [], col = [], N4 = far ? 10 : 30, A2 = C5("#3f4a12"), B3 = C5("#7d8a26"), D = C5("#6a6f18"), E3 = C5("#d0b23a"), r = mulberry32(12);
     for (let k = 0; k < 2; k++) {
       const o = pos.length / 3, a = k * 1.571;
       for (let i = 0; i <= N4; i++) for (const d of [-1, 1]) {
@@ -67280,11 +67281,11 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
         idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
     }
-    const M5 = 9;
-    for (let k = 0; k < 46; k++) {
-      const s = 0.05 + k / 46 * 0.94, a = k * 2.4 + r() * 0.5, L2 = (0.62 + r() * 0.3) * (1 - s * 0.25), o = pos.length / 3, dr = 0.03 + r() * 0.035, ph = r() * 6;
+    const M5 = far ? 3 : 9, K2 = far ? 26 : 46, F = far ? 1.6 : 1;
+    for (let k = 0; k < K2; k++) {
+      const s = 0.05 + k / K2 * 0.94, a = k * 2.4 + r() * 0.5, L2 = (0.62 + r() * 0.3) * (1 - s * 0.25), o = pos.length / 3, dr = 0.03 + r() * 0.035, ph = r() * 6;
       for (let i = 0; i <= M5; i++) for (const d of [-1, 1]) {
-        const u = i / M5, w = 0.075 * Math.pow(Math.sin(Math.PI * (0.05 + u * 0.93)), 0.7) * (1 - u * 0.35), rf = Math.sin(u * 13 + ph + d * 1.3) * 0.035, out = u * L2 * (1 - u * 0.25);
+        const u = i / M5, w = F * 0.075 * Math.pow(Math.sin(Math.PI * (0.05 + u * 0.93)), 0.7) * (1 - u * 0.35), rf = Math.sin(u * 13 + ph + d * 1.3) * 0.035, out = u * L2 * (1 - u * 0.25);
         pos.push(Math.sin(a) * (out + rf * 0.4) + Math.cos(a) * (w + 0.012) * d, s + u * dr * 1.6 - u * u * dr * 0.9 + rf * 0.05 * d, Math.cos(a) * (out + rf * 0.4) - Math.sin(a) * (w + 0.012) * d);
         const c = D.clone().lerp(E3, u * 0.7 + s * 0.25);
         col.push(c.r, c.g, c.b);
@@ -67529,7 +67530,7 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
       const o = mesh12(g, T("rock", 0.13, { vertexColors: true }));
       o.castShadow = false;
       this.scene.add(o);
-      const r = mulberry32(55), q = mergeVertices(plain(new IcosahedronGeometry(1, 7)).deleteAttribute("normal"), 1e-3), P2 = q.attributes.position;
+      const r = mulberry32(55), q = mergeVertices(plain(new IcosahedronGeometry(1, 5)).deleteAttribute("normal"), 1e-3), P2 = q.attributes.position;
       for (let i = 0; i < P2.count; i++) {
         const x = P2.getX(i), y = P2.getY(i), z = P2.getZ(i), k = 1 + sx8.noise(x * 1.3 + 2, z * 1.3 + y) * 0.28 + sx8.noise(x * 3.4, y * 3.4 + z) * 0.08;
         P2.setXYZ(i, x * k, y * k * 0.8, z * k);
@@ -67975,10 +67976,11 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
     }
     // ---------------------------------------------------------------- the garden
     garden() {
-      const S4 = this.scene, r = mulberry32(71), cm = (o = {}) => wet(std12({ vertexColors: true, roughness: 0.7, ...o })), put = (geo2, mat2, all2, sh = true) => {
+      this.cells = [];
+      const S4 = this.scene, r = mulberry32(71), cm = (o = {}) => wet(std12({ vertexColors: true, roughness: 0.7, ...o })), put = (geo2, mat2, all2, sh = true, far = null) => {
         const cells = /* @__PURE__ */ new Map(), c = new Color();
         for (const q of all2) {
-          const k = Math.floor(q.x / 26) + "," + Math.floor(q.z / 26);
+          const k = Math.floor(q.x / 17) + "," + Math.floor(q.z / 17);
           if (!cells.has(k)) cells.set(k, []);
           cells.get(k).push(q);
         }
@@ -67995,8 +67997,18 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
           I.castShadow = sh;
           I.receiveShadow = true;
           I.computeBoundingSphere();
-          I.boundingSphere.radius += 2.5;
+          I.boundingSphere.radius += 1.5;
           S4.add(I);
+          if (far) {
+            const q = new InstancedMesh(far, mat2, list.length);
+            q.instanceMatrix = I.instanceMatrix;
+            q.instanceColor = I.instanceColor;
+            q.boundingSphere = I.boundingSphere;
+            q.visible = false;
+            q.receiveShadow = true;
+            S4.add(q);
+            this.cells.push([I, q]);
+          }
         }
       };
       const spots = (n, cx, cz, R3, min = 0.4) => {
@@ -68009,14 +68021,14 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
         return L2;
       }, col = (L2, cs, s0, s1) => L2.map((q) => ({ ...q, c: cs[r() * cs.length | 0], s: s0 + Math.pow(r(), 1.8) * (s1 - s0), h: 0.85 + r() * 0.35 }));
       const PK = ["#ff6f7d", "#ff9a5a", "#ffd45a", "#f06ac0", "#a06af0", "#ff8fa8"], all = (n, k = 1) => [...spots(n, GARDEN[0], GARDEN[1], GARDEN[2], 0.7 * k), ...spots(Math.round(n * 0.8), -6, -4, 48, 3), ...spots(Math.round(n * 0.25), WRECK[0] - 4, WRECK[1] + 6, 12, 1)];
-      put(branchCoral(5), cm(), col(all(44), PK, 0.7, 2));
-      put(branchCoral(19), cm(), col(all(40), PK, 0.6, 1.8));
-      put(brainCoral(), cm({ roughness: 0.6 }), col(all(38), ["#d8b04a", "#8fc05a", "#e08a6a", "#c8a0d8"], 0.5, 1.9));
-      put(tableCoral(2), cm({ side: DoubleSide }), col(all(24, 1.6), ["#c8a06a", "#7ab0a0", "#d88a9a", "#a890d0"], 0.9, 2.4));
-      put(tubeSponge(3), cm({ side: DoubleSide }), col(all(34), ["#ffb02e", "#e85a9a", "#8a6af0", "#4ac0d8"], 0.8, 1.9));
+      put(branchCoral(5), cm(), col(all(44), PK, 0.7, 2), true, branchCoral(5, true));
+      put(branchCoral(19), cm(), col(all(40), PK, 0.6, 1.8), true, branchCoral(19, true));
+      put(brainCoral(), cm({ roughness: 0.6 }), col(all(38), ["#d8b04a", "#8fc05a", "#e08a6a", "#c8a0d8"], 0.5, 1.9), true, brainCoral(true));
+      put(tableCoral(2), cm({ side: DoubleSide }), col(all(24, 1.6), ["#c8a06a", "#7ab0a0", "#d88a9a", "#a890d0"], 0.9, 2.4), true, tableCoral(2, true));
+      put(tubeSponge(3), cm({ side: DoubleSide }), col(all(34), ["#ffb02e", "#e85a9a", "#8a6af0", "#4ac0d8"], 0.8, 1.9), true, tubeSponge(3, true));
       const an = col([...spots(26, GARDEN[0], GARDEN[1], GARDEN[2] - 2, 1), ...spots(20, 0, -6, 44, 4)], ["#ff9ac8", "#ffd0a0", "#a8f0c0", "#d0a8ff"], 0.9, 2.1);
       this.anem = an;
-      put(anemone(), wet(sway(std12({ vertexColors: true, roughness: 0.5 }), "{ float k = max(0.0, position.y - 0.12); float p = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z; transformed.x += sin(uT * 1.5 + p + position.z * 5.0) * k * 0.34; transformed.z += cos(uT * 1.2 + p + position.x * 5.0) * k * 0.3; }", "anem")), an);
+      put(anemone(), wet(sway(std12({ vertexColors: true, roughness: 0.5 }), "{ float k = max(0.0, position.y - 0.12); float p = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z; transformed.x += sin(uT * 1.5 + p + position.z * 5.0) * k * 0.34; transformed.z += cos(uT * 1.2 + p + position.x * 5.0) * k * 0.3; }", "anem")), an, true, anemone(true));
       const fg = new PlaneGeometry(1.7, 1.7, 8, 8).translate(0, 0.83, 0);
       {
         const P2 = fg.attributes.position;
@@ -68032,7 +68044,7 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
         m.userData.near = true;
         return m;
       };
-      put(kelpGeo(), wet(near(sway(std12({ vertexColors: true, side: DoubleSide, roughness: 0.55, emissive: "#2a3408", emissiveIntensity: 0.35 }), "{ float s = position.y, p = instanceMatrix[3].x * 0.16 + instanceMatrix[3].z * 0.11; transformed.x += (sin(uT * 0.7 + p + s * 2.6) * 1.5 + 0.7) * s * s + sin(uT * 1.7 + s * 14.0 + p * 7.0) * 0.12 * s; transformed.z += cos(uT * 0.55 + p * 1.3 + s * 2.1) * 1.1 * s * s; }", "kelp"))), kp, false);
+      put(kelpGeo(), wet(near(sway(std12({ vertexColors: true, side: DoubleSide, roughness: 0.55, emissive: "#2a3408", emissiveIntensity: 0.35 }), "{ float s = position.y, p = instanceMatrix[3].x * 0.16 + instanceMatrix[3].z * 0.11; transformed.x += (sin(uT * 0.7 + p + s * 2.6) * 1.5 + 0.7) * s * s + sin(uT * 1.7 + s * 14.0 + p * 7.0) * 0.12 * s; transformed.z += cos(uT * 0.55 + p * 1.3 + s * 2.1) * 1.1 * s * s; }", "kelp"))), kp, false, kelpGeo(true));
       const gr = [...spots(520, 0, 6, 50, 0.5), ...spots(260, KELP[0], KELP[1], KELP[2] + 3, 0.45)].map((q) => ({ ...q, s: 0.6 + r() * 0.8, h: 0.8 + r() * 0.7 }));
       put(grassGeo(), wet(sway(std12({ vertexColors: true, side: DoubleSide, roughness: 0.8 }), "{ float k = position.y * position.y; float p = instanceMatrix[3].x * 0.4 + instanceMatrix[3].z * 0.3; transformed.x += (sin(uT * 1.1 + p) * 0.26 + 0.1) * k; transformed.z += cos(uT * 0.9 + p) * 0.2 * k; }", "sgrass")), gr, false);
       const st = new Shape();
@@ -68105,6 +68117,11 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
       const cp = g.camera.position;
       this.dome.position.copy(cp);
       this.specks.material.uniforms.uC.value.copy(cp);
+      for (const [a, b] of this.cells) {
+        const near = cp.distanceTo(a.boundingSphere.center) - a.boundingSphere.radius < (a.visible ? 6.5 : 4);
+        a.visible = near;
+        b.visible = !near;
+      }
       const k = this.key, q = 60 / 2048, sx22 = Math.round(p.pos.x / q) * q, sz = Math.round(p.pos.z / q) * q;
       k.target.position.set(sx22, 4, sz);
       k.position.set(sx22 + 11, 42, sz + 9);
@@ -68719,27 +68736,55 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
       const c = 0.85, sa = Math.sin(a), ca = Math.cos(a);
       o.position.set(this.pos.x - Math.sin(this.yaw) * sa * c, this.pos.y + 0.95 - ca * c + Math.sin(this.t * 1.3) * 0.06 * (1 - k), this.pos.z - Math.cos(this.yaw) * sa * c);
     },
-    swimLimbs() {
-      const B3 = this.model.bones, w = this.stroke || 0, k = this.lay || 0, pull = 0.5 + 0.5 * Math.sin(w), kick = Math.max(0, Math.sin(w - 1.1)), idle = Math.sin(this.t * 2.2) * 0.22;
-      const rot = (n, x, y, z) => {
-        const b = B3[n];
-        if (b) {
-          _q4.setFromEuler(_e2.set(x, y, z));
-          b.quaternion.multiply(_q4);
-        }
-      };
-      const dash = smoothstep2(0.35, 0.8, this.dashT || 0);
-      for (const [s, d] of [["l", 1], ["r", -1]]) {
-        const open = lerp2(pull, 0, dash);
-        rot("upperarm." + s, -k * (2.3 - open * 1.5) - (1 - k) * (0.35 + idle * 0.5), 0, d * (k * open * 1.1 + (1 - k) * (0.75 + idle)));
-        rot("lowerarm." + s, -k * open * 0.7 - (1 - k) * 0.5, 0, 0);
-        const g = lerp2(kick, 0, dash);
-        rot("upperleg." + s, -k * g * 0.75 + (1 - k) * Math.sin(this.t * 2.6 + d * 1.57) * 0.4, 0, d * k * g * 0.5);
-        rot("lowerleg." + s, k * (g * 1.25 + 0.1) + (1 - k) * (0.35 + Math.sin(this.t * 2.6 + d * 1.57 + 1) * 0.3), 0, 0);
+    // the clips only write what changes: give every bone back as it was before the stroke, on land too
+    swimUndo() {
+      if (this.limbs) {
+        for (const [b, q] of this.limbs) b.quaternion.copy(q);
+        this.limbs = null;
       }
-      if (B3.head) rot("head", -k * 0.75, 0, 0);
+    },
+    swimLimbs() {
+      this.limbs = LIMBS.map((n) => this.model.bones[n]).filter(Boolean).map((b) => [b, b.quaternion.clone()]);
+      const B3 = this.model.bones, k = this.lay || 0, w = (this.stroke || 0) / 6.28318 % 1, t = this.t, dash = smoothstep2(0.35, 0.75, this.dashT || 0);
+      this.obj.updateMatrixWorld(true);
+      const root = this.obj.quaternion;
+      const aim = (n, x, y, z) => {
+        const b = B3[n], c = b && b.children[0];
+        if (!c) return;
+        b.parent.getWorldQuaternion(_q4).invert();
+        _a.set(x, y, z).normalize().applyQuaternion(root).applyQuaternion(_q4);
+        _b.copy(c.position).normalize();
+        b.quaternion.setFromUnitVectors(_b, _a);
+        b.updateMatrixWorld(true);
+      };
+      const key = (K2) => {
+        let i = 0;
+        while (i < K2.length - 2 && K2[i + 1][0] < w) i++;
+        const A2 = K2[i], C6 = K2[i + 1], q = smoothstep2(A2[0], C6[0], w);
+        return [1, 2, 3].map((j) => lerp2(A2[j], C6[j], q));
+      };
+      const U = key(ARM), L2 = key(FORE), T3 = key(THIGH), S4 = key(SHIN);
+      for (const [s, d] of [["l", 1], ["r", -1]]) {
+        const i = Math.sin(t * 2.1 + (d > 0 ? 0 : 0.5)), c = Math.sin(t * 2.6 + d * 1.57), mix3 = (P2, x, y, z, gx, gy, gz) => [lerp2(lerp2(x, P2[0], k), gx, dash) * d, lerp2(lerp2(y, P2[1], k), gy, dash), lerp2(lerp2(z, P2[2], k), gz, dash)];
+        aim("upperarm." + s, ...mix3(U, 0.95, -0.42 + i * 0.22, 0.3, 0.22, -1, 0.05));
+        aim("lowerarm." + s, ...mix3(L2, 0.75, -0.2 - i * 0.3, 0.75, 0.12, -1, 0.12));
+        aim("upperleg." + s, ...mix3(T3, 0.16, -1, 0.28 + c * 0.42, 0.05, -1, 0));
+        aim("lowerleg." + s, ...mix3(S4, 0.1, -1, -0.35 + c * 0.35, 0.05, -1, -0.05));
+      }
+      const h = B3.head;
+      if (h) {
+        _q4.setFromEuler(_e2.set(-k * 0.75, 0, 0));
+        h.quaternion.multiply(_q4);
+      }
     }
   };
+  var ARM = [[0, 0.2, 1, 0.12], [0.3, 0.2, 1, 0.12], [0.5, 1, 0.45, 0.15], [0.68, 0.75, -0.7, 0.3], [0.82, 0.35, -0.55, 0.75], [1, 0.2, 1, 0.12]];
+  var FORE = [[0, 0.02, 1, 0.1], [0.3, 0.02, 1, 0.1], [0.5, 0.9, 0.35, 0.45], [0.68, 0.1, -0.5, 0.8], [0.82, -0.35, 0.75, 0.55], [1, 0.02, 1, 0.1]];
+  var THIGH = [[0, 0.07, -1, -0.02], [0.55, 0.07, -1, -0.02], [0.8, 0.6, -0.6, 0.55], [0.92, 0.5, -0.9, 0.12], [1, 0.07, -1, -0.02]];
+  var SHIN = [[0, 0.03, -1, -0.12], [0.55, 0.03, -1, -0.12], [0.8, 0.25, -0.75, -0.75], [0.92, 0.55, -1, -0.1], [1, 0.03, -1, -0.12]];
+  var LIMBS = ["head", "upperarm.l", "upperarm.r", "lowerarm.l", "lowerarm.r", "upperleg.l", "upperleg.r", "lowerleg.l", "lowerleg.r"];
+  var _a = V11();
+  var _b = V11();
   var _q4 = new Quaternion();
   var _e2 = new Euler();
 
@@ -70216,6 +70261,7 @@ void main(){ float r = length(vP), an = atan(vP.x, vP.y), wv = n(vP * 0.16 + uT 
       R3.overlay("1H_Ranged_Aiming@up", st === "aim" ? 1 : 0);
       R3.overlay("2H_Melee_Idle@up", st === "charge" || st === "fish" ? 1 : 0);
       if (st === "charge" && R3.oneShot) R3.stopShot(0.15);
+      this.swimUndo();
       R3.update(dt);
       if (g.level.name === "deep" && st !== "item") this.swimLimbs();
       const stow = ["aim", "flute", "item", "frozenShot", "fish", "ride", "glide", "whale", "sail"].includes(st) || g.level.name === "deep";

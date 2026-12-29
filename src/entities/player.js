@@ -803,7 +803,7 @@ export class Player {
     R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
+    this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
