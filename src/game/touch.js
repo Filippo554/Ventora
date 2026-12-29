@@ -76,7 +76,7 @@ export class TouchControls {
     // [id, icon, label, key, hold, right%, bottom%, size factor]
     const layout = [
       ['sword', 'sword', 'Spada', 'KeyJ', true, 0.05, 0.13, 0.24],
-      ['roll', 'roll', 'Capriola', 'Space', false, 0.215, 0.05, 0.17],
+      ['roll', 'roll', 'Capriola', 'Space', true, 0.215, 0.05, 0.17],
       ['shield', 'shield', 'Scudo', 'KeyK', true, 0.035, 0.42, 0.17],
       ['talk', 'talk', 'Parla', 'KeyE', false, 0.215, 0.27, 0.17],
       ['target', 'target', 'Mira', 'KeyQ', false, 0.2, 0.5, 0.13],
@@ -191,6 +191,7 @@ export class TouchControls {
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
     this.btns.talk.el.classList.toggle('off', !canTalk);
     this.btns.sword.el.querySelector('span').textContent = lens ? 'Unisci' : fishing ? 'Lancia' : g.player?.state === 'aim' ? 'Scocca' : 'Spada';
+    this.btns.roll.el.querySelector('span').textContent = g.level?.flat ? 'Salta' : 'Capriola';
     if (g.player?.state === 'aim') this.btns.sword.el.style.display = 'flex';
     this.pauseBtn.el.style.display = playing || m === 'pause' ? 'flex' : 'none';
     root_hint(this.root, playing && !this.stick && (S.playTime || 0) < 120);

@@ -143,8 +143,9 @@ export class GamepadInput {
     }
     // gameplay
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
-    if (this.hit(B.A)) this.tap(canTalk ? 'KeyE' : 'Space');
-    if (this.hit(B.B)) this.tap('Space');
+    // on the shadow stage the button is a jump: how long it is held decides how high
+    if (g.level?.flat) { if (this.hit(B.A) && canTalk) this.tap('KeyE'); else this.hold('Space', this.btn(B.B) || this.btn(B.A) && (this.held.has('Space') || this.hit(B.A))); }
+    else { this.hold('Space', false); if (this.hit(B.A)) this.tap(canTalk ? 'KeyE' : 'Space'); if (this.hit(B.B)) this.tap('Space'); }
     const aiming = g.player?.state === 'aim';
     this.hold('KeyJ', this.btn(B.X) || this.btn(B.RT) && !aiming);
     if (aiming && this.hit(B.RT)) this.tap('KeyJ');
@@ -156,7 +157,7 @@ export class GamepadInput {
     if (this.hit(B.RIGHT)) this.tap(g.save?.items?.gauntlet ? 'KeyG' : 'Tab');
     if (this.hit(B.LEFT)) this.tap(g.player?.hookAim ? 'KeyT' : g.save?.items?.spyglass && !g.player?.lockTarget ? 'KeyC' : 'LockPrev');
   }
-  releaseHolds() { for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false); }
+  releaseHolds() { for (const k of ['KeyJ', 'KeyK', 'ShiftLeft', 'Space']) this.hold(k, false); }
 
   // ------------------------------------------------------------ menus
   focusables(root) {
