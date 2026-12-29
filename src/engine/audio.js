@@ -189,6 +189,13 @@ export const TRACKS = {
     lead: 'E5:1.5 G5:.5 B5:2 A5:1.5 F#5:.5 D5:2 F#5:1 B5:1 D6:2 B5:3 r:1 G5:1.5 E5:.5 C6:2 B5:1 A5:1 F#5:2 G5:4 r:4 C6:1.5 B5:.5 A5:2 D6:1.5 C6:.5 B5:2 E6:1.5 D6:.5 C6:1 G5:1 A5:3 r:1 B5:1.5 A5:.5 G5:1 E5:1 E5:1 G5:1 C6:2 A5:1.5 G5:.5 F#5:1 A5:1 G5:4',
     leadInst: 'flute', pad: 'strings', arp: [0, 2, 4, 3, 2, 4, 3, 1], arpInst: 'bell', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // round the fire in the square: low, slow, hummed more than played
+  veglia: {
+    bpm: 66, bar: 3,
+    chords: 'G:3 Em:3 C:3 D:3 G:3 Bm:3 C:3 D:3 Em:3 C:3 G:3 D:3 C:3 D:3 G:3 G:3',
+    lead: 'D5:2 B4:1 E5:1.5 D5:.5 B4:1 G4:2 A4:1 A4:3 D5:2 G5:1 F#5:1.5 E5:.5 D5:1 E5:1 D5:1 C5:1 D5:3 G5:1.5 F#5:.5 E5:1 C5:2 E5:1 D5:1.5 B4:.5 G4:1 A4:3 E5:1 D5:1 C5:1 B4:1 A4:2 G4:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: 'none',
+  },
   // the Moon Market: plucked strings and a bell, a step out of the ordinary
   mercato: {
     bpm: 104, bar: 3,

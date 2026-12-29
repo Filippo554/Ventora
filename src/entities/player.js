@@ -810,7 +810,7 @@ export class Player {
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
     else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
-    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart'].includes(st)) R.play('Idle');
+    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);

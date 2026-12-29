@@ -48,6 +48,8 @@ export const ACH = [
   { id: 'forgia', name: 'Tu il martello, io la pinza', desc: 'Forgia una lama con il ferro di stella.', ok: (S) => (S.forge || 0) >= 1 },
   { id: 'mattino', name: 'Stella del Mattino', desc: 'Porta la spada alla sua forma più bella.', ok: (S) => (S.forge || 0) >= 3 },
   { id: 'filo', name: 'Colpi da maestro', desc: 'Cinque battute perfette su sei all\'incudine.', ok: (S) => S.flags.filoPerfetto },
+  { id: 'veglia', name: 'C\'è posto anche per te', desc: 'Siediti al fuoco della veglia e ascolta una storia.', ok: (S) => (S.veglia?.n || 0) >= 1 },
+  { id: 'storie', name: 'Chi le porta in giro', desc: 'Ascolta tutte e sette le storie della veglia.', ok: (S) => (S.veglia?.n || 0) >= 7 },
   { id: 'mercato', name: 'Una luna in più', desc: 'Trova il Mercato della Luna.', ok: (S) => S.flags.mercato },
   { id: 'maschere', name: 'Sei facce', desc: 'Raccogli tutte le maschere del mercato.', ok: (S) => Object.keys(S.masks?.own || {}).length >= 6 },
   { id: 'lanterne', name: 'Occhio di lince', desc: 'Vinci tutti i giri del gioco delle tre lanterne.', ok: (S) => S.flags.lanterne },

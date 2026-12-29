@@ -543,6 +543,7 @@ export class Overworld {
     for (const [x, z] of [[-16, 36], [-15, 37.5], [24, 37], [-22, 56], [17, 47], [-9, 66], [9, 17], [-18, 20], [25.5, 31.5]]) this.staticEntities.push(new Pot(g, x, z));
     g.forge.build(this); g.tower.build(this); g.fox.build(this); g.mine.build(this); g.orto.build(this); g.lenta.build(this); g.mercato.build(this);
     for (const def of NPCS) this.staticEntities.push(new NPC(g, def.x, def.z, def));
+    g.giornata.build(this);
     // readable things
     this.staticEntities.push(new Readable(g, 4.5, 0.8, [{ s: 'Cartello', t: 'Nord: Selva Antica e Tempio delle Radici.\nSud: l\'Albero Madre.' }]));
     this.staticEntities.push(new Readable(g, -8, -27.2, [{ s: 'Cartello', t: 'Ovest: Rovine del Sole.\nUn tempo qui si cantava al sorgere del giorno.' }]));

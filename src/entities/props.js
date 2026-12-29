@@ -436,8 +436,9 @@ export class NPC {
   update(dt) {
     const g = this.game, p = g.player;
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
-    let sp = 0;
-    if (this.talking || d < 3.2) {
+    let sp = 0; const J = g.giornata ? g.giornata.drive(this, dt, d) : null;
+    if (J) sp = J.sp;
+    else if (this.talking || d < 3.2) {
       this.yaw = dampAngle(this.yaw, Math.atan2(p.pos.x - this.pos.x, p.pos.z - this.pos.z), 5, dt);
     } else if (this.path) {
       const t = this.path[this.pathI];
@@ -445,13 +446,13 @@ export class NPC {
       if (dd < 0.4) { this.wait += dt; if (this.wait > 2.5) { this.wait = 0; this.pathI = (this.pathI + 1) % this.path.length; } }
       else { this.yaw = dampAngle(this.yaw, Math.atan2(dx, dz), 5, dt); sp = this.speed; this.pos.x += Math.sin(this.yaw) * sp * dt; this.pos.z += Math.cos(this.yaw) * sp * dt; this.pos.y = g.level.collision.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.5); g.level.collision.setBox ? (this.collider.x = this.pos.x, this.collider.z = this.pos.z) : 0; }
     } else this.yaw = dampAngle(this.yaw, this.baseYaw, 2, dt);
-    if (this.rigged) { this.H.locomote(dt, sp, { idle: this.talking ? 'Idle' : (this.rigIdle || 'Idle') }); this.H.talk(dt, this.talking && g.ui.typing); if (d < 40) this.H.update(dt); }
+    if (this.rigged) { this.H.locomote(dt, sp, { idle: J && J.idle ? J.idle : this.talking ? 'Idle' : (this.rigIdle || 'Idle') }); this.H.talk(dt, this.talking && g.ui.typing); if (d < 40) this.H.update(dt); }
     else {
       this.H.locomote(dt, sp, { noArms: !!this.pose });
       if (this.pose) this.pose(this, dt);
       this.H.talk(dt, this.talking && g.ui.typing);
     }
-    this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
+    this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw; if (J) this.obj.position.y += J.lift;
     this.collider.x = this.pos.x; this.collider.z = this.pos.z;
     if (this.rigged) { // a smile when Arin comes by, and hair in the wind
       if (d > 6) this.met = 0; else if (d < 3.4) this.met = (this.met || 0) + dt; this.H.eyes = this.met > 0.25 && this.met < 1.7 && !g.silence?.on ? 'happy' : null;

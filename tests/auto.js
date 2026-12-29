@@ -16,6 +16,7 @@ module.exports = async (p) => p.evaluate(() => {
     }
     return -1;
   };
+  if (g.giornata) g.giornata.off = true; // the villagers stay where the older tests look for them (tgiornata turns this off)
   window.tp = (x, z, yaw = 0) => { const y = g.level.collision.heightAt(x, z, 50); g.player.setPos(x, y, z, yaw); g.camRig.snapBehind(g.player); g.camRig.pivot.set(x, y + 1.5, z); };
   window.st = () => [g.mode, g.player.state, g.level.name, g.player.pos.toArray().map((v) => +v.toFixed(1)), g.save.hp, g.save.objective];
 });
