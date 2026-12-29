@@ -12,6 +12,7 @@ import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/n
 import { rate } from '../engine/particles.js';
 import { arrowFlight } from './projectiles.js';
 import { flight } from '../game/glide.js';
+import { surfer } from './surf.js';
 import { mealGives } from '../game/cooking.js';
 import { whaleback } from '../game/isles.js';
 import { sailor } from '../game/sea.js';
@@ -218,6 +219,7 @@ export class Player {
     switch (this.state) {
       case 'normal': {
         if (ctl) {
+          if (S.flags.surf && (inp.mHit(2) || inp.hit('KeyK')) && (!this.onGround || Math.hypot(this.vel.x, this.vel.z) > 7) && !this.lockTarget && this.canSurf()) { this.startSurf(); break; }
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
@@ -294,6 +296,7 @@ export class Player {
       }
       case 'ride': this.ride(dt, wish, ctl); break;
       case 'glide': this.glide(dt, wish, ctl); break;
+      case 'surf': this.surf(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
       case 'sail': this.sail(dt, wish, ctl); break;
       case 'cart': break;
@@ -349,6 +352,7 @@ export class Player {
       const h = this.horse, real = Math.hypot(this.pos.x - px, this.pos.z - pz) / Math.max(dt, 1e-4); if (this.onGround && real < this.rideV * 0.55 && this.rideV > 1) { if (this.rideV > 10) { h.rear = 0.9; g.audio.play('neigh', { vol: 0.6 }); g.camRig.shake(0.12, 0.2); } this.rideV = Math.max(real, this.rideV * 0.4); }
       h.pos.copy(this.pos); h.yaw = this.yaw; h.speed = this.rideV; h.vel.copy(this.vel);
     }
+    if (this.state === 'surf') this.surfWall(px, pz, dt); this.surfTick(dt);
     this.animate(dt);
     // low health heartbeat
     // low-health beeps: endless, three per spell of danger, or none (options); a heal above 4 ends the spell
@@ -781,7 +785,7 @@ export class Player {
     if (st === 'cart') g.mine.seat(this.obj); else if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
       const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
       this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
-    } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else if (st === 'sail') { const q = g.sea; this.obj.rotation.set(q.pitch * 0.7, q.yaw, q.roll * 0.45, 'YXZ'); } else this.obj.rotation.order = 'XYZ';
+    } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else if (st === 'surf') this.surfPose(dt); else if (st === 'sail') { const q = g.sea; this.obj.rotation.set(q.pitch * 0.7, q.yaw, q.roll * 0.45, 'YXZ'); } else this.obj.rotation.order = 'XYZ';
     if (g.level.name === 'deep' && st !== 'item') this.swimPose(dt);
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
@@ -809,6 +813,7 @@ export class Player {
     if (st === 'fall' && g.level.name !== 'deep' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
     else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
+    else if (st === 'surf') R.play('2H_Melee_Idle', { fade: 0.18 });
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
@@ -822,12 +827,12 @@ export class Player {
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st) || g.level.name === 'deep';
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail', 'surf'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
     this.sword.visible = !!S.items.sword && !home && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home;
+    this.shield.visible = !!S.items.shield && !home && st !== 'surf';
     this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
@@ -846,4 +851,4 @@ export class Player {
   }
   shieldInHand() { return !!this.game.save.items.shield; }
 }
-Object.assign(Player.prototype, flight, whaleback, sailor, swimmer);
+Object.assign(Player.prototype, surfer, flight, whaleback, sailor, swimmer);

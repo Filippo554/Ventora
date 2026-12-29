@@ -189,6 +189,13 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:1.5 A5:.5 G5:1 F#5:1 A5:1 D6:1 E6:3 D6:1 C#6:1 B5:1 D6:1.5 B5:.5 G5:1 E5:1 G5:1 B5:1 A5:3 D6:1 F#6:1 A6:1 F#6:1.5 E6:.5 C#6:1 D6:1 B5:1 G5:1 A5:3 G5:1 B5:1 E6:1 C#6:1 E6:1 A5:1 D6:3 r:3',
     leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the Sea of Sand: a long, winding tune over a drone, with hands on a drum
+  deserto: {
+    bpm: 92, bar: 4,
+    chords: 'D:4 D:4 D#:4 D:4 D:4 Cm:4 D#:4 D:4 Gm:4 Gm:4 D#:4 D:4 Cm:4 D#:4 D:4 D:4',
+    lead: 'D5:1.5 D#5:.5 F#5:1 G5:1 A5:2 G5:.5 F#5:.5 D#5:1 G5:1 F#5:.5 D#5:.5 D5:1 D#5:1 D5:3 r:1 A5:1 A#5:.5 A5:.5 G5:1 F#5:1 G5:1.5 F#5:.5 D#5:1 C5:1 D#5:1 F#5:.5 G5:.5 F#5:.5 D#5:.5 D5:1 D5:3 r:1 D6:1.5 C6:.5 A#5:1 A5:1 A#5:1 A5:.5 G5:.5 A5:1 D5:1 G5:1.5 A5:.5 A#5:.5 A5:.5 G5:1 F#5:1.5 G5:.5 A5:2 C6:1 A#5:.5 A5:.5 G5:1 D#5:1 G5:1 F#5:.5 D#5:.5 F#5:1 D#5:1 D5:4 r:4',
+    leadInst: 'flute', pad: 'dark', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
   // by the fire, at home
   home: {
     bpm: 82, bar: 3,
@@ -567,6 +574,10 @@ export class AudioEngine {
   cart(k, v = 0, bend = 0) {
     if (!this.ctx || !this.ambGain) return; if (!this.cartBed) { if (!k) return; this.cartBed = { low: this.bed(0.55, [['lowpass', 260, 0.8]]), iron: this.bed(1.4, [['bandpass', 2300, 5]]) }; } const t = this.ctx.currentTime, u = Math.min(1, v / 18), { low, iron } = this.cartBed; low.g.gain.setTargetAtTime(k * u * 0.95, t, 0.08); low.f[0].frequency.setTargetAtTime(170 + u * 300, t, 0.1); iron.g.gain.setTargetAtTime(k * Math.min(0.3, bend * 0.32), t, 0.12); iron.f[0].frequency.setTargetAtTime(1900 + u * 900, t, 0.1);
   }
+  // the shield on the sand: a hiss that opens with speed and thickens in the curves (0 = silence)
+  slide(k, v = 0, bend = 0) {
+    if (!this.ctx || !this.ambGain) return; if (!this.slideBed) { if (!k) return; this.slideBed = { hiss: this.bed(1.1, [['bandpass', 1500, 0.6]]), low: this.bed(0.6, [['lowpass', 420, 0.7]]), wind: this.bed(0.8, [['bandpass', 620, 1.4]]) }; } const t = this.ctx.currentTime, u = Math.min(1, v / 26), { hiss, low, wind } = this.slideBed; hiss.g.gain.setTargetAtTime(k * (0.08 + u * 0.3 + bend * u * 0.35), t, 0.06); hiss.f[0].frequency.setTargetAtTime(900 + u * 2200 - bend * 400, t, 0.1); low.g.gain.setTargetAtTime(k * u * 0.5, t, 0.08); wind.g.gain.setTargetAtTime(v > 0 ? u * u * 0.5 : 0, t, 0.25); wind.f[0].frequency.setTargetAtTime(420 + u * 700, t, 0.2);
+  }
   // how loud each place is where Arin stands (0 = silent) and where it lies (pan -1..1); wind 0..1 blows harder up high
   setPlaces(o = {}) {
     this.places = o;
@@ -688,6 +699,7 @@ export class AudioEngine {
         break;
       }
       case 'smallItem': [72, 76, 79, 84].forEach((m, i) => this.inst('harp', m, t + i * 0.08, 0.2, 1.4, o)); break;
+      case 'corno': [38, 38.06, 45, 50].forEach((m, i) => this.osc(i > 1 ? 'triangle' : 'sawtooth', mtof(m), t, 2, o, [0.1, 0.1, 0.09, 0.06][i], { a: 0.35, d: 0.5, s: 0.85, r: 0.5 })); this.noise(t, 2, o, 0.03, { type: 'bandpass', f: 500, q: 1 }, { a: 0.4, d: 0.5, s: 0.8, r: 0.5 }); break;
       case 'secret': [77, 81, 84, 88, 89].forEach((m, i) => this.inst('bell', m, t + i * 0.11, 0.4, 1.2, o)); this.inst('pad', 65, t, 1.2, 1, o); break;
       case 'door': this.osc('sawtooth', 55, t, 1.2, o, 0.08, { a: 0.1, d: 0.5, s: 0.8, r: 0.3 }); this.noise(t, 1.2, o, 0.15, { type: 'lowpass', f: 300 }, { a: 0.1, d: 0.5, s: 0.8, r: 0.3 }); break;
       case 'doorSlam': this.osc('sine', 70, t, 0.3, o, 0.4, { slide: 35 }); this.noise(t, 0.3, o, 0.35, { type: 'lowpass', f: 500 }); break;

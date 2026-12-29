@@ -458,7 +458,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
-    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync();
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync(); this.desert.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -565,7 +565,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera'].includes(this.level.name) ? 'overworld' : this.level.name;
+    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera', 'deserto'].includes(this.level.name) ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -931,7 +931,8 @@ class Game {
     await this.ui.fade(true, 400);
     const S = this.save; S.hp = Math.min(S.maxHp, 12);
     const p = this.player; p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
-    if (this.level.indoor) {
+    if (this.desert.on) this.desert.again();
+    else if (this.level.indoor) {
       this.dungeon.bossOn = false; this.dungeon.arenaOn = false;
       this.setLevel(this.buildDungeon(this.level.name));
       const DS = this.dungeon.D;
@@ -991,7 +992,7 @@ class Game {
     if (this.level.indoor) t = this.level.name === 'torre' ? 'torre' : this.level.name === 'miniera' ? (this.mine.B && !['over', 'gone', 'dizzy'].includes(this.mine.B.st) ? 'boss' : 'miniera') : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
-      t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.lenta.music ? this.lenta.music : this.mercato.music ? this.mercato.music : this.giornata.music ? this.giornata.music : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : (this.overworld.winter.on || this.stagioni.music) && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? (this.overworld.winter.on ? 'snow' : this.stagioni.music) : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
+      t = this.desert.on ? this.desert.music : this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.lenta.music ? this.lenta.music : this.mercato.music ? this.mercato.music : this.giornata.music ? this.giornata.music : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : (this.overworld.winter.on || this.stagioni.music) && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? (this.overworld.winter.on ? 'snow' : this.stagioni.music) : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
       if (a === 'tree' && this.save.flags.ending) t = 'ending';
       if (this.silence.on) { t = this.silence.music; if (t === 'none') { if (this.audio.track) this.audio.stopMusic(1.5); return; } }
     }

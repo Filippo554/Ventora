@@ -12,14 +12,14 @@ import { bakeJoints } from '../world/bake.js';
 
 const V2 = (x, y) => new THREE.Vector2(x, y);
 // one limb: a chain of tapering segments, each bending from the last
-function limb(m, lens, r0, r1) {
+export function limb(m, lens, r0, r1) {
   const root = new THREE.Group(); let p = root; const joints = [];
   lens.forEach((L, i) => { const j = new THREE.Group(); if (i) j.position.x = lens[i - 1]; p.add(j); joints.push(j); const a = lerp(r0, r1, i / lens.length), b = lerp(r0, r1, (i + 1) / lens.length);
     const g = new THREE.CylinderGeometry(b, a, L, 12); g.rotateZ(-Math.PI / 2); g.translate(L / 2, 0, 0); j.add(new THREE.Mesh(g, m)); const k = new THREE.Mesh(new THREE.SphereGeometry(a * 1.15, 14, 10), m); j.add(k); p = j; });
   return { root, joints };
 }
 // a curved, tapering pincer along +z, bending towards -y, with blunt teeth on the inner edge
-function pincer(len, w, bend, m, tooth) {
+export function pincer(len, w, bend, m, tooth) {
   const N = 12, M = 12, pos = [], idx = [], g = new THREE.BufferGeometry(), at = (t) => { const a = t * bend; return [-Math.sin(a) * t * len * 0.42 + Math.sin(t * Math.PI) * len * 0.16, Math.sin(Math.min(1.45, t * 1.35)) * len * 0.92, a]; };
   for (let i = 0; i <= N; i++) { const t = i / N, [y, z, a] = at(t), R = w * (1 - Math.pow(t, 1.7)) * (0.86 + 0.32 * Math.sin(t * 2.6)) + 0.002;
     for (let j = 0; j < M; j++) { const q = (j / M) * Math.PI * 2, u = Math.cos(q) * R * 0.72, v = Math.sin(q) * R * (Math.sin(q) < 0 ? 0.72 : 1.12); pos.push(u, y + v * Math.cos(a), z + v * Math.sin(a)); } }
