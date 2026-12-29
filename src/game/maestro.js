@@ -77,7 +77,7 @@ export class Maestro {
   sync() { if (!this.A || !this.S) return; this.trial = 0; this.busy = false; this.fly = null; this.A.rest(); this.place(); }
   // standing on one leg at the edge of the ring, beside the rod
   place() { const A = this.A, [x, z, w] = SITES[this.at], C = this.ow.collision, px = x + Math.sin(w) * (R - 0.4), pz = z + Math.cos(w) * (R - 0.4); A.center.set(x, 0, z); A.R0 = R + 0.6; A.pos.set(px, C.heightAt(px, pz), pz); A.yaw = w + Math.PI; A.lift = 0; this.show(); }
-  quiet(e) { if (!this.here || e === this.A || e.king) return false; const [x, z] = SITES[this.at]; return Math.hypot(e.pos.x - x, e.pos.z - z) < 17; }
+  quiet(e) { if (!this.here || e === this.A || e.king) return false; const [x, z] = SITES[this.at]; return Math.hypot(e.pos.x - x, e.pos.z - z) < 17 && e.pos.y - this.ow.terrain.heightAt(x, z) < 12; } // not the ones on an island overhead
   hush() { for (const e of this.ow.entities) if (e.enemy && !e.stays && e.alive && this.quiet(e)) { e.alive = false; e.remove = true; if (this.game.player.lockTarget === e) this.game.player.setLock(null); } }
   show() { const on = this.here; this.camps.forEach((c, i) => { c.visible = on && i === this.at; }); this.A.obj.visible = on; this.A.gone = !on; this.col.enabled = on; this.A.interact.range = on ? 3 : 0; this.was = on; if (on) { const [x, z] = SITES[this.at]; if (this.mown !== this.at) { this.mown = this.at; this.ow.terrain.clearGrass(x, z, R * 0.72); } } }
   markers(out) { if (this.here && this.F.airone && this.tec < 5 && this.ripe) { const [x, z] = SITES[this.at]; out.push({ x, z, color: '#a9c6ea', shape: 'star', r: 7 }); } }
