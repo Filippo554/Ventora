@@ -852,11 +852,11 @@ export class Player {
     this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
-    this.flute.visible = st === 'flute'; this.wear(dt, st, stow);
+    this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);
     if (st === 'item') { const u = Math.min(1, (this.t2 = (this.t2 || 0) + dt) / 0.3); this.heldItem.position.y = 1.75 + u * 0.4; this.heldItem.rotation.y += dt * 1.2; }
     const trailOn = (st === 'attack' && this.t2 / ATTACKS[this.attackIdx].dur > 0.08 && this.t2 / ATTACKS[this.attackIdx].dur < 0.75) || st === 'spin' || (st === 'thrust' && this.t2 < 0.3) || (st === 'drop' && !!this.dropping) || st === 'flight';
     // invulnerability blink
-    this.obj.visible = !(this.iframes > 0 && st !== 'roll' && Math.floor(this.t * 20) % 2 === 0 && this.iframes < 0.98);
+    this.obj.visible = !(this.iframes > 0 && st !== 'roll' && st !== 'flight' && st !== 'drop' && st !== 'thrust' && Math.floor(this.t * 20) % 2 === 0 && this.iframes < 0.98);
     if (this.iframes > 0 && st === 'roll') this.obj.visible = true;
     // footsteps
     if (this.onGround && sp > 1.5 && ['normal', 'charge', 'aim'].includes(st)) {

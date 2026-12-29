@@ -1161,8 +1161,8 @@ class Game {
     if (document.hidden) return;
     // in the background a still menu redraws at ~10 fps (the music keeps its own clock): no fans spinning for a paused game
     if (!document.hasFocus() && ['pause', 'title', 'gameover', 'loading'].includes(this.mode)) { this.audio.update(); if (now - (this.bgT || 0) < 100) return; this.bgT = now; }
+    this.perfTick(raw); // before drawing: a change of resolution empties the canvas, and done afterwards it would show one black frame
     this.frame(dt);
-    this.perfTick(raw);
   }
   // adaptive resolution: keeps the frame rate up on weaker GPUs / browsers
   perfTick(raw) {
