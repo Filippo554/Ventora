@@ -16,7 +16,8 @@ export const VEGLIA = [-0.6, 43.2];
 const RING = 2.35, SIT = { chair: 'Sit_Chair_Idle', floor: 'Sit_Floor_Idle' };
 // eight places on four logs; the last one is kept for Arin
 const seat = (k) => { const l = Math.floor(k / 2), a = (45 + l * 90) * Math.PI / 180, s = (k % 2 ? 1 : -1) * 0.42, x = Math.sin(a) * RING + Math.cos(a) * s, z = Math.cos(a) * RING - Math.sin(a) * s; return { x: VEGLIA[0] + x, z: VEGLIA[1] + z, yaw: Math.atan2(-x, -z) }; };
-const TABLE = [-12.6, 45.2, 0.35], BENCH = [-6.4, 55.6, 2.75], HOP = [6.6, 43.6, -0.72];
+export const TABLE = [-12.6, 45.2, 0.35];
+const BENCH = [-6.4, 55.6, 2.75], HOP = [6.6, 43.6, -0.72];
 const atTable = (lx, lz) => { const [x, z, r] = TABLE, c = Math.cos(r), s = Math.sin(r); return { x: x + lx * c + lz * s, z: z - lx * s + lz * c, yaw: r + (lz > 0 ? Math.PI : 0) }; };
 const SEATS = { 'Maestra Orla': 0, Gino: 1, Brando: 2, Bruno: 3, Tomas: 4, Lena: 5, Pia: 6 }, ARIN = 7;
 const EVE = [0.715, 0.93], NOON = [0.47, 0.56];

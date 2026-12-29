@@ -1,10 +1,11 @@
-// L'album di Pia: a lens for Corrado's spyglass, forty subjects to find around the valley, the sea and below it. What is
+// L'album di Pia: a lens for Corrado's spyglass, more than forty subjects to find around the valley, the sea and below it. What is
 // framed well is recognised on the spot; the picture itself, taken from the screen, fills the page and hangs at Arin's home.
 // save.album = { id: stars }; the pictures live apart, one small JPEG each, under the key of the slot.
 import * as THREE from 'three';
 import { L as PLACE } from '../world/terrain.js';
 import { ISLES } from '../world/isles.js';
 import { clamp } from '../engine/noise.js';
+import { VEGLIA, TABLE } from './giornata.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), W = 320, H = 180, FAR = 400;
 const who = (name) => (g) => (g.level === g.overworld ? g.level.entities.filter((e) => e.npc && e.name === name && e.obj?.visible !== false).map((e) => [e.pos.x, e.pos.y + 0.95, e.pos.z, 0.95]) : []);
@@ -30,6 +31,7 @@ export const SUBJECTS = [
   { id: 'tomas', g: 'persone', name: 'Tomas', hint: 'Di guardia alla porta del borgo.', at: who('Tomas') },
   { id: 'lena', g: 'persone', name: 'Lena', hint: 'Porta la posta, sempre in cammino.', at: who('Lena') },
   { id: 'gino', g: 'persone', name: 'Gino', hint: 'Vicino al suo mulino.', at: who('Gino') },
+  { id: 'brando', g: 'persone', name: 'Brando', hint: 'Dove il martello suona, vicino al Lago Specchio.', at: who('Brando') },
   { id: 'marta', g: 'persone', name: 'Marta', hint: 'Sulla riva del Lago Specchio.', at: who('Marta') },
   { id: 'corrado', g: 'persone', name: 'Corrado', hint: 'Al faro, con gli occhi sul mare.', at: who('Corrado') },
   { id: 'gelatina', g: 'creature', name: 'Gelatina', hint: 'Saltella nei prati. Fotografala prima di litigarci.', at: beast('gelatina', 0.7, 0.4) },
@@ -48,6 +50,8 @@ export const SUBJECTS = [
   { id: 'torre', g: 'luoghi', name: 'La Torre degli Echi', hint: 'Sola, nel bosco a ovest. Rimanda indietro ogni passo.', at: spot(PLACE.tower[0], 9, PLACE.tower[1], 7) },
   { id: 'brace', g: 'luoghi', name: 'Monte Brace', hint: 'Il monte più alto. Da lontano viene meglio.', at: (g) => (over(g) ? [[PLACE.mount[0], ground(g, ...PLACE.mount) - 6, PLACE.mount[1], 20]] : []) },
   { id: 'mercato', g: 'luoghi', name: 'Il Mercato della Luna', hint: 'Certe notti, sopra le Rovine, c\'è una luna in più.', at: (g) => (over(g) && g.mercato.k > 0.9 ? [[g.mercato.moon.position.x, g.mercato.moon.position.y, g.mercato.moon.position.z, 1.5]] : []) },
+  { id: 'veglia', g: 'luoghi', name: 'La veglia', hint: 'La sera, in piazza, tutti attorno al fuoco.', at: (g) => { const J = g.giornata; return over(g) && J.k > 0.8 && J.at('veglia') >= 3 ? [[VEGLIA[0], J.y + 0.8, VEGLIA[1], 2.2]] : []; } },
+  { id: 'tavolata', g: 'persone', name: 'La tavolata', hint: 'A mezzogiorno, nel borgo, si mangia insieme.', at: (g) => { const J = g.giornata; return over(g) && J.at('tavola') >= 3 ? [[TABLE[0], ground(g, TABLE[0], TABLE[1]) + 0.9, TABLE[1], 1.5]] : []; } },
   { id: 'falo', g: 'luoghi', name: 'Un falò', hint: 'Tre campi, tre fuochi, tre pentole.', at: (g) => (over(g) ? g.cooking.camps.map((c) => [c.x, c.y + 0.7, c.z, 1]) : []) },
   { id: 'isole', g: 'luoghi', name: 'Un\'isola nel cielo', hint: 'Guarda in alto, molto in alto.', at: (g) => (over(g) && (g.save.flags.skyOpen || g.save.items.glider) ? ISLES.map((q) => [q.x, q.y, q.z, q.r]) : []) },
   { id: 'elio', g: 'luoghi', name: 'La lampada di Elio', hint: 'Sull\'isola dall\'altra parte della stessa luce.', at: (g) => { const M = g.sea.land?.lamp; return over(g) && M && g.save.flags.elioLit ? [[M.x, M.y + 1, M.z, 1.8]] : []; } },
@@ -117,7 +121,7 @@ export class Album {
       await g.say([
         { s: 'Pia', t: 'Guarda cosa ho trovato in soffitta! È una lente magica. La metti sul cannocchiale, fai clic, e quello che vedi ci resta dentro.' },
         { s: 'Pia', t: 'Io ho provato, ma vengono solo foto dei miei piedi. Tu però vai dappertutto!' },
-        { s: 'Pia', t: 'Ho preparato un album con quasi quaranta posti vuoti. Animali, persone, mostri, la luna... Me lo riempi? Ti prego ti prego ti prego!' },
+        { s: 'Pia', t: 'Ho preparato un album con più di quaranta posti vuoti. Animali, persone, mostri, la luna... Me lo riempi? Ti prego ti prego ti prego!' },
       ], { npc }); F.album = true; S.album = S.album || {}; g.audio.play('fanfare'); g.ui.toast(g.keyText('L\'album di Pia! Apri il cannocchiale con {KeyC} e scatta con un clic'), 5600); g.saveGame(); return true;
     }
     const k = F.albumPrize || 0; F.albumPrize = k + 1;

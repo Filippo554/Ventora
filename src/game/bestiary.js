@@ -62,6 +62,9 @@ export const BEASTS = [
   { id: 'silenzio', name: 'Il Silenzio', boss: true, where: 'Il Cuore del Silenzio',
     desc: 'È più antico dell\'Albero Madre e abita tra una nota e l\'altra. Per cento anni nessuno si è mai fermato ad ascoltarlo.',
     tip: 'Rimanda le sue note con lo scudo, fai suonare le campane, aggancialo quando si china, riaccendi la luce. E poi suona per lui.' },
+  { id: 'talpona', name: 'La Talpona', boss: true, where: 'La miniera di Monte Brace',
+    desc: 'Una talpa grande come una casa, con un casco da minatore troppo piccolo. Non ce l\'ha con nessuno: vuole solo tutto quello che brilla.',
+    tip: 'Ha il naso delicato. Falla starnutire, e perderà più cristalli di quanti ne abbia raccolti.' },
   { id: 'eco', name: 'L\'Eco di Arin', boss: true, where: 'La vetta della Torre degli Echi',
     desc: 'La Torre ricorda ogni colpo dato nella valle. Li ha messi insieme, e ne è uscita una figura con la stessa spada e lo stesso passo.',
     tip: 'Quando carica il colpo rotante, allontanati. Quando si fa in tre, solo una sanguina: è quella che brilla di più.' },
@@ -86,6 +89,7 @@ function count(S, id) {
   if (id === 'silenzio' && F.silDone) return 1;
   if (id === 'regranchio' && F.kingCrab) return 1;
   if (id === 'ottone' && F.polpo) return 1;
+  if (id === 'talpona') return S.mine?.talpa || 0;
   if (id === 'sentinella' && S.dungeon2 && S.dungeon2.flags && S.dungeon2.flags.sentinel) return 1;
   return 0;
 }
