@@ -1011,7 +1011,8 @@ class Game {
   disposeScene(scene) {
     if (this.flame && this.flame.obj) this.flame.obj.removeFromParent(); // Favilla goes on living
     const keep = new Set(); if (this.player && this.player.obj) this.player.obj.traverse((o) => keep.add(o));
-    scene.traverse((o) => { if (o.geometry && !keep.has(o)) o.geometry.dispose(); if (o.isVLight && !keep.has(o)) VLIGHTS.delete(o); });
+    scene.traverse((o) => { if (o.geometry && !keep.has(o)) o.geometry.dispose(); if (o.isVLight && !keep.has(o)) VLIGHTS.delete(o); if (o.isSkinnedMesh && !keep.has(o)) o.skeleton.dispose(); if (o.isLight && o.shadow) o.dispose(); });
+    if (scene.userData.free) scene.userData.free(); // textures only that level used
   }
   async enterDungeon(fromLoad = false, kind = 'dungeon') {
     if (this.transitioning) return; this.transitioning = true;

@@ -119,12 +119,18 @@ void main(){
   outC = vec4(S, A, 0.0, 1.0 - T);
 }`;
 
+let NOISE = null;
+function noiseMaps() {
+  if (NOISE) return NOISE;
+  const n = 64, t3 = new THREE.Data3DTexture(cloudNoise(n), n, n, n);
+  t3.format = THREE.RGFormat; t3.type = THREE.UnsignedByteType; t3.minFilter = t3.magFilter = THREE.LinearFilter; t3.wrapS = t3.wrapT = t3.wrapR = THREE.RepeatWrapping; t3.unpackAlignment = 2; t3.needsUpdate = true;
+  const cv = new THREE.DataTexture(coverMap(256), 256, 256, THREE.RGBAFormat); cv.wrapS = cv.wrapT = THREE.RepeatWrapping; cv.minFilter = THREE.LinearMipmapLinearFilter; cv.magFilter = THREE.LinearFilter; cv.generateMipmaps = true; cv.needsUpdate = true;
+  return (NOISE = [t3, cv]);
+}
 export class Clouds {
   constructor(res = 768, tiles = 8) {
     this.res = res; this.tiles = tiles; this.wind = new THREE.Vector2(0, 0); this.frame = 0; this.at = -1; this.ready = false;
-    const n = 64, t3 = new THREE.Data3DTexture(cloudNoise(n), n, n, n);
-    t3.format = THREE.RGFormat; t3.type = THREE.UnsignedByteType; t3.minFilter = t3.magFilter = THREE.LinearFilter; t3.wrapS = t3.wrapT = t3.wrapR = THREE.RepeatWrapping; t3.unpackAlignment = 2; t3.needsUpdate = true;
-    const cv = new THREE.DataTexture(coverMap(256), 256, 256, THREE.RGBAFormat); cv.wrapS = cv.wrapT = THREE.RepeatWrapping; cv.minFilter = THREE.LinearMipmapLinearFilter; cv.magFilter = THREE.LinearFilter; cv.generateMipmaps = true; cv.needsUpdate = true;
+    const [t3, cv] = noiseMaps(); // the same for every sky
     this.cover = cv;
     this.u = { tNoise: { value: t3 }, tCover: { value: cv }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2() }, uCover: { value: 0.5 }, uFrame: { value: 0 } };
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: this.u, vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: MARCH, depthTest: false, depthWrite: false, fog: false }));
