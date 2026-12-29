@@ -91,9 +91,9 @@ export class Crinale {
 // u: upper arm (pitch down +, yaw out), f: forearm, h: hand (pitch, roll); D his right, S his left
 export const POSE = {
   sonno: { y: 0, tx: 0.03, ty: 0, du: 0.46, dy: 0.12, df: -0.56, dg: -0.1, dh: 0.2, dr: 0, su: 0.3, sy: 0.16, sf: -0.34, sg: -0.14, sh: 0.24, sr: 0, hx: 0.2, hy: 0.05, hz: 0.06, v: 0.7 },
-  uno: { y: 0, tx: 0.05, ty: 0.04, du: 1.42, dy: -0.12, df: -0.28, dg: 0, dh: 0.1, dr: 0, su: 0.34, sy: 0.16, sf: -0.4, sg: -0.14, sh: 0.24, sr: 0, hx: 0.16, hy: -0.1, hz: -0.05, v: 0.55 },
-  due: { y: 0.6, tx: -0.02, ty: 0, du: 1.42, dy: -0.12, df: -0.28, dg: 0, dh: 0.1, dr: 0, su: 1.36, sy: -0.1, sf: -0.36, sg: 0, sh: 0.1, sr: 0, hx: 0.02, hy: 0.1, hz: 0.03, v: 0.55 },
-  sveglio: { y: 0.8, tx: -0.02, ty: 0, du: 1.4, dy: -0.12, df: -0.3, dg: 0, dh: 0.1, dr: 0, su: 1.36, sy: -0.1, sf: -0.36, sg: 0, sh: 0.1, sr: 0, hx: -0.05, hy: 0, hz: 0, v: 0.7 },
+  uno: { y: 0, tx: 0.05, ty: 0.04, du: 0.8, dy: -0.12, df: -0.62, dg: 0, dh: 0.1, dr: 0, su: 0.34, sy: 0.16, sf: -0.4, sg: -0.14, sh: 0.24, sr: 0, hx: 0.16, hy: -0.1, hz: -0.05, v: 0.55 },
+  due: { y: 0.6, tx: -0.02, ty: 0, du: 0.8, dy: -0.12, df: -0.62, dg: 0, dh: 0.1, dr: 0, su: 0.76, sy: -0.1, sf: -0.6, sg: 0, sh: 0.1, sr: 0, hx: 0.02, hy: 0.1, hz: 0.03, v: 0.55 },
+  sveglio: { y: 0.8, tx: -0.02, ty: 0, du: 0.8, dy: -0.12, df: -0.62, dg: 0, dh: 0.1, dr: 0, su: 0.76, sy: -0.1, sf: -0.6, sg: 0, sh: 0.1, sr: 0, hx: -0.05, hy: 0, hz: 0, v: 0.7 },
   // the left palm held up before his face
-  palmo: { y: 0.8, tx: -0.03, ty: 0, du: 1.4, dy: -0.12, df: -0.3, dg: 0, dh: 0.1, dr: 0, su: 0.28, sy: -0.24, sf: -1.0, sg: -1.0, sh: 0.72, sr: PI, hx: 0.06, hy: 0.02, hz: 0.05, v: 0.8 },
+  palmo: { y: 0.8, tx: -0.03, ty: 0, du: 0.8, dy: -0.12, df: -0.62, dg: 0, dh: 0.1, dr: 0, su: 0.28, sy: -0.24, sf: -1.0, sg: -1.0, sh: 0.72, sr: PI, hx: 0.06, hy: 0.02, hz: 0.05, v: 0.8 },
 };

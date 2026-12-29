@@ -78,7 +78,7 @@ export class TouchControls {
       ['sword', 'sword', 'Spada', 'KeyJ', true, 0.05, 0.13, 0.24],
       ['roll', 'roll', 'Capriola', 'Space', true, 0.215, 0.05, 0.17],
       ['shield', 'shield', 'Scudo', 'KeyK', true, 0.035, 0.42, 0.17],
-      ['talk', 'talk', 'Parla', 'KeyE', false, 0.215, 0.27, 0.17],
+      ['talk', 'talk', 'Parla', 'KeyE', true, 0.215, 0.27, 0.17],
       ['target', 'target', 'Mira', 'KeyQ', false, 0.2, 0.5, 0.13],
       ['bow', 'bow', 'Arco', 'KeyR', false, 0.03, 0.64, 0.13],
       ['flute', 'flute', 'Flauto', 'KeyF', false, 0.15, 0.7, 0.13],
