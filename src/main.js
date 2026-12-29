@@ -134,11 +134,17 @@ function loadJSON(k) { try { const s = localStorage.getItem(k); return s ? JSON.
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
+// three's compileAsync polls every material it was given until its program is ready, and throws if one has been disposed in
+// the meantime (then the wait never ends): a disposed material leaves the lists still being waited for.
+function safeCompile(r) {
+  const compile = r.compile, waits = [], known = new WeakSet(), gone = (e) => { for (const w of waits) w.delete(e.target); };
+  r.compile = (...a) => { const set = compile(...a); if (!set) return set; waits.push(set); if (waits.length > 6) waits.shift(); for (const m of set) if (!known.has(m)) { known.add(m); m.addEventListener('dispose', gone); } return set; };
+}
 class Game {
   constructor() {
     this.canvas = document.getElementById('c');
     this.settings = { ...defaultSettings(), ...(loadJSON(SET_KEY) || {}) };
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' }); safeCompile(this.renderer);
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.toneMappingExposure = 1.0; // the film curve is in engine/post.js
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
