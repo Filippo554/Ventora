@@ -582,7 +582,7 @@ export class Player {
     const cam = this.game.camera, v = new THREE.Vector3();
     const list = cands.includes(this.lockTarget) ? cands.slice() : [...cands, this.lockTarget];
     if (list.length < 2) return false;
-    const xs = list.map((e) => { v.set(e.pos.x, e.pos.y + (e.height || 1) * 0.5, e.pos.z).project(cam); return { e, x: v.z > 1 ? (v.x > 0 ? -9 : 9) : v.x }; }).sort((a, b) => a.x - b.x);
+    const xs = list.map((e) => { v.set(e.pos.x, e.pos.y + (e.height || 1) * 0.5, e.pos.z).project(cam); v.x *= this.game.secondo.sign; return { e, x: v.z > 1 ? (v.x > 0 ? -9 : 9) : v.x }; }).sort((a, b) => a.x - b.x);
     const i = xs.findIndex((o) => o.e === this.lockTarget);
     this.setLock(xs[(i + dir + xs.length) % xs.length].e);
     return true;
@@ -649,7 +649,7 @@ export class Player {
         return 'blocked';
       }
     }
-    const dm = { facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1;
+    const dm = ({ facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1) * (g.secondo.on ? 1.35 : 1);
     amount = Math.max(1, Math.round(amount * dm * (mealGives(g.save, 'corazza') ? 0.5 : 1) * g.tower.hide)); g.tower.struck(from);
     g.save.hp = Math.max(0, g.save.hp - amount);
     this.iframes = 1.0;

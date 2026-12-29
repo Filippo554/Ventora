@@ -25,6 +25,7 @@ export function keyName(code) {
   return code;
 }
 
+const SWAP = { KeyA: 'KeyD', KeyD: 'KeyA', ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
 export class Input {
   constructor(canvas) {
     this.canvas = canvas;
@@ -40,7 +41,9 @@ export class Input {
     this.enabled = true;
     this.onLockChange = null;
     this.lastLockLoss = 0;
-    this.axis = { x: 0, y: 0, on: false }; // analog stick (touch)
+    // the world can be shown in a mirror (game/secondo.js): left and right change place for whoever reads the commands
+    this.mirror = false; const self = this;
+    this.axis = { _x: 0, get x() { return self.mirror ? -this._x : this._x; }, set x(v) { this._x = v; }, y: 0, on: false }; // analog stick (touch)
     this.later = new Set();
 
     window.addEventListener('keydown', (e) => {
@@ -103,15 +106,16 @@ export class Input {
   // refused right after a click means this page cannot capture the mouse (an embedded frame): drag to look instead
   lockRefused() { if (this.lockAsked) this.lockFailed = true; }
   exitLock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
-  down(k) { return this.enabled && this.keys.has(k); }
-  hit(k) { return this.enabled && this.pressed.has(k); }
-  up(k) { return this.released.has(k); }
+  side(k) { return (this.mirror && SWAP[k]) || k; }
+  down(k) { return this.enabled && this.keys.has(this.side(k)); }
+  hit(k) { return this.enabled && this.pressed.has(this.side(k)); }
+  up(k) { return this.released.has(this.side(k)); }
   any(...ks) { return ks.some((k) => this.down(k)); }
   anyHit(...ks) { return ks.some((k) => this.hit(k)); }
   mDown(b) { return this.enabled && (this.mouse.buttons & (1 << b)) !== 0; }
   mHit(b) { return this.enabled && this.mPressed.has(b); }
   mUp(b) { return this.mReleased.has(b); }
-  consumeMouse() { const d = { dx: this.mouse.dx, dy: this.mouse.dy, wheel: this.mouse.wheel }; this.mouse.dx = 0; this.mouse.dy = 0; this.mouse.wheel = 0; return d; }
+  consumeMouse() { const d = { dx: this.mirror ? -this.mouse.dx : this.mouse.dx, dy: this.mouse.dy, wheel: this.mouse.wheel }; this.mouse.dx = 0; this.mouse.dy = 0; this.mouse.wheel = 0; return d; }
   endFrame() { this.pressed.clear(); this.released.clear(); this.mPressed.clear(); this.mReleased.clear(); for (const k of this.later) { this.keys.delete(k); this.released.add(k); } this.later.clear(); }
   vPress(k) { if (!this.keys.has(k)) this.pressed.add(k); this.keys.add(k); this.later.delete(k); }
   vRelease(k) { if (this.keys.has(k)) { this.keys.delete(k); this.released.add(k); } }

@@ -10,6 +10,7 @@ import { indoorAir } from './engine/atmos.js';
 import { Input } from './engine/input.js';
 import { TouchControls, wantsTouch } from './game/touch.js';
 import { GamepadInput } from './engine/gamepad.js';
+import { Secondo, inherit } from './game/secondo.js';
 import { recordKill, bestiaryHTML, BEASTS } from './game/bestiary.js';
 import { Fishing } from './game/fishing.js';
 import { Archery } from './game/archery.js';
@@ -158,7 +159,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -311,22 +312,24 @@ class Game {
     const area = s.level === 'dungeon' ? 'Tempio delle Radici' : s.level === 'dungeon2' ? 'Tempio dei Venti' : s.level === 'dungeon3' ? 'Tempio delle Maree' : s.level === 'dungeon4' ? 'Tempio della Brace' : 'Valle di Ventora';
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const when = s.savedAt ? new Date(s.savedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-    return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending) };
+    return { n, area, time, when, hearts: Math.max(1, Math.round((s.maxHp || 12) / 4)), obj: esc(s.objective), done: !!(s.flags && s.flags.ending), canto2: !!s.canto2 };
   }
+  // the finished adventure with the most in its bags, if there is one
+  finishedSave() { return SLOTS.map((n) => loadJSON(slotKey(n))).filter((s) => s && s.flags && s.flags.ending).sort((a, b) => (b.playTime || 0) - (a.playTime || 0))[0] || null; }
   slotsHTML(mode) {
     return `<p class="slotlead">${mode === 'new' ? 'Scegli dove registrare la nuova avventura.' : 'Scegli la partita da riprendere.'}</p><div class="slots">` + SLOTS.map((n) => {
       const s = this.saveSummary(n);
-      const body = s ? `<span class="s-area">${s.area}${s.done ? ' · <i>completata</i>' : ''}</span><span class="s-meta">${s.time} · <span class="t-hearts">${'<i></i>'.repeat(s.hearts)}</span></span>${s.obj ? `<em>${s.obj}</em>` : ''}${s.when ? `<small>Salvata il ${s.when}</small>` : ''}` : '<span class="s-empty">Slot libero</span>';
+      const body = s ? `<span class="s-area">${s.area}${s.canto2 ? ' · <i>Secondo Canto</i>' : ''}${s.done ? ' · <i>completata</i>' : ''}</span><span class="s-meta">${s.time} · <span class="t-hearts">${'<i></i>'.repeat(s.hearts)}</span></span>${s.obj ? `<em>${s.obj}</em>` : ''}${s.when ? `<small>Salvata il ${s.when}</small>` : ''}` : '<span class="s-empty">Slot libero</span>';
       return `<div class="slotrow"><button class="svslot${s ? '' : ' empty'}" data-n="${n}" ${mode === 'load' && !s ? 'disabled' : ''}><b>Partita ${n}</b>${body}</button>${mode === 'load' && s ? `<button class="btn small slotdel" data-n="${n}" title="Elimina">Elimina</button>` : ''}</div>`;
     }).join('') + '</div><div class="slotconfirm hide"></div>';
   }
   openSlots(mode) {
     const bind = (r) => {
       const confirmBox = r.querySelector('.slotconfirm');
-      const ask = (text, label, fn) => {
-        confirmBox.innerHTML = `<p>${text}</p><div class="row"><button class="btn small" id="b-slotyes">${label}</button><button class="btn small" id="b-slotno">Annulla</button></div>`;
+      const ask = (text, label, fn, more) => {
+        confirmBox.innerHTML = `<p>${text}</p><div class="row"><button class="btn small" id="b-slotyes">${label}</button>${more ? `<button class="btn small" id="b-slotmore">${more[0]}</button>` : ''}<button class="btn small" id="b-slotno">Annulla</button></div>`;
         confirmBox.classList.remove('hide');
-        confirmBox.querySelector('#b-slotyes').addEventListener('click', fn);
+        confirmBox.querySelector('#b-slotyes').addEventListener('click', fn); if (more) confirmBox.querySelector('#b-slotmore').addEventListener('click', more[1]);
         confirmBox.querySelector('#b-slotno').addEventListener('click', () => { this.audio.play('back'); confirmBox.classList.add('hide'); });
         confirmBox.querySelector('#b-slotyes').focus();
       };
@@ -334,8 +337,10 @@ class Game {
         const n = +b.dataset.n, has = !!loadJSON(slotKey(n));
         this.audio.play('select');
         if (mode === 'load') { if (!has) return; this.ui.hide('menuModal'); this.continueGame(n); return; }
-        if (!has) { this.ui.hide('menuModal'); this.newGame(n); return; }
-        ask(`La Partita ${n} verrà sostituita da una nuova avventura.`, 'Inizia da capo', () => { this.audio.play('select'); this.ui.hide('menuModal'); this.newGame(n); });
+        const old = this.finishedSave(), go = (from) => { this.audio.play('select'); this.ui.hide('menuModal'); this.newGame(n, from); };
+        const start = () => { if (!old) return go(); ask('Hai già riportato il Canto nella valle. Il <b>Secondo Canto</b> è la stessa avventura vista allo specchio, con nemici più forti e i tuoi mantelli già nell\'armadio.', 'Il Secondo Canto', () => go(old), ['Il primo Canto', () => go()]); };
+        if (!has) { start(); return; }
+        ask(`La Partita ${n} verrà sostituita da una nuova avventura.`, 'Inizia da capo', start);
       }));
       r.querySelectorAll('.slotdel').forEach((b) => b.addEventListener('click', () => {
         const n = +b.dataset.n; this.audio.play('menu');
@@ -421,10 +426,13 @@ class Game {
     await Promise.race([this.ui.fade(true, 350), wait(600)]);
     this.doReload(); return true;
   }
-  async newGame(slot) {
+  // from: the save of a finished adventure, for the Second Song
+  async newGame(slot, from) {
     if (slot) this.setSlot(slot);
+    if (from) try { sessionStorage.setItem('ventora-canto2', JSON.stringify(inherit(from))); } catch (e) { /* it starts as a first song */ }
     if (await this.reloadFor('new')) return;
     this.save = defaultSave(); this.album.forget(this.slot);
+    try { const k = sessionStorage.getItem('ventora-canto2'); sessionStorage.removeItem('ventora-canto2'); if (k) Object.assign(this.save, JSON.parse(k)); } catch (e) { /* no matter */ }
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
     this.save.dungeon2 = freshTemple(); this.save.dungeon3 = freshTemple(); this.save.dungeon4 = freshTemple();
     this.overworld.sky.time = 0.36;
@@ -434,6 +442,7 @@ class Game {
     this.saveGame(); // claim the chosen slot right away
     await wait(600);
     while (this.mode === 'pause' || this.mode === 'photo') await wait(200); // the opening never starts over a menu
+    if (this.save.canto2) await this.say([{ s: '', t: 'Ogni canto, arrivato in fondo, ricomincia. Chi lo sa già a memoria, però, lo sente in un altro modo.' }, { s: '', t: 'La stessa valle, la stessa mattina. Eppure il fiume scorre dall\'altra parte.' }], { cinematic: true });
     await this.story.intro();
   }
   async continueGame(slot) {
@@ -545,7 +554,7 @@ class Game {
   takePhoto() {
     this.photoShot = false; this.album.shoot(); this.album.drawn();
     try {
-      this.canvas.toBlob((b) => {
+      this.secondo.picture().toBlob((b) => {
         if (!b) return;
         const a = document.createElement('a'); a.href = URL.createObjectURL(b);
         const d = new Date(), z = (n) => String(n).padStart(2, '0');
@@ -901,7 +910,7 @@ class Game {
   spawnGust(origin, dir, o) { return this.addEntity(new Gust(this, origin, dir, o)); }
   spawnFireball(origin, dir, owner, o) { return this.addEntity(new Fireball(this, origin, dir, owner, o)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
-  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); this.tower.killed(e); }
+  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); this.tower.killed(e); this.secondo.killed(e); }
   hitStop(t) { this.hitStopT = Math.max(this.hitStopT, t); }
   findLockTargets() {
     const p = this.player, f = this.camRig.forward();
@@ -1193,7 +1202,7 @@ class Game {
   }
   frame(dt) {
     const inp = this.input;
-    this.time += dt;
+    this.time += dt; this.secondo.update();
     this.audio.update();
     this.gamepad.update(dt); // before the tickers: a flute lesson reads the pad's notes in one of them
     for (const f of [...this.tickers]) f(dt);

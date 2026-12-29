@@ -28,7 +28,7 @@ export class Enemy {
     this.aggro = o.aggro || 14;
     this.contactDmg = o.contactDmg || 0;
   }
-  init() { this.mats = ownMaterials(this.obj); this.obj.position.copy(this.pos); }
+  init() { this.mats = ownMaterials(this.obj); this.obj.position.copy(this.pos); this.game.secondo?.gild(this); }
   get player() { return this.game.player; }
   // whoever flies high above, or stands on an island in the sky, is out of reach
   distToPlayer() { return Math.abs(this.player.pos.y - this.pos.y) > 13 ? 999 : Math.hypot(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
@@ -36,7 +36,7 @@ export class Enemy {
   setState(s) { this.state = s; this.st = 0; }
   hurt(dmg, info) {
     if (!this.alive || this.invuln > 0) return false;
-    this.hp -= dmg; this.flashT = 0.14; this.invuln = 0.18;
+    this.hp -= dmg / (this.game.secondo ? this.game.secondo.tough * (this.gold ? 1.6 : 1) : 1); this.flashT = 0.14; this.invuln = 0.18;
     if (info && info.dir) { this.knock.set(info.dir.x, 0, info.dir.z).multiplyScalar(info.kind === 'arrow' ? 3 : (info.knock ?? 7)); }
     if (this.hp <= 0) this.die(); else this.onHurt && this.onHurt(info);
     return true;

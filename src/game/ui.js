@@ -148,7 +148,7 @@ export class UI {
   }
   // a new game or a loaded save starts with still counters and hearts
   resetHudAnim() { if (this.gemTick) { this.game.removeTicker(this.gemTick); this.gemTick = null; } this.gemShown = undefined; this.heartQ = null; this._hk = null; this.hudSeen = false; }
-  objective(text) { this.game.save.objective = text || ''; $('objtxt').textContent = text || ''; $('objective').style.opacity = text ? 1 : 0; }
+  objective(text) { this.game.save.objective = text || ''; $('objtxt').textContent = this.game.secondo.words(text) || ''; $('objective').style.opacity = text ? 1 : 0; }
   areaTitle(name, sub = '') {
     $('areaname').textContent = name; $('areasub').textContent = sub;
     const a = $('area'); a.style.opacity = 1;
@@ -163,7 +163,7 @@ export class UI {
     const e = this.mealEl || (this.mealEl = $('meal')), on = !!(m && m.t > 0 && DISHES[m.id]), key = on ? m.id : ''; if (!e) return; if (this.mealKey !== key) { this.mealKey = key; e.classList.toggle('on', on); if (on) { e.querySelector('b').textContent = DISHES[m.id].name; e.querySelector('small').textContent = DISHES[m.id].what; e.style.setProperty('--c', DISHES[m.id].color); } }
     if (on) { const s = Math.ceil(m.t); if (s !== this.mealS) { this.mealS = s; e.style.setProperty('--p', (m.t / DISHES[m.id].time * 100).toFixed(1)); e.querySelector('i').textContent = s > 59 ? Math.ceil(s / 60) + '′' : s; e.classList.toggle('end', s <= 15); } }
   }
-  toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
+  toast(msg, ms = 2200) { const t = $('toast'); t.textContent = this.game.secondo.words(msg); t.style.opacity = 1; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => (t.style.opacity = 0), ms); }
   // one-time tips (save.flags.tips): a small card under the objective. Its time only runs while playing,
   // so a tip that falls into a dialogue waits; a second tip queues behind the first.
   // A tip counts as seen only once it is on screen (a queued one lost to a reload comes back), and 'still' is asked
@@ -212,7 +212,7 @@ export class UI {
   hint(html) { $('hint').innerHTML = html; }
   updateReticle(camera) {
     const t = this.reticleTarget; if (!t) return;
-    const v = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.6), t.pos.z).project(camera);
+    const v = new THREE.Vector3(t.pos.x, t.pos.y + (t.aimY ?? (t.height || 1) * 0.6), t.pos.z).project(camera); v.x *= this.game.secondo.sign;
     const r = $('reticle');
     r.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px)`;
     // health pips under the reticle (not for a boss: it has its bar) and a gold reticle while the guard is open
@@ -230,8 +230,9 @@ export class UI {
     $('choices').innerHTML = '';
     const el = $('dlgtxt'); el.textContent = '';
     $('dlgmore').style.visibility = 'hidden';
-    this.typing = true; this.full = text; this.shown = 0; this.typeAcc = 0; this.openT = this.game.time;
-    const v = this.game.voice; this.voiced = !!(v && v.has(name, text));
+    const said = this.game.secondo.words(text), v = said === text ? this.game.voice : null; if (!v) this.game.voice?.stop(); // a line with its east and west changed is only read
+    this.typing = true; this.full = said; this.shown = 0; this.typeAcc = 0; this.openT = this.game.time;
+    this.voiced = !!(v && v.has(name, text));
     if (v) v.play(name, text);
     return new Promise((res) => { this.dlgResolve = res; });
   }
@@ -241,7 +242,7 @@ export class UI {
     $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
     $('dlgtxt').textContent = ''; $('dlgmore').style.visibility = 'hidden';
     const c = $('choices');
-    c.innerHTML = options.map((o, i) => `<button data-i="${i}">${o.replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}</button>`).join('');
+    c.innerHTML = options.map((o, i) => `<button data-i="${i}">${this.game.secondo.words(o).replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}</button>`).join('');
     this.choiceSel = 0; this.choiceN = options.length; this.openT = this.game.time;
     this.markChoice();
     return new Promise((res) => {
@@ -411,7 +412,8 @@ export class UI {
     D.cloak = id; g.player.setCloak(id); g.audio.play('select'); this.buildInventory(); document.querySelector(`[data-cloak="${id}"]`)?.focus();
   }
   // quest journal: main objective, side quests (hidden until discovered) and collectibles
-  journalHTML() {
+  journalHTML() { return this.game.secondo.words(this.journal()); }
+  journal() {
     const S = this.game.save, F = S.flags, esc = (t) => String(t || '').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
     const bar = (n, of) => `<div class="qbar"><i style="width:${Math.round(100 * Math.min(1, n / of))}%"></i></div>`;
     const q = (state, title, text, extra = '') => `<div class="q ${state}"><div class="qh"><b>${title}</b><span class="qs">${{ done: 'Completata', on: 'In corso', new: 'Da scoprire' }[state]}</span></div><p>${text}</p>${extra}</div>`;
@@ -471,6 +473,7 @@ export class UI {
     if (F.skyQuest) { const n = bellN(F); side.push(S.songs.whale ? q('done', 'Il canto del cielo', 'Le campane suonano di nuovo e Zefira è tornata. Suona il Canto del Cielo all\'aperto: verrà a prenderti.') : q('on', 'Il canto del cielo', !F.skyOpen ? 'La girandola di pietra a ovest del mulino aspetta il Canto della Brezza.' : n < 4 ? 'Quattro campane su quattro isole: una per la spada, una per il coraggio, una per l\'arco, una per il vento.' : 'Le campane si rispondono. L\'altare del santuario ti aspetta, sull\'isola più alta.', bar(n, 4))); }
     if (S.items.glider) { const n = featherN(F), md = F.skyMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.skyMedal] : '', best = S.skyBest ? `<small>miglior Giro del cielo ${S.skyBest.toFixed(1).replace('.', ',')} s${md}</small>` : ''; side.push(F.skyCloak ? q('done', 'La vela di Gino', 'Dodici piume d\'oro, e il cielo intero per giocare.', best) : q('on', 'La vela di Gino', n === 12 ? 'Hai tutte le piume! Mostrale a Gino.' : 'Strix ha lasciato dodici piume d\'oro nel cielo della valle. Le colonne d\'aria ti portano in alto.', bar(n, 12) + best)); }
     else if (F.windDone && F.ginoDone) side.push(q('new', '???', 'Gino sta cucendo qualcosa di molto grande.'));
+    if (S.canto2) { const n = S.scaglie || 0; side.push(q(F.specchioFine ? 'done' : 'on', 'Il Secondo Canto', F.specchioFine ? 'Hai cantato la valle due volte, da una parte e dall\'altra dello specchio.' : 'La valle è la stessa, vista allo specchio. I nemici colpiscono più forte, e alcuni sono d\'oro: ognuno lascia una scaglia.', bar(Math.min(n, 30), 30) + `<small>scaglie d'oro ${n}${n < 30 ? `/${n < 5 ? 5 : n < 15 ? 15 : 30} per il prossimo premio` : ''}</small>`)); }
     if (F.nadira) { let n = 0; for (let i = 0; i < 12; i++) if (F['rosa' + i]) n++; const md = F.duneMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.duneMedal] : ''; side.push(q(F.sabbiaFine ? 'done' : 'on', 'Il Mare di Sabbia', F.sabbiaFine ? 'L\'acqua dell\'oasi è tornata, e Bottone ci fa il bagno con i bagagli.' : !F.surf ? 'Nadira cerca qualcuno che aggiusti le cose. Bottone conosce la strada.' : F.mordisabbia ? 'Mordisabbia non beve più. Nadira ti aspetta all\'oasi.' : F.corno ? 'Il Corno delle Dune va suonato sul bordo della fossa, a nord-ovest.' : F.piramide ? 'La piramide è aperta.' : F.sabir ? 'Quattro specchi si passavano il sole fino alla porta della piramide. Il vento li ha girati.' : 'Sabir, vicino alla tenda gialla, dice di sapere perché l\'acqua cala.', F.surf ? `<small>rose del deserto ${n}/12${S.duneBest ? ` · miglior discesa ${S.duneBest.toFixed(1).replace('.', ',')} s${md}` : ''}</small>` : '')); }
     if (F.ending) { const n = frostN(F), P = [0, 1, 2].map((i) => F['frost' + i] ? SONGS.snow.notes.slice(i * 2, i * 2 + 2).map((v) => v + 1).join(' ') : '· ·').join(' &nbsp; '), md = F.iceMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.iceMedal] : '';
       side.push(F.snowman ? q('done', 'La prima neve', 'Brinetto fa la guardia al villaggio finché dura la neve. Sul lago ghiacciato aspetta un fiocco d\'oro.', S.iceBest ? `<small>miglior valzer ${S.iceBest.toFixed(1).replace('.', ',')} s${md}</small>` : '')

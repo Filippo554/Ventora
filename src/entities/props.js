@@ -570,7 +570,7 @@ export class TrainingDummy {
     this.labelT = 1.2; this.place(el);
   }
   place(el) {
-    const v = new THREE.Vector3(this.pos.x, this.pos.y + 2.6, this.pos.z).project(this.game.camera);
+    const v = new THREE.Vector3(this.pos.x, this.pos.y + 2.6, this.pos.z).project(this.game.camera); v.x *= this.game.secondo.sign;
     el.style.left = ((v.x * 0.5 + 0.5) * innerWidth) + 'px'; el.style.top = ((-v.y * 0.5 + 0.5) * innerHeight) + 'px';
   }
   update(dt) {

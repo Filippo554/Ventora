@@ -29,6 +29,8 @@ export const CLOAKS = {
   echi: { scarf: '#8fc8ff', name: 'Manto degli Echi', how: 'Vinci il dodicesimo piano della Torre degli Echi', color: '#33456f', look: { '1,1': '#28365c', '0,1': '#5a78b8' } },
   miniera: { scarf: '#e8c8ff', name: 'Manto dei Cristalli', how: 'Medaglia d\'oro nella miniera di Monte Brace', color: '#7a4ac0', look: { '1,1': '#6a3fb0', '0,1': '#3a3a5c' } },
   lenta: { scarf: '#ffd9a0', name: 'Manto della Chiocciola', how: 'Bussa a una porta sul guscio di Nonna Lenta', color: '#c4683a', look: { '1,1': '#b85a34', '0,1': '#6f8f3c' } },
+  dorato: { scarf: '#fff0b0', name: 'Manto delle Scaglie', how: 'Raccogli trenta scaglie d\'oro nel Secondo Canto', color: '#f0b028', look: { '1,1': '#eaa820', '0,1': '#6a3a14' } },
+  specchio: { scarf: '#e8f4ff', name: 'Manto dello Specchio', how: 'Arriva in fondo al Secondo Canto', color: '#b8d4e8', look: { '1,1': '#c4dcec', '0,1': '#3a5a7a' } },
   sabbia: { scarf: '#2f8a96', name: 'Manto delle Dune', how: 'Trova le dodici rose del deserto', color: '#d89a4a', look: { '1,1': '#d0903e', '0,1': '#1f5f6a' } },
   storie: { scarf: '#ff9a4a', name: 'Manto delle Storie', how: 'Ascolta tutte le storie della veglia', color: '#7a2f45', look: { '1,1': '#6e2a40', '0,1': '#d89a4a' } },
   ricordi: { scarf: '#ff8a5a', name: 'Manto dei Ricordi', how: 'Riempi venti pagine dell\'album di Pia', color: '#c86aa8', look: { '1,1': '#b85a9c', '0,1': '#4a7ac0' } },

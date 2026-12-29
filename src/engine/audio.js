@@ -584,7 +584,7 @@ export class AudioEngine {
     if (!this.ctx || !this.beds) return;
     const t = this.ctx.currentTime, inside = this.ambKind === 'dungeon';
     for (const k of ['river', 'lake']) {
-      const b = this.beds[k]; const [v, p] = inside ? [0, 0] : o[k] || [0, 0];
+      const b = this.beds[k]; const [v, p0] = inside ? [0, 0] : o[k] || [0, 0], p = p0 * (this.side || 1);
       if (Math.abs(v - b.vol) > 0.002) { b.vol = v; b.g.gain.setTargetAtTime(v, t, 0.35); }
       if (b.p && Math.abs(p - b.pan) > 0.02) { b.pan = p; b.p.pan.setTargetAtTime(p, t, 0.2); }
     }
@@ -658,7 +658,7 @@ export class AudioEngine {
   play(name, opts = {}) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + (opts.delay || 0);
-    const o = this.sfxOut(opts.pan || 0);
+    const o = this.sfxOut((opts.pan || 0) * (this.side || 1));
     const v = opts.vol ?? 1;
     const p = opts.pitch ?? 1;
     switch (name) {
