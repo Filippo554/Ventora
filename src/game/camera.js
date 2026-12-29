@@ -40,10 +40,10 @@ export class CameraRig {
     const spy = this.mode === 'spy', sens = this.sens * (spy ? this.spyFov / 60 : 1);
     const dy = this.invertY ? -mouse.dy : mouse.dy;
     if (mouse.dx || mouse.dy) this.idleTime = 0; else this.idleTime += dt;
-    if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, -0.55, 1.25); }
+    if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, level.name === 'deep' ? -1.15 : -0.55, 1.25); }
     // keyboard camera
     if (game.input.down('ArrowLeft')) this.yaw += 2.2 * dt; if (game.input.down('ArrowRight')) this.yaw -= 2.2 * dt;
-    if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = clamp(this.pitch + 1.4 * dt, -0.55, 1.25);
+    if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, level.name === 'deep' ? -1.15 : -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = clamp(this.pitch + 1.4 * dt, -0.55, 1.25);
     if (spy) {
       // through the spyglass: from Arin's own eyes
       if (mouse.wheel) this.spyFov = clamp(this.spyFov + mouse.wheel * 2.5, 7, 32);
@@ -54,10 +54,10 @@ export class CameraRig {
     }
     if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
 
-    const whale = p.state === 'whale', boat = p.state === 'sail', fly = p.state === 'glide' || whale, riding = p.state === 'ride' || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (boat ? 2.7 : whale ? 3.4 : fly ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
+    const whale = p.state === 'whale', boat = p.state === 'sail', deep = level.name === 'deep', fly = p.state === 'glide' || whale, riding = p.state === 'ride' || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (deep ? 1 : boat ? 2.7 : whale ? 3.4 : fly ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
     this.pivot.x = damp(this.pivot.x, head.x, 14, dt); this.pivot.z = damp(this.pivot.z, head.z, 14, dt);
-    this.pivot.y = damp(this.pivot.y, head.y, fly ? 13 : 8, dt);
-    let dist = this.targetDist + (boat ? 6.5 : whale ? 15 : fly ? 4.2 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
+    this.pivot.y = damp(this.pivot.y, head.y, fly || deep ? 13 : 8, dt);
+    let dist = this.targetDist + (deep ? 0.6 : boat ? 6.5 : whale ? 15 : fly ? 4.2 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
     if (this.mode === 'lock' && p.lockTarget) {
       const t = p.lockTarget.pos;
       const dir = new THREE.Vector3(t.x - p.pos.x, 0, t.z - p.pos.z);
@@ -86,7 +86,7 @@ export class CameraRig {
     } else {
       // auto-follow behind the player when moving and camera idle
       const sp = Math.hypot(p.vel.x, p.vel.z);
-      if (sp > 1 && this.idleTime > (fly ? 0.45 : riding ? 0.7 : 1.2) && (p.state === 'normal' || riding)) {
+      if (sp > 1 && this.idleTime > (fly ? 0.45 : riding ? 0.7 : 1.2) && (p.state === 'normal' || riding || p.state === 'swim')) {
         const behind = p.yaw + Math.PI;
         const d = angleDiff(this.yaw, behind);
         if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * (fly ? 1.5 : 0.8) * (sp / 6));

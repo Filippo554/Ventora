@@ -44,6 +44,8 @@ export const ACH = [
   { id: 'silenzio', name: 'Una pausa per tutti', desc: 'Fai posto al Silenzio nel canto della valle.', ok: (S) => S.flags.silDone },
   { id: 'ascolto', name: 'Ascolta', desc: 'Siediti tre volte accanto al piccolo Silenzio.', ok: (S) => S.flags.listened >= 3 },
   { id: 'regata', name: 'Più veloce dei gabbiani', desc: 'Vinci l\'oro nella Regata di Ponente.', ok: (S) => S.flags.regMedal >= 3 },
+  { id: 'marena', name: 'La ninna nanna di Marena', desc: 'Riaccendi le luci del borgo sotto il mare.', ok: (S) => S.flags.carillon },
+  { id: 'perle', name: 'Pescatore di perle', desc: 'Trova le 10 perle di Marena.', ok: (S) => Array.from({ length: 10 }, (_, i) => S.flags['perl' + i]).every(Boolean) },
   { id: 'ottone', name: 'Un cappello è un cappello', desc: 'Ritrova la campana del molo, e trova un cappello nuovo per Ottone.', ok: (S) => S.flags.secchio },
   { id: 'rotta', name: 'La stessa luce', desc: 'Riaccendi la lampada di Elio e raccontalo a Corrado.', ok: (S) => S.flags.elioDone },
   { id: 'bottiglie', name: 'Posta di mare', desc: 'Raccogli gli 8 messaggi in bottiglia.', ok: (S) => [0, 1, 2, 3, 4, 5, 6, 7].every((i) => S.flags['btl' + i]) },

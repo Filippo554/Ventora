@@ -13,6 +13,7 @@ import { flight } from '../game/glide.js';
 import { mealGives } from '../game/cooking.js';
 import { whaleback } from '../game/isles.js';
 import { sailor } from '../game/sea.js';
+import { swimmer } from '../game/dive.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -286,6 +287,7 @@ export class Player {
       case 'glide': this.glide(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
       case 'sail': this.sail(dt, wish, ctl); break;
+      case 'swim': this.swim(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
         this.locomotion(dt, wish, 2.4, 0);
@@ -328,7 +330,7 @@ export class Player {
     if (this.aboard) { // a scene or a word at sea leaves Arin at the tiller
       if (this.state === 'normal') this.state = 'sail'; if (this.state !== 'sail') { this.vel.set(0, 0, 0); g.sea.seat(this.pos); this.yaw = g.sea.yaw; }
     }
-    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (g.level.name === 'deep') this.swimPhysics(dt); else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
     if (this.whale && this.state !== 'whale' && this.state !== 'cutscene') this.leapWhale(true);
     if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
     if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }
@@ -632,6 +634,7 @@ export class Player {
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);
     if (this.aboard) { if (from) g.hitStop(0.06); if (g.save.hp <= 0) { g.save.hp = 1; g.sea.octo.capsize(); } return true; } // at the tiller nobody falls: at worst the boat turns over
+    if (g.level.name === 'deep') { if (from) { const dx = this.pos.x - from.x, dy = this.pos.y + 0.8 - from.y, dz = this.pos.z - from.z, d = Math.hypot(dx, dy, dz) || 1; this.swimV.set(dx / d * 8, dy / d * 6, dz / d * 8); g.hitStop(0.06); } if (g.save.hp <= 0) { g.save.hp = 1; g.dive.faint(); } else { this.state = 'hurt'; this.t2 = 0; } return true; } // below the sea nobody drowns: the dolphins see to it
     if (this.state === 'aim') this.endAim();
     if (this.state === 'ride') { // in the saddle a blow frightens the mare; only a heavy one throws Arin off
       this.rideV *= 0.35; this.horse.rear = 0.8; g.audio.play('neigh', { vol: 0.7 }); if ((opts.knock || 0) < 9 && g.save.hp > 0) { if (from) g.hitStop(0.06); return true; } this.dismount();
@@ -762,6 +765,7 @@ export class Player {
       const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
       this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
     } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else if (st === 'sail') { const q = g.sea; this.obj.rotation.set(q.pitch * 0.7, q.yaw, q.roll * 0.45, 'YXZ'); } else this.obj.rotation.order = 'XYZ';
+    if (g.level.name === 'deep' && st !== 'item') this.swimPose(dt);
     // detect (re)entry into an action state
     const key = st + (st === 'attack' ? this.attackIdx : '');
     const restarted = key === this.animKey && this.t2 !== undefined && this.t2 < this.animT2 - 1e-4;
@@ -785,9 +789,10 @@ export class Player {
     this.animT2 = this.t2 ?? 0;
     if (this.landT > 0) { if (!this.landShot && st === 'normal' && !R.oneShot) { R.shot('Jump_Land', { dur: 0.3, fade: 0.05 }); this.landShot = true; } this.landT -= dt; if (this.landT <= 0) this.landShot = false; }
     // base layer
-    if (st === 'fall' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
+    if (st === 'fall' && g.level.name !== 'deep' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
     else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
+    else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail'].includes(st)) R.play('Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
@@ -798,9 +803,9 @@ export class Player {
     R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    R.update(dt);
+    R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
-    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st);
+    const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
@@ -824,4 +829,4 @@ export class Player {
   }
   shieldInHand() { return !!this.game.save.items.shield; }
 }
-Object.assign(Player.prototype, flight, whaleback, sailor);
+Object.assign(Player.prototype, flight, whaleback, sailor, swimmer);

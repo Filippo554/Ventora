@@ -81,6 +81,11 @@ export class Octo {
       for (let i = 0; i <= 30; i++) { const u = i / 30; f.position.lerpVectors(from, to, u); f.position.y += Math.sin(u * Math.PI) * 6; f.rotation.set(u * 6.283, u * 3, 0); f.scale.setScalar(lerp(1.75, 0.62, u)); await wait(36); } this.root.remove(f); this.flying = null; F.polpo = true; g.audio.play('campana', { vol: 0.8, pitch: 1.6 }); S.roll += 0.3; g.particles.splash(S.pos.x, 0.3, S.pos.z); await wait(1300); });
     await g.say([{ s: '', t: 'Ottone si toglie la campana, la guarda a lungo, e la posa sulla tua barca. Senza cappello sembra molto più piccolo.' }]); g.audio.play('fanfare'); g.ui.toast('Hai ritrovato la campana del molo!', 3600); this.st = 'bye'; this.t = 0; this.wave = 1; this.sea.objective(); g.saveGame();
   }
+  // a friend's gift: a breath of air to go and see what he guards down there
+  deep() { const S = this.sea, F = this.F; return !!F.perla && this.st === 'friend' && !this.on && Math.abs(S.v) < 7 && Math.hypot(S.pos.x - DEN[0], S.pos.z - DEN[1]) < 27; }
+  async pearlGift() {
+    const g = this.game, F = this.F; F.perla = true; this.wave = 1; await g.say([{ s: '', t: 'Ottone sparisce sott\'acqua. Risale con un braccio teso, e sulla punta c\'è una perla grande come una mela. Dentro gira una bolla d\'aria.' }, { s: '', t: 'È la Perla del Respiro. Chi la porta con sé respira anche sotto il mare. E Ottone indica il fondo, con sei braccia su otto.' }]); g.audio.play('fanfare'); g.particles.magic(this.sea.pos.x, 1.4, this.sea.pos.z, '#c8b8ff', 50); g.ui.toast(g.keyText('Perla del Respiro! Accanto a Ottone, premi {KeyE} per tuffarti'), 5200); this.sea.objective(); g.saveGame();
+  }
   async hatGift() {
     const g = this.game, F = this.F; F.secchio = true; this.st = 'friend'; await g.say([{ s: '', t: 'Porgi a Ottone il secchio di rame. Lui lo gira, lo annusa con la punta di un braccio, e se lo mette in testa. Storto.' }]); this.hat.visible = true; this.mood = 1; g.audio.play('secret'); const S = g.save; S.gems = Math.min(999, S.gems + 100); g.ui.gemPlus(100); g.ui.updateHud(); g.particles.magic(this.sea.pos.x, 1.4, this.sea.pos.z, '#ffd860', 50); g.ui.toast('Ottone è così felice che ti riempie la barca di gemme!', 3800); this.wave = 1; this.sea.objective(); g.saveGame();
   }
@@ -94,7 +99,7 @@ export class Octo {
       if (!sail || d > 92) { this.st = 'bell'; this.reset(0); this.quiet(); g.updateMusic(true); if (sail) g.ui.toast('Ottone ti guarda andare via e si rimette comodo sotto la campana.', 3200); }
       else if (g.mode === 'play') this.fight(dt, d, dx, dz);
     } else if (this.st === 'bye') { this.wantUp = this.t < 3.2 ? 0.55 : 0; this.pull = damp(this.pull, 0, 0.6, dt); this.open = 0.8; if (this.t > 6) this.st = 'friend'; }
-    else if (this.st === 'friend') { this.pull = damp(this.pull, 0.1, 1, dt); const near = sail && d < 42; this.wantUp = near ? 0.58 : 0; this.mood = near ? (F.secchio ? 0.6 : 0) : 0; this.open = F.secchio ? 1 : 0.6; if (near && !(this.wave > 0) && F.secchio && rate(0.006, dt)) this.wave = 1; if (near && d < 24 && F.campana && !F.secchio && g.mode === 'play' && this.up > 0.4) this.hatGift(); }
+    else if (this.st === 'friend') { this.pull = damp(this.pull, 0.1, 1, dt); const near = sail && d < 42; this.wantUp = near ? 0.58 : 0; this.mood = near ? (F.secchio ? 0.6 : 0) : 0; this.open = F.secchio ? 1 : 0.6; if (near && !(this.wave > 0) && F.secchio && rate(0.006, dt)) this.wave = 1; if (near && d < 24 && F.campana && !F.secchio && g.mode === 'play' && this.up > 0.4) { this.hatGift(); this.gifted = this.t; } if (near && d < 24 && F.secchio && !F.perla && g.mode === 'play' && this.up > 0.4 && !g.transitioning && this.t - (this.gifted ?? -99) > 7) this.pearlGift(); }
     this.wave = Math.max(0, this.wave - dt / 4);
     // ---------- the pull of the whirlpool on the boat
     if (sail && this.on && this.phase === 2 && d > 9 && g.mode === 'play') { const k = 2.6 * smoothstep(46, 24, d) * dt, nx = S.pos.x - dx / d * k + dz / d * k * 0.9, nz = S.pos.z - dz / d * k - dx / d * k * 0.9; if (S.hullFree(nx, nz, S.yaw)) { S.pos.x = nx; S.pos.z = nz; } }

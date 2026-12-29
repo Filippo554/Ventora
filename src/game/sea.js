@@ -101,7 +101,7 @@ export class Sea {
   moor() { this.pos.set(MOOR[0], 0, MOOR[1]); this.yaw = MOOR[2]; this.v = 0; this.keep(); }
   keep() { const b = this.game.save?.boat; if (b) { b.x = +this.pos.x.toFixed(1); b.z = +this.pos.z.toFixed(1); b.yaw = +this.yaw.toFixed(2); } }
   objective() {
-    const F = this.F, n = this.pages; if (F.sughero && !F.secchio) { this.game.ui.objective(F.campana ? 'Porta il secchio di rame a Ottone, nel gorgo' : F.polpo ? 'Riporta la campana a Corrado' : 'Cerca la campana del molo nel gorgo, a sud-ovest dell\'Atollo'); return; } if (F.secchio) { this.game.ui.objective('Esplora in libertà: il mare di Ponente è tuo'); return; } if (!F.boat || F.elioDone) return; this.game.ui.objective(!F.boatRode ? 'Sali sulla barca, al molo della Costa dell\'Ovest' : F.elioLit ? 'Racconta a Corrado dell\'isola di suo nonno' : F.elioRead ? 'Riaccendi la lampada di Elio con il Canto del Sole' : F.elioOpen ? 'Raggiungi l\'isola di Elio, a ponente' : n < 4 ? `Cerca le pagine del diario di Elio, in mare (${n} di 5)` : 'Segui i delfini, in mezzo al mare');
+    const F = this.F, n = this.pages; if (F.sughero && !F.secchio) { this.game.ui.objective(F.campana ? 'Porta il secchio di rame a Ottone, nel gorgo' : F.polpo ? 'Riporta la campana a Corrado' : 'Cerca la campana del molo nel gorgo, a sud-ovest dell\'Atollo'); return; } if (F.secchio) { this.game.ui.objective(F.perla && !F.carillon ? 'Tuffati accanto a Ottone, nel gorgo' : 'Esplora in libertà: il mare di Ponente è tuo'); return; } if (!F.boat || F.elioDone) return; this.game.ui.objective(!F.boatRode ? 'Sali sulla barca, al molo della Costa dell\'Ovest' : F.elioLit ? 'Racconta a Corrado dell\'isola di suo nonno' : F.elioRead ? 'Riaccendi la lampada di Elio con il Canto del Sole' : F.elioOpen ? 'Raggiungi l\'isola di Elio, a ponente' : n < 4 ? `Cerca le pagine del diario di Elio, in mare (${n} di 5)` : 'Segui i delfini, in mezzo al mare');
   }
   // ---------------------------------------------------------------- Corrado
   async corrado(npc) {
@@ -133,6 +133,13 @@ export class Sea {
       ], { npc });
       F.campana = true; g.audio.play('campana'); this.dong = 1; this.objective(); await g.itemGetAsync('heartContainer'); g.ui.toast('La campana è di nuovo sul molo. Suonala, e la barca tornerà a casa da sola.', 4800); g.saveGame(); return true;
     }
+    if (F.carillon && !F.marenaTold) {
+      await g.say([
+        { s: 'Corrado', t: 'Un borgo intero, sotto il mare? E la campana veniva da lì?' },
+        { s: 'Corrado', t: 'Allora il nonno lo sapeva. Diceva sempre che quella campana aveva già salvato tutti, una volta. Io credevo fosse una favola.' },
+        { s: 'Corrado', t: 'Stasera la suono due volte. Una per chi torna a casa. E una per chi la casa l\'ha lasciata laggiù.' },
+      ], { npc }); F.marenaTold = true; g.audio.play('campana'); this.dong = 1; g.saveGame(); return true;
+    }
     if (F.secchio && !F.secchioTold) { F.secchioTold = true; await g.say([{ s: 'Corrado', t: 'Con il secchio in testa? Storto? Ah, Arin. Il nonno avrebbe riso fino a domattina.' }], { npc }); return true; }
     if (F.tideDone && !F.boat && !g.silence.on) {
       await g.say([
@@ -153,7 +160,7 @@ export class Sea {
     }
     return false;
   }
-  marker() { const F = this.F; return (F.elioDone && !F.sughero) || (F.polpo && !F.campana) || (F.secchio && !F.secchioTold) || (F.tideDone && !F.boat && !this.game.silence.on) || (F.elioLit && !F.elioDone) || (F.boat && !F.elioDone && this.pages > (F.pagRead || 0)); }
+  marker() { const F = this.F; return (F.elioDone && !F.sughero) || (F.polpo && !F.campana) || (F.secchio && !F.secchioTold) || (F.carillon && !F.marenaTold) || (F.tideDone && !F.boat && !this.game.silence.on) || (F.elioLit && !F.elioDone) || (F.boat && !F.elioDone && this.pages > (F.pagRead || 0)); }
   // ---------------------------------------------------------------- the pages
   async page(i) {
     const g = this.game, F = this.F; if (F['pag' + i] && F['pagL' + i]) return; F['pag' + i] = true; F['pagL' + i] = true; g.audio.play('secret'); await g.say([PAGES[i]]); const n = this.pages; g.ui.toast(n < 5 ? `Diario di Elio: ${n} pagine su 5` : 'Il diario di Elio è completo!', 3200); this.objective(); g.saveGame(); if (n === 4 && !F.pag4) { await wait(500); if (g.mode === 'play') g.ui.toast('Al largo, tre pinne girano in cerchio. I delfini sembrano aspettare qualcuno.', 4200); } if (n === 5) await this.lift();
@@ -192,7 +199,7 @@ export class Sea {
   // ---------------------------------------------------------------- on the map
   markers(out) {
     const F = this.F, p = this.game.player.pos; if (!F.boat || !this.boat) return; const at = p.x < -120; if (!this.sailing) out.push({ x: this.pos.x, z: this.pos.z, color: '#5fd0e8', shape: 'star', r: 7, near: !at });
-    if (!at) return; if (this.octo.quest || (F.campana && !F.secchio)) out.push({ x: DEN[0], z: DEN[1], color: '#ff9a7a', shape: 'star', r: 8 }); if (this.reg.active) { const G = this.reg.gates[this.reg.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', r: 7 }); } else if (F.boatRode) out.push({ x: COURSE[0][0], z: COURSE[0][1], color: '#ffffff', shape: 'square', r: 4, near: true }); if (F.elioOpen && !F.elioDone) out.push({ x: E.x, z: E.z, color: '#ffd24a', shape: 'star', r: 8 }); else if (!F.elioDone) { for (const [i, k] of [[0, 0], [1, 1], [2, 2], [3, 3]]) if (!F['pag' + i]) out.push({ x: ISLETS[k].x, z: ISLETS[k].z, color: '#ffd24a', r: 6 }); if (this.pages === 4 && !F.pag4) out.push({ x: this.dolphins[0].x ?? PATH[0][0], z: this.dolphins[0].z ?? PATH[0][1], color: '#8fe8ff', shape: 'star', r: 8 }); }
+    if (!at) return; if (this.octo.quest || (F.campana && !F.secchio) || (F.secchio && !F.carillon)) out.push({ x: DEN[0], z: DEN[1], color: '#ff9a7a', shape: 'star', r: 8 }); if (this.reg.active) { const G = this.reg.gates[this.reg.next]; out.push({ x: G.x, z: G.z, color: '#ffd24a', r: 7 }); } else if (F.boatRode) out.push({ x: COURSE[0][0], z: COURSE[0][1], color: '#ffffff', shape: 'square', r: 4, near: true }); if (F.elioOpen && !F.elioDone) out.push({ x: E.x, z: E.z, color: '#ffd24a', shape: 'star', r: 8 }); else if (!F.elioDone) { for (const [i, k] of [[0, 0], [1, 1], [2, 2], [3, 3]]) if (!F['pag' + i]) out.push({ x: ISLETS[k].x, z: ISLETS[k].z, color: '#ffd24a', r: 6 }); if (this.pages === 4 && !F.pag4) out.push({ x: this.dolphins[0].x ?? PATH[0][0], z: this.dolphins[0].z ?? PATH[0][1], color: '#8fe8ff', shape: 'star', r: 8 }); }
     for (const b of this.bottles) if (!F['btl' + b.i]) out.push({ x: b.x, z: b.z, color: '#a8f0c8', shape: 'square', r: 4, near: true }); for (const s of this.sunk) if (!F['tes' + s.i]) out.push({ x: s.x, z: s.z, color: '#ffb03a', shape: 'square', r: 4.5, near: true });
   }
   chart(c, sc, p) { // the islands on the turning map, past the edge of the valley's own picture
@@ -280,8 +287,8 @@ export const sailor = {
     const top = this.pos; S.boat.position.copy(S.pos); S.boat.rotation.y = S.yaw; S.boat.updateMatrixWorld(true); S.seat(top); this.yaw = S.yaw; this.vel.set(Math.sin(S.yaw) * S.v, 0, Math.cos(S.yaw) * S.v); this.onGround = true; const u = Math.min(1, this.t2 / 0.6); if (u < 1) { const q = top.clone(); top.lerpVectors(this.hopFrom, q, u); top.y += Math.sin(u * Math.PI) * 1.1; }
     g.camRig.fovKick = damp(g.camRig.fovKick, clamp((S.v - 8) * 1.3, 0, 11), 2, dt);
     // what the key does here: haul up a chest, or step ashore
-    const land = !S.haul && Math.abs(S.v) < 6 && (this.shoreT = (this.shoreT || 0) - dt) < 0 ? (this.shoreT = 0.2, this.ashore = S.shore()) : this.ashore; const gate = !S.haul && S.reg.near(); this.seaHint = S.haul ? 'Issa la cassa' : gate ? 'Regata di Ponente' : land && Math.abs(S.v) < 6 && Math.hypot(land.x - S.pos.x, land.z - S.pos.z) < 10 ? 'Scendi a terra' : null;
-    if (ctl && this.t2 > 0.8 && inp.hit('KeyE')) { if (S.haul) S.raise(S.haul); else if (gate) S.reg.offer(); else if (this.seaHint) this.leaveBoat(land); else say('Qui l\'acqua è troppo profonda. Avvicinati a una riva.'); }
+    const land = !S.haul && Math.abs(S.v) < 6 && (this.shoreT = (this.shoreT || 0) - dt) < 0 ? (this.shoreT = 0.2, this.ashore = S.shore()) : this.ashore; const deep = !S.haul && S.octo.deep(); const gate = !S.haul && S.reg.near(); this.seaHint = S.haul ? 'Issa la cassa' : deep ? 'Tuffati' : gate ? 'Regata di Ponente' : land && Math.abs(S.v) < 6 && Math.hypot(land.x - S.pos.x, land.z - S.pos.z) < 10 ? 'Scendi a terra' : null;
+    if (ctl && this.t2 > 0.8 && inp.hit('KeyE')) { if (S.haul) S.raise(S.haul); else if (deep) g.dive.enter(); else if (gate) S.reg.offer(); else if (this.seaHint) this.leaveBoat(land); else say('Qui l\'acqua è troppo profonda. Avvicinati a una riva.'); }
   },
   leaveBoat(land) { const g = this.game, S = g.sea; this.state = 'normal'; this.aboard = false; this.seaHint = null; this.ashore = null; this.vel.set(0, 0, 0); g.camRig.fovKick = 0; S.v = 0; if (land) { this.pos.set(land.x, land.y + 0.7, land.z); this.yaw = Math.atan2(land.x - S.pos.x, land.z - S.pos.z); this.onGround = false; this.lastSafe.set(land.x, land.y, land.z); this.safeHistory = []; g.audio.play('jump'); } S.keep(); if (land) g.saveGame(); },
 };

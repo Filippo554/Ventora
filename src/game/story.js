@@ -128,6 +128,16 @@ const EMBER_NEWS = {
   corrado: [{ s: 'Corrado', t: 'La lampada del faro fa luce, ma il vetro è coperto di brina. Da dentro! Mio nonno non ha mai scritto niente del genere.' }, { s: 'Corrado', t: 'Adesso le barche hanno due fari: il mio, e il monte. Il mio, però, resta il più elegante.' }, { s: 'Corrado', t: 'Stanotte ho posato il cannocchiale e ho ascoltato le onde. Tra un\'onda e l\'altra c\'è un respiro. Mio nonno, questo, l\'aveva scritto.' }],
 };
 
+// what they say of the sea: once the west is open, once the bell is back, once Marena is lit again
+const SEA_NEWS = {
+  pia: [{ s: 'Pia', t: 'Hai una barca vera? Con la vela e tutto? Io mi alleno nella tinozza. Ho già affondato due volte!' }, { s: 'Pia', t: 'Un polpo con il secchio in testa! Lo sto disegnando. Mi manca il viola, però. Dici che Ottone sarebbe contento anche verde?' }, { s: 'Pia', t: 'C\'è un borgo sotto il mare? Con le finestre accese? Allora stasera lascio accesa anche la mia. Così si salutano.' }],
+  gino: [{ s: 'Gino', t: 'Dicono che sull\'isola dei gabbiani tiri un vento da far girare tre mulini. Tre! Io faccio già fatica con uno.' }, { s: 'Gino', t: 'Corrado suona quella campana ogni sera, e le galline adesso vanno a dormire da sole. Quarant\'anni che ci provo io!' }, { s: 'Gino', t: 'Una casa con il tetto rosso e il forno accanto alla porta, laggiù? Arin... è uguale alla mia. Mio nonno diceva sempre: il pane, lo abbiamo portato in barca.' }],
+  bruno: [{ s: 'Bruno', t: 'Il mare di Ponente aperto! Sto già ordinando reti, corde e pastiglie per il mal di mare. Quelle le provo prima io.' }, { s: 'Bruno', t: 'Ho sentito che un polpo ha un secchio di rame del mio negozio. Gli dici che si può cambiare entro trenta giorni?' }, { s: 'Bruno', t: 'Perle, sul fondo del mare? E tu le raccogli così, nuotando? Io qui vendo carote, Arin. Carote.' }],
+  marta: [{ s: 'Marta', t: 'Il mare è un lago che non sa dove fermarsi. Io resto qui, grazie. Però raccontami che pesci hai visto.' }, { s: 'Marta', t: 'Ottone, il Vecchio Polpo... mio padre lo agganciò una volta, sai? Fu Ottone a tirare dentro lui.' }, { s: 'Marta', t: 'Una tartaruga di duecento anni che ti parla. E tu l\'hai ascoltata. Brava gente, le tartarughe: mai una che abbia fretta.' }],
+  lena: [{ s: 'Lena', t: 'Isole! Sai quante lettere non ho mai potuto consegnare, a ponente? Una dice soltanto: per chi abita dove finisce il mare.' }, { s: 'Lena', t: 'Il campanellino della mia borsa e la campana del molo fanno la stessa nota. L\'ho scoperto stamattina. Ho suonato per un\'ora.' }, { s: 'Lena', t: 'Nell\'archivio ho trovato una busta vecchissima, tutta macchiata di sale. L\'indirizzo dice: Marena, casa con la porta blu. Non è mai tornata indietro.' }],
+  tomas: [{ s: 'Tomas', t: 'In mare lo scudo non serve a molto. Serve saper leggere le onde. E, in barca, non stare mai in piedi per farsi belli.' }, { s: 'Tomas', t: 'Un cannoncino a sughero contro un polpo gigante. Ho visto battaglie vinte con meno, e perse con molto di più.' }, { s: 'Tomas', t: 'Quella notte qualcuno è rimasto a suonare la campana fino all\'ultima barca. Non sappiamo il suo nome. A me, da soldato, basta sapere che c\'era.' }],
+};
+
 export class Story {
   constructor(game) { this.game = game; }
   get S() { return this.game.save; }
@@ -244,8 +254,13 @@ export class Story {
     const N = F.emberNews || (F.emberNews = {}), k = who + when; if (N[k]) return; N[k] = true;
     const l = EMBER_NEWS[who]; if (l && l[when]) await this.game.say([l[when]], { npc });
   }
+  async seaFirst(who, npc) {
+    const F = this.F, when = F.carillon ? 2 : F.secchio ? 1 : F.elioDone ? 0 : -1; if (when < 0) return;
+    const N = F.seaNews || (F.seaNews = {}), k = who + when; if (N[k]) return; N[k] = true;
+    const l = SEA_NEWS[who]; if (l && l[when]) await this.game.say([l[when]], { npc });
+  }
   async moodFirst(who, npc) {
-    await this.emberFirst(who, npc);
+    await this.emberFirst(who, npc); await this.seaFirst(who, npc);
     const m = this.mood(); if (!m) return;
     const M = this.F.mood || (this.F.mood = { cur: m, seen: {} });
     if (M.cur !== m) { M.cur = m; M.seen = {}; }

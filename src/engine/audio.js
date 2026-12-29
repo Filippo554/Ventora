@@ -110,6 +110,8 @@ export const TRACKS = {
     leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 4, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft', counter: 'bell',
   },
   // the hall between two notes: one low chord, one drop at a time
+  // the lullaby of Marena, slow and wide, as heard through water
+  marena: { bpm: 60, bar: 4, chords: 'C:4 G:4 Am:4 F:4 C:4 Em:4 F:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 Am:4 F:4 G:4', lead: 'E5:1 A5:1 G5:1 D5:1 C5:3 r:1 E5:1 A5:1 G5:1 D5:1 E5:3 r:1 E5:1 A5:1 G5:1 D5:1 C5:2 D5:2 F5:1 E5:1 D5:1 C5:1 D5:3 r:1 C6:2 A5:2 G5:3 r:1 A5:1 G5:1 F5:1 E5:1 E5:3 r:1 F5:1 A5:1 G5:1 F5:1 E5:2 C5:2 A5:1 G5:1 E5:1 C5:1 D5:3 r:1', leadInst: 'bell', pad: 'pad', arp: [0, 2, 1, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null },
   hush: { bpm: 50, bar: 4, chords: 'Dm:8 Bb:8 Gm:8 A:8', lead: 'A5:1 r:7 F5:1 r:7 D5:1 r:7 E5:1 r:7', leadInst: 'bell', pad: 'dark', arp: null, bass: 'drone', drums: null },
   // the fight with it: a march that keeps losing its melody
   silence: {
@@ -536,8 +538,8 @@ export class AudioEngine {
     this.ambKind = kind; this.ambVol = vol;
     if (!this.ctx) return;
     this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
-    this.windGain.gain.setTargetAtTime(kind === 'home' ? 0.008 : kind === 'dungeon' ? 0.035 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
-    if (kind === 'dungeon' || kind === 'home') { this.windHi = 0; this.setPlaces({}); }
+    this.windGain.gain.setTargetAtTime(kind === 'home' ? 0.008 : kind === 'dungeon' ? 0.035 : kind === 'deep' ? 0.012 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
+    if (kind === 'dungeon' || kind === 'home' || kind === 'deep') { this.windHi = 0; this.setPlaces({}); }
   }
   ambienceTick(dt, isNight, area, winter = false) {
     if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
@@ -549,6 +551,10 @@ export class AudioEngine {
       // the fire: small dry snaps, now and then a deeper pop
       this.ambTimer = 0.05 + Math.random() * 0.34; const big = Math.random() < 0.08;
       this.noise(t, big ? 0.05 : 0.014, out, big ? 0.06 : 0.02 + Math.random() * 0.025, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 });
+    } else if (this.ambKind === 'deep') {
+      // under the sea: bubbles that climb, now and then something very large breathing far away
+      this.ambTimer = 1.2 + Math.random() * 3.2; if (Math.random() < 0.12) this.osc('sine', 90 + Math.random() * 40, t, 2.4, out, 0.05, { slide: 150 + Math.random() * 60, slideT: 2, a: 0.7, d: 0.5, s: 0.7, r: 1.4 });
+      else for (let i = 0, n = 3 + Math.random() * 6; i < n; i++) { const f = 380 + Math.random() * 520 + i * 40; this.osc('sine', f, t + i * (0.05 + Math.random() * 0.06), 0.05, out, 0.022, { slide: f * 1.7, slideT: 0.05, a: 0.004, d: 0.03, s: 0.3, r: 0.03 }); }
     } else if (this.ambKind === 'dungeon') {
       this.ambTimer = 2 + Math.random() * 5;
       // water drip
@@ -707,6 +713,7 @@ export class AudioEngine {
       // Zefira: two long calls that slide, with a breath underneath
       case 'voce': for (const [m, a, w] of [[1, 0.16, 'triangle'], [2, 0.05, 'sine'], [3, 0.035, 'sine'], [1.006, 0.09, 'triangle']]) this.osc(w, 146.8 * m * p, t, 1.5, o, a * v, { a: 0.14, d: 0.4, s: 0.75, r: 0.7 }); this.noise(t, 1.3, o, 0.025 * v, { type: 'bandpass', f: 420 * p, q: 3 }, { a: 0.2, d: 0.4, s: 0.6, r: 0.5 }); break;
       case 'gabbiano': for (let i = 0; i < 3; i++) this.osc('sawtooth', (1250 - i * 90) * p, t + i * 0.24, 0.17, o, 0.02 * v, { slide: 820 * p, slideT: 0.17, a: 0.03, d: 0.08, s: 0.6, r: 0.06 }); break;
+      case 'conchiglia': for (const [m, q] of [[1, 0.15], [2, 0.05], [3, 0.022], [0.5, 0.05]]) this.osc('sine', 523.25 * p * m, t, 0.5, o, q * v, { a: 0.07, d: 0.3, s: 0.55, r: 1.1 }); this.osc('triangle', 526 * p, t, 0.4, o, 0.03 * v, { a: 0.1, d: 0.3, s: 0.4, r: 0.9 }); this.noise(t, 0.4, o, 0.03 * v, { type: 'bandpass', f: 1050 * p, f2: 1500 * p, q: 6 }, { a: 0.08, d: 0.2, s: 0.4, r: 0.4 }); break;
       case 'delfino': for (let i = 0; i < 7; i++) this.osc('sine', (2100 + (i * 7 % 5) * 260) * p, t + i * 0.075, 0.06, o, 0.05 * v, { slide: (3000 + (i * 3 % 4) * 240) * p, slideT: 0.05, a: 0.005, d: 0.03, s: 0.5, r: 0.03 }); this.osc('sine', 1900 * p, t + 0.62, 0.4, o, 0.05 * v, { slide: 3300 * p, slideT: 0.3, a: 0.04, d: 0.1, s: 0.7, r: 0.12 }); break;
       case 'whale': { const w = (f0, f1, at, d, a) => { this.osc('sine', f0, t + at, d, o, a * v, { slide: f1, slideT: d * 0.9, a: d * 0.28, d: 0.3, s: 0.8, r: 0.5 }); this.osc('triangle', f0 * 2.01, t + at, d, o, a * 0.28 * v, { slide: f1 * 2.01, slideT: d * 0.9, a: d * 0.35, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sine', f0 * 0.5, t + at, d, o, a * 0.7 * v, { slide: f1 * 0.5, slideT: d * 0.9, a: d * 0.3, d: 0.3, s: 0.8, r: 0.6 }); }; w(196, 294, 0, 1.5, 0.2); w(294, 220, 1.45, 1.1, 0.17); w(330, 494, 2.7, 0.9, 0.1); w(440, 247, 3.5, 1.9, 0.14); this.noise(t, 3.6, o, 0.03 * v, { type: 'bandpass', f: 500, f2: 260, q: 0.7 }, { a: 1.2, d: 0.6, s: 0.6, r: 1.2 }); break; }
       case 'crackle': { const big = Math.random() < 0.15; this.noise(t, big ? 0.05 : 0.014, o, (big ? 0.06 : 0.035) * v, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 }); break; }

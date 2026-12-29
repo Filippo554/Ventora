@@ -40,6 +40,7 @@ import { SilenceHall } from './world/silencehall.js';
 import { Silence } from './game/silence.js';
 import { Flame } from './game/flame.js';
 import { Sea } from './game/sea.js';
+import { Dive } from './game/dive.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -145,7 +146,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -551,7 +552,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home || this.level.name === 'silenzio' ? 'overworld' : this.level.name;
+    S.level = this.level.home || ['silenzio', 'deep'].includes(this.level.name) ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -945,7 +946,7 @@ class Game {
       if (!e.interact || !e.alive) continue;
       const it = e.interact; if (!it.can()) continue;
       const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
-      if (d > it.range || Math.abs(e.pos.y - p.pos.y) > 2.5) continue;
+      if (d > it.range || Math.abs(e.pos.y - p.pos.y) > (p.state === 'swim' ? 3.6 : 2.5)) continue;
       const dot = d > 0.01 ? ((e.pos.x - p.pos.x) * Math.sin(p.yaw) + (e.pos.z - p.pos.z) * Math.cos(p.yaw)) / d : 1;
       if (dot < 0.1 && d > 1.4) continue;
       const s = d - dot;
@@ -1248,7 +1249,7 @@ class Game {
     // camera
     this.camRig.update(dt, this, this.mode === 'play' || this.mode === 'flute' ? mouse : { dx: 0, dy: 0, wheel: 0 });
     // interaction prompt
-    if (this.mode === 'play' && ['normal', 'charge'].includes(p.state)) {
+    if (this.mode === 'play' && ['normal', 'charge', 'swim'].includes(p.state)) {
       const e = this.findInteractable();
       if (e || !p.hookAim) this.ui.prompt(e ? e.interact.label : null); else this.ui.prompt(p.hookAim.enemy ? 'Tira a te' : 'Aggancia', this.hookKey);
     } else this.ui.prompt(this.mode === 'play' && p.state === 'sail' ? p.seaHint : null);
