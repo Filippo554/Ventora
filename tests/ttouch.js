@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const auto = require('./auto.js');
   const p = await ctx.newPage(); const logs = [];
   p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 3).join('\n')));
   p.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
-  await p.goto('http://127.0.0.1:8765/index.html?touch=1');
+  await p.goto((process.env.VURL || 'http://127.0.0.1:8765/index.html') + '?touch=1');
   for (let i = 0; i < 90; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => window.__game && window.__game.mode) === 'title') break; }
   await p.screenshot({ path: 'tt0.png' });
   await p.evaluate(() => { const g = window.__game; g._render = g.composer.render.bind(g.composer); g.composer.render = () => { if (!window.__norender) g._render(); }; window.__norender = true;
