@@ -131,7 +131,7 @@ export class TouchControls {
     const mode = this.game.mode;
     if (mode === 'dialog' || mode === 'cutscene' || mode === 'forge') { this.tap('Enter'); return; }
     for (const t of e.changedTouches) {
-      if (t.clientX < innerWidth * 0.42 && !this.stick && (mode === 'play' || mode === 'fishing')) {
+      if (t.clientX < innerWidth * 0.42 && !this.stick && (mode === 'play' || mode === 'fishing' || mode === 'telescopio')) {
         this.stick = { id: t.identifier, x: t.clientX, y: t.clientY };
         this.stickEl.style.display = 'block'; this.stickEl.style.left = t.clientX + 'px'; this.stickEl.style.top = t.clientY + 'px'; this.knob.style.transform = '';
       } else if (!this.look) this.look = { id: t.identifier, x: t.clientX, y: t.clientY, t: performance.now(), moved: 0 };
@@ -159,23 +159,23 @@ export class TouchControls {
       if (this.stick && t.identifier === this.stick.id) { this.stick = null; this.stickEl.style.display = 'none'; this.input.axis.x = this.input.axis.y = 0; this.input.axis.on = false; this.input.vRelease('ShiftLeft'); }
       else if (this.look && t.identifier === this.look.id) {
         // a quick tap on the right while aiming shoots
-        if (this.look.moved < 12 && performance.now() - this.look.t < 260 && this.game.player?.state === 'aim') this.tap('KeyJ');
+        if (this.look.moved < 12 && performance.now() - this.look.t < 260 && (this.game.player?.state === 'aim' || this.game.mode === 'telescopio')) this.tap('KeyJ');
         this.look = null;
       }
     }
   }
   update() {
     const g = this.game, m = g.mode, S = g.save;
-    const fishing = m === 'fishing', teaching = !!g.flute?.listening;
-    const show = ['play', 'flute', 'pause'].includes(m) || m === 'dialog' || fishing || teaching;
+    const fishing = m === 'fishing', lens = m === 'telescopio', teaching = !!g.flute?.listening;
+    const show = ['play', 'flute', 'pause'].includes(m) || m === 'dialog' || fishing || lens || teaching;
     this.root.style.display = show ? 'block' : 'none';
     const playing = m === 'play';
     const fl = m === 'flute';
     this.notes.style.display = fl || teaching ? 'flex' : 'none';
     this.notes.lastChild.style.display = teaching ? 'none' : ''; // no "put away" during a lesson
-    this.fishExit.el.style.display = fishing ? 'flex' : 'none';
+    this.fishExit.el.style.display = fishing || lens ? 'flex' : 'none';
     for (const [id, b] of Object.entries(this.btns)) {
-      let vis = playing || (fishing && id === 'sword');
+      let vis = playing || ((fishing || lens) && id === 'sword');
       if (id === 'bow') vis = playing && S.items.bow;
       if (id === 'gust') vis = playing && S.items.gauntlet;
       if (id === 'shield') vis = playing && S.items.shield;
@@ -187,11 +187,11 @@ export class TouchControls {
     }
     const canTalk = !document.getElementById('prompt')?.classList.contains('hide');
     this.btns.talk.el.classList.toggle('off', !canTalk);
-    this.btns.sword.el.querySelector('span').textContent = fishing ? 'Lancia' : g.player?.state === 'aim' ? 'Scocca' : 'Spada';
+    this.btns.sword.el.querySelector('span').textContent = lens ? 'Unisci' : fishing ? 'Lancia' : g.player?.state === 'aim' ? 'Scocca' : 'Spada';
     if (g.player?.state === 'aim') this.btns.sword.el.style.display = 'flex';
     this.pauseBtn.el.style.display = playing || m === 'pause' ? 'flex' : 'none';
     root_hint(this.root, playing && !this.stick && (S.playTime || 0) < 120);
-    if (!playing && !fishing && this.stick) { this.stick = null; this.stickEl.style.display = 'none'; this.input.axis.x = this.input.axis.y = 0; this.input.axis.on = false; }
+    if (!playing && !fishing && !lens && this.stick) { this.stick = null; this.stickEl.style.display = 'none'; this.input.axis.x = this.input.axis.y = 0; this.input.axis.on = false; }
   }
 }
 function root_hint(root, on) { const h = root.querySelector('#t-stickhint'); if (h) h.style.display = on ? 'block' : 'none'; }

@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const auto = require('./auto.js');
   const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   const p = await ctx.newPage(); const logs = [];
   p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message));
-  await p.goto('http://127.0.0.1:8765/index.html?touch=1');
+  await p.goto((process.env.VURL || 'http://127.0.0.1:8765/index.html') + '?touch=1');
   for (let i = 0; i < 90; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => window.__game && window.__game.mode) === 'title') break; }
   await p.evaluate(() => { const g = window.__game; g._render = g.composer.render.bind(g.composer); g.composer.render = () => { if (!window.__norender) g._render(); }; window.__norender = true;
     window.step = (n, dt = 1 / 30, keys = []) => { for (let i = 0; i < n; i++) { for (const k of keys) { if (i === 0) g.input.pressed.add(k); } g.frame(dt); } }; window.tick = (ms) => new Promise((r) => setTimeout(r, ms)); });

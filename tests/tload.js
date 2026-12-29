@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     window.__loadTexts = new Set();
     document.addEventListener('DOMContentLoaded', () => { const t = document.getElementById('loadtxt'); if (!t) return; new MutationObserver(() => window.__loadTexts.add(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
   });
-  await p.goto('http://127.0.0.1:8765/index.html');
+  await p.goto(process.env.VURL || 'http://127.0.0.1:8765/index.html');
   for (let i = 0; i < 240; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => window.__game && window.__game.mode === 'title')) break; }
   const E = (f, a) => p.evaluate(f, a); const res = [];
   const ok = (name, cond, extra) => { const l = (cond ? 'OK   ' : 'FAIL ') + name + (extra !== undefined ? ' ' + JSON.stringify(extra) : ''); res.push(l); console.log(l); };

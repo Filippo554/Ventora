@@ -197,7 +197,7 @@ export class Overworld {
     else if (S.flags.windBossDead && !S.flags.windDone) out.push({ x: L.mill[0], z: L.mill[1], color: '#a8f0c8', shape: 'star' });
     if (S.flags.tideQuest && !S.flags.tideBossDead) out.push({ x: S.flags.tideOpen ? this.seaTemple.x : this.seaTemple.shore.x, z: this.seaTemple.z, color: '#7ff0ea', shape: 'star', r: 8 });
     if (S.flags.emberQuest && !S.flags.emberDone) { const c = CAMPS[2], a = S.items.favilla ? L.ember : c; out.push({ x: a[0], z: a[1], color: '#ff9a48', shape: 'star', r: 8 }); }
-    this.game.silence.markers(out); this.game.stagioni.markers(out); this.game.desert.valleyMarkers(out); this.game.meadow.valleyMarkers(out); this.game.sea.markers(out); this.game.forge.markers(out); this.game.tower.markers(out); this.game.fox.markers(out); this.game.mine.markers(out); this.game.orto.markers(out); this.game.lenta.markers(out); this.game.mercato.markers(out); this.game.masks.markers(out);
+    this.game.silence.markers(out); this.game.stagioni.markers(out); this.game.desert.valleyMarkers(out); this.game.meadow.valleyMarkers(out); this.game.sea.markers(out); this.game.forge.markers(out); this.game.tower.markers(out); this.game.fox.markers(out); this.game.mine.markers(out); this.game.orto.markers(out); this.game.lenta.markers(out); this.game.mercato.markers(out); this.game.masks.markers(out); this.game.borgo.markers(out);
     if (this.mare && (S.flags.horse || S.flags.horseQuest)) out.push({ x: S.flags.horse ? this.mare.pos.x : HORSE_HOME[0], z: S.flags.horse ? this.mare.pos.z : HORSE_HOME[1], color: '#f4f0e6', r: 5 });
     if (this.game.festa?.on && !S.flags.danced) out.push({ x: -4.6, z: 36.2, color: '#ffb040', shape: 'star' });
     const SN = this.game.snow, F = S.flags;
@@ -542,7 +542,7 @@ export class Overworld {
     this.staticEntities = [];
     for (const [x, z, berries] of this.bushSpots) this.staticEntities.push(new Bush(g, x, z, { berries, color: berries ? '#3f7a30' : '#4f8a34' }));
     for (const [x, z] of [[-16, 36], [-15, 37.5], [24, 37], [-22, 56], [17, 47], [-9, 66], [9, 17], [-18, 20], [25.5, 31.5]]) this.staticEntities.push(new Pot(g, x, z));
-    g.forge.build(this); g.tower.build(this); g.fox.build(this); g.mine.build(this); g.orto.build(this); g.lenta.build(this); g.mercato.build(this);
+    g.forge.build(this); g.tower.build(this); g.fox.build(this); g.mine.build(this); g.orto.build(this); g.lenta.build(this); g.mercato.build(this); g.borgo.build(this);
     for (const def of NPCS) this.staticEntities.push(new NPC(g, def.x, def.z, def));
     g.giornata.build(this);
     // readable things
@@ -575,7 +575,7 @@ export class Overworld {
     LETTERS.forEach((d, i) => this.staticEntities.push(new WindLetter(g, i, d)));
     for (let i = 0; i < 5; i++) this.staticEntities.push(new Chicken(g, i));
     this.staticEntities.push(this.mare = new Horse(g), new RacePost(g)); { const h = this.houses.find((q) => q.userData.id === 'home'), d = h.localToWorld(new THREE.Vector3(0, 0.4, 3.9)); this.staticEntities.push({ pos: d, alive: true, update() {}, interact: { label: 'Entra in casa', range: 1.9, can: () => g.player.state === 'normal', do: () => g.goHome() } }); }
-    g.snow.build(this); g.stagioni.build(this); g.desert.build(this); g.meadow.build(this); g.sky.build(this); g.isles.build(this, g.settings.quality); g.cooking.build(this); g.sea.build(this, B, { collision: this.collision });
+    g.snow.build(this); g.stagioni.build(this); g.desert.build(this); g.meadow.build(this); g.sky.build(this); g.borgo.air(); g.isles.build(this, g.settings.quality); g.cooking.build(this); g.sea.build(this, B, { collision: this.collision });
     // walls and fences without a top of their own end well below the islands
     for (const l of [...this.collision.grid.values(), this.collision.dynamic]) for (const o of l) if (o.yMax >= 100 && !o.isle && o.yMin < 30) o.yMax = 45;
     for (const o of this.dummyObjs || []) this.staticEntities.push(new TrainingDummy(g, o));

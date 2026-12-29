@@ -31,11 +31,18 @@ Object.assign(DISHES, {
   crostata: { name: 'Crostata di fragole', of: ['fragola', 'fragola', 'uovo'], eff: 'dolce', what: 'Si corre più veloci e le gemme valgono doppio', time: 420, color: '#e8465a', hint: 'Due cuori rossi dell\'orto, e l\'uovo di una gallina', line: { s: '', t: 'Lucida come vetro, dolce come un pomeriggio libero. Le gambe partono prima della testa.' } },
   vellutata: { name: 'Vellutata di zucca', of: ['zucca', 'zucca', 'timo'], eff: 'zucca', what: 'Forza, corazza e vigore insieme', time: 420, color: '#f0922e', hint: 'Il gigante dell\'orto, due volte, e un\'erba di roccia', line: { s: '', t: 'Densa e dorata come l\'ultima luce d\'autunno. Con questa dentro, si può affrontare qualunque notte.' } },
 });
+// Zelia's bread, from the bakery of the village (game/borgo.js): a meal like the others, but not a recipe to find
+export const LOAVES = {
+  pagnotta: { name: 'Pagnotta di Zelia', eff: 'vigore', what: 'I cuori tornano poco a poco', time: 420, color: '#d89a4a', line: { s: '', t: 'La crosta canta quando la spezzi. Dentro è morbida come un cuscino, e scalda fino alle ginocchia.' } },
+  focaccia: { name: 'Focaccia al timo', eff: 'passo', what: 'Si corre più veloci', time: 420, color: '#c8b04a', line: { s: '', t: 'Olio, sale e timo di roccia. Ne resta un pezzo per dopo. No, non ne resta.' } },
+  treccia: { name: 'Treccia dolce', eff: 'fortuna', what: 'Le gemme valgono il doppio', time: 420, color: '#f0c060', line: { s: '', t: 'Tre fili di pasta, intrecciati come una promessa. Chi trova la mandorla ha fortuna. Trovata!' } },
+};
+export const dishById = (id) => DISHES[id] || LOAVES[id];
 const MUSH = { name: 'Pappone misterioso', color: '#8a8a6a', line: { s: '', t: 'Grigio, tiepido, con qualcosa che galleggia. Riempie la pancia, e tanto basta.' } };
 const GIVES = { forza: ['forza'], corazza: ['corazza'], passo: ['passo'], vigore: ['vigore'], fortuna: ['fortuna'], piuma: ['piuma'], festa: ['forza', 'vigore'], orto: ['corazza', 'vigore'], dolce: ['passo', 'fortuna'], zucca: ['forza', 'corazza', 'vigore'] };
 export const food = (S) => S.food || (S.food = { bag: {}, known: {}, taken: {}, t: 0 });
 export const knownN = (S) => (S.food ? Object.keys(DISHES).filter((k) => S.food.known[k]).length : 0);
-export const mealGives = (S, what) => { const m = S && S.meal; return !!(m && m.t > 0 && DISHES[m.id] && GIVES[DISHES[m.id].eff].includes(what)); };
+export const mealGives = (S, what) => { const m = S && S.meal; return !!(m && m.t > 0 && dishById(m.id) && GIVES[dishById(m.id).eff].includes(what)); };
 const same = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 export const dishOf = (list) => Object.keys(DISHES).find((k) => same(DISHES[k].of, list)) || null;
 

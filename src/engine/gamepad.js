@@ -105,6 +105,11 @@ export class GamepadInput {
       if (this.hit(B.B) || this.hit(B.START)) this.tap('Escape');
       return;
     }
+    if (g.mode === 'telescopio') { // either stick moves the lens
+      const u = Math.abs(rx) + Math.abs(ry) > Math.abs(lx) + Math.abs(ly) ? [rx, ry] : [lx, ly], a = inp.axis; a.x = u[0]; a.y = -u[1]; a.on = Math.hypot(...u) > 0.05;
+      if (this.hit(B.A) || this.hit(B.X) || this.hit(B.RT)) this.tap('KeyE'); if (this.hit(B.B) || this.hit(B.START)) this.tap('Escape');
+      return;
+    }
     const teaching = !!g.flute?.listening; // a lesson: the player repeats the song during a scene
     const flute = g.mode === 'flute' || teaching;
     const dialog = !teaching && (g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve);
