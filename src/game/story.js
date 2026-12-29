@@ -95,6 +95,7 @@ const SHOP = [
   { id: 'belt', name: 'Cintura da viaggio (2 pozioni)', price: 100, item: true, after: 'bossDead' },
   { id: 'lure', name: 'Esca dorata (pesca)', price: 30, item: true, after: 'martaMet' },
   { id: 'map', name: 'Mappa del cercatore', price: 150, item: true, after: 'windDone' },
+  { id: 'seme_fragola', name: 'Semi di fragola', price: 20, item: true, after: 'ortoOn' }, { id: 'seme_pomodoro', name: 'Semi di pomodoro', price: 25, item: true, after: 'ortoOn' }, { id: 'seme_girasole', name: 'Semi di girasole', price: 30, item: true, after: 'ortoOn' }, { id: 'seme_cavolo', name: 'Semi di cavolo', price: 30, item: true, after: 'ortoOn' },
 ];
 
 // What a villager says first when it rains, after the rain (a rainbow) or at night: one line per mood,
@@ -337,6 +338,7 @@ export class Story {
       if (it.id === 'belt') await g.say([{ s: 'Bruno', t: 'Una cintura con due tasche imbottite: adesso porti due pozioni alla volta. Comprane un\'altra, già che ci sei!' }], { npc });
       else if (it.id === 'lure') await g.say([{ s: 'Bruno', t: 'L\'esca dorata: i pesci grossi la vedono da lontano. Non dirlo a Marta, ma funziona meglio della sua!' }], { npc });
       else if (it.id === 'map') await g.say([{ s: 'Bruno', t: 'L\'ha disegnata un vecchio cercatore: segna i forzieri e i frammenti di cuore che la valle nasconde ancora. Guardala nel menu, alla voce Mappa.' }], { npc });
+      else if (it.id.startsWith('seme_')) await g.say([{ s: 'Bruno', t: 'Semi freschi, garantiti! Terra, acqua e pazienza. La pazienza però non la vendo.' }], { npc });
       else await g.say([{ s: 'Bruno', t: 'Affare fatto! Grazie mille.' }], { npc });
     }
   }

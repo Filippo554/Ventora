@@ -30,7 +30,7 @@ export const L = {
   pathEmber: [[33, 40], [37, 53], [43, 68], [56, 83], [70, 96], [79, 100]],
   tower: [-65, -70], towerYaw: -0.12, pathTower: [[-66, -25], [-61, -37], [-68, -49], [-66, -62]], // the Tower of Echoes, alone in the western wood
   mine: [84, 121], mineYaw: -1.45, // the old mine, in the western flank of Monte Brace
-  den: [17, -65], // the fox's den, off the path to the temple
+  den: [17, -65], orto: [-27.9, 21.2], // the garden beside Arin's house // the fox's den, off the path to the temple
   pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };
 

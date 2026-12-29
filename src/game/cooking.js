@@ -15,6 +15,7 @@ export const INGR = {
   bacca: { name: 'Bacche blu', where: 'Nei cespugli dei prati', color: '#4a5ad0' }, timo: { name: 'Timo selvatico', where: 'Tra le rocce delle Rupi e delle rovine', color: '#9a7ad0' },
   uovo: { name: 'Uovo fresco', where: 'Vicino al mulino, dove razzolano le galline', color: '#f4e4cc' }, pesce: { name: 'Filetto di pesce', where: 'Pescando al Lago Specchio', color: '#8fc0d0' },
   zucchero: { name: 'Zucchero di nuvola', where: 'Sulle isole nel cielo', color: '#ffd0ea' },
+  carota: { name: 'Carota', where: 'Nell\'orto di Arin', color: '#ff8a30' }, fragola: { name: 'Fragola', where: 'Nell\'orto di Arin', color: '#ef3a40' }, pomodoro: { name: 'Pomodoro', where: 'Nell\'orto di Arin', color: '#ec4426' }, cavolo: { name: 'Cavolo', where: 'Nell\'orto di Arin', color: '#a4d07c' }, girasole: { name: 'Girasole', where: 'Nell\'orto di Arin', color: '#ffc52a' }, zucca: { name: 'Zucca', where: 'Nell\'aiuola rotonda dell\'orto', color: '#ff9a2e' },
 };
 export const DISHES = {
   zuppa: { name: 'Zuppa di funghi', of: ['fungo', 'fungo', 'timo'], eff: 'forza', what: 'I colpi di spada fanno più male', time: 300, color: '#b8743a', hint: 'Due doni della selva e un\'erba di roccia', line: { s: '', t: 'Densa, scura, profumata di bosco. Un cucchiaio, e le braccia sembrano fatte di quercia.' } },
@@ -25,8 +26,13 @@ export const DISHES = {
   spuma: { name: 'Spuma di nuvola', of: ['zucchero', 'bacca'], eff: 'piuma', what: 'La vela plana molto più a lungo', time: 360, color: '#ffc0e4', hint: 'Il dolce del cielo e il blu dei prati', line: { s: '', t: 'Non pesa niente. Dopo il primo boccone, nemmeno tu.' } },
   banchetto: { name: 'Banchetto della Valle', of: ['pesce', 'uovo', 'mela'], eff: 'festa', what: 'Cuori al completo, forza e vigore insieme', time: 360, color: '#ffd860', hint: 'Il lago, il mulino e i prati nello stesso piatto', line: { s: '', t: 'Il lago, il mulino e i prati, tutti nello stesso piatto. È il sapore della valle intera.' } },
 };
+Object.assign(DISHES, {
+  minestrone: { name: 'Minestrone dell\'orto', of: ['carota', 'pomodoro', 'cavolo'], eff: 'orto', what: 'Danni dimezzati e cuori che tornano', time: 420, color: '#d8703a', hint: 'Tre verdure dell\'orto: una arancione, una rossa, una verde', line: { s: '', t: 'Fumante, colorato, con l\'orto intero nel cucchiaio. Dopo un piatto così, il freddo se ne va da solo.' } },
+  crostata: { name: 'Crostata di fragole', of: ['fragola', 'fragola', 'uovo'], eff: 'dolce', what: 'Si corre più veloci e le gemme valgono doppio', time: 420, color: '#e8465a', hint: 'Due cuori rossi dell\'orto, e l\'uovo di una gallina', line: { s: '', t: 'Lucida come vetro, dolce come un pomeriggio libero. Le gambe partono prima della testa.' } },
+  vellutata: { name: 'Vellutata di zucca', of: ['zucca', 'zucca', 'timo'], eff: 'zucca', what: 'Forza, corazza e vigore insieme', time: 420, color: '#f0922e', hint: 'Il gigante dell\'orto, due volte, e un\'erba di roccia', line: { s: '', t: 'Densa e dorata come l\'ultima luce d\'autunno. Con questa dentro, si può affrontare qualunque notte.' } },
+});
 const MUSH = { name: 'Pappone misterioso', color: '#8a8a6a', line: { s: '', t: 'Grigio, tiepido, con qualcosa che galleggia. Riempie la pancia, e tanto basta.' } };
-const GIVES = { forza: ['forza'], corazza: ['corazza'], passo: ['passo'], vigore: ['vigore'], fortuna: ['fortuna'], piuma: ['piuma'], festa: ['forza', 'vigore'] };
+const GIVES = { forza: ['forza'], corazza: ['corazza'], passo: ['passo'], vigore: ['vigore'], fortuna: ['fortuna'], piuma: ['piuma'], festa: ['forza', 'vigore'], orto: ['corazza', 'vigore'], dolce: ['passo', 'fortuna'], zucca: ['forza', 'corazza', 'vigore'] };
 export const food = (S) => S.food || (S.food = { bag: {}, known: {}, taken: {}, t: 0 });
 export const knownN = (S) => (S.food ? Object.keys(DISHES).filter((k) => S.food.known[k]).length : 0);
 export const mealGives = (S, what) => { const m = S && S.meal; return !!(m && m.t > 0 && DISHES[m.id] && GIVES[DISHES[m.id].eff].includes(what)); };

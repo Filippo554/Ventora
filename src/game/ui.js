@@ -229,7 +229,7 @@ export class UI {
     $('choices').innerHTML = '';
     const el = $('dlgtxt'); el.textContent = '';
     $('dlgmore').style.visibility = 'hidden';
-    this.typing = true; this.full = text; this.shown = 0; this.typeAcc = 0;
+    this.typing = true; this.full = text; this.shown = 0; this.typeAcc = 0; this.openT = this.game.time;
     const v = this.game.voice; this.voiced = !!(v && v.has(name, text));
     if (v) v.play(name, text);
     return new Promise((res) => { this.dlgResolve = res; });
@@ -241,7 +241,7 @@ export class UI {
     $('dlgtxt').textContent = ''; $('dlgmore').style.visibility = 'hidden';
     const c = $('choices');
     c.innerHTML = options.map((o, i) => `<button data-i="${i}">${o.replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}</button>`).join('');
-    this.choiceSel = 0; this.choiceN = options.length;
+    this.choiceSel = 0; this.choiceN = options.length; this.openT = this.game.time;
     this.markChoice();
     return new Promise((res) => {
       this.choiceResolve = res;
@@ -251,7 +251,7 @@ export class UI {
   markChoice() { $('choices').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('sel', i === this.choiceSel); if (i === this.choiceSel && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); }); }
   pickChoice(i) { const r = this.choiceResolve; this.choiceResolve = null; $('choices').innerHTML = ''; this.game.audio.play('select'); r && r(i); }
   updateDialogue(dt) {
-    const inp = this.game.input;
+    const inp = this.game.input; if (this.openT === this.game.time) return; // the key that opened it must not answer it too
     const adv = inp.hit('KeyE') || inp.hit('Space') || inp.hit('Enter') || inp.mHit(0);
     if (this.choiceResolve) {
       if (inp.hit('KeyW') || inp.hit('ArrowUp')) { this.choiceSel = (this.choiceSel + this.choiceN - 1) % this.choiceN; this.markChoice(); this.game.audio.play('menu'); }
@@ -455,6 +455,7 @@ export class UI {
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
     if (F.brando || S.star) { const n = S.forge || 0, B = BLADES[n]; side.push(q(B ? 'on' : 'done', 'Ferro di stella', !F.brando ? 'Hai trovato un metallo caduto dal cielo. Un fabbro lavora lungo la strada del Monte Brace: segui il fumo.' : B ? `Nelle notti serene cadono le stelle: spacca la pietra nel cratere e porta il ferro a Brando. ${B.name}: ${S.star || 0} di ${B.iron} ferri di stella, e ${B.gems} gemme.` : 'La Stella del Mattino splende: più di così, nessuna spada ha mai cantato.')); }
     if (F.bossDead && S.tower?.runs) { const n = S.tower.best || 0; side.push(q(S.tower.wins ? 'done' : 'on', 'La Torre degli Echi', S.tower.wins ? `Hai vinto la tua eco. La Torre può salire ancora: il piano più alto finora è il ${n}.` : `Nel bosco a ponente una torre ricorda ogni nemico vinto. Piano più alto: ${n} di 12.`)); }
+    if (F.ortoOn) { const O = S.orto || {}, n = O.done || 0; side.push(q(n >= 9 && F.zuccaFatta ? 'done' : 'on', 'L\'orto di Arin', n >= 9 ? (F.zuccaFatta ? 'Ordini evasi, zucca intagliata: l\'orto più famoso della valle.' : 'La zucca gigante aspetta acqua e pazienza.') : F.zuccaSeme && !F.zuccaFatta ? 'Il seme gigante di Orla va piantato nell\'aiuola rotonda. E sulla bacheca ci sono sempre ordini nuovi.' : 'Semina, innaffia, raccogli. Sulla bacheca il borgo lascia i suoi ordini; altri semi li vende Bruno.', `<small>${n} ordini su 9</small>`)); }
     if (F.mineKey) { const M = S.mine || {}; side.push(q(M.medal >= 3 ? 'done' : 'on', 'La miniera di Monte Brace', !M.done ? 'Brando ti ha dato la chiave della miniera di suo nonno, sul fianco del monte, vicino alle pozze calde. Il carrello aspetta.' : M.medal >= 3 ? 'Medaglia d\'oro! I cristalli della montagna ti conoscono per nome.' : F.talpaVinta ? 'Hai battuto la Talpona. Ora prova a raccogliere più cristalli.' : 'In fondo alla miniera vive la Talpona. Quando allunga il naso, colpisci.', M.best ? `<small>record ${M.best} cristalli</small>` : '')); }
     if (F.foxHeard || F.foxFree) { const X = S.fox || {}, n = (X.toys || []).length, k = X.given || 0; side.push(q(F.foxDen >= 3 ? 'done' : 'on', F.foxFree ? X.name : 'Un lamento nella selva', !F.foxFree ? 'Qualcuno guaisce tra gli alberi, vicino al sentiero per il tempio. Segui la stella sulla mappa.' : F.foxDen >= 3 ? 'La tana è di nuovo piena: tre cuccioli, e otto giochi per litigare.' : `Lascia che fiuti: sotto terra ci sono otto vecchi giochi. Trovati ${n} di 8, riportati alla tana ${k}.`)); }
     if (F.album) { const A = this.game.album, n = A.n, m = n >= 20 ? 36 : n >= 10 ? 20 : 10; side.push(q((F.albumPrize || 0) >= 3 ? 'done' : 'on', 'L\'album di Pia', n >= 36 ? ((F.albumPrize || 0) >= 3 ? 'Trentasei foto: c\'è la valle intera.' : 'L\'album è pieno! Pia non sta nella pelle.') : `Hai fotografato ${n} soggetti su 36 con la lente di Pia. Il prossimo regalo arriva a quota ${m}. Gli indizi sono nella scheda Album.`)); }

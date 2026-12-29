@@ -207,7 +207,7 @@ export class HomeLevel {
   // ---------------------------------------------------------------- what one does at home
   async sleep() {
     const g = this.game, S = g.save, O = [['Fino all\'alba', 0.27], ['Fino a mezzogiorno', 0.45], ['Fino al tramonto', 0.76], ['Fino a notte', 0.9]], r = await g.choose([...O.map((o) => o[0]), 'Resta in piedi'], 'Il letto'); if (!(r >= 0 && r < O.length)) return;
-    g.mode = 'cutscene'; g.transitioning = true; await g.ui.fade(true, 1100); g.audio.play('heal'); g.overworld.sky.time = O[r][1]; S.hp = S.maxHp; g.overworld.respawnEnemies(); g.level = this; g.ui.updateHud(); await wait(1300); const p = g.player; p.setPos(-2.65, 0, -1.75, 0.9); g.camRig.snapBehind(p); this.daylight(1); g.saveGame(); await g.ui.fade(false, 1100); g.transitioning = false; g.mode = 'play'; g.ui.toast('Hai dormito bene: cuori al completo.', 2600);
+    g.mode = 'cutscene'; g.transitioning = true; await g.ui.fade(true, 1100); g.audio.play('heal'); g.orto.sleep(g.overworld.sky.time, O[r][1]); g.overworld.sky.time = O[r][1]; S.hp = S.maxHp; g.overworld.respawnEnemies(); g.level = this; g.ui.updateHud(); await wait(1300); const p = g.player; p.setPos(-2.65, 0, -1.75, 0.9); g.camRig.snapBehind(p); this.daylight(1); g.saveGame(); await g.ui.fade(false, 1100); g.transitioning = false; g.mode = 'play'; g.ui.toast('Hai dormito bene: cuori al completo.', 2600);
   }
   async wardrobe() {
     const g = this.game, D = g.save.dream, L = Object.entries(CLOAKS).filter(([id]) => id === 'rosso' || (D && D.cloaks && D.cloaks[id])); if (L.length < 2) return g.say([{ s: '', t: 'Un solo manto, appeso con cura. C\'è ancora tanto spazio, per quelli che la valle vorrà donarti.' }]);
