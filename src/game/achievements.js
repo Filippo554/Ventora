@@ -33,6 +33,8 @@ export const ACH = [
   { id: 'erba', name: 'Punti di vista', desc: 'Entra nel cerchio di funghi e raggiungi il Regno nell\'Erba.', ok: (S) => S.flags.erba },
   { id: 'damafalce', name: 'Con permesso', desc: 'Vinci il duello con Dama Falce.', ok: (S) => S.flags.damafalce },
   { id: 'smarriti', name: 'Ufficio oggetti smarriti', desc: 'Riporta a chi li aveva persi tutti gli otto oggetti giganti.', ok: (S) => S.flags.petali },
+  { id: 'airone', name: 'Su una gamba sola', desc: 'Impara la prima tecnica del Maestro Airone.', ok: (S) => (S.tec || 0) >= 1 },
+  { id: 'aironeTutto', name: 'Ha detto «bene»', desc: 'Vinci il duello con il Maestro Airone.', ok: (S) => S.flags.aironeFine },
   { id: 'borgo', name: 'Prima pietra', desc: 'Costruisci la prima opera con Mastro Cirillo.', ok: (S) => S.borgo && Object.keys(S.borgo.done).length > 0 },
   { id: 'borgoTutto', name: 'Faccia di bronzo', desc: 'Completa le quattro opere del borgo.', ok: (S) => S.flags.statua },
   { id: 'stelle', name: 'Unisci i puntini', desc: 'Trova le sei costellazioni di Elpidio.', ok: (S) => S.flags.stelle },

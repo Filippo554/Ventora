@@ -63,6 +63,7 @@ export const SUBJECTS = [
   { id: 'cirillo', g: 'persone', name: 'Mastro Cirillo', hint: 'Dove c\'è un cantiere, o un tavolo pieno di progetti.', at: who('Mastro Cirillo') },
   { id: 'zelia', g: 'persone', name: 'Zelia', hint: 'Segui il profumo del pane.', at: who('Zelia') },
   { id: 'elpidio', g: 'persone', name: 'Elpidio', hint: 'Guarda sempre in su. Meglio fotografarlo da sotto.', at: who('Elpidio') },
+  { id: 'airone', g: 'persone', name: 'Il Maestro Airone', hint: 'Su una gamba sola, dove c\'è un pesce che non abbocca.', at: (g) => { const A = g.maestro.A; return over(g) && g.maestro.was && A ? [[A.pos.x, A.pos.y + 1.3, A.pos.z, 1]] : []; } },
   { id: 'orologio', g: 'luoghi', name: 'La torre dell\'orologio', hint: 'Quattro facce, e tutte dicono la stessa cosa.', at: (g) => { const B = g.borgo; return over(g) && B.has('torre') ? [[B.B.torre.P.x, B.B.torre.y + 9.8, B.B.torre.P.z, 2.6]] : []; } },
   { id: 'regina', g: 'luoghi', name: 'La regina della notte', hint: 'Un fiore che si apre solo al buio, sotto un tetto di vetro.', at: (g) => { const B = g.borgo, s = B.B?.serra; if (!over(g) || !B.has('serra') || s.open < 0.6) return []; const p = s.w(0, 1.4, -0.6); return [[p.x, p.y, p.z, 0.6]]; } },
   { id: 'autunno', g: 'luoghi', name: 'Il rosso d\'autunno', hint: 'Un grande albero, quando il canto giusto l\'ha acceso.', at: (g) => crowns(g, 'autumn', 0.6, 0.84) },

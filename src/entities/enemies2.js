@@ -158,7 +158,7 @@ export class StoneSentinel extends Enemy {
   hurt(dmg, info) {
     if (!this.alive || this.state === 'dormant' || this.state === 'awaken') return false;
     const open = this.guardOpen;
-    if (info && info.dir && info.kind !== 'spin' && !open) {
+    if (info && info.dir && !['spin', 'thrust', 'volo', 'plunge'].includes(info.kind) && !open) {
       const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
       if (-(info.dir.x * fx + info.dir.z * fz) > 0.2) { this.blockT = 0.25; this.game.audio.play('hitMetal', { vol: 0.5 }); return 'blocked'; }
     }

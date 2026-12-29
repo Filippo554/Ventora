@@ -14,7 +14,7 @@ const PLAY = new Set(['play', 'fishing', 'photo', 'cutscene', 'dialog']), GOLD =
 export const PRIZES = [[5, 60, 0], [15, 120, 0], [30, 0, 1]];
 // what a first journey hands on to the second
 export function inherit(old) {
-  const F = old.flags || {}, out = { canto2: true, scaglie: 0, gems: Math.min(200, Math.floor((old.gems || 0) / 2)), flags: {} }; if (old.dream && old.dream.cloaks) out.dream = { cloaks: { ...old.dream.cloaks }, cloak: old.dream.cloak }; if (old.home) out.home = JSON.parse(JSON.stringify(old.home)); if (F.surf) out.flags.surf = true; if (F.cera) out.flags.cera = true; if (F.did) out.flags.did = { ...F.did }; if (F.tips) out.flags.tips = { ...F.tips }; return out;
+  const F = old.flags || {}, out = { canto2: true, scaglie: 0, gems: Math.min(200, Math.floor((old.gems || 0) / 2)), flags: {} }; if (old.dream && old.dream.cloaks) out.dream = { cloaks: { ...old.dream.cloaks }, cloak: old.dream.cloak }; if (old.home) out.home = JSON.parse(JSON.stringify(old.home)); if (F.surf) out.flags.surf = true; if (F.cera) out.flags.cera = true; if (old.tec) out.tec = old.tec; if (F.did) out.flags.did = { ...F.did }; if (F.tips) out.flags.tips = { ...F.tips }; return out;
 }
 
 export class Secondo {

@@ -17,6 +17,7 @@ import { mealGives } from '../game/cooking.js';
 import { whaleback } from '../game/isles.js';
 import { sailor } from '../game/sea.js';
 import { swimmer } from '../game/dive.js';
+import { tecnico, PARRY, DODGE, CHARGE2 } from './tecniche.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -215,12 +216,13 @@ export class Player {
     if (spying !== !!this.spyOn) { this.spyOn = spying; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
     g.camRig.mode = spying ? 'spy' : this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
 
+    this.guardTick(dt, !!shieldDown && this.state === 'normal');
     let speedTarget = 0;
     switch (this.state) {
       case 'normal': {
         if (ctl) {
           if (S.flags.surf && (inp.mHit(2) || inp.hit('KeyK')) && (!this.onGround || Math.hypot(this.vel.x, this.vel.z) > 7) && !this.lockTarget && this.canSurf()) { this.startSurf(); break; }
-          if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; this.startAttack(0); break; }
+          if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
           if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
@@ -266,10 +268,11 @@ export class Player {
       case 'charge': {
         this.chargeT += dt;
         if (this.chargeT > 0.55 && !this.chargeReady) { this.chargeReady = true; g.audio.play('chargeReady'); }
+        if (this.chargeT > CHARGE2 && this.chargeT - dt <= CHARGE2 && this.tec(5)) { g.audio.play('chargeReady', { pitch: 1.5 }); g.audio.play('flap', { vol: 0.5, pitch: 1.5 }); this.feathers(12); this.did('charge2'); }
         if (this.chargeReady && rate(0.6, dt)) { const tip = this.swordTip(); g.particles.emit({ x: tip.x, y: tip.y, z: tip.z, count: 1, spread: 0.05, velSpread: 0.4, color: '#a0e0ff', color2: '#ffffff', size: 0.18, size1: 0, life: 0.35 }); }
         this.locomotion(dt, wish, 2.6, 0);
         if (this.lockTarget) this.faceTarget(dt, 12);
-        if (!atkDown) { if (this.chargeReady) this.startSpin(); else this.state = 'normal'; }
+        if (!atkDown) { if (this.chargeT > CHARGE2 && this.tec(5) && this.startFlight()) break; if (this.chargeReady) this.startSpin(); else this.state = 'normal'; }
         if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); }
         break;
       }
@@ -285,6 +288,8 @@ export class Player {
         this.t2 += dt; const u = this.t2 / 0.48;
         const sp = 11.5 * (1 - u * 0.6); g.masks.charge(this);
         this.vel.x = this.rollDir.x * sp; this.vel.z = this.rollDir.z * sp;
+        if (atkHit && u > 0.12) this.rollCut = true;
+        if (this.rollCut && u > 0.45 && S.items.sword && this.rollAnim !== 'back' && !g.level.home && this.tec(2)) { this.rollCut = false; this.atkBuf = 0; this.startThrust(); break; }
         if (u >= 1) { this.state = 'normal'; this.vel.multiplyScalar(0.4); }
         break;
       }
@@ -295,7 +300,10 @@ export class Player {
         break;
       }
       case 'ride': this.ride(dt, wish, ctl); break;
-      case 'glide': this.glide(dt, wish, ctl); break;
+      case 'glide': if (this.atkBuf > 0 && S.items.sword && this.t2 > 0.3 && this.tec(3) && this.airborne() > 1.6) { this.atkBuf = 0; this.endGlide(); this.vel.y = 0; this.startDrop(false); } else this.glide(dt, wish, ctl); break;
+      case 'thrust': this.thrust(dt); break;
+      case 'drop': this.drop(dt); break;
+      case 'flight': this.flight(dt); break;
       case 'surf': this.surf(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
       case 'sail': this.sail(dt, wish, ctl); break;
@@ -469,7 +477,7 @@ export class Player {
   }
   startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.game.forge.spin(); this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
   startRoll(wish) {
-    this.did('roll'); this.state = 'roll'; this.t2 = 0;
+    this.did('roll'); this.state = 'roll'; this.t2 = 0; this.rollCut = false;
     this.rollDir = wish.lengthSq() > 0.05 ? wish.clone().normalize() : this.facing.clone();
     if (!this.lockTarget) this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);
     // locked on, the body keeps facing the target: a roll back is a back-dodge, a roll aside turns the body for its length
@@ -601,7 +609,7 @@ export class Player {
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
     if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++; dmg += this.game.forge.bonus + this.game.tower.power;
-    const g = this.game; const fwd = this.facing.clone();
+    const g = this.game; const fwd = this.facing.clone(), rip = this.ripT > 0; if (rip) dmg *= 2;
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;
       const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z; const d = Math.hypot(dx, dz);
@@ -612,7 +620,7 @@ export class Player {
       if (dot < arcCos && d > (e.radius || 0.5) + 0.4) continue;
       this.hitSet.add(e);
       const res = e.hurt(dmg, { from: this.pos, kind, knock: atk.knock, dir: new THREE.Vector3(dx, 0, dz).normalize() });
-      if (res === false) continue;
+      if (res === false) continue; if (rip && res !== 'soft' && res !== 'blocked') { this.ripT = 0; g.particles.ring(e.pos.x, ey, e.pos.z, '#ffe9a0', 1.8, 24); }
       const hp = new THREE.Vector3(e.pos.x - dx / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8, ey, e.pos.z - dz / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8);
       if (res === 'blocked') {
         g.audio.play('hitMetal'); g.particles.spark(hp.x, hp.y, hp.z);
@@ -639,19 +647,24 @@ export class Player {
   // returns true if damaged
   damage(amount, from, opts = {}) {
     const g = this.game;
+    if (this.state === 'roll' && this.t2 < DODGE && from && !opts.projectile && g.mode === 'play' && this.tec(4)) { this.dodge(from); return false; }
     if (this.iframes > 0 || this.state === 'dead' || g.mode !== 'play' && !opts.force) return false;
-    if (from && opts.blockable !== false && this.shieldT > 0.6 && this.state === 'normal') {
+    const sharp = this.guardT < PARRY && this.guardWas && this.tec(1);
+    if (from && opts.blockable !== false && (this.shieldT > 0.6 || sharp) && this.state === 'normal') {
       const dx = from.x - this.pos.x, dz = from.z - this.pos.z; const d = Math.hypot(dx, dz) || 1;
-      if ((dx * this.facing.x + dz * this.facing.z) / d > 0.35) {
+      if ((dx * this.facing.x + dz * this.facing.z) / d > (sharp ? 0.1 : 0.35)) {
+        if (sharp) return this.parry(from, opts);
         g.audio.play('block'); g.particles.spark(this.pos.x + this.facing.x * 0.5, this.pos.y + 1.1, this.pos.z + this.facing.z * 0.5);
         this.vel.x -= dx / d * 4; this.vel.z -= dz / d * 4; g.camRig.shake(0.08, 0.1);
         this.did('shield');
         return 'blocked';
       }
     }
+    // a tap in a lesson: it stings the pride, not the hearts
+    if (opts.soft) { if (this.state === 'aim') this.endAim(); const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * 6, 3, dz / d * 6); this.onGround = false; this.iframes = 0.7; this.state = 'hurt'; this.t2 = 0; g.camRig.shake(0.12, 0.15); g.hitStop(0.05); return true; }
     const dm = ({ facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1) * (g.secondo.on ? 1.35 : 1);
     amount = Math.max(1, Math.round(amount * dm * (mealGives(g.save, 'corazza') ? 0.5 : 1) * g.tower.hide)); g.tower.struck(from);
-    g.save.hp = Math.max(0, g.save.hp - amount);
+    g.save.hp = Math.max(0, g.save.hp - amount); if (opts.mercy && g.save.hp <= 0) { g.save.hp = 1; g.maestro.lost(); }
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);
     if (this.aboard) { if (from) g.hitStop(0.06); if (g.save.hp <= 0) { g.save.hp = 1; g.sea.octo.capsize(); } return true; } // at the tiller nobody falls: at worst the boat turns over
@@ -793,6 +806,9 @@ export class Player {
     if (key !== this.animKey || restarted) {
       const prev = this.animKey; this.animKey = key;
       if (st === 'attack') { const [c, from] = ATK_CLIPS[this.attackIdx]; R.shot(c, { from, dur: ATTACKS[this.attackIdx].dur * 1.6, fade: 0.05 }); }
+      else if (st === 'thrust') R.shot('1H_Melee_Attack_Stab', { from: 0.18, dur: 0.6, fade: 0.04 });
+      else if (st === 'drop') R.shot('1H_Melee_Attack_Chop', { from: 0.02, dur: 1.3, fade: 0.08 });
+      else if (st === 'flight') R.shot('2H_Melee_Attack_Spin', { from: 0.75, dur: 0.5, fade: 0.04 });
       else if (st === 'spin') R.shot('2H_Melee_Attack_Spin', { from: 0.75, dur: 0.6, fade: 0.05 });
       else if (st === 'roll') R.shot(this.rollAnim === 'back' ? 'Dodge_Backward' : 'Dodge_Forward', { dur: 0.5, fade: 0.04 });
       else if (st === 'hurt' || st === 'bonk') R.shot(st === 'bonk' ? 'Hit_B' : 'Hit_A', { dur: 0.42, fade: 0.04 });
@@ -838,7 +854,7 @@ export class Player {
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; this.wear(dt, st, stow);
     if (st === 'item') { const u = Math.min(1, (this.t2 = (this.t2 || 0) + dt) / 0.3); this.heldItem.position.y = 1.75 + u * 0.4; this.heldItem.rotation.y += dt * 1.2; }
-    const trailOn = (st === 'attack' && this.t2 / ATTACKS[this.attackIdx].dur > 0.08 && this.t2 / ATTACKS[this.attackIdx].dur < 0.75) || st === 'spin';
+    const trailOn = (st === 'attack' && this.t2 / ATTACKS[this.attackIdx].dur > 0.08 && this.t2 / ATTACKS[this.attackIdx].dur < 0.75) || st === 'spin' || (st === 'thrust' && this.t2 < 0.3) || (st === 'drop' && !!this.dropping) || st === 'flight';
     // invulnerability blink
     this.obj.visible = !(this.iframes > 0 && st !== 'roll' && Math.floor(this.t * 20) % 2 === 0 && this.iframes < 0.98);
     if (this.iframes > 0 && st === 'roll') this.obj.visible = true;
@@ -852,3 +868,4 @@ export class Player {
   shieldInHand() { return !!this.game.save.items.shield; }
 }
 Object.assign(Player.prototype, surfer, flight, whaleback, sailor, swimmer);
+Object.assign(Player.prototype, tecnico);
