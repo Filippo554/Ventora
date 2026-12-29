@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612291217",
- "build": 1798546672,
+ "version": "1.0.2612291218",
+ "build": 1798546682,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -11,6 +11,10 @@
   "assets/beasts/cavaliere.webp": {
    "sha256": "198d355f160c2be2fbaa14f8d8712bace62e5b98eb0a2973d522636e3c809beb",
    "size": 6992
+  },
+  "assets/beasts/damafalce.webp": {
+   "sha256": "04187500b7dab8c60c2dce9b90599934558c12c0b583fc2ce0bd07eafe4a29b0",
+   "size": 8344
   },
   "assets/beasts/eco.webp": {
    "sha256": "5eeacbbe96f7b41c21b9d15582bbf218342e9f2667b305035e14eadeb26ad1e5",
@@ -40,6 +44,10 @@
    "sha256": "0041a7f96de762e3037d5fb168ddd3faebe57aafa7a441d748ed4243faf54349",
    "size": 5340
   },
+  "assets/beasts/mordisabbia.webp": {
+   "sha256": "a6b9f734c57e78b9ba7d08072582921f75ec36769fa97e565640fdc74ea12c84",
+   "size": 5226
+  },
   "assets/beasts/morvath.webp": {
    "sha256": "4d1a1bbe08aaf9fc2e9176e28be802c211f2fdc08a9d63ef20a86887a3995d5b",
    "size": 4438
@@ -68,9 +76,17 @@
    "sha256": "3a03a752532bf2dfdb0f9c6fea6d28170b9c01471c8dbb283dea93043f478920",
    "size": 7214
   },
+  "assets/beasts/saltaragna.webp": {
+   "sha256": "2cac665b081f2628ad0afd054585a69ab1129a6638a101dcf154c6a1084f88eb",
+   "size": 4924
+  },
   "assets/beasts/scheletro.webp": {
    "sha256": "ca9b3f3e09944ebea0c732b383ec4a3a5dfb59cedb3427770d0c400df6bdc919",
    "size": 6392
+  },
+  "assets/beasts/scorpione.webp": {
+   "sha256": "578866216aed54bd78380e86a7fae7cc69dc3268bb132c146382364776d8706e",
+   "size": 6530
   },
   "assets/beasts/sentinella.webp": {
    "sha256": "14ecd53146f72a405859846da9bec620c4f46da8cfcc7b73b8e06f8dbb887b49",
@@ -353,8 +369,8 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "91f4c9df7fe2518edc68cc89b088a8de86006f489f79719c8a582c36b8d33f78",
-   "size": 2905442
+   "sha256": "00c92e699efd800d236908eff639124d46901baa649286d12ccdf084f275742a",
+   "size": 3006978
   },
   "index.html": {
    "sha256": "c85dcd51482d5b6ab8e3b18a958e9524484a4e11c5814a29d8422e7f0aacc3d8",
