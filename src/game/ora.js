@@ -22,7 +22,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, D =
 export const MINUTI = [[225, 16, 0], [90, 13.4, 0], [110, 18, 7], [245, 18, 7], [270, 18, 21], [130, 10.8, 21], [0, 10.8, 21], [146, 18.2, 29.5], [0, 0, 30], [18, 18, 30], [103, 18.2, 39], [216, 18, 50]];
 const STOPS = [['T0', 'Il pianterreno', 0], ['T1', 'La balconata dei soldatini', 7], ['T4', 'Il ponte del pendolo', 30], ['T8', 'La soglia del Cucù', 50]];
 // the three doorways in the valley: [x, z, turn, gift]
-export const SOGLIE = [[-74, 44, 0.9, 'gem50'], [54, -45, -0.4, 'gem50'], [44, 99, 2.4, 'heartPiece']];
+export const SOGLIE = [[-83, 35, 0.9, 'gem50'], [54, -45, -0.4, 'gem50'], [34, 91, 2.4, 'heartPiece']];
 
 export class Ora {
   constructor(game) { this.game = game; this.on = false; this.L = null; this.clock = 0; this.B = null; this.said = {}; this.t = 0; }
