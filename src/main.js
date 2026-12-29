@@ -43,6 +43,7 @@ import { Sea } from './game/sea.js';
 import { Dive } from './game/dive.js';
 import { Album } from './game/album.js';
 import { Forge } from './game/forge.js';
+import { Tower } from './game/tower.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -148,7 +149,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -555,7 +556,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home || ['silenzio', 'deep'].includes(this.level.name) ? 'overworld' : this.level.name;
+    S.level = this.level.home || ['silenzio', 'deep', 'torre'].includes(this.level.name) ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -889,7 +890,7 @@ class Game {
   spawnGust(origin, dir, o) { return this.addEntity(new Gust(this, origin, dir, o)); }
   spawnFireball(origin, dir, owner, o) { return this.addEntity(new Fireball(this, origin, dir, owner, o)); }
   damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
-  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); }
+  onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); this.tower.killed(e); }
   hitStop(t) { this.hitStopT = Math.max(this.hitStopT, t); }
   findLockTargets() {
     const p = this.player, f = this.camRig.forward();
@@ -911,6 +912,7 @@ class Game {
     this.mode = 'dying'; this.audio.stopMusic(0.5); this.audio.play('gameOver');
     this.flute.close();
     if (this.dream.on) return void setTimeout(() => this.dream.wake(false), 1800);
+    if (this.tower.on) return void setTimeout(() => this.tower.fall(), 1800);
     setTimeout(() => { this.mode = 'gameover'; this.input.exitLock(); this.ui.show('gameover'); }, 2200);
   }
   async retry() {
@@ -975,7 +977,7 @@ class Game {
   updateMusic(force = false) {
     if (this.endingMusic) return;
     let t;
-    if (this.level.indoor) t = this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
+    if (this.level.indoor) t = this.level.name === 'torre' ? 'torre' : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
       t = this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : this.overworld.winter.on && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? 'snow' : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
@@ -1239,7 +1241,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

@@ -107,7 +107,7 @@ export class UI {
     this.hearts.classList.toggle('low', S.hp <= 4);
     this.showGems(S.gems);
     const dun = !!(this.game.level && this.game.level.indoor), DS = (dun && this.game.level.D) || S.dungeon;
-    $('keyw').style.display = dun && this.game.level.name !== 'silenzio' ? 'flex' : 'none';
+    $('keyw').style.display = dun && !['silenzio', 'torre'].includes(this.game.level.name) ? 'flex' : 'none';
     $('keys').textContent = DS.keys;
     $('bigkeyw').classList.toggle('hide', !(dun && DS.bigKey));
     // an item not found yet leaves no grey placeholder; its slot appears with a short glow
@@ -454,6 +454,7 @@ export class UI {
       : F.martaMet ? q('on', 'Il Baffo d\'Argento', 'Nelle acque scure del Lago Specchio nuota un pesce leggendario. Marta ti presta la canna.', `<small>${caught} pesci presi${best ? ` · record ${best} cm` : ''}</small>`)
       : q('new', '???', 'Sulla riva del Lago Specchio c\'è chi aspetta con pazienza.'));
     if (F.brando || S.star) { const n = S.forge || 0, B = BLADES[n]; side.push(q(B ? 'on' : 'done', 'Ferro di stella', !F.brando ? 'Hai trovato un metallo caduto dal cielo. Un fabbro lavora lungo la strada del Monte Brace: segui il fumo.' : B ? `Nelle notti serene cadono le stelle: spacca la pietra nel cratere e porta il ferro a Brando. ${B.name}: ${S.star || 0} di ${B.iron} ferri di stella, e ${B.gems} gemme.` : 'La Stella del Mattino splende: più di così, nessuna spada ha mai cantato.')); }
+    if (F.bossDead && S.tower?.runs) { const n = S.tower.best || 0; side.push(q(S.tower.wins ? 'done' : 'on', 'La Torre degli Echi', S.tower.wins ? `Hai vinto la tua eco. La Torre può salire ancora: il piano più alto finora è il ${n}.` : `Nel bosco a ponente una torre ricorda ogni nemico vinto. Piano più alto: ${n} di 12.`)); }
     if (F.album) { const A = this.game.album, n = A.n, m = n >= 20 ? 36 : n >= 10 ? 20 : 10; side.push(q((F.albumPrize || 0) >= 3 ? 'done' : 'on', 'L\'album di Pia', n >= 36 ? ((F.albumPrize || 0) >= 3 ? 'Trentasei foto: c\'è la valle intera.' : 'L\'album è pieno! Pia non sta nella pelle.') : `Hai fotografato ${n} soggetti su 36 con la lente di Pia. Il prossimo regalo arriva a quota ${m}. Gli indizi sono nella scheda Album.`)); }
     if (F.perla) { const n = [0, 1, 2, 3, 4].filter((k) => F['conch' + k]).length, m = Array.from({ length: 10 }, (_, k) => F['perl' + k]).filter(Boolean).length; side.push(q(F.carillon ? 'done' : 'on', 'La ninna nanna di Marena', (F.carillon ? 'Le lampade di Marena sono di nuovo accese, e le conchiglie cantano intonate.' : F.conchIn ? 'Le conchiglie sono in piazza. Ripeti la ninna nanna di Teodora.' : F.marena ? `Sotto il mare c'è Marena, il primo borgo. Riporta in piazza le cinque conchiglie canterine: ${n} di 5.` : 'Ottone indica il fondo del mare. Tuffati accanto a lui e guarda.') + (m ? ` Perle trovate: ${m} di 10.` : ''))); }
     if (F.sughero) side.push(q(F.secchio ? 'done' : 'on', 'La campana del molo', F.secchio ? 'La campana suona di nuovo sul molo, e Ottone porta con orgoglio un secchio di rame. Storto.' : F.campana ? 'Ottone è rimasto senza cappello. Portagli il secchio di rame di Corrado.' : F.polpo ? 'La campana è a bordo. Riportala a Corrado.' : 'Dove il mare gira in tondo, a sud-ovest dell\'Atollo, galleggia una campana. Sotto la campana, dicono, ci sono due occhi.'));

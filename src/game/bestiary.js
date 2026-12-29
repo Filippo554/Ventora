@@ -62,6 +62,9 @@ export const BEASTS = [
   { id: 'silenzio', name: 'Il Silenzio', boss: true, where: 'Il Cuore del Silenzio',
     desc: 'È più antico dell\'Albero Madre e abita tra una nota e l\'altra. Per cento anni nessuno si è mai fermato ad ascoltarlo.',
     tip: 'Rimanda le sue note con lo scudo, fai suonare le campane, aggancialo quando si china, riaccendi la luce. E poi suona per lui.' },
+  { id: 'eco', name: 'L\'Eco di Arin', boss: true, where: 'La vetta della Torre degli Echi',
+    desc: 'La Torre ricorda ogni colpo dato nella valle. Li ha messi insieme, e ne è uscita una figura con la stessa spada e lo stesso passo.',
+    tip: 'Quando carica il colpo rotante, allontanati. Quando si fa in tre, solo una sanguina: è quella che brilla di più.' },
 ];
 if (!MAGE_ON) BEASTS.splice(BEASTS.findIndex((b) => b.id === 'stregone'), 1);
 

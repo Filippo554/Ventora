@@ -147,6 +147,13 @@ export const TRACKS = {
     lead: 'F#5:2 A5:1 D6:1 C#6:3 A5:1 B5:2 D6:1 F#6:1 G6:4 F#6:2 D6:1 A5:1 C#6:2 E6:2 D6:1.5 B5:.5 G5:1 B5:1 A5:4 B5:1 D6:1 F#6:2 G6:1.5 F#6:.5 D6:2 A5:1 D6:1 F#6:1 A6:1 E6:4 G6:1 F#6:1 E6:1 B5:1 D6:1.5 C#6:.5 B5:1 G5:1 A5:2 C#6:1 E6:1 A6:3 r:1',
     leadInst: 'strings', pad: 'pad', arp: [0, 1, 2, 3, 4, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the Tower of Echoes: a chase on low strings, that every phrase answers one step higher
+  torre: {
+    bpm: 140, bar: 4,
+    chords: 'Em:4 Em:4 C:4 D:4 Em:4 G:4 Am:4 B:4 C:4 D:4 G:4 Em:4 Am:4 C:4 B:4 B:4',
+    lead: 'E5:1.5 G5:.5 B5:1 E5:1 r:2 F#5:1 G5:1 C6:1.5 B5:.5 G5:2 A5:1 F#5:1 D5:2 E5:1.5 G5:.5 B5:1 D6:1 E6:2 D6:1 B5:1 C6:1.5 A5:.5 E5:1 A5:1 F#5:3 r:1 G5:1 C6:1 E6:2 F#6:1.5 E6:.5 D6:1 A5:1 B5:1 D6:1 G6:2 E6:3 r:1 C6:1 E6:1 A6:1.5 G6:.5 E6:1 G6:1 C6:2 D#6:1.5 F#6:.5 B5:2 B5:1 D#6:1 F#6:2',
+    leadInst: 'strings', altInst: 'brass', pad: 'dark', arp: [0, 2, 4, 2, 3, 2, 4, 2], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
   // the open sea: a jig in six, with the wind behind it
   mare: {
     bpm: 138, bar: 3,

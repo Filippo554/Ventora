@@ -258,6 +258,8 @@ body.dancing #hud{opacity:0}
 #fishui .fmsg{margin-top:6px;color:#ffd9a0;font:italic 600 calc(17px * var(--txt,1)) 'Cormorant Garamond',serif}
 #fishui .frec{margin-top:6px;font:500 12px Nunito,sans-serif;opacity:.55}
 body.fishing #hint,body.fishing #objective,body.fishing #items{opacity:0}
+#towerhud{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:20;opacity:0;pointer-events:none;transition:opacity .5s;text-align:center;color:#fff2d8;text-shadow:0 2px 8px #000}#towerhud.on{opacity:1}.cine #towerhud{opacity:0}
+#towerhud b{display:block;font:800 calc(19px * var(--txt,1)) Cinzel,Georgia,serif;letter-spacing:.04em}#towerhud span{display:flex;gap:7px;justify-content:center;margin-top:7px}#towerhud i{position:relative;width:30px;height:30px;border-radius:50%;background:rgba(14,12,26,.72);box-shadow:0 0 0 1.500px var(--c),0 0 12px -2px var(--c)}#towerhud svg{width:18px;height:18px;margin:6px;fill:var(--c)}#towerhud u{position:absolute;right:-3px;bottom:-4px;font:800 12px Nunito,sans-serif;text-decoration:none;color:#fff}
 #forgehud{position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);width:min(560px,80vw);z-index:36;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}#forgehud.on{opacity:1}
 #forgehud p{margin:0 0 12px;color:#fff2d8;font:600 calc(15px * var(--txt,1)) Nunito,sans-serif;text-shadow:0 1px 5px #000}
 #forgehud .bar{position:relative;height:16px;border-radius:9px;background:rgba(14,9,8,.82);box-shadow:0 0 0 1px rgba(255,190,110,.4),0 6px 22px rgba(0,0,0,.5)}#forgehud .bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:rgba(255,140,50,.42)}#forgehud .bar .gold{background:#ffd24a;box-shadow:0 0 14px #ffb030}

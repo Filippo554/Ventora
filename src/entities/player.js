@@ -18,7 +18,7 @@ import { swimmer } from '../game/dive.js';
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-class SwordTrail {
+export class SwordTrail {
   constructor(scene) {
     this.n = 14;
     this.pts = [];
@@ -228,7 +228,7 @@ export class Player {
         }
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
-        const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1);
+        const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1) * g.tower.speed;
         speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1);
         this.locomotion(dt, wish, speedTarget, this.lockTarget ? 0 : 14);
         g.camRig.fovKick = damp(g.camRig.fovKick, sprint && wish.lengthSq() > 0.1 ? 6 : 0, 4, dt);
@@ -589,7 +589,7 @@ export class Player {
   swordTip() { const v = this.sword.userData.tipLocal.clone(); return this.sword.localToWorld(v); }
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
-    if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++; dmg += this.game.forge.bonus;
+    if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++; dmg += this.game.forge.bonus + this.game.tower.power;
     const g = this.game; const fwd = this.facing.clone();
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;
@@ -639,7 +639,7 @@ export class Player {
       }
     }
     const dm = { facile: 0.5, difficile: 1.5 }[g.settings.difficulty] || 1;
-    amount = Math.max(1, Math.round(amount * dm * (mealGives(g.save, 'corazza') ? 0.5 : 1)));
+    amount = Math.max(1, Math.round(amount * dm * (mealGives(g.save, 'corazza') ? 0.5 : 1) * g.tower.hide)); g.tower.struck(from);
     g.save.hp = Math.max(0, g.save.hp - amount);
     this.iframes = 1.0;
     g.audio.play('hurt'); g.camRig.shake(0.3, 0.25); g.ui.updateHud(); g.ui.flash('#ff2a2a', 0.25);

@@ -28,6 +28,7 @@ export const L = {
   mount: [112, 104], ember: [84, 100], emberR: 9, emberY: 6.5, pools: [[79, 114.5, 3.4, 5.9], [72.4, 109.2, 2.7, 4.8]], // Monte Brace: the cone, the terrace of the temple, the hot springs
   forge: [50, 88], // Brando's smithy, beside the road to Monte Brace
   pathEmber: [[33, 40], [37, 53], [43, 68], [56, 83], [70, 96], [79, 100]],
+  tower: [-65, -70], towerYaw: -0.12, pathTower: [[-66, -25], [-61, -37], [-68, -49], [-66, -62]], // the Tower of Echoes, alone in the western wood
   pathWind: [[-5, -38], [30, -44], [70, -48], [100, -52], [118, -58], [130, -62]],
 };
 
@@ -200,7 +201,7 @@ function paint(x, z, h, slope, o) {
   m.copy(c);
   W(1, forest * 0.85, PC.forest); W(1, trees * 0.85, PC.woods);
   if (!far) {
-    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6, distPolyline(x, z, L.pathLight) + 1, distPolyline(x, z, L.pathEmber) + 0.7);
+    const dp = Math.min(distPolyline(x, z, L.path), distPolyline(x, z, L.pathRuins) + 0.6, distPolyline(x, z, L.pathLake) + 0.8, distPolyline(x, z, L.pathMill) + 1, distPolyline(x, z, L.pathWind) + 0.6, distPolyline(x, z, L.pathLight) + 1, distPolyline(x, z, L.pathEmber) + 0.7, distPolyline(x, z, L.pathTower) + 1.1);
     const pathK = 1 - smoothstep(1.4 + n2 * 1.2, 3.2 + n2, dp); W(2, pathK * 0.95, PC.dirt); grass *= 1 - pathK;
     const plazaK = 1 - smoothstep(9, 12 + n2 * 2, Math.hypot(x - L.village[0], z - L.village[1])); W(5, plazaK * 0.9, PC.plaza); grass *= 1 - plazaK;
     const ruinK = (1 - smoothstep(6, 10 + n2 * 4, Math.hypot(x - L.ruins[0], z - L.ruins[1]))) * 0.7; W(5, ruinK, PC.stone); grass *= 1 - ruinK * 0.8;

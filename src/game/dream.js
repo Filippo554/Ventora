@@ -26,6 +26,7 @@ export const CLOAKS = {
   neve: { scarf: '#8fd0ff', name: 'Manto d\'Inverno', how: 'Costruisci il pupazzo di Pia', color: '#dfe9f6', look: { '1,1': '#e6eef8', '0,1': '#5a7fb0' } },
   onde: { scarf: '#ffd24a', name: 'Cerata di Elio', how: 'Racconta a Corrado dell\'isola di suo nonno', color: '#e8b83a', look: { '1,1': '#e8b83a', '0,1': '#2f5f78' } },
   marena: { scarf: '#ffd89a', name: 'Manto di Marena', how: 'Riaccendi le luci del borgo sotto il mare', color: '#2a8f9a', look: { '1,1': '#1f7f8c', '0,1': '#e08a78' } },
+  echi: { scarf: '#8fc8ff', name: 'Manto degli Echi', how: 'Vinci il dodicesimo piano della Torre degli Echi', color: '#33456f', look: { '1,1': '#28365c', '0,1': '#5a78b8' } },
   ricordi: { scarf: '#ff8a5a', name: 'Manto dei Ricordi', how: 'Riempi venti pagine dell\'album di Pia', color: '#c86aa8', look: { '1,1': '#b85a9c', '0,1': '#4a7ac0' } },
   aurora: { scarf: '#8ff0d8', name: 'Manto dell\'Aurora', how: 'Porta il Canto della Valle al Silenzio', color: '#f2ecff', look: { '1,1': '#ece6fb', '0,1': '#6a62b0' } },
   oro: { scarf: '#b8262e', name: 'Manto dei Custodi', how: 'Vinci i primi tre sogni di fila', color: '#f0c860', look: { '1,1': '#f3ead2', '0,1': '#c8962e' } },
