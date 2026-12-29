@@ -204,6 +204,19 @@ export const TRACKS = {
     leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
   // the Shadow Theatre: a barrel organ on tiptoe, with a bass that sneaks
+  // almost nothing, on a white page; and the one who takes even that away
+  tela: {
+    bpm: 84, bar: 4,
+    chords: 'D:4 A:4 Bm:4 G:4 D:4 F#m:4 G:4 A:4 G:4 D:4 Em:4 A:4 Bm:4 G:4 D:2 A:2 D:4',
+    lead: 'F#5:2 r:1 A5:1 E5:3 r:1 D5:1 F#5:1 B5:2 A5:3 r:1 F#5:1.5 G5:.5 A5:2 C#6:2 A5:2 B5:1.5 A5:.5 G5:1 D5:1 E5:3 r:1 B5:2 D6:2 A5:3 F#5:1 G5:1 E5:1 B4:1 G5:1 E5:3 r:1 D5:1 F#5:1 B5:1 C#6:1 D6:2 B5:2 A5:1 F#5:1 E5:1 C#5:1 D5:4',
+    leadInst: 'pluck', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  dubbio: {
+    bpm: 132, bar: 4,
+    chords: 'Bm:4 Bm:4 G:4 F#:4 Bm:4 Em:4 G:4 F#:4 Em:4 Bm:4 C#m:4 F#:4 G:4 A:4 Bm:4 F#:4',
+    lead: 'B4:1 r:1 D5:.5 C#5:.5 B4:1 F#5:2 r:2 G5:1 F#5:.5 E5:.5 D5:1 B4:1 C#5:3 r:1 B4:1 r:1 D5:.5 C#5:.5 B4:1 G5:2 E5:2 B5:1 A5:.5 G5:.5 F#5:1 D5:1 A#4:3 r:1 E5:1 G5:1 B5:1 G5:1 F#5:2 D5:2 E5:1 C#5:1 G#5:1 E5:1 F#5:3 r:1 G5:1 B5:1 D6:1 B5:1 C#6:2 A5:2 B5:1 F#5:1 D5:1 B4:1 A#4:3 r:1',
+    leadInst: 'strings', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato',
+  },
   // a waltz for small round worlds; and for the one who eats them
   lune: {
     bpm: 104, bar: 3,
@@ -796,6 +809,10 @@ export class AudioEngine {
       case 'colosso': for (const [k, a] of [[1, 0.26], [1.5, 0.13], [2.01, 0.12], [3.02, 0.05]]) this.osc(k < 1.2 ? 'sawtooth' : 'sine', 41 * k * p, t, 3, o, a * (k < 1.2 ? 0.3 : 1) * v, { slide: 34 * k * p, slideT: 2.6, a: 0.7, d: 0.6, s: 0.8, r: 1.3 }); this.osc('sine', 82 * p, t + 0.2, 2.6, o, 0.24 * v, { slide: 61 * p, slideT: 2.2, a: 0.6, d: 0.5, s: 0.8, r: 1.1 }); this.noise(t, 3.2, o, 0.2 * v, { type: 'lowpass', f: 160 * p, f2: 330 * p }, { a: 0.8, d: 0.6, s: 0.7, r: 1.4 }); break;
       case 'scarica': this.noise(t, 0.42, o, 0.34 * v, { type: 'bandpass', f: 2600 * p, f2: 500 * p, q: 0.8 }, { a: 0.002, d: 0.16, s: 0.35, r: 0.2 }); for (let i = 0; i < 7; i++) this.osc('square', (180 + Math.random() * 900) * p, t + i * 0.035, 0.03, o, 0.05 * v, { slide: 90 }); this.osc('sine', 90 * p, t, 0.5, o, 0.4 * v, { slide: 38 * p }); break;
       case 'chiodovia': this.noise(t, 0.7, o, 0.4 * v, { type: 'lowpass', f: 900, f2: 120 }, { a: 0.003, d: 0.25, s: 0.4, r: 0.35 }); for (const [f, a] of [[196, 0.2], [293, 0.12], [523, 0.09], [831, 0.06]]) this.osc('triangle', f * p, t + 0.05, 1.6, o, a * v, { slide: f * 1.5 * p, slideT: 1.2, a: 0.004, d: 0.6, s: 0.3, r: 0.9 }); this.osc('sine', 60, t, 0.9, o, 0.5 * v, { slide: 28 }); break;
+      // the white canvas: a wet slap of paint, a rubber on paper, and someone sighing over your shoulder
+      case 'pittura': this.noise(t, 0.11, o, 0.5 * v, { type: 'lowpass', f: 1900 * p, f2: 380 * p }, { a: 0.001, d: 0.05, s: 0.2, r: 0.05 }); this.osc('sine', 210 * p, t, 0.13, o, 0.3 * v, { slide: 85 * p, a: 0.002, d: 0.06, s: 0.2, r: 0.05 }); for (let i = 0; i < 4; i++) this.osc('sine', (500 + Math.random() * 700) * p, t + 0.06 + i * 0.045 + Math.random() * 0.03, 0.05, o, 0.06 * v, { slide: (900 + Math.random() * 700) * p, a: 0.003, d: 0.02, s: 0.3, r: 0.02 }); break;
+      case 'gomma': for (let i = 0; i < 3; i++) { this.osc('triangle', (620 + (i % 2) * 260) * p, t + i * 0.09, 0.085, o, 0.09 * v, { slide: (860 - (i % 2) * 260) * p, a: 0.012, d: 0.03, s: 0.6, r: 0.03 }); this.noise(t + i * 0.09, 0.08, o, 0.12 * v, { type: 'bandpass', f: 2600 * p, f2: 1700 * p, q: 2.5 }, { a: 0.01, d: 0.03, s: 0.5, r: 0.03 }); } break;
+      case 'dubbio': this.noise(t, 1.1, o, 0.24 * v, { type: 'bandpass', f: 780 * p, f2: 300 * p, q: 1.4 }, { a: 0.22, d: 0.3, s: 0.5, r: 0.45 }); for (const [f, a] of [[146, 0.12], [173, 0.08], [220, 0.05]]) this.osc('triangle', f * p, t + 0.05, 1, o, a * v, { slide: f * 0.78 * p, slideT: 0.9, a: 0.2, d: 0.2, s: 0.6, r: 0.4 }); break;
       // the orchard of moons: rope that creaks, a bud that opens, a moon that ripens, a pip, a new down, and the grubs
       case 'corda': for (let i = 0; i < 4; i++) { this.osc('sawtooth', (150 + i * 14) * p, t + i * 0.42, 0.16, o, 0.05 * v, { slide: 110 * p, a: 0.02, d: 0.05, s: 0.5, r: 0.06 }); this.noise(t + i * 0.42, 0.14, o, 0.12 * v, { type: 'bandpass', f: 900 * p, f2: 500, q: 2 }, { a: 0.01, d: 0.05, s: 0.4, r: 0.06 }); } break;
       case 'sboccia': [523, 659, 784, 1047, 1319].forEach((f, i) => { this.osc('triangle', f * p, t + i * 0.09, 0.9, o, 0.11 * v, { a: 0.01, d: 0.3, s: 0.25, r: 0.45 }); this.osc('sine', f * 2 * p, t + i * 0.09 + 0.03, 0.6, o, 0.04 * v, { a: 0.01, d: 0.2, s: 0.2, r: 0.3 }); }); this.noise(t, 0.7, o, 0.08 * v, { type: 'bandpass', f: 1800 * p, f2: 5200 * p, q: 0.8 }, { a: 0.2, d: 0.2, s: 0.4, r: 0.25 }); break;

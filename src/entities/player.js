@@ -230,7 +230,7 @@ export class Player {
           if (this.rollBuf > 0 && (flat || g.level.salto)) { if (this.coyT > 0) this.hop(); } else if (this.rollBuf > 0 && !this.onGround && this.canGlide()) { this.rollBuf = 0; this.startGlide(false); break; }
           if (this.rollBuf > 0 && this.onGround && g.save.items.glider && g.level === g.overworld && g.sky.lift(this.pos) > 0.2) { this.rollBuf = 0; this.startGlide(true); break; }
           if (this.rollBuf > 0) { this.rollBuf = 0; this.startRoll(wish); break; }
-          if (inp.hit('KeyR') && !g.level.home) { this.startAim(); break; }
+          if (inp.hit('KeyR') && !g.level.home) { if (g.level.pittura) g.tela.lancia(); else { this.startAim(); break; } }
           if (inp.hit('KeyC') && S.items.spyglass) { this.state = 'spy'; this.setLock(null); g.camRig.yaw = this.yaw + Math.PI; g.camRig.pitch = 0.02; g.camRig.spyFov = 18; g.audio.play('unlock', { vol: 0.5 }); break; }
           if (inp.hit('KeyG') && !g.level.home) { this.startGust(); break; }
           if (inp.hit('KeyT') && S.items.hook && !g.level.home) { this.throwHook(); break; }

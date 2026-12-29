@@ -33,6 +33,7 @@ export const CLOAKS = {
   specchio: { scarf: '#e8f4ff', name: 'Manto dello Specchio', how: 'Arriva in fondo al Secondo Canto', color: '#b8d4e8', look: { '1,1': '#c4dcec', '0,1': '#3a5a7a' } },
   sabbia: { scarf: '#2f8a96', name: 'Manto delle Dune', how: 'Trova le dodici rose del deserto', color: '#d89a4a', look: { '1,1': '#d0903e', '0,1': '#1f5f6a' } },
   petali: { scarf: '#fff0f6', name: 'Manto di Petali', how: 'Riporta gli otto oggetti smarriti nel Regno nell\'Erba', color: '#f088b8', look: { '1,1': '#ec80b2', '0,1': '#6f9f3c' } },
+  colore: { scarf: '#ff7a3c', name: 'Manto di Colore', how: 'Affronta il Dubbio nella Tela Bianca', color: '#f4efe6', look: { '1,1': '#f0ebe0', '0,1': '#3f9ad8' } },
   luna: { scarf: '#f4e2a8', name: 'Manto di Luna', how: 'Affronta il Re Tarlo nell\'Orto delle Lune', color: '#7f8fd8', look: { '1,1': '#5a66b8', '0,1': '#dfe4f8' } },
   muschio: { scarf: '#e8b040', name: 'Manto di Muschio', how: 'Togli i tre chiodi neri da Crinale', color: '#5c7a34', look: { '1,1': '#4c6a2c', '0,1': '#8a8274' } },
   ombra: { scarf: '#e0903a', name: 'Manto d\'Ombra', how: 'Riporta a Fosco la sua ombra', color: '#1c1420', look: { '1,1': '#1c1420', '0,1': '#4a2030' } },

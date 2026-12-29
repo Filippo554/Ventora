@@ -22,6 +22,7 @@ export class Forma {
     if (e.t === 'c') { const a = e.a, px = x - a[0], py = y - a[1], pz = z - a[2], h = Math.max(0, Math.min(1, (px * e.d[0] + py * e.d[1] + pz * e.d[2]) / e.L)), r = e.r + ((e.r2 ?? e.r) - e.r) * h; return Math.hypot(px - e.d[0] * h, py - e.d[1] * h, pz - e.d[2] * h) - r; }
     let px = x - e.p[0], py = y - e.p[1], pz = z - e.p[2]; const m = e.m; if (m) { const a = m[0] * px + m[1] * py + m[2] * pz, b = m[3] * px + m[4] * py + m[5] * pz, c = m[6] * px + m[7] * py + m[8] * pz; px = a; py = b; pz = c; } const r = e.r;
     if (e.t === 'e') { const ax = px / r[0], ay = py / r[1], az = pz / r[2], k0 = Math.sqrt(ax * ax + ay * ay + az * az), bx = ax / r[0], by = ay / r[1], bz = az / r[2], k1 = Math.sqrt(bx * bx + by * by + bz * bz); return k1 < 1e-6 ? -Math.min(r[0], r[1], r[2]) : k0 * (k0 - 1) / k1; }
+    if (e.t === 'd') { const q = e.q ?? 0.3, a = Math.hypot(px, pz) - r[0] + q, b = Math.abs(py) - r[1] + q; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - q; } // a round slab: r = [R, half height, R]
     const q = e.q ?? 0.4, qx = Math.abs(px) - r[0] + q, qy = Math.abs(py) - r[1] + q, qz = Math.abs(pz) - r[2] + q; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - q;
   }
   // the distance from the bare shape, without the roughness

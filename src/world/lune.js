@@ -27,7 +27,7 @@ export const LUNE = {
   casa: { c: [0, 0, 0], r: 8, P: [e(0, 0, 0, 8), e(3.2, 2.6, -3.6, 4.6, 3.8, 4.4, 3), e(-3, -3.6, 2, 4.8, 4.2, 4.8, 3)], rough: lumps(3, 0.34), skin: { a: '#4d8a2c', b: '#8fb046', s: '#8d7a62', m: 0.62 }, g: 2600, fl: 6, h: 0.42 },
   groviera: { c: at(D1, 27.4), r: 12, P: [e(0, 0, 0, 12), no(e(0, 0, 0, 4.4, 4.4, 4.4, 1.4)), ...TUN.map((d) => no(cap([0, 0, 0], at(d, 14), 2.5, 3.0, 1.4))), ...crateri(16, 12, 5, 0.9, 2.3)], rough: lumps(9, 0.22), skin: { a: '#e9c25e', b: '#f7e2a0', s: '#c98f3c', m: 0.2 }, g: 0, h: 0.46 },
   goccia: { c: at(D2, 21.4), r: 7.6, water: true, P: [e(0, 0, 0, 2.3, 2, 2.3), e(0.9, 0.7, 0.4, 1.5, 1.5, 1.5, 0.8), e(-0.9, -0.8, -0.5, 1.6, 1.4, 1.5, 0.8)], rough: lumps(4, 0.25), skin: { a: '#b8a888', b: '#e0d0a8', s: '#7a86a0', m: 0.3 }, g: 0, h: 0.3 },
-  dado: { c: at(D3, 21.6), r: 5.6, P: [{ t: 'b', p: [0, 0, 0], r: [5.6, 5.6, 5.6], q: 1.5, k: 1 }], rough: (x, y, z) => noise3(x * 0.8, y * 0.8, z * 0.8) * 0.05, skin: { a: '#f1ece0', b: '#ffffff', s: '#cfc8bc', m: 0.1 }, g: 0, h: 0.34, box: true },
+  dado: { c: at(D3, 21.6), r: 5.6, P: [{ t: 'b', p: [0, 0, 0], r: [5.6, 5.6, 5.6], q: 1.5, k: 1 }], rough: (x, y, z) => noise3(x * 0.8, y * 0.8, z * 0.8) * 0.05, skin: { a: '#cfc7b6', b: '#e2dccc', s: '#a89e92', m: 0.1 }, g: 0, h: 0.34, box: true },
   bacca0: { c: [1.5, -16.4, 3], r: 2.7, orb: [1.1, 0.5, 0], P: [e(0, 0, 0, 2.7)], rough: lumps(1, 0.12), skin: { a: '#c0504a', b: '#e88a62', s: '#8a3440', m: 0.5 }, g: 90, h: 0.3 },
   bacca1: { c: [7.5, -23, 7.5], r: 2.4, orb: [1.2, 0.42, 2], P: [e(0, 0, 0, 2.4)], rough: lumps(2, 0.12), skin: { a: '#7a5ab8', b: '#b48ae0', s: '#4a3a80', m: 0.5 }, g: 70, h: 0.28 },
   bacca2: { c: [3.5, -31.5, 11], r: 2.9, orb: [1.3, 0.36, 4], P: [e(0, 0, 0, 2.9)], rough: lumps(5, 0.12), skin: { a: '#3a8a86', b: '#7ad0b8', s: '#2a5a6a', m: 0.5 }, g: 110, h: 0.3 },
@@ -51,7 +51,7 @@ function pelle(s, U, box) {
           k = mix(k, vec3(1.0, 0.80, 0.36) * (0.7 + 0.5 * b), uRipe * 0.72); diffuseColor.rgb = k * mix(0.75, 1.15, clamp(grey, 0.0, 1.0)) * mix(0.32, 1.0, vA); }`)
       // a thin breath of air along the edge, lit by the sun; on the dark side, a few embers of moonlight in the cracks
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { vec3 N = normalize(vWN), E = normalize(vWV); float f = pow(1.0 - max(dot(N, E), 0.0), 3.2), d = dot(N, uSun); totalEmissiveRadiance += uRim * f * (0.18 + 0.85 * smoothstep(-0.35, 0.5, d)); float s = smoothstep(0.70, 0.78, tn(vL + 21.0, 0.9)) * smoothstep(0.1, -0.25, d); totalEmissiveRadiance += vec3(0.25, 0.75, 0.85) * s * 0.35 * (0.7 + 0.3 * sin(uT * 1.4 + vL.x)); totalEmissiveRadiance += vec3(1.0, 0.62, 0.2) * uRipe * (0.10 + 0.22 * smoothstep(0.55, 0.8, tn(vL, 0.09))); }`); };
+        { vec3 N = normalize(vWN), E = normalize(vWV); float f = pow(1.0 - max(dot(N, E), 0.0), 3.2), d = dot(N, uSun); totalEmissiveRadiance += uRim * f * (0.18 + 0.85 * smoothstep(-0.35, 0.5, d)); float s = smoothstep(0.70, 0.78, tn(vL + 21.0, 0.9)) * smoothstep(0.1, -0.25, d); totalEmissiveRadiance += vec3(0.25, 0.75, 0.85) * s * 0.35 * (0.7 + 0.3 * sin(uT * 1.4 + vL.x)); totalEmissiveRadiance += vec3(1.0, 0.62, 0.2) * uRipe * (1.0 - 0.8 * smoothstep(0.6, 0.95, uB.g)) * (0.10 + 0.22 * smoothstep(0.55, 0.8, tn(vL, 0.09))); }`); };
   const key = m.customProgramCacheKey; m.customProgramCacheKey = () => 'luna' + (box ? 1 : 0) + (key ? key() : ''); m.defines = { ...m.defines, NOSNOW: '' }; return m;
 }
 
