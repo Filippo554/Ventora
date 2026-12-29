@@ -76,7 +76,7 @@ export class HomeLevel {
     const g = this.game = game; this.name = 'casa'; this.home = true; g.level = this; g.save.home = g.save.home || {}; g.save.home.own = g.save.home.own || {}; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#0b0808'); this.scene.fog = new THREE.Fog('#0b0808', 30, 70);
     this.collision = new CollisionWorld(4); this.collision.ground = (x, z) => (Math.abs(x) < X + 1 && Math.abs(z) < Z + 1 ? 0 : -100); this.entities = []; this.particles = new Particles(this.scene); this.dustColor = '#c8b090'; this.stepFreq = 700; this.killY = -7; this.t = 0; this.walls = []; this.flags = { flags: {}, visited: [], keys: 0 }; this.pieces = {}; this.ticks = [];
     const m = mats(), T = triplanarMaterial; this.M = { ...m, floor: T('planks', 0.62, { color: '#b98a5e', roughness: 0.62, normalStrength: 0.6 }) || m.wood, plaster: T('plaster', 0.4, { color: '#f3e6cc', roughness: 0.95, normalStrength: 0.5 }) || m.plaster, panel: T('planks', 0.8, { color: '#8a5f3e', roughness: 0.7, normalStrength: 0.6 }) || m.wood, oak: T('planks', 1.1, { color: '#a9744a', roughness: 0.6, normalStrength: 0.35 }) || m.wood, dark: T('planks', 1.5, { color: '#5f4028', roughness: 0.75, normalStrength: 0.35 }) || m.darkWood, out: std('#171110', { roughness: 1 }), red: std('#b23a34', { roughness: 1 }), cream: std('#f4e9d2', { roughness: 1 }), blue: std('#3f6ea8', { roughness: 1 }), green: std('#4f8a45', { roughness: 0.9 }), brass: std('#d8a24a', { metalness: 0.85, roughness: 0.28 }), clay: std('#b8623e', { roughness: 0.9 }), page: std('#f6ecd4', { roughness: 1 }), iron: std('#2c2d33', { metalness: 0.5, roughness: 0.5 }) };
-    this.shell(); this.lights(); this.basics(); for (const f of FURNITURE) if (owned(g.save, f.id)) this.place(f.id);
+    this.shell(); this.lights(); this.basics(); this.gallery(); for (const f of FURNITURE) if (owned(g.save, f.id)) this.place(f.id);
   }
   get indoor() { return true; } get D() { return this.flags; } get title() { return 'Casa di Arin'; } get subtitle() { return 'Il fuoco è acceso'; } get music() { return this.game.save.home.tune || 'home'; }
   surfaceAt(x, z) { return this.pieces.tappeto && Math.hypot((x - 0.4) / 1.9, (z - 0.9) / 1.3) < 1 ? 'grass' : 'wood'; } isUnsafe() { return false; } cameraFloor() { return 0.25; } isBlocked() { return false; } cutGrassAt() {} add(e) { this.entities.push(e); if (e.obj) this.scene.add(e.obj); return e; }
@@ -183,6 +183,17 @@ export class HomeLevel {
   }
 
   // Nuvola on a hill at sunset, painted from life
+  // the pictures of Pia's album, framed by Bruno and hung by her: a little crooked
+  gallery() {
+    const g = this.game; if (!((g.save.flags.albumPrize || 0) > 0)) return; const left = this.walls[2], M = this.M;
+    g.album.wall(6).forEach((q, i) => {
+      const f = new THREE.Group(), w = 0.6, h = 0.3375; f.position.set(1.52 + (i % 3) * 0.78, i < 3 ? 2.24 : 1.7, 0.03); f.rotation.z = [0.03, -0.02, 0.045, -0.035, 0.02, -0.05][i]; left.add(f);
+      this.box(w + 0.1, h + 0.1, 0.035, i % 2 ? M.oak : M.dark, 0, 0, 0, f, 0.012); this.box(w + 0.03, h + 0.03, 0.01, M.cream, 0, 0, 0.017, f, 0.003);
+      const im = new Image(), t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; im.onload = () => { t.needsUpdate = true; }; im.src = q.src;
+      const p = mesh(new THREE.PlaneGeometry(w, h), std('#ffffff', { map: t, roughness: 0.55, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 }), 0, 0, 0.0235, f); p.castShadow = false;
+    });
+    if (left.children.length) this.thing(-3.0, -1.0, 'Guarda le foto', 1.1, () => { const n = g.album.n; g.ui.toast(`${n} ${n === 1 ? 'ricordo' : 'ricordi'} della valle. Per cambiare le foto appese: menu, scheda Album.`, 3600); });
+  }
   portrait() {
     const g = this.game, R = g.renderer; try {
       const s = new THREE.Scene(), M = mareModel(), c = new THREE.PerspectiveCamera(27, 1.25, 0.1, 60), rt = new THREE.WebGLRenderTarget(640, 512, { samples: 4, colorSpace: THREE.SRGBColorSpace }), A = R.autoClear, tm = R.toneMapping, T = R.getRenderTarget(), sh = R.shadowMap.autoUpdate;

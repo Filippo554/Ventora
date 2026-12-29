@@ -45,6 +45,8 @@ export const ACH = [
   { id: 'ascolto', name: 'Ascolta', desc: 'Siediti tre volte accanto al piccolo Silenzio.', ok: (S) => S.flags.listened >= 3 },
   { id: 'regata', name: 'Più veloce dei gabbiani', desc: 'Vinci l\'oro nella Regata di Ponente.', ok: (S) => S.flags.regMedal >= 3 },
   { id: 'marena', name: 'La ninna nanna di Marena', desc: 'Riaccendi le luci del borgo sotto il mare.', ok: (S) => S.flags.carillon },
+  { id: 'album10', name: 'Occhio fino', desc: 'Scatta dieci foto per l\'album di Pia.', ok: (S) => Object.keys(S.album || {}).length >= 10 },
+  { id: 'album', name: 'La valle intera', desc: 'Riempi l\'album di Pia.', ok: (S) => (S.flags.albumPrize || 0) >= 3 },
   { id: 'perle', name: 'Pescatore di perle', desc: 'Trova le 10 perle di Marena.', ok: (S) => Array.from({ length: 10 }, (_, i) => S.flags['perl' + i]).every(Boolean) },
   { id: 'ottone', name: 'Un cappello è un cappello', desc: 'Ritrova la campana del molo, e trova un cappello nuovo per Ottone.', ok: (S) => S.flags.secchio },
   { id: 'rotta', name: 'La stessa luce', desc: 'Riaccendi la lampada di Elio e raccontalo a Corrado.', ok: (S) => S.flags.elioDone },

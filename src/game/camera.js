@@ -40,15 +40,15 @@ export class CameraRig {
     const spy = this.mode === 'spy', sens = this.sens * (spy ? this.spyFov / 60 : 1);
     const dy = this.invertY ? -mouse.dy : mouse.dy;
     if (mouse.dx || mouse.dy) this.idleTime = 0; else this.idleTime += dt;
-    if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, level.name === 'deep' ? -1.15 : -0.55, 1.25); }
+    if (this.mode !== 'lock') { this.yaw -= mouse.dx * sens; this.pitch = clamp(this.pitch + dy * sens, this.mode === 'spy' ? -1.4 : level.name === 'deep' ? -1.15 : -0.55, 1.25); }
     // keyboard camera
     if (game.input.down('ArrowLeft')) this.yaw += 2.2 * dt; if (game.input.down('ArrowRight')) this.yaw -= 2.2 * dt;
-    if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, level.name === 'deep' ? -1.15 : -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = clamp(this.pitch + 1.4 * dt, -0.55, 1.25);
+    if (game.input.down('ArrowUp')) this.pitch = clamp(this.pitch - 1.4 * dt, this.mode === 'spy' ? -1.4 : level.name === 'deep' ? -1.15 : -0.55, 1.25); if (game.input.down('ArrowDown')) this.pitch = Math.min(this.pitch + 1.4 * dt, 1.25);
     if (spy) {
       // through the spyglass: from Arin's own eyes
       if (mouse.wheel) this.spyFov = clamp(this.spyFov + mouse.wheel * 2.5, 7, 32);
       const cp = Math.cos(this.pitch), f = new THREE.Vector3(-Math.sin(this.yaw) * cp, -Math.sin(this.pitch), -Math.cos(this.yaw) * cp);
-      this.pivot.set(p.pos.x, p.pos.y + 1.55, p.pos.z); this.pos.copy(this.pivot).addScaledVector(f, 0.45); this.lookAt.copy(this.pos).addScaledVector(f, 20); this.curD = undefined;
+      const eh = { sail: 2.5, whale: 4.6, ride: 2.45, swim: 1.1 }[p.state] || 1.55; this.pivot.set(p.pos.x, p.pos.y + eh, p.pos.z); this.pos.copy(this.pivot).addScaledVector(f, p.state === 'swim' ? 1.3 : p.state === 'sail' ? 0.9 : 0.45); this.lookAt.copy(this.pos).addScaledVector(f, 20); this.curD = undefined;
       cam.position.copy(this.pos); cam.lookAt(this.lookAt); if (Math.abs(cam.fov - this.spyFov) > 0.05) { cam.fov = damp(cam.fov, this.spyFov, 9, dt); cam.updateProjectionMatrix(); }
       return;
     }

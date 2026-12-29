@@ -203,8 +203,10 @@ export class Player {
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
     if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
-    if ((this.state === 'spy') !== !!this.spyOn) { this.spyOn = this.state === 'spy'; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
-    g.camRig.mode = this.state === 'spy' ? 'spy' : this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
+    // at sea, in the saddle, on the whale and under water the glass opens without stopping the journey
+    if (S.items.spyglass) this.lensKeys(ctl); const spying = this.state === 'spy' || !!this.lens;
+    if (spying !== !!this.spyOn) { this.spyOn = spying; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
+    g.camRig.mode = spying ? 'spy' : this.state === 'aim' ? 'aim' : this.state === 'flute' ? 'flute' : (this.lockTarget ? 'lock' : (g.camRig.mode === 'talk' ? 'talk' : 'free'));
 
     let speedTarget = 0;
     switch (this.state) {
@@ -299,6 +301,7 @@ export class Player {
       // the spyglass: Arin stands still and looks far; the wheel zooms, anything else puts it away
       case 'spy':
         this.yaw = g.camRig.yaw + Math.PI; this.vel.x = damp(this.vel.x, 0, 12, dt); this.vel.z = damp(this.vel.z, 0, 12, dt);
+        if (g.album.on && (inp.mHit(0) || inp.hit('KeyJ'))) { g.album.shoot(); break; }
         if (!ctl || ['KeyC', 'KeyE', 'KeyR', 'KeyJ', 'KeyK', 'Space', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => inp.hit(k)) || inp.mHit(0) || inp.mHit(2) || Math.hypot(wish.x, wish.z) > 0.3) { this.state = 'normal'; g.audio.play('unlock', { vol: 0.35, pitch: 0.8 }); }
         break;
       case 'hook': this.vel.set(0, 0, 0); if (this.grapnel.update(dt)) { this.state = 'normal'; this.safeTimer = 0; } break;
@@ -525,6 +528,12 @@ export class Player {
   throwHook() {
     const g = this.game, e = hookTarget(g); if (!e) { g.audio.play('error', { vol: 0.5 }); g.ui.toast('Nessun appiglio a portata di rampino.', 1500); return; }
     this.grapnel = this.grapnel || new Grapnel(g); this.hookAim = null; this.yaw = Math.atan2(e.pos.x - this.pos.x, e.pos.z - this.pos.z); this.state = 'hook'; this.vel.set(0, 0, 0); this.grapnel.throwAt(e);
+  }
+  lensKeys(ctl) {
+    const g = this.game, inp = g.input, can = this.state === 'swim' || this.state === 'sail' || this.state === 'ride' || this.state === 'whale';
+    if (!this.lens) { if (can && ctl && inp.hit('KeyC')) { this.lens = true; this.setLock(null); g.camRig.spyFov = 26; g.audio.play('unlock', { vol: 0.5 }); inp.pressed.delete('KeyC'); } return; }
+    if (g.album.on && ctl && (inp.mHit(0) || inp.hit('KeyJ'))) g.album.shoot(); const shut = !can || !ctl || ['KeyC', 'KeyE', 'KeyR', 'KeyK', 'KeyQ', 'Space'].some((k) => inp.hit(k)) || inp.mHit(2) || (!g.album.on && (inp.mHit(0) || inp.hit('KeyJ')));
+    for (const k of ['KeyJ', 'KeyC', 'KeyE', 'KeyR', 'KeyK', 'Space']) inp.pressed.delete(k); inp.mPressed.clear(); if (shut) { this.lens = false; g.audio.play('unlock', { vol: 0.35, pitch: 0.8 }); }
   }
   startGust() {
     const g = this.game;

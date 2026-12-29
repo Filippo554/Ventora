@@ -41,6 +41,7 @@ import { Silence } from './game/silence.js';
 import { Flame } from './game/flame.js';
 import { Sea } from './game/sea.js';
 import { Dive } from './game/dive.js';
+import { Album } from './game/album.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -146,7 +147,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -329,7 +330,7 @@ class Game {
         const n = +b.dataset.n; this.audio.play('menu');
         ask(`Eliminare per sempre la Partita ${n}?`, 'Elimina', () => {
           try { localStorage.removeItem(slotKey(n)); } catch (e) {}
-          this.audio.play('back'); this.title.refresh();
+          this.album.forget(n); this.audio.play('back'); this.title.refresh();
           if (!this.latestSlot()) { this.ui.hide('menuModal'); this.title.select(0, false); return; }
           this.openSlots('load');
         });
@@ -382,9 +383,10 @@ class Game {
       const t = e.target.closest('button'); if (!t) return;
       this.audio.play('menu');
       $('ptabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t));
-      for (const k of ['inv', 'quest', 'map', 'ach', 'beast', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
+      for (const k of ['inv', 'quest', 'map', 'ach', 'beast', 'album', 'ctl', 'opt']) $('p-' + k).classList.toggle('hide', k !== t.dataset.t);
       if (t.dataset.t === 'ach') $('p-ach').innerHTML = this.ach.html();
       if (t.dataset.t === 'beast') $('p-beast').innerHTML = bestiaryHTML(this.save);
+      if (t.dataset.t === 'album') { $('p-album').innerHTML = this.album.html(); this.album.bind($('p-album')); }
       if (t.dataset.t === 'quest') $('p-quest').innerHTML = this.ui.journalHTML();
       if (t.dataset.t === 'map') this.ui.drawWorldMap();
     });
@@ -411,7 +413,7 @@ class Game {
   async newGame(slot) {
     if (slot) this.setSlot(slot);
     if (await this.reloadFor('new')) return;
-    this.save = defaultSave();
+    this.save = defaultSave(); this.album.forget(this.slot);
     this.save.dungeon = { keys: 0, bigKey: false, flags: {}, visited: [] };
     this.save.dungeon2 = freshTemple(); this.save.dungeon3 = freshTemple(); this.save.dungeon4 = freshTemple();
     this.overworld.sky.time = 0.36;
@@ -530,7 +532,7 @@ class Game {
     if (P.t > 0.3 && (inp.hit('Enter') || inp.hit('NumpadEnter') || (gp.active && gp.hit(0)))) this.photoShot = true;
   }
   takePhoto() {
-    this.photoShot = false;
+    this.photoShot = false; this.album.shoot(); this.album.drawn();
     try {
       this.canvas.toBlob((b) => {
         if (!b) return;
@@ -1191,7 +1193,7 @@ class Game {
     this.updateRays();
     if (this.level && this.level.slots && this.player) this.level.slots.update(dt, this.player.pos);
     this.composer.render(dt);
-    if (this.photoShot) this.takePhoto();
+    this.album.drawn(); if (this.photoShot) this.takePhoto();
     inp.endFrame();
   }
   updateTitle(dt) {
@@ -1236,7 +1238,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

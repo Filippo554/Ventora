@@ -28,7 +28,7 @@ export const NPCS = [
     rig: { model: 'Rogue', recolor: { '0,1': '#f08a3a', '1,1': '#f6c860', '1,0': '#d0702a', '3,2': '#8a5a3a' }, scale: 0.56, idle: 'Idle_B' },
     look: { skin: '#f4d0b0', hair: '#c86a2a', hairStyle: 'pigtails', top: '#f08a3a', bottom: '#f08a3a', boots: '#7a4a2a', dress: true, scale: 0.72, eyes: '#3a7a3a' },
     talk: (npc) => npc.game.story.pia(npc),
-    marker: (g) => { const F = g.save.flags; return F.fireflyReward ? !!F.ending && (!F.snowQuest || (F.snowSeen && !F.manQuest) || F.snowman === 1) : g.save.fireflies >= 5; },
+    marker: (g) => { const F = g.save.flags; return g.album.marker() || (F.fireflyReward ? !!F.ending && (!F.snowQuest || (F.snowSeen && !F.manQuest) || F.snowman === 1) : g.save.fireflies >= 5); },
   },
   {
     id: 'bruno', name: 'Bruno', x: 15, z: 37.2, yaw: Math.PI + 0.5,
@@ -273,6 +273,7 @@ export class Story {
     const g = this.game, F = this.F, S = this.S;
     if (F.ending && F.fireflyReward && await this.piaNeve(npc)) return;
     await this.moodFirst('pia', npc);
+    if (F.fireflyReward && await g.album.pia(npc)) return;
     if (F.fireflyReward) {
       return g.say([{ s: 'Pia', t: F.windDone ? 'Dal mulino arriva profumo di focacce! Gino dice che col vento buono la pasta lievita meglio.'
         : F.ch2 ? 'Il mulino si è fermato e Gino è tristissimo. Tu lo aiuti, vero? Io ti aspetto qui con le mie lucciole.'
