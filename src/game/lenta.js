@@ -25,6 +25,7 @@ class Spina {
     this.obj = thornModel(i + 3); this.obj.position.copy(this.local); this.obj.rotation.y = -SPINE[i] + 0.6; L.M.shell.add(this.obj);
   }
   get aimY() { return 0.9; }
+  die() { } // rooted in the shell: a boss that falls elsewhere takes its followers along, not these
   hurt(d, info) {
     if (!this.alive || this.cool > 0) return false; this.cool = 0.16; const g = this.game; this.hp -= Math.max(1, d); this.flash = 1; this.wob = 1; g.audio.play('crystal', { vol: 0.9, pitch: 0.7 }); g.particles.shards(this.pos.x, this.pos.y + 1, this.pos.z, '#6a3aa0'); this.L.shiver = 1;
     if (this.hp <= 0) { this.alive = false; this.L.broken(this); } else if (this.hp < 3 && !this.bats) { this.bats = true; this.L.guard(this); } return true;

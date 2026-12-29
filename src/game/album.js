@@ -12,6 +12,8 @@ const who = (name) => (g) => (g.level === g.overworld ? g.level.entities.filter(
 const beast = (id, r = 0.7, h = 0.8) => (g) => g.level.entities.filter((e) => e.bestiaryId === id && e.alive).map((e) => [e.pos.x, e.pos.y + h, e.pos.z, r]);
 const ground = (g, x, z) => g.overworld.terrain.heightAt(x, z), over = (g) => g.level === g.overworld, deep = (g) => (g.level.name === 'deep' ? g.level : null);
 const spot = (x, y, z, r) => (g) => (over(g) ? [[x, Math.max(0, ground(g, x, z)) + y, z, r]] : []);
+// the trees that wear a given colour in a season (the same sum as in the leaves' shader)
+const crowns = (g, season, a, b) => { if (!over(g) || g.overworld.seasons.now !== season) return []; const c = g.camera.position; return g.overworld.treeList.filter((t) => t.type !== 'pine' && !t.gone && Math.hypot(t.x - c.x, t.z - c.z) < 60).filter((t) => { const r = t.x * 1.31 + t.z * 2.17, q = r - Math.floor(r); return q >= a && q < b; }).map((t) => [t.x, t.y + 5 * t.s, t.z, 3 * t.s]); };
 // far things of the sky: a direction from the eye, and how wide they look
 const sky = (g, d, wide) => { const c = g.camera.position; return [[c.x + d.x * FAR, c.y + d.y * FAR, c.z + d.z * FAR, FAR * wide, true]]; };
 export const GROUPS = [['animali', 'Animali'], ['persone', 'Persone'], ['creature', 'Creature'], ['luoghi', 'Luoghi e cielo']];
@@ -52,6 +54,8 @@ export const SUBJECTS = [
   { id: 'mercato', g: 'luoghi', name: 'Il Mercato della Luna', hint: 'Certe notti, sopra le Rovine, c\'è una luna in più.', at: (g) => (over(g) && g.mercato.k > 0.9 ? [[g.mercato.moon.position.x, g.mercato.moon.position.y, g.mercato.moon.position.z, 1.5]] : []) },
   { id: 'veglia', g: 'luoghi', name: 'La veglia', hint: 'La sera, in piazza, tutti attorno al fuoco.', at: (g) => { const J = g.giornata; return over(g) && J.k > 0.8 && J.at('veglia') >= 3 ? [[VEGLIA[0], J.y + 0.8, VEGLIA[1], 2.2]] : []; } },
   { id: 'tavolata', g: 'persone', name: 'La tavolata', hint: 'A mezzogiorno, nel borgo, si mangia insieme.', at: (g) => { const J = g.giornata; return over(g) && J.at('tavola') >= 3 ? [[TABLE[0], ground(g, TABLE[0], TABLE[1]) + 0.9, TABLE[1], 1.5]] : []; } },
+  { id: 'autunno', g: 'luoghi', name: 'Il rosso d\'autunno', hint: 'Un grande albero, quando il canto giusto l\'ha acceso.', at: (g) => crowns(g, 'autumn', 0.6, 0.84) },
+  { id: 'ciliegio', g: 'luoghi', name: 'Un ciliegio in fiore', hint: 'Rosa dalla testa ai piedi. Solo in primavera.', at: (g) => crowns(g, 'spring', 0, 0.4) },
   { id: 'falo', g: 'luoghi', name: 'Un falò', hint: 'Tre campi, tre fuochi, tre pentole.', at: (g) => (over(g) ? g.cooking.camps.map((c) => [c.x, c.y + 0.7, c.z, 1]) : []) },
   { id: 'isole', g: 'luoghi', name: 'Un\'isola nel cielo', hint: 'Guarda in alto, molto in alto.', at: (g) => (over(g) && (g.save.flags.skyOpen || g.save.items.glider) ? ISLES.map((q) => [q.x, q.y, q.z, q.r]) : []) },
   { id: 'elio', g: 'luoghi', name: 'La lampada di Elio', hint: 'Sull\'isola dall\'altra parte della stessa luce.', at: (g) => { const M = g.sea.land?.lamp; return over(g) && M && g.save.flags.elioLit ? [[M.x, M.y + 1, M.z, 1.8]] : []; } },

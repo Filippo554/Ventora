@@ -102,23 +102,33 @@ const SHOP = [
 // once per spell of that weather or night (save.flags.mood.seen, cleared when the mood changes).
 // Written as static literals so that the voice tools find them.
 function moodLine(who, m) {
-  if (who === 'pia') return { s: 'Pia', t: m === 'snow' ? 'Se tiri fuori la lingua, la neve ti cade dentro! Sa di... niente. Però è freddissima!'
+  if (who === 'pia') return { s: 'Pia', t: m === 'autumn' ? 'Ho fatto un mucchio di foglie grande come me! Poi ci sono saltata dentro. Poi un altro mucchio.'
+    : m === 'spring' ? 'Guarda, nevica rosa! E questa non è nemmeno fredda!'
+    : m === 'snow' ? 'Se tiri fuori la lingua, la neve ti cade dentro! Sa di... niente. Però è freddissima!'
     : m === 'rain' ? 'Piove! Quando piove le lucciole si nascondono sotto le foglie. E io sotto la tettoia, guarda!'
     : m === 'rainbow' ? 'Un arcobaleno! La nonna dice che dove tocca terra il vento lascia un regalo. Corri a vedere!'
       : 'La mamma dice che di notte dovrei dormire... ma le lucciole dorate si vedono solo adesso!' };
-  if (who === 'bruno') return { s: 'Bruno', t: m === 'snow' ? 'Neve! E io che ho in magazzino solo cappelli di paglia. Ti serve una pozione, almeno? Scalda le mani.'
+  if (who === 'bruno') return { s: 'Bruno', t: m === 'autumn' ? 'Le foglie mi entrano in bottega senza comprare niente. Io spazzo, il vento ride.'
+    : m === 'spring' ? 'Con tutti questi fiori starnutisco dalla mattina alla sera. Però che belli, eh? Etciù!'
+    : m === 'snow' ? 'Neve! E io che ho in magazzino solo cappelli di paglia. Ti serve una pozione, almeno? Scalda le mani.'
     : m === 'rain' ? 'Con questa pioggia la bottega si riempie di gente che non compra niente. Tu almeno qualcosa la prendi, vero?'
     : m === 'rainbow' ? 'Hai visto l\'arcobaleno? Mia nonna diceva che porta fortuna ai mercanti. Speriamo che avesse ragione!'
       : 'Sì, sì, la bottega è aperta anche di notte. Il sonno non paga le frecce!' };
-  if (who === 'lena') return { s: 'Lena', t: m === 'snow' ? 'Oggi consegno la posta seguendo le mie orme di ieri. Almeno non mi perdo!'
+  if (who === 'lena') return { s: 'Lena', t: m === 'autumn' ? 'Ho trovato una foglia tra le lettere. L\'ho consegnata lo stesso: è piaciuta molto.'
+    : m === 'spring' ? 'Oggi la borsa profuma. Hanno scritto tutti a qualcuno: è la primavera, dico io.'
+    : m === 'snow' ? 'Oggi consegno la posta seguendo le mie orme di ieri. Almeno non mi perdo!'
     : m === 'rain' ? 'Che acquazzone! E io che avevo steso il bucato proprio stamattina... vabbè, si lava due volte.'
     : m === 'rainbow' ? 'Guarda che colori! Da bambini correvamo tutti a cercarne la fine, giù verso il lago.'
       : 'Di notte il borgo è così tranquillo... ma nei campi tieni gli occhi aperti: le ossa non dormono.' };
-  if (who === 'gino') return { s: 'Gino', t: m === 'snow' ? 'Sotto la neve, pane, diceva mio padre. Le galline invece dicono altro, e non si può ripetere.'
+  if (who === 'gino') return { s: 'Gino', t: m === 'autumn' ? 'Rosso di bosco, funghi nel cesto, diceva mio padre. Va\' nella selva, adesso ne spuntano il doppio!'
+    : m === 'spring' ? 'Con quest\'aria le galline fanno due uova al giorno e si danno pure delle arie.'
+    : m === 'snow' ? 'Sotto la neve, pane, diceva mio padre. Le galline invece dicono altro, e non si può ripetere.'
     : m === 'rain' ? 'Pioggia sul grano, pane sul tavolo, diceva mio padre. Speriamo che avesse ragione!'
     : m === 'rainbow' ? 'Un arcobaleno! Mio padre diceva che il giorno dopo porta sempre il vento buono.'
       : 'Di notte la valle è così quieta che si sentono le pecore dall\'altra parte del ponte.' };
-  if (who === 'marta') return { s: 'Marta', t: m === 'snow' ? 'Il lago è diventato un pavimento! Niente pesca, finché dura: anche i pesci hanno diritto a una dormita.'
+  if (who === 'marta') return { s: 'Marta', t: m === 'autumn' ? 'Il lago pieno di foglie sembra un tappeto. I pesci ci stanno sotto a chiacchierare.'
+    : m === 'spring' ? 'I petali sull\'acqua ingannano le trote: credono che siano moscerini. Poverine.'
+    : m === 'snow' ? 'Il lago è diventato un pavimento! Niente pesca, finché dura: anche i pesci hanno diritto a una dormita.'
     : m === 'rain' ? 'Con la pioggia i pesci abboccano più spesso: guarda come bolle il lago! Prendi la canna, presto.'
     : m === 'rainbow' ? 'Un arcobaleno sul Lago Specchio... il nonno giurava che proprio allora il Baffo d\'Argento sale a guardarlo.'
       : 'Di notte esce il luccio, il più furbo del lago. Se vuoi prenderlo, questo è il momento.' };
@@ -249,6 +259,7 @@ export class Story {
     if (ow.weather && ow.weather.enabled !== false && ow.weather.rainbow > 0.25) return 'rainbow';
     if (ow.weather && ow.weather.enabled !== false && ow.weather.raining) return 'rain';
     if (ow.sky && ow.sky.isNight) return 'night';
+    if (ow.seasons && ow.seasons.now) return ow.seasons.now;
     return null;
   }
   // called a few times a second: a new spell of weather or night lets everyone comment on it again

@@ -175,6 +175,20 @@ export const TRACKS = {
     lead: 'B5:1 D6:1 G6:1 F#6:2 E6:1 E6:1 C6:1 G5:1 A5:3 B5:1 D6:1 G6:1 F#6:1.5 E6:.5 D6:1 E6:2 C6:1 D6:3 G6:1 F#6:1 E6:1 D6:2 B5:1 C6:1 E6:1 G6:1 D6:3 E6:1 C6:1 A5:1 G5:1 C6:1 E6:1 D6:1.5 C6:.5 A5:1 G5:3',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // red woods: a slow turn in the minor, as leaves come down
+  autumn: {
+    bpm: 84, bar: 3,
+    chords: 'Em:3 C:3 G:3 D:3 Em:3 C:3 Am:3 B:3 C:3 D:3 G:3 Em:3 Am:3 B:3 Em:3 Em:3',
+    lead: 'B5:1.5 A5:.5 G5:1 E5:2 G5:1 D5:1 G5:1 B5:1 A5:3 G5:1.5 F#5:.5 E5:1 G5:2 C6:1 B5:1 A5:1 E5:1 F#5:3 G5:1 C6:1 E6:1 D6:1.5 C6:.5 A5:1 B5:2 G5:1 E5:3 C6:1 B5:1 A5:1 F#5:1 A5:1 D#5:1 E5:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
+  // everything in flower: a light skip, high and clear
+  spring: {
+    bpm: 112, bar: 3,
+    chords: 'D:3 G:3 D:3 A:3 Bm:3 G:3 Em:3 A:3 D:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 D:3',
+    lead: 'F#5:1 A5:1 D6:1 B5:1.5 A5:.5 G5:1 F#5:1 A5:1 D6:1 E6:3 D6:1 C#6:1 B5:1 D6:1.5 B5:.5 G5:1 E5:1 G5:1 B5:1 A5:3 D6:1 F#6:1 A6:1 F#6:1.5 E6:.5 C#6:1 D6:1 B5:1 G5:1 A5:3 G5:1 B5:1 E6:1 C#6:1 E6:1 A5:1 D6:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   // by the fire, at home
   home: {
     bpm: 82, bar: 3,

@@ -120,6 +120,7 @@ export class Orto {
   // ---------------------------------------------------------------- time
   // seconds go by: the wet earth feeds the plants, then dries
   pass(dt, rain = false) {
+    if (this.game.overworld?.seasons?.now === 'spring') dt *= 2; // everything is in a hurry to grow
     const S = this.S; for (const b of [...S.beds, S.patch]) { const wet = rain ? dt : Math.min(dt, b.w); b.w = rain ? WET : Math.max(0, b.w - dt); const T = b === S.patch ? (S.patch.on ? (this.F.zuccaFatta ? 600 : GIANT) : 0) : b.c ? CROPS[b.c].time : 0; if (!T || b.g >= 1) continue; const s0 = this.step(b.g); b.g = Math.min(1, b.g + (wet + (dt - wet) * 0.3) / T); if (this.step(b.g) !== s0) this.dirty = true; if (b.g >= 1) { this.dirty = true; this.F.ortoRipe = true; } }
   }
   step(g) { return Math.floor(g * 60); }

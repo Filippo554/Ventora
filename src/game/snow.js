@@ -106,7 +106,7 @@ export class Snow {
       if (W.ice(p.pos.x, p.pos.z)) { g.ui.toast('Meglio tornare a riva prima: sotto i piedi c\'è solo ghiaccio.', 3200); return; }
       F.winter = false; W.rate = 1 / 12; W.set(false); g.audio.play('secret'); this.drop(); if (this.waltz) this.endWaltz('stop'); g.ui.toast('La neve si scioglie e la valle torna verde…', 3000); g.saveGame(); g.updateMusic(true); return;
     }
-    F.winter = true; ow.weather.set('clear', true); W.rate = 1 / 13; W.set(true);
+    g.stagioni.away(); F.winter = true; ow.weather.set('clear', true); W.rate = 1 / 13; W.set(true);
     if (F.snowSeen) { g.ui.toast('Comincia a nevicare…', 2600); g.saveGame(); setTimeout(() => { if (g.mode === 'play' && g.level === ow) g.updateMusic(true); }, 3000); return; }
     F.snowSeen = true; g.audio.stopMusic(1.5);
     await g.cutscene(async () => {
