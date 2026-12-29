@@ -1,4 +1,4 @@
-// L'album di Pia: a lens for Corrado's spyglass, forty subjects to find around the valley, the sea and below it. What is
+// L'album di Pia: a lens for Corrado's spyglass, thirty-nine subjects to find around the valley, the sea and below it. What is
 // framed well is recognised on the spot; the picture itself, taken from the screen, fills the page and hangs at Arin's home.
 // save.album = { id: stars }; the pictures live apart, one small JPEG each, under the key of the slot.
 import * as THREE from 'three';
