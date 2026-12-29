@@ -154,6 +154,13 @@ export const TRACKS = {
     lead: 'E5:1.5 G5:.5 B5:1 E5:1 r:2 F#5:1 G5:1 C6:1.5 B5:.5 G5:2 A5:1 F#5:1 D5:2 E5:1.5 G5:.5 B5:1 D6:1 E6:2 D6:1 B5:1 C6:1.5 A5:.5 E5:1 A5:1 F#5:3 r:1 G5:1 C6:1 E6:2 F#6:1.5 E6:.5 D6:1 A5:1 B5:1 D6:1 G6:2 E6:3 r:1 C6:1 E6:1 A6:1.5 G6:.5 E6:1 G6:1 C6:2 D#6:1.5 F#6:.5 B5:2 B5:1 D#6:1 F#6:2',
     leadInst: 'strings', altInst: 'brass', pad: 'dark', arp: [0, 2, 4, 2, 3, 2, 4, 2], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
   },
+  // the mine: iron wheels, a tune that runs and never looks back
+  miniera: {
+    bpm: 166, bar: 4,
+    chords: 'Am:4 Am:4 F:4 G:4 Am:4 Am:4 F:4 E:4 C:4 G:4 Am:4 F:4 Dm:4 Am:4 E:4 E:4',
+    lead: 'A4:.5 C5:.5 E5:1 D5:.5 C5:.5 A4:1 A4:.5 C5:.5 E5:1 G5:1 E5:1 F5:1.5 E5:.5 D5:1 C5:1 B4:1 D5:1 G5:1 B4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 A4:1 E5:.5 A5:.5 C6:1 B5:1 A5:1 F5:1.5 A5:.5 G5:1 F5:1 E5:3 r:1 G5:1 E5:.5 G5:.5 C6:2 B5:1 G5:.5 B5:.5 D6:2 C6:1 B5:.5 A5:.5 E5:1 A5:1 A5:1.5 G5:.5 F5:1 A5:1 D5:.5 F5:.5 A5:1 D6:1 C6:1 B5:.5 C6:.5 A5:1 E5:2 G#5:1 B5:1 E6:1 D6:1 E5:3 r:1',
+    leadInst: 'strings', altInst: 'brass', pad: 'dark', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'festa',
+  },
   // the open sea: a jig in six, with the wind behind it
   mare: {
     bpm: 138, bar: 3,
@@ -521,6 +528,10 @@ export class AudioEngine {
     s.start(0, Math.random() * 1.5);
     return { s, f, swell, g, p, vol: 0, pan: 0 };
   }
+  // the cart: a rumble that rises with speed, and the iron that sings in the curves (0 = silence)
+  cart(k, v = 0, bend = 0) {
+    if (!this.ctx || !this.ambGain) return; if (!this.cartBed) { if (!k) return; this.cartBed = { low: this.bed(0.55, [['lowpass', 260, 0.8]]), iron: this.bed(1.4, [['bandpass', 2300, 5]]) }; } const t = this.ctx.currentTime, u = Math.min(1, v / 18), { low, iron } = this.cartBed; low.g.gain.setTargetAtTime(k * u * 0.95, t, 0.08); low.f[0].frequency.setTargetAtTime(170 + u * 300, t, 0.1); iron.g.gain.setTargetAtTime(k * Math.min(0.3, bend * 0.32), t, 0.12); iron.f[0].frequency.setTargetAtTime(1900 + u * 900, t, 0.1);
+  }
   // how loud each place is where Arin stands (0 = silent) and where it lies (pan -1..1); wind 0..1 blows harder up high
   setPlaces(o = {}) {
     this.places = o;
@@ -728,6 +739,10 @@ export class AudioEngine {
       case 'crackle': { const big = Math.random() < 0.15; this.noise(t, big ? 0.05 : 0.014, o, (big ? 0.06 : 0.035) * v, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 }); break; }
       case 'meow': { const f = (560 + Math.random() * 120) * p; this.osc('sawtooth', f, t, 0.42, o, 0.045 * v, { slide: f * 1.35, slideT: 0.16, a: 0.05, d: 0.2, s: 0.6, r: 0.16 }); this.osc('sine', f * 2, t, 0.4, o, 0.05 * v, { slide: f * 1.6, slideT: 0.3, a: 0.06, d: 0.2, s: 0.5, r: 0.15 }); break; }
       // the fox: a short bright yap, a whimper that slides down, a low growl, the chatter of a happy fox, a nose at work
+      // the mine: a joint of the rails under two wheels; the voice of the Talpona, and her sneeze
+      case 'clack': for (const q of [0, 0.075]) { this.noise(t + q, 0.05, o, 0.2 * v, { type: 'bandpass', f: 1500 * p, q: 1.6 }); this.osc('triangle', 210 * p, t + q, 0.06, o, 0.12 * v, { slide: 120, slideT: 0.05, a: 0.002, d: 0.03, s: 0.2, r: 0.03 }); } break;
+      case 'talpa': for (let i = 0; i < 26; i++) { const u = i / 26, f = (70 + Math.sin(u * 3.14) * 46 + Math.random() * 12) * p; this.osc('sawtooth', f, t + i * 0.034, 0.05, o, 0.13 * v * Math.sin((i + 1) / 27 * 3.14), { a: 0.006, d: 0.03, s: 0.5, r: 0.02 }); } this.noise(t, 0.9, o, 0.2 * v, { type: 'bandpass', f: 380 * p, q: 0.7 }, { a: 0.1, d: 0.3, s: 0.6, r: 0.3 }); break;
+      case 'starnuto': this.noise(t, 0.5, o, 0.14 * v, { type: 'bandpass', f: 900, q: 0.8 }, { a: 0.42, d: 0.05, s: 0.9, r: 0.06 }); this.osc('sawtooth', 120, t, 0.5, o, 0.06 * v, { slide: 260, slideT: 0.48, a: 0.3, d: 0.1, s: 0.8, r: 0.05 }); this.noise(t + 0.62, 0.6, o, 0.75 * v, { type: 'lowpass', f: 3200, q: 0.5 }, { a: 0.004, d: 0.16, s: 0.25, r: 0.4 }); this.osc('sawtooth', 330, t + 0.62, 0.42, o, 0.2 * v, { slide: 80, slideT: 0.3, a: 0.004, d: 0.12, s: 0.3, r: 0.2 }); break;
       case 'yip': { const n = Math.random() < 0.5 ? 1 : 2; for (let i = 0; i < n; i++) { const f = (720 + Math.random() * 90) * p, q = t + i * 0.17; this.osc('sawtooth', f, q, 0.11, o, 0.07 * v, { slide: f * 1.75, slideT: 0.035, a: 0.004, d: 0.05, s: 0.45, r: 0.05 }); this.osc('triangle', f * 1.5, q, 0.1, o, 0.09 * v, { slide: f * 0.9, slideT: 0.1, a: 0.004, d: 0.05, s: 0.4, r: 0.05 }); this.noise(q, 0.07, o, 0.07 * v, { type: 'bandpass', f: 1900 * p, q: 1.2 }); } break; }
       case 'guaito': for (let i = 0; i < 2; i++) { const f = (980 + Math.random() * 120) * p, q = t + i * 0.42; this.osc('sine', f, q, 0.34, o, 0.1 * v, { slide: f * 0.55, slideT: 0.33, a: 0.05, d: 0.12, s: 0.6, r: 0.12 }); this.osc('triangle', f * 2, q, 0.3, o, 0.022 * v, { slide: f * 1.12, slideT: 0.3, a: 0.05, d: 0.1, s: 0.5, r: 0.1 }); } break;
       case 'ringhio': for (let i = 0; i < 16; i++) { this.osc('sawtooth', (92 + Math.random() * 22) * p, t + i * 0.036, 0.034, o, 0.075 * v * Math.sin((i + 1) / 17 * 3.14), { a: 0.004, d: 0.02, s: 0.4, r: 0.012 }); } this.noise(t, 0.6, o, 0.08 * v, { type: 'bandpass', f: 420, q: 0.8 }, { a: 0.12, d: 0.2, s: 0.6, r: 0.2 }); break;

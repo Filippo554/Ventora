@@ -183,8 +183,8 @@ export class Forge {
         { s: 'Brando', t: 'Nelle notti serene cadono le stelle. Trova il cratere, spacca la pietra, portami il ferro. Al resto pensiamo noi due: io tengo la pinza, tu il martello.' },
       ], { npc }); F.brando = true; g.saveGame(); if (!this.ready) { g.ui.toast('Nuova missione: Ferro di stella', 3200); if (this.next > 12) this.next = 12; return; }
     }
-    if (!B) return g.say([{ s: 'Brando', t: 'La Stella del Mattino. Trent\'anni di mestiere, e la cosa più bella che ho fatto l\'hai battuta tu.' }], { npc });
-    if (this.iron < B.iron) { await g.say([this.level ? { s: 'Brando', t: 'La lama chiede ancora ferro di stella. Guarda il cielo di notte, e segui la luce.' } : { s: 'Brando', t: 'Il fuoco è pronto, l\'incudine pure. Manca solo il ferro di stella.' }], { npc }); g.ui.toast(`${B.name}: ferro di stella ${this.iron} di ${B.iron}, e ${B.gems} gemme.`, 4200); return; }
+    if (!B) { await g.say([{ s: 'Brando', t: 'La Stella del Mattino. Trent\'anni di mestiere, e la cosa più bella che ho fatto l\'hai battuta tu.' }], { npc }); return F.mineKey ? undefined : g.mine.key(npc); }
+    if (this.iron < B.iron) { await g.say([this.level ? { s: 'Brando', t: 'La lama chiede ancora ferro di stella. Guarda il cielo di notte, e segui la luce.' } : { s: 'Brando', t: 'Il fuoco è pronto, l\'incudine pure. Manca solo il ferro di stella.' }], { npc }); if (!F.mineKey) return g.mine.key(npc); g.ui.toast(`${B.name}: ferro di stella ${this.iron} di ${B.iron}, e ${B.gems} gemme.`, 4200); return; }
     const r = await g.choose([`${B.name} · ${B.iron} ferri di stella, ${B.gems} gemme`, 'Non ora'], 'La fucina'); if (r !== 0) return; if (S.gems < B.gems) { g.audio.play('error'); return g.say([{ s: 'Brando', t: 'Il carbone costa, amico mio. Torna con qualche gemma in più.' }], { npc }); }
     await this.forgeIt(npc);
   }
