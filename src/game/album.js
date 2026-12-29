@@ -1,4 +1,4 @@
-// L'album di Pia: a lens for Corrado's spyglass, thirty-six subjects to find around the valley, the sea and below it. What is
+// L'album di Pia: a lens for Corrado's spyglass, forty subjects to find around the valley, the sea and below it. What is
 // framed well is recognised on the spot; the picture itself, taken from the screen, fills the page and hangs at Arin's home.
 // save.album = { id: stars }; the pictures live apart, one small JPEG each, under the key of the slot.
 import * as THREE from 'three';
@@ -19,6 +19,7 @@ export const SUBJECTS = [
   { id: 'stormo', g: 'animali', name: 'Stormo in volo', hint: 'Girano alti sopra il borgo e sopra le rovine.', at: (g) => (over(g) ? g.overworld.wildlife.flocks.filter((f) => f.birds[0].g.visible).map((f) => { const p = f.birds[0].g.position; return [p.x, p.y, p.z, 4]; }) : []) },
   { id: 'gallina', g: 'animali', name: 'Gallina', hint: 'Gino ne ha cinque. In teoria.', at: (g) => g.level.entities.filter((e) => e.chicken && e.obj.visible).map((e) => [e.pos.x, e.pos.y + 0.3, e.pos.z, 0.4]) },
   { id: 'nuvola', g: 'animali', name: 'Nuvola', hint: 'Una cavalla bianca, dalle parti del mulino.', at: (g) => (over(g) && g.overworld.mare?.obj.visible !== false ? [[g.overworld.mare.pos.x, g.overworld.mare.pos.y + 1.2, g.overworld.mare.pos.z, 1.4]] : []) },
+  { id: 'volpe', g: 'animali', name: 'Nocciola', hint: 'Un guaito nella Selva, a ovest del borgo.', at: (g) => { const R = g.fox.rig, p = g.fox.pos; return R?.obj.visible && (over(g) || g.level.home) ? [[p.x, p.y + 0.35, p.z, 0.55]] : []; } },
   { id: 'granchio', g: 'animali', name: 'Granchio', hint: 'Cammina di lato sulla spiaggia a ponente.', at: beast('granchio', 0.6, 0.4) },
   { id: 'gabbiano', g: 'animali', name: 'Gabbiano', hint: 'Dove finisce la terra. Attenzione al pane.', at: (g) => (over(g) ? g.sea.gulls.filter((q) => q.o.visible).map((q) => [q.o.position.x, q.o.position.y + 0.15, q.o.position.z, 0.6]) : []) },
   { id: 'delfino', g: 'animali', name: 'Delfino', hint: 'In mare aperto, se la barca corre.', at: (g) => (over(g) ? g.sea.dolphins.filter((q) => q.o.visible && q.o.position.y > -0.5).map((q) => [q.o.position.x, q.o.position.y, q.o.position.z, 1.2]) : []) },
@@ -44,6 +45,7 @@ export const SUBJECTS = [
   { id: 'mulino', g: 'luoghi', name: 'Il mulino', hint: 'Le pale girano a ovest del borgo.', at: spot(PLACE.mill[0], 6, PLACE.mill[1], 5.5) },
   { id: 'faro', g: 'luoghi', name: 'Il faro', hint: 'L\'ultima luce prima del mare.', at: spot(PLACE.light[0], 8, PLACE.light[1], 7) },
   { id: 'rovine', g: 'luoghi', name: 'Le Rovine', hint: 'Pietre antiche, oltre i campi a ovest.', at: spot(PLACE.ruins[0], 3, PLACE.ruins[1], 9) },
+  { id: 'torre', g: 'luoghi', name: 'La Torre degli Echi', hint: 'Sola, nel bosco a ovest. Rimanda indietro ogni passo.', at: spot(PLACE.tower[0], 9, PLACE.tower[1], 7) },
   { id: 'brace', g: 'luoghi', name: 'Monte Brace', hint: 'Il monte più alto. Da lontano viene meglio.', at: (g) => (over(g) ? [[PLACE.mount[0], ground(g, ...PLACE.mount) - 6, PLACE.mount[1], 20]] : []) },
   { id: 'falo', g: 'luoghi', name: 'Un falò', hint: 'Tre campi, tre fuochi, tre pentole.', at: (g) => (over(g) ? g.cooking.camps.map((c) => [c.x, c.y + 0.7, c.z, 1]) : []) },
   { id: 'isole', g: 'luoghi', name: 'Un\'isola nel cielo', hint: 'Guarda in alto, molto in alto.', at: (g) => (over(g) && (g.save.flags.skyOpen || g.save.items.glider) ? ISLES.map((q) => [q.x, q.y, q.z, q.r]) : []) },
