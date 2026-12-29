@@ -2,6 +2,8 @@
 // Built and driven by tools/beasts/render.cjs; never shipped with the game.
 import { EcoArin } from '../../src/entities/enemies6.js';
 import * as THREE from 'three';
+import { Scorpion, Mordisabbia } from '../../src/entities/sandfolk.js';
+import { Saltaragna, DamaFalce } from '../../src/entities/smallfolk.js';
 import { loadRigs } from '../../src/entities/rig.js';
 import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } from '../../src/entities/enemies.js';
 import { Crab, KingCrab } from '../../src/entities/crab.js';
@@ -19,7 +21,7 @@ function fakeGame(scene) {
     scene, time: 0, mode: 'play', settings: { difficulty: 'normale' }, save: { flags: {}, items: {}, dungeon2: { flags: {} } },
     audio: sink, particles: sink, ui: sink, camRig: sink, hitStop: noop, spawnPickup: noop, spawnFireball: noop, addEntity: noop,
     player: { pos: new THREE.Vector3(0, 0, 6), vel: new THREE.Vector3(), state: 'normal', lockTarget: null, setLock: noop, damage: noop }, flame: { lit: false, snuff: noop, obj: null }, damagePlayer: noop, camera: { position: new THREE.Vector3(0, 2, 8) },
-    level: { scene, entities: [], add: noop, collision: { heightAt: () => 0, resolve: (x, z) => ({ x, z }), addCircle: () => ({ enabled: true }), addBox: () => ({ enabled: true }), remove: noop } },
+    level: { scene, entities: [], add: noop, heightAt: () => 0, collision: { ground: () => 0, heightAt: () => 0, resolve: (x, z) => ({ x, z }), addCircle: () => ({ enabled: true }), addBox: () => ({ enabled: true }), remove: noop } },
   };
   return g;
 }
@@ -46,6 +48,10 @@ const LIST = [
   ['eco', (g) => { g.mode = 'x'; g.save.forge = 2; const e = new EcoArin(g, 0, 0, {}); e.yaw = 0; e.setState('charge'); for (let i = 0; i < 20; i++) { e.st = 0.4; e.update(1 / 30); } e.obj.scale.setScalar(1); return e; }, { yaw: 0.4, zoom: 0.85, elev: 0.15 }],
   ['silenzio', (g) => { const e = new Silenzio(g, 0, 0, {}); e.setState('intro'); for (let i = 0; i < 100; i++) e.update(1 / 30); return e; }, { yaw: 0.35, zoom: 0.72, elev: 0.2 }],
   ['nembo', (g) => { const e = new Nembo(g, 0, 0, { y: 0 }); e.puffs.forEach((q) => q.material.color.set('#c4cde0')); return e; }, { yaw: 0.35, zoom: 0.9 }],
+  ['scorpione', (g) => { g.mode = 'x'; const e = new Scorpion(g, 0, 0); for (let i = 0; i < 40; i++) e.update(1 / 30); return e; }, { yaw: 0.6, zoom: 0.8, elev: 0.45 }],
+  ['mordisabbia', (g) => { g.mode = 'x'; const e = new Mordisabbia(g, 0, 0, 20); e.start(); for (let i = 0; i < 70; i++) e.update(1 / 30); return e; }, { yaw: 0.5, zoom: 0.75, elev: 0.5 }],
+  ['saltaragna', (g) => { g.mode = 'x'; const e = new Saltaragna(g, 0, 0); for (let i = 0; i < 20; i++) e.update(1 / 30); return e; }, { yaw: 0.45, zoom: 0.8, elev: 0.4 }],
+  ['damafalce', (g) => { g.mode = 'x'; const e = new DamaFalce(g, 0, 0, 14); for (let i = 0; i < 40; i++) e.update(1 / 30); return e; }, { yaw: 0.6, zoom: 0.75, elev: 0.15 }],
   ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
 ];
 
