@@ -310,7 +310,7 @@ export class Player {
       case 'surf': this.surf(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
       case 'sail': this.sail(dt, wish, ctl); break;
-      case 'cart': case 'seme': break;
+      case 'cart': case 'seme': case 'scala': break;
       case 'swim': this.swim(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
@@ -355,7 +355,7 @@ export class Player {
     if (this.aboard) { // a scene or a word at sea leaves Arin at the tiller
       if (this.state === 'normal') this.state = 'sail'; if (this.state !== 'sail') { this.vel.set(0, 0, 0); g.sea.seat(this.pos); this.yaw = g.sea.yaw; }
     }
-    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (g.level.name === 'deep') this.swimPhysics(dt); else if (this.state === 'cart' || this.state === 'seme') { this.onGround = true; this.vel.set(0, 0, 0); } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (g.level.name === 'deep') this.swimPhysics(dt); else if (this.state === 'cart' || this.state === 'seme' || this.state === 'scala') { this.onGround = true; this.vel.set(0, 0, 0); } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
     if (this.whale && this.state !== 'whale' && this.state !== 'cutscene') this.leapWhale(true);
     if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
     if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }
@@ -837,7 +837,7 @@ export class Player {
     else if (st === 'glide' || st === 'seme') R.play('Jump_Idle', { fade: 0.2 });
     else if (st === 'surf') R.play('2H_Melee_Idle', { fade: 0.18 });
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
-    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');
+    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart', 'scala'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);
@@ -853,8 +853,8 @@ export class Player {
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && st !== 'surf';
+    this.sword.visible = !!S.items.sword && !home && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && st !== 'surf' && st !== 'scala';
     this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
