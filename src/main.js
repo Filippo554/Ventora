@@ -59,6 +59,7 @@ import { Borgo } from './game/borgo.js';
 import { Maestro } from './game/maestro.js';
 import { Tempo } from './game/tempo.js';
 import { Ora } from './game/ora.js';
+import { Libro } from './game/libro.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -171,7 +172,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.libro = new Libro(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -479,7 +480,7 @@ class Game {
     await this.ui.fade(true, 500);
     this.ui.hide('title');
     if (this.level !== this.overworld) this.setLevel(this.overworld);
-    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync(); this.desert.sync(); this.meadow.sync(); this.borgo.sync(); this.maestro.sync(); this.ora.sync();
+    this.overworld.winter.set(!!this.save.flags.winter, true); this.snow.sync(); this.isles.sync(); this.sea.sync(); this.lenta.sync(); this.mercato.sync(); this.stagioni.sync(); this.desert.sync(); this.meadow.sync(); this.borgo.sync(); this.maestro.sync(); this.ora.sync(); this.libro.sync();
     let sp = this.overworld.playerSpawn(spawn === 'home' ? 'home' : spawn);
     if (spawn === 'saved' && this.save.pos) sp = { x: this.save.pos[0], y: this.save.pos[1], z: this.save.pos[2], yaw: this.save.pos[3] || 0 };
     if (spawn === 'home') sp.yaw = Math.atan2(-12 - sp.x, 57 - sp.z); // facing Orla, in front of the blue-roofed house
@@ -586,7 +587,7 @@ class Game {
     if (this.dream?.on) return true; // nothing of a dream is written: the waking game is already on disk
     const S = this.save;
     S.time = this.overworld.sky.time;
-    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera', 'deserto', 'erba', 'orologio'].includes(this.level.name) ? 'overworld' : this.level.name;
+    S.level = this.level.home || ['silenzio', 'deep', 'torre', 'miniera', 'deserto', 'erba', 'orologio', 'libro'].includes(this.level.name) ? 'overworld' : this.level.name;
     if (this.level === this.overworld) {
       // mid-jump, mid-roll or wading out of reach: keep the last spot where Arin stood safely instead
       const p = this.player, q = p.onGround && p.state === 'normal' ? p.pos : p.lastSafe;
@@ -921,7 +922,7 @@ class Game {
   spawnArrow(origin, dir, owner) { return this.addEntity(new Arrow(this, origin, dir, owner)); }
   spawnGust(origin, dir, o) { return this.addEntity(new Gust(this, origin, dir, o)); }
   spawnFireball(origin, dir, owner, o) { return this.addEntity(new Fireball(this, origin, dir, owner, o)); }
-  damagePlayer(amount, from, opts) { return this.player.damage(amount, from, opts); }
+  damagePlayer(amount, from, opts) { if (this.libro.shield) { if (this.player.iframes <= 0) { this.audio.play('block', { vol: 0.7 }); this.player.iframes = 0.5; } return false; } return this.player.damage(amount, from, opts); }
   onEnemyKilled(e) { this.save.flags.kills = (this.save.flags.kills || 0) + 1; recordKill(this.save, e); this.tower.killed(e); this.secondo.killed(e); }
   // still water, on screen: cold light at the edges while the world holds its breath
   stillFx(dt) { const on = this.still > 0; if (!on && !(this.stillK > 0)) return; this.stillK = Math.max(0, Math.min(1, (this.stillK || 0) + (on ? dt * 6 : -dt * 3))); let el = this.stillEl; if (!el) { el = this.stillEl = document.createElement('div'); el.id = 'still'; el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse 75% 75% at 50% 50%,rgba(120,190,255,0) 45%,rgba(110,175,240,.34) 100%)'; document.body.appendChild(el); } el.style.opacity = this.stillK; }
@@ -954,7 +955,7 @@ class Game {
     await this.ui.fade(true, 400);
     const S = this.save; S.hp = Math.min(S.maxHp, 12);
     const p = this.player; p.state = 'normal'; p.obj.rotation.x = 0; p.iframes = 2;
-    if (this.desert.on) this.desert.again(); else if (this.meadow.on) this.meadow.again(); else if (this.ora.on) this.ora.again();
+    if (this.desert.on) this.desert.again(); else if (this.meadow.on) this.meadow.again(); else if (this.ora.on) this.ora.again(); else if (this.libro.on) this.libro.again();
     else if (this.level.indoor) {
       this.dungeon.bossOn = false; this.dungeon.arenaOn = false;
       this.setLevel(this.buildDungeon(this.level.name));
@@ -1012,7 +1013,7 @@ class Game {
   updateMusic(force = false) {
     if (this.endingMusic) return;
     let t;
-    if (this.level.indoor) t = this.level.name === 'orologio' ? this.ora.music : this.level.name === 'torre' ? 'torre' : this.level.name === 'miniera' ? (this.mine.B && !['over', 'gone', 'dizzy'].includes(this.mine.B.st) ? 'boss' : 'miniera') : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
+    if (this.level.indoor) t = this.level.name === 'orologio' ? this.ora.music : this.level.name === 'libro' ? this.libro.music : this.level.name === 'torre' ? 'torre' : this.level.name === 'miniera' ? (this.mine.B && !['over', 'gone', 'dizzy'].includes(this.mine.B.st) ? 'boss' : 'miniera') : this.dungeon.bossOn || this.dungeon.arenaOn ? (this.level.name === 'silenzio' ? 'silence' : 'boss') : this.level.home && this.silence.on ? this.silence.music : (this.dungeon.music || 'dungeon');
     else {
       const a = this.overworld.area; const night = this.overworld.sky.isNight;
       t = this.desert.on ? this.desert.music : this.meadow.on ? this.meadow.music : this.festa.on || this.mode === 'dance' ? 'festa' : this.snow.waltz ? 'snow' : this.lenta.music ? this.lenta.music : this.mercato.music ? this.mercato.music : this.giornata.music ? this.giornata.music : this.isles.music ? this.isles.music : this.sea.music ? this.sea.music : this.sky.race || this.sky.music ? 'sky' : this.race.active ? 'race' : this.overworld.kingFight ? 'boss' : (this.overworld.winter.on || this.stagioni.music) && (a === 'village' || a === 'lake' || (!night && a !== 'forest' && a !== 'temple' && a !== 'cliffs' && a !== 'coast' && a !== 'mount')) ? (this.overworld.winter.on ? 'snow' : this.stagioni.music) : a === 'mount' && this.save.flags.emberQuest ? 'ember' : a === 'village' ? 'village' : a === 'forest' || a === 'temple' ? 'forest' : night ? 'night' : a === 'cliffs' ? 'cliffs' : 'field';
@@ -1279,7 +1280,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {
