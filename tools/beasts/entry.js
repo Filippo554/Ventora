@@ -1,5 +1,6 @@
 // Renders a portrait of every creature for the Bestiary (assets/beasts/<id>.webp).
 // Built and driven by tools/beasts/render.cjs; never shipped with the game.
+import { EcoArin } from '../../src/entities/enemies6.js';
 import * as THREE from 'three';
 import { loadRigs } from '../../src/entities/rig.js';
 import { Slime, BrambleKnight, Bat, Turret, Boss, NightSkeleton, SkeletonMage } from '../../src/entities/enemies.js';
@@ -42,6 +43,7 @@ const LIST = [
   ['falena', (g) => { g.mode = 'x'; const e = new Falena(g, 0, 0, {}); e.update(1 / 30); e.wings.forEach((w) => 0); e.obj.position.set(0, 1, 0); e.obj.rotation.set(0.5, 0, 0); return e; }, { yaw: 0.35, zoom: 0.8, elev: 0.6 }],
   ['brontea', (g) => { const e = new Brontea(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }); e.setState('intro'); for (let i = 0; i < 80; i++) e.update(1 / 30); return e; }, { yaw: 0.6, zoom: 0.62, elev: 0.4 }],
   ['ombra', (g) => { g.mode = 'x'; const e = new Ombra(g, 0, 0, {}); e.setState('rest'); e.fade = 0; for (let i = 0; i < 20; i++) e.update(1 / 30); return e; }, { yaw: 0.35, zoom: 0.8, elev: 0.25 }],
+  ['eco', (g) => { g.mode = 'x'; g.save.forge = 2; const e = new EcoArin(g, 0, 0, {}); e.yaw = 0; e.setState('charge'); for (let i = 0; i < 20; i++) { e.st = 0.4; e.update(1 / 30); } e.obj.scale.setScalar(1); return e; }, { yaw: 0.4, zoom: 0.85, elev: 0.15 }],
   ['silenzio', (g) => { const e = new Silenzio(g, 0, 0, {}); e.setState('intro'); for (let i = 0; i < 100; i++) e.update(1 / 30); return e; }, { yaw: 0.35, zoom: 0.72, elev: 0.2 }],
   ['nembo', (g) => { const e = new Nembo(g, 0, 0, { y: 0 }); e.puffs.forEach((q) => q.material.color.set('#c4cde0')); return e; }, { yaw: 0.35, zoom: 0.9 }],
   ['strix', (g) => new Strix(g, 0, 0, { arena: { minX: -12, maxX: 12, minZ: -12, maxZ: 12 } }), { yaw: 0.35, zoom: 0.5, elev: 0.4 }],
