@@ -102,7 +102,7 @@ export class UI {
     const n = S.maxHp / 4; let html = '';
     for (let i = 0; i < n; i++) { const q = Math.max(0, Math.min(4, S.hp - i * 4)); html += heartSVG(q, q > 0 && (i === n - 1 || S.hp - (i + 1) * 4 <= 0)); }
     if (this._hk !== html.length + ':' + S.hp + ':' + S.maxHp) {
-      this.hearts.innerHTML = html; this._hk = html.length + ':' + S.hp + ':' + S.maxHp;
+      this.hearts.innerHTML = html; $('wallet').style.setProperty('--righe', Math.ceil(n / 10) - 1); this._hk = html.length + ':' + S.hp + ':' + S.maxHp;
       // a heart that fills pops with a glow, one that empties shakes (not on a load: hearts only react to play)
       const qs = Array.from({ length: n }, (_, i) => Math.max(0, Math.min(4, S.hp - i * 4)));
       if (this.heartQ && this.hudSeen) qs.forEach((q, i) => { const was = this.heartQ[i] ?? -1, el = this.hearts.children[i]; if (el && q !== was) el.classList.add(q > was ? 'gain' : 'hit'); });
@@ -334,7 +334,7 @@ export class UI {
     c.fillStyle = level.indoor ? '#0a0c12' : '#1a2a3a'; c.fillRect(0, 0, W, W);
     const yaw = this.game.camRig.yaw;
     c.translate(R, R); c.rotate(yaw);
-    const scale = level.indoor ? 2.6 : 2.0;
+    const scale = level.mapZoom || (level.indoor ? 2.6 : 2.0);
     if (level.mapImage) {
       // overworld image covers WORLD metres
       const img = level.mapImage; const k = img.width / level.mapSize;
