@@ -299,7 +299,7 @@ export class Player {
       case 'surf': this.surf(dt, wish, ctl); break;
       case 'whale': this.rideWhale(dt, wish, ctl); break;
       case 'sail': this.sail(dt, wish, ctl); break;
-      case 'cart': break;
+      case 'cart': case 'seme': break;
       case 'swim': this.swim(dt, wish, ctl); break;
       case 'aim': {
         this.yaw = Math.atan2(g.camRig.forward().x, g.camRig.forward().z);
@@ -344,7 +344,7 @@ export class Player {
     if (this.aboard) { // a scene or a word at sea leaves Arin at the tiller
       if (this.state === 'normal') this.state = 'sail'; if (this.state !== 'sail') { this.vel.set(0, 0, 0); g.sea.seat(this.pos); this.yaw = g.sea.yaw; }
     }
-    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (g.level.name === 'deep') this.swimPhysics(dt); else if (this.state === 'cart') { this.onGround = true; this.vel.set(0, 0, 0); } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
+    if (this.state === 'hook' && this.grapnel.phase === 'pull') { this.obj.position.copy(this.pos); this.onGround = false; } else if (g.level.name === 'deep') this.swimPhysics(dt); else if (this.state === 'cart' || this.state === 'seme') { this.onGround = true; this.vel.set(0, 0, 0); } else if (this.state === 'whale' || this.aboard) { this.onGround = true; this.obj.position.copy(this.pos); } else this.physics(dt);
     if (this.whale && this.state !== 'whale' && this.state !== 'cutscene') this.leapWhale(true);
     if (this.grapnel && this.grapnel.phase && this.state !== 'hook') this.grapnel.stop();
     if (S.items.hook) { if ((this.hookScan = (this.hookScan || 0) - dt) <= 0) { this.hookScan = 0.12; this.hookAim = ctl && this.state === 'normal' ? hookTarget(g) : null; } }
@@ -798,7 +798,7 @@ export class Player {
       else if (st === 'hurt' || st === 'bonk') R.shot(st === 'bonk' ? 'Hit_B' : 'Hit_A', { dur: 0.42, fade: 0.04 });
       else if (st === 'dead') R.shot('Death_A', { dur: 0.9, fade: 0.1 });
       else if (st === 'item') R.shot('Cheer', { from: 0.25, dur: 0.6, fade: 0.15, clampEnd: true });
-      else if (st === 'glide') R.shot('Cheer', { from: 0.25, dur: 0.45, fade: 0.15, clampEnd: true });
+      else if (st === 'glide' || st === 'seme') R.shot('Cheer', { from: 0.25, dur: 0.45, fade: 0.15, clampEnd: true });
       else if (st === 'flute') R.shot('Use_Item', { from: 0.3, dur: 0.45, fade: 0.2, clampEnd: true });
       else if (st === 'frozenShot') R.shot('1H_Ranged_Shoot', { dur: 0.3, fade: 0.05 });
       else if (st === 'hook') R.shot('Spellcast_Shoot', { from: 0.1, dur: 0.3, fade: 0.05 });
@@ -812,7 +812,7 @@ export class Player {
     // base layer
     if (st === 'fall' && g.level.name !== 'deep' || (!this.onGround && this.vel.y < -3 && st === 'normal')) R.play('Jump_Idle', { fade: 0.15 });
     else if (st === 'ride') R.play('Sit_Chair_Idle', { fade: 0.18 });
-    else if (st === 'glide') R.play('Jump_Idle', { fade: 0.2 });
+    else if (st === 'glide' || st === 'seme') R.play('Jump_Idle', { fade: 0.2 });
     else if (st === 'surf') R.play('2H_Melee_Idle', { fade: 0.18 });
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');

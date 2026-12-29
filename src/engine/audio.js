@@ -196,6 +196,13 @@ export const TRACKS = {
     lead: 'D5:1.5 D#5:.5 F#5:1 G5:1 A5:2 G5:.5 F#5:.5 D#5:1 G5:1 F#5:.5 D#5:.5 D5:1 D#5:1 D5:3 r:1 A5:1 A#5:.5 A5:.5 G5:1 F#5:1 G5:1.5 F#5:.5 D#5:1 C5:1 D#5:1 F#5:.5 G5:.5 F#5:.5 D#5:.5 D5:1 D5:3 r:1 D6:1.5 C6:.5 A#5:1 A5:1 A#5:1 A5:.5 G5:.5 A5:1 D5:1 G5:1.5 A5:.5 A#5:.5 A5:.5 G5:1 F#5:1.5 G5:.5 A5:2 C6:1 A#5:.5 A5:.5 G5:1 D#5:1 G5:1 F#5:.5 D#5:.5 F#5:1 D#5:1 D5:4 r:4',
     leadInst: 'flute', pad: 'dark', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'long', drums: 'soft',
   },
+  // the Kingdom in the Grass: a small march on plucked strings, for very small feet
+  erba: {
+    bpm: 118, bar: 4,
+    chords: 'G:4 C:4 G:4 D:4 Em:4 C:4 Am:4 D:4 G:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',
+    lead: 'D5:.5 r:.5 G5:.5 B5:.5 D6:1 B5:1 C6:.5 B5:.5 A5:.5 G5:.5 E5:2 D5:.5 r:.5 G5:.5 B5:.5 D6:1 G6:1 F#6:.5 E6:.5 D6:.5 C#6:.5 D6:2 E6:.5 r:.5 E6:.5 D6:.5 B5:1 G5:1 C6:.5 r:.5 C6:.5 B5:.5 G5:1 E5:1 A5:.5 B5:.5 C6:.5 E6:.5 D6:1 C6:1 B5:.5 A5:.5 G5:.5 F#5:.5 A5:2 B5:1.5 C6:.5 D6:1 G5:1 F#5:1.5 G5:.5 B5:2 E6:1 D6:.5 C6:.5 G5:1 C6:1 B5:1 A5:.5 G5:.5 D5:2 C6:.5 r:.5 A5:.5 r:.5 E6:1 C6:1 B5:.5 r:.5 A5:.5 r:.5 F#5:1 A5:1 G5:.5 B5:.5 D6:.5 B5:.5 G5:2 G5:1 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   // by the fire, at home
   home: {
     bpm: 82, bar: 3,
@@ -763,6 +770,7 @@ export class AudioEngine {
         break;
       }
       case 'cast': this.noise(t, 0.35, o, 0.16 * v, { type: 'bandpass', f: 1800, f2: 600, q: 2.2 }, { a: 0.02, d: 0.15, s: 0.4, r: 0.12 }); this.osc('sine', 1400, t, 0.25, o, 0.025 * v, { slide: 700 }); break;
+      case 'boing': this.osc('sine', 150 * p, t, 0.34, o, 0.26 * v, { slide: 560 * p, slideT: 0.2, a: 0.005, d: 0.16, s: 0.4, r: 0.12 }); this.osc('triangle', 300 * p, t + 0.02, 0.26, o, 0.08 * v, { slide: 1150 * p, slideT: 0.2, d: 0.12, s: 0.2, r: 0.1 }); this.noise(t, 0.09, o, 0.1 * v, { type: 'lowpass', f: 900 }, { d: 0.05, s: 0.1 }); break;
       case 'plop': this.osc('sine', 720 * p, t, 0.09, o, 0.12 * v, { slide: 240 * p, slideT: 0.08, d: 0.05, s: 0.2, r: 0.06 }); this.noise(t, 0.18, o, 0.08 * v, { type: 'lowpass', f: 1600, f2: 500 }, { d: 0.06, s: 0.3, r: 0.1 }); break;
       case 'reel': this.noise(t, 0.012, o, 0.05 * v, { type: 'highpass', f: 3500 * p }, { d: 0.008, s: 0.1, r: 0.01 }); break;
       case 'snap': this.osc('triangle', 1200, t, 0.12, o, 0.1 * v, { slide: 260, d: 0.08, s: 0.2, r: 0.2 }); this.noise(t, 0.08, o, 0.12 * v, { type: 'highpass', f: 2500 }); break;
