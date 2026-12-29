@@ -14,7 +14,7 @@ import { lettersFound, LETTER_N } from '../entities/letters.js';
 export const NPCS = [
   {
     id: 'orla', name: 'Maestra Orla', x: -12, z: 57, yaw: 0.2,
-    rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78 },
+    rig: { model: 'Mage', recolor: { '1,0': '#ece8e0' }, show: ['2H_Staff'], scale: 0.78, iris: '#7a98c8', hair: ['orla', '#f4efe6'] },
     look: { skin: '#e8c0a0', hair: '#e8e4dc', hairStyle: 'bun', top: '#6a4a9a', bottom: '#4a3070', boots: '#3a2a20', belt: '#d8b040', dress: true, dressW: 1.1, scale: 0.95, eyes: '#4a6a8a' },
     talk: (npc) => npc.game.story.orla(npc),
     marker: (g) => (g.save.items.glider && g.save.flags.windDone && (!g.save.flags.skyQuest || (g.save.songs.whale && !g.save.flags.orlaWhale))) || (g.save.flags.tideDone && !g.save.flags.festa) || !g.save.flags.gotGear || (g.save.flags.bossDead && !g.save.flags.ending) || (g.save.flags.ending && !g.save.flags.ch2),
@@ -26,28 +26,28 @@ export const NPCS = [
   },
   {
     id: 'pia', name: 'Pia', x: 7.5, z: 41, yaw: -1.2,
-    rig: { model: 'Rogue', recolor: { '0,1': '#f08a3a', '1,1': '#f6c860', '1,0': '#d0702a', '3,2': '#8a5a3a' }, scale: 0.56, idle: 'Idle_B' },
+    rig: { model: 'Rogue', recolor: { '0,1': '#f08a3a', '1,1': '#f6c860', '1,0': '#b85a20', '3,2': '#8a5a3a' }, scale: 0.56, idle: 'Idle_B', iris: '#4f9a4a', hair: ['pia', '#ee7a2c'] },
     look: { skin: '#f4d0b0', hair: '#c86a2a', hairStyle: 'pigtails', top: '#f08a3a', bottom: '#f08a3a', boots: '#7a4a2a', dress: true, scale: 0.72, eyes: '#3a7a3a' },
     talk: (npc) => npc.game.story.pia(npc),
     marker: (g) => { const F = g.save.flags; return g.album.marker() || (F.fireflyReward ? !!F.ending && (!F.snowQuest || (F.snowSeen && !F.manQuest) || F.snowman === 1) : g.save.fireflies >= 5); },
   },
   {
     id: 'bruno', name: 'Bruno', x: 15, z: 37.2, yaw: Math.PI + 0.5,
-    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#e8e0d0', '2,1': '#7a9a5a' }, scale: 0.8 },
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#e8e0d0', '2,1': '#7a9a5a' }, scale: 0.8, iris: '#6a4a2a', hair: ['bruno', '#b8a690'] },
     look: { skin: '#e0b090', hair: '#3a2a1a', hairStyle: 'short', beard: '#3a2a1a', top: '#7a9a5a', bottom: '#5a4a3a', apron: '#e8e0d0', belly: 1.35, scale: 1.05 },
     talk: (npc) => npc.game.story.shop(npc),
     label: 'Compra',
   },
   {
     id: 'tomas', name: 'Tomas', x: 4.2, z: 6.5, yaw: Math.PI,
-    rig: { model: 'Knight', show: ['1H_Sword', 'Round_Shield'], recolor: { '0,1': '#9a2a2a' }, scale: 0.82, idle: 'Idle_Combat' },
+    rig: { model: 'Knight', show: ['1H_Sword', 'Round_Shield'], recolor: { '0,1': '#9a2a2a' }, scale: 0.82, idle: 'Idle_Combat', iris: '#3f7ac0' },
     look: { skin: '#d8a880', hair: '#2a1a10', top: '#8a2a2a', bottom: '#4a4a52', boots: '#2a2a2a', armor: '#9aa0a8', hat: 'helmet', scale: 1.08 },
     talk: (npc) => npc.game.story.tomas(npc),
     extra: (npc) => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.4, 6), new THREE.MeshStandardMaterial({ color: '#5a3a22' })); sp.rotation.x = Math.PI / 2; sp.position.z = 0.3; npc.H.arms[0].hand.add(sp); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 4), new THREE.MeshStandardMaterial({ color: '#c0c8d0', metalness: 0.8, roughness: 0.3 })); tip.rotation.x = Math.PI / 2; tip.position.z = 1.6; npc.H.arms[0].hand.add(tip); npc.pose = (n) => { n.H.arms[0].sh.rotation.set(-0.3, 0, 0.1); n.H.arms[0].el.rotation.x = -1.2; n.H.arms[0].hand.rotation.x = -1.3; n.H.arms[1].sh.rotation.set(0, 0, -0.1); n.H.arms[1].el.rotation.x = -0.2; }; },
   },
   {
     id: 'lena', name: 'Lena', x: -6, z: 30, speed: 1.3,
-    rig: { model: 'Rogue', recolor: { '0,1': '#3a8a8a', '1,1': '#2a5a6a', '1,0': '#2a1a14', '3,2': '#4a5a6a' }, scale: 0.76, hide: ['Rogue_Cape'] },
+    rig: { model: 'Rogue', recolor: { '0,1': '#3a8a8a', '1,1': '#2a5a6a', '1,0': '#2a1a14', '3,2': '#4a5a6a' }, scale: 0.76, hide: ['Rogue_Cape'], iris: '#8a5ab0', hair: ['lena', '#4a2c22'] },
     path: [[-6, 30], [-8, 46], [6, 50], [9, 30]],
     look: { skin: '#c89070', hair: '#1a1a1a', hairStyle: 'long', top: '#3a8a8a', bottom: '#2a5a6a', dress: true, scale: 0.98, eyes: '#3a2a1a' },
     talk: (npc) => npc.game.story.lena(npc),
@@ -56,13 +56,13 @@ export const NPCS = [
   },
   {
     id: 'brando', name: 'Brando', x: SMITH[0], z: SMITH[1], yaw: YAW,
-    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#5a4032', '2,1': '#7a3228', '1,0': '#4a2a1c', '7,0': '#3a2a22' }, scale: 0.86, show: ['1H_Axe'] },
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '6,0': '#5a4032', '2,1': '#7a3228', '1,0': '#4a2a1c', '7,0': '#3a2a22' }, iris: '#b0702a', hair: ['brando', '#6a3c22'], scale: 0.86, show: ['1H_Axe'] },
     look: { skin: '#c98f6a', hair: '#4a2a1c', hairStyle: 'short', beard: '#4a2a1c', top: '#7a3228', bottom: '#3a2a22', apron: '#5a4032', belly: 1.2, scale: 1.1 },
     talk: (npc) => npc.game.forge.talk(npc), marker: (g) => g.forge.marker(),
   },
   {
     id: 'gino', name: 'Gino', x: -38, z: 56, yaw: 1.2,
-    rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, scale: 0.78, idle: 'Idle_B' },
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat'], recolor: { '1,0': '#a8a8a8', '6,0': '#b8a060', '2,1': '#5a5a7a', '7,0': '#8a6a3a' }, iris: '#5a8a8a', hair: ['gino', '#c4c2bc'], scale: 0.78, idle: 'Idle_B' },
     look: { skin: '#e8b890', hair: '#8a8a8a', hairStyle: 'short', top: '#b8a060', bottom: '#5a5a7a', hat: 'straw', beard: '#9a9a9a' },
     talk: (npc) => npc.game.story.gino(npc),
     // the hens' errand starts outside chapter 2 (Gino has other worries then), but the hens can be handed in any time
@@ -72,7 +72,7 @@ export const NPCS = [
   },
   {
     id: 'marta', name: 'Marta', x: 74.6, z: 31.0, yaw: 1.6,
-    rig: { model: 'Rogue_Hooded', recolor: { '0,1': '#4a6a9a', '1,1': '#c8a860', '3,2': '#3a3a5a' }, scale: 0.76 },
+    rig: { model: 'Rogue_Hooded', recolor: { '0,1': '#4a6a9a', '1,1': '#c8a860', '3,2': '#3a3a5a' }, iris: '#3a8a9a', scale: 0.76 },
     look: { skin: '#d8a078', hair: '#5a3a2a', hairStyle: 'bun', top: '#4a6a9a', bottom: '#3a3a5a', boots: '#3a2a20', hat: 'straw' },
     talk: (npc) => npc.game.story.marta(npc),
     marker: (g) => g.save.flags.gotGear && !g.save.flags.martaMet,
@@ -80,7 +80,7 @@ export const NPCS = [
   },
   {
     id: 'corrado', name: 'Corrado', x: L.light[0] + 6.2, z: L.light[1] - 1.6, yaw: 1.3,
-    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '1,0': '#eeeae0', '6,0': '#2f4f74', '2,1': '#d8d2c4', '7,0': '#5a3a24' }, scale: 0.8, idle: 'Idle_B' },
+    rig: { model: 'Barbarian', hide: ['Barbarian_Hat', 'Barbarian_Cape'], recolor: { '1,0': '#eeeae0', '6,0': '#2f4f74', '2,1': '#d8d2c4', '7,0': '#5a3a24' }, iris: '#4a90b8', hair: ['corrado', '#f6f2ea'], scale: 0.8, idle: 'Idle_B' },
     look: { skin: '#d8a078', hair: '#eeeae0', hairStyle: 'short', top: '#2f4f74', bottom: '#d8d2c4', beard: '#eeeae0' },
     talk: (npc) => npc.game.story.corrado(npc),
     marker: (g) => { const S = g.save, F = S.flags; return F.gotGear && (!F.lightQuest || !!S.items.lens || (F.lightDone && F.windDone && !F.tideQuest) || !!S.items.tidePearl || g.sea.marker()); },

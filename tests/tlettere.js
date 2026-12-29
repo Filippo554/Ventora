@@ -57,7 +57,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     tp(e.pos.x + 6, e.pos.z, -Math.PI / 2); step(3); clearFoes(); g.player.setLock(e); step(2);
     g.player.startGust(); step(20); const hit = e.state; step(200, 1 / 30);
     const landed = [e.state, +(e.pos.y - C.heightAt(e.pos.x, e.pos.z, e.pos.y + 0.5)).toFixed(2), g.overworld.isBlocked(e.pos.x, e.pos.z), +Math.hypot(e.pos.x - e.home.x, e.pos.z - e.home.z).toFixed(1)];
-    for (let i = 0; i < 20 && !F.letter2; i++) { tp(e.pos.x + 0.6, e.pos.z, -Math.PI / 2); step(2); }
+    for (let i = 0; i < 20 && !F.letter2; i++) { const a = Math.atan2(e.pos.x - e.home.x, e.pos.z - e.home.z) + i * 0.5; tp(e.pos.x + Math.sin(a) * 0.6, e.pos.z + Math.cos(a) * 0.6, a + Math.PI); step(2); } // away from the pillar, not on top of it
     return [hit, landed, !!F.letter2]; });
   ok('la lettera sulla colonna delle Rovine cade con una raffica e si raccoglie', r4[0] === 'fall' && r4[1][0] === 'ground' && Math.abs(r4[1][1]) < 0.05 && !r4[1][2] && r4[2], r4);
   // the lake: an arrow does nothing, a hint shows from the shore, a gust brings it back to Arin

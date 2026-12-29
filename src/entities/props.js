@@ -8,6 +8,7 @@ import { bushModel } from '../world/trees.js';
 import { makeFire } from '../game/cooking.js';
 import { mat, mesh, sphere, makeSword, makeShield, makeBow, makeFlute, makeArrow, Humanoid } from './character.js';
 import { Rig, rigsReady } from './rig.js';
+import { comb } from './wear.js';
 import { damp, dampAngle, clamp } from '../engine/noise.js';
 import { mats } from '../world/buildings.js';
 import { greatLens } from '../world/lighthouse.js';
@@ -410,11 +411,12 @@ export class SongStone {
 }
 
 // ---------------------------------------------------------------- NPC
+const CALM = new THREE.Vector3();
 export class NPC {
   constructor(game, x, z, o) {
     this.game = game; this.alive = true; this.npc = true; this.name = o.name;
     this.rigged = !!(o.rig && rigsReady());
-    this.H = this.rigged ? new Rig(o.rig.model, o.rig) : new Humanoid(o.look);
+    this.H = this.rigged ? new Rig(o.rig.model, o.rig) : new Humanoid(o.look); if (this.rigged && o.rig.hair) comb(this.H, o.rig.hair[0], o.rig.hair[1]);
     this.rigIdle = o.rig && o.rig.idle;
     this.obj = this.H.root;
     const y = game.level.collision.heightAt(x, z);
@@ -449,6 +451,10 @@ export class NPC {
     }
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
     this.collider.x = this.pos.x; this.collider.z = this.pos.z;
+    if (this.rigged) { // a smile when Arin comes by, and hair in the wind
+      if (d > 6) this.met = 0; else if (d < 3.4) this.met = (this.met || 0) + dt; this.H.eyes = this.met > 0.25 && this.met < 1.7 && !g.silence?.on ? 'happy' : null;
+      if (d < 24 && this.H.hair) { this.obj.updateMatrixWorld(true); this.H.hair.update(dt, p.air || CALM); }
+    }
   }
 }
 

@@ -170,7 +170,7 @@ export class TitleScreen {
       p.model.play('Idle', { fade: 0.3 });
       p.model.update(dt);
       p.mount(p.sword, p.swordBack); p.mount(p.shield, p.shieldBack);
-      p.sword.visible = true; p.shield.visible = false; p.quiver.visible = false; p.bow.visible = false;
+      p.sword.visible = true; p.shield.visible = false; p.quiver.visible = false; p.bow.visible = false; p.wear(dt, 'title', true);
     }
     this.wind.update(dt);
   }

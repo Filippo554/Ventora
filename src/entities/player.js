@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import { Humanoid, makeSword, makeShield, makeBow, makeFlute, mat } from './character.js';
 import { Rig, rigsReady, prop, recolorTexture, modelSrc } from './rig.js';
 import { CLOAKS } from '../game/dream.js';
+import { dress } from './wear.js';
+import { windUniforms } from '../world/vegetation.js';
 
-export const HERO_LOOK = { recolor: { '0,1': '#3d63c0', '1,1': '#d0383c', '1,0': '#6e3c22', '3,2': '#e0d4b8' }, scale: 0.8 };
+export const HERO_LOOK = { recolor: { '0,1': '#3d63c0', '1,1': '#d0383c', '1,0': '#5a301b', '3,2': '#e0d4b8' }, scale: 0.8, iris: '#2f9a86' };
 const ATK_CLIPS = [['1H_Melee_Attack_Slice_Diagonal', 0.12], ['1H_Melee_Attack_Slice_Horizontal', 0.14], ['1H_Melee_Attack_Chop', 0.12]];
 import { damp, dampAngle, angleDiff, clamp, lerp, smoothstep } from '../engine/noise.js';
 import { rate } from '../engine/particles.js';
@@ -93,11 +95,15 @@ export class Player {
   setCloak(id = 'rosso') {
     if (!CLOAKS[id]) id = 'rosso'; if (id === (this.cloak || 'rosso') || !this.model?.material?.map) return; this.cloak = id;
     const look = { ...HERO_LOOK.recolor, ...CLOAKS[id].look }; let src = null; modelSrc('Rogue').traverse((n) => { if (n.isMesh && !src && n.material.map) src = n.material.map; });
-    this.scarfM?.color.set(CLOAKS[id].scarf);
+    this.scarfM?.color.set(CLOAKS[id].scarf); this.model.wear?.look(id, CLOAKS[id].look['1,1'] || CLOAKS[id].color, id === 'rosso' ? '#ffd890' : CLOAKS[id].scarf);
     if (src) { this.model.material.map = recolorTexture(src, look, 'Rogue' + JSON.stringify(look)); this.model.material.needsUpdate = true; }
   }
+  // the hair and the cloak follow: the wind of the place, what is on the back, the water, the saddle
+  wear(dt, st = 'normal', pack = false) {
+    const W = this.model.wear, g = this.game, lv = g.level; if (!W) return; const out = lv && !lv.indoor && lv.name !== 'deep' && !lv.home, k = out ? windUniforms.uWind.value : 0, a = 0.9 + Math.sin(g.time * 0.13) * 0.5, q = k * 0.75 * (1.1 + 0.8 * Math.sin(g.time * 0.9) + 0.5 * Math.sin(g.time * 2.3 + 1)); this.air = (this.air || new THREE.Vector3()).set(Math.cos(a) * q, 0, Math.sin(a) * q); W.update(dt, { wind: this.air, wet: lv?.name === 'deep' || st === 'swim', pack: pack || (this.shield.visible && this.shield.parent === this.shieldBack), floor: st === 'ride' && this.horse ? this.obj.position.y + SEAT - 0.12 : undefined });
+  }
   buildRig() {
-    const R = this.model = new Rig('Rogue', HERO_LOOK);
+    const R = this.model = dress(new Rig('Rogue', HERO_LOOK));
     this.obj = R.root;
     this.sword = prop('sword_1handed'); R.attach('handslot.r', this.sword);
     const bb = new THREE.Box3().setFromObject(this.sword);
@@ -814,7 +820,7 @@ export class Player {
     R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
+    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
@@ -825,7 +831,7 @@ export class Player {
     this.quiver.visible = !!S.items.bow && !home;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
-    this.flute.visible = st === 'flute';
+    this.flute.visible = st === 'flute'; this.wear(dt, st, stow);
     if (st === 'item') { const u = Math.min(1, (this.t2 = (this.t2 || 0) + dt) / 0.3); this.heldItem.position.y = 1.75 + u * 0.4; this.heldItem.rotation.y += dt * 1.2; }
     const trailOn = (st === 'attack' && this.t2 / ATTACKS[this.attackIdx].dur > 0.08 && this.t2 / ATTACKS[this.attackIdx].dur < 0.75) || st === 'spin';
     // invulnerability blink

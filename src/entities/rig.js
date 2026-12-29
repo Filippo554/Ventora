@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { metalEnv } from './character.js';
 import { noSnow } from '../engine/atmos.js';
+import { Face } from './face.js';
 
 const LIB = { models: {}, clips: {}, ready: false, tex: new Map() };
 const MODELS = ['Rogue', 'Rogue_Hooded', 'Knight', 'Mage', 'Barbarian', 'Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage',
@@ -152,6 +153,7 @@ export class Rig {
     // keep compatibility with old procedural code paths that read these
     this.arms = []; this.legs = [];
     this.locoSpeeds = o.locoSpeeds || { walk: 1.9, run: 5.6 };
+    if (!o.tint && !o.eyeGlow) this.face = Face.on(this, o.iris);
     this.play(o.idle || 'Idle', { fade: 0 });
     this.mixer.update(Math.random() * 2);
   }
@@ -218,7 +220,7 @@ export class Rig {
   }
   talk(dt, on) { this.talkT = on ? this.talkT + dt : 0; }
   update(dt) {
-    this.mixer.update(dt);
+    this.mixer.update(dt); this.face?.update(dt);
     if (this.oneShot && !this.oneShot.isRunning() && !this.oneShot.clampWhenFinished) { this.oneShot = null; this.oneShotName = null; }
     // post-animation tweaks
     if (this.headBone) {
@@ -228,5 +230,5 @@ export class Rig {
   }
   shotDone() { return !this.oneShot || (!this.oneShot.isRunning()); }
   attach(slot, obj) { const b = this.bones[slot]; if (b) b.add(noSnow(obj)); return obj; }
-  setOpacity(a) { for (const m of this.meshes) { m.material.transparent = a < 1; m.material.opacity = a; } }
+  setOpacity(a) { if (this.face) this.face.m.opacity = a; for (const m of this.meshes) { m.material.transparent = a < 1; m.material.opacity = a; } }
 }
