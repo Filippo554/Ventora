@@ -82,7 +82,7 @@ export class LuneLevel {
     this.collision = new CollisionWorld(8); this.collision.ground = () => -1e8; this.collision.movers = [this];
     for (const n in LUNE) this.luna(n, LUNE[n]); this.att = this.by.casa; this.cielo(); this.luci(Q); this.acqua(); this.verde(Q); this.ponti(); this.polvere(); noSnow(this.W); this.turn(Q0, V());
   }
-  get peso() { return this.wet ? 4.2 : 14; } get indoor() { return true; } get outdoors() { return false; } get title() { return 'L\'Orto delle Lune'; } get subtitle() { return 'Dove il sotto è dappertutto'; } get music() { return 'lune'; } get mapSize() { return 40; }
+  get gravita() { return this.wet ? 4.2 : 14; } get indoor() { return true; } get outdoors() { return false; } get title() { return 'L\'Orto delle Lune'; } get subtitle() { return 'Dove il sotto è dappertutto'; } get music() { return 'lune'; } get mapSize() { return 40; }
   surfaceAt() { return this.att.n === 'casa' ? 'grass' : this.att.n === 'dado' ? 'stone' : 'sand'; } isUnsafe() { return true; } isBlocked() { return false; } cutGrassAt() {} fires() { return []; } add(o) { this.entities.push(o); if (o.obj) this.scene.add(o.obj); return o; } playerSpawn() { return { x: 0, y: 12, z: 0, yaw: PI }; }
 
   luna(n, d) {

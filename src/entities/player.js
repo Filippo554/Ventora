@@ -417,7 +417,7 @@ export class Player {
     this.pos.x = x; this.pos.z = z;
     // vertical
     const ground = C.heightAt(this.pos.x, this.pos.z, this.pos.y + 0.05);
-    if (fly) { this.flyT = g.time; if (blocked) this.gv = Math.min(this.gv, 3.5); } else this.vel.y -= (L.peso ?? 28) * dt;
+    if (fly) { this.flyT = g.time; if (blocked) this.gv = Math.min(this.gv, 3.5); } else this.vel.y -= (L.gravita ?? 28) * dt;
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= ground + 0.001) {
       if (!this.onGround && this.vel.y < -9) {
