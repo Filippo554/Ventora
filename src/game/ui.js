@@ -745,7 +745,7 @@ export class UI {
     if (!$('p-quest').classList.contains('hide')) $('p-quest').innerHTML = this.journalHTML();
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
-    this.show('pause');
+    { const b = $('b-pmondi'); b.style.display = this.game.mondi.on ? '' : 'none'; } this.show('pause');
   }
   // the small turning wind sign by the minimap while the game saves by itself
   saveNote() {
@@ -753,5 +753,5 @@ export class UI {
     el.classList.add('on'); clearTimeout(this.saveNoteT);
     this.saveNoteT = setTimeout(() => el.classList.remove('on'), 1700);
   }
-  openModal(title, html, onBind, narrow = false) { $('mmTitle').textContent = title; $('mmBody').innerHTML = html; $('menuModal').querySelector('.card').classList.toggle('narrow', narrow); onBind && onBind($('mmBody')); this.show('menuModal'); }
+  openModal(title, html, onBind, narrow = false) { $('mmTitle').textContent = title; $('mmBody').innerHTML = html; $('menuModal').querySelector('.card').classList.remove('largo'); $('menuModal').querySelector('.card').classList.toggle('narrow', narrow); onBind && onBind($('mmBody')); this.show('menuModal'); }
 }

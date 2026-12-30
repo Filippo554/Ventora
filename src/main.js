@@ -69,6 +69,7 @@ import { Organo } from './game/organo.js';
 import { Giostre } from './game/giostre.js';
 import { Occhio } from './game/occhio.js';
 import { Duo } from './game/duo.js';
+import { Mondi } from './game/mondi.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -181,7 +182,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.duo = new Duo(this); this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.libro = new Libro(this); this.teatro = new Teatro(this); this.gigante = new Gigante(this); this.lune = new Lune(this); this.tela = new Tela(this); this.treno = new Treno(this); this.organo = new Organo(this); this.giostre = new Giostre(this); this.occhio = new Occhio(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.duo = new Duo(this); this.mondi = new Mondi(this); this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.libro = new Libro(this); this.teatro = new Teatro(this); this.gigante = new Gigante(this); this.lune = new Lune(this); this.tela = new Tela(this); this.treno = new Treno(this); this.organo = new Organo(this); this.giostre = new Giostre(this); this.occhio = new Occhio(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -285,7 +286,7 @@ class Game {
     this.titleScreen();
     this.ui.doneLoading();
     let intent = null; try { intent = sessionStorage.getItem('ventora-intent'); sessionStorage.removeItem('ventora-intent'); } catch (e) {}
-    if (intent === 'new') this.newGame(); else if (intent === 'continue') this.continueGame();
+    if (intent === 'new') this.newGame(); else if (intent === 'continue') this.continueGame(); else if (intent && intent.startsWith('mondo:')) this.mondi.go(intent.slice(6));
     this.last = performance.now();
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -385,6 +386,8 @@ class Game {
     });
     $('b-load').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.openSlots('load'); });
     $('b-continue').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.continueGame(this.latestSlot()); });
+    $('b-mondi').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.mondi.open(); });
+    $('b-pmondi').addEventListener('click', () => { this.audio.play('select'); this.mondi.open(); });
     $('b-controls').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Comandi', this.ui.controlsHTML()); });
     $('b-options').addEventListener('click', () => { this.audio.init(); this.audio.play('select'); this.ui.openModal('Opzioni', this.ui.optionsHTML(), (r) => this.ui.bindOptions(r)); });
     $('b-mmclose').addEventListener('click', () => { this.audio.play('back'); this.ui.hide('menuModal'); });
@@ -467,13 +470,20 @@ class Game {
     if (this.save.canto2) await this.say([{ s: '', t: 'Ogni canto, arrivato in fondo, ricomincia. Chi lo sa già a memoria, però, lo sente in un altro modo.' }, { s: '', t: 'La stessa valle, la stessa mattina. Eppure il fiume scorre dall\'altra parte.' }], { cinematic: true });
     await this.story.intro();
   }
+  freshSave() { const s = defaultSave(); s.dungeon2 = freshTemple(); s.dungeon3 = freshTemple(); s.dungeon4 = freshTemple(); return s; }
+  readSlot(n) { return loadJSON(slotKey(n)); }
+  clearSlot(n) { try { localStorage.removeItem(slotKey(n)); } catch (e) { /* nothing kept */ } this.album.forget(n); }
+  // a stored save becomes the current one, whatever its age
+  adopt(s) {
+    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) }, dungeon3: { ...defaultSave().dungeon3, ...(s.dungeon3 || {}) }, dungeon4: { ...defaultSave().dungeon4, ...(s.dungeon4 || {}) } };
+    this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
+    migrateSave(this.save);
+  }
   async continueGame(slot) {
     if (slot) this.setSlot(slot);
     const s = loadJSON(slotKey(this.slot)); if (!s) return;
     if (await this.reloadFor('continue')) return;
-    this.save = { ...defaultSave(), ...s, dungeon: { ...defaultSave().dungeon, ...(s.dungeon || {}) }, dungeon2: { ...defaultSave().dungeon2, ...(s.dungeon2 || {}) }, dungeon3: { ...defaultSave().dungeon3, ...(s.dungeon3 || {}) }, dungeon4: { ...defaultSave().dungeon4, ...(s.dungeon4 || {}) } };
-    this.save.items = { ...defaultSave().items, ...(s.items || {}) }; this.save.songs = { ...defaultSave().songs, ...(s.songs || {}) };
-    migrateSave(this.save);
+    this.adopt(s);
     this.overworld.sky.time = s.time ?? 0.36;
     if (this.save.flags.templeOpen) this.overworld.openSeal(true);
     if (this.save.flags.ending) this.overworld.greatTree.userData.bloom();
@@ -1290,7 +1300,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.giostre.update(gdt); this.occhio.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt); this.duo.update(dt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.giostre.update(gdt); this.occhio.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt); this.duo.update(dt); this.mondi.update();
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

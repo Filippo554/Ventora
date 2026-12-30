@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612300430",
- "build": 1798605025,
+ "version": "1.0.2612300451",
+ "build": 1798606269,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -240,6 +240,62 @@
    "sha256": "38a8b915a8249582e555bd323e1cf4012db1f91ab1248243af038db4037a9030",
    "size": 3491
   },
+  "assets/mondi/deserto.webp": {
+   "sha256": "5ca6d33e6f9b0d0d9d015f3ef39fdb38f45de708bf9e95568d8084fa346613da",
+   "size": 5560
+  },
+  "assets/mondi/erba.webp": {
+   "sha256": "9e6dc8934e6c0c8d0f25d5a509cc26546987c7351273a9e7aa73ab294084cf5f",
+   "size": 23164
+  },
+  "assets/mondi/gigante.webp": {
+   "sha256": "87c19485b8e4aa111c4c1b69bc59a9f6f28d5e6358d6ccb56327bb84662df696",
+   "size": 10574
+  },
+  "assets/mondi/giostre.webp": {
+   "sha256": "19c9fe82f70bd546b063bbc8dd939e569a32af1eff8775db6866f72cdddae304",
+   "size": 7962
+  },
+  "assets/mondi/libro.webp": {
+   "sha256": "5ddd52153bcda5cf3e1f659c5dce9b168deaab6e689aa2d7a24aa46259fa2ead",
+   "size": 11000
+  },
+  "assets/mondi/lune.webp": {
+   "sha256": "d46edfce484a462bb0158907f317abab298f04044ff15c1f1a260783965e5381",
+   "size": 14998
+  },
+  "assets/mondi/miniera.webp": {
+   "sha256": "564e488091a61440af2dd3d2aee2457844ad39224a6e09e2977a3508f8553fc1",
+   "size": 23286
+  },
+  "assets/mondi/occhio.webp": {
+   "sha256": "bc3d6dd08d28c8205bbd1ce79ddd9e76556eb356048937e53928af9076a2c8a0",
+   "size": 6158
+  },
+  "assets/mondi/ora.webp": {
+   "sha256": "889c96d2ae0f42a1d74a71d87c724c83e215df7056fabef2f61a15b229f517c9",
+   "size": 10076
+  },
+  "assets/mondi/organo.webp": {
+   "sha256": "c36b391ec5c8c3938622f81cf69051921dad3717be00d79b08f0752db64f0644",
+   "size": 10916
+  },
+  "assets/mondi/teatro.webp": {
+   "sha256": "27d41cee47eda767460371d794853180042829527e318df0b97aa8ada22c36b4",
+   "size": 7182
+  },
+  "assets/mondi/tela.webp": {
+   "sha256": "a762a7ec15dfe5a28659b0ba2bb3f5de2fe18810d5aa3282d5ada1b63b598f3b",
+   "size": 8934
+  },
+  "assets/mondi/torre.webp": {
+   "sha256": "82514d35dbed89f193704a87274516ac3cd833261481f3a1b6f7b092128fa38b",
+   "size": 8308
+  },
+  "assets/mondi/treno.webp": {
+   "sha256": "fd5fd08752ec7cd13729aa8bcae7c480b75d1b71e3a7e974775a2ec7dcbc497a",
+   "size": 11730
+  },
   "assets/tex/bark_d.webp": {
    "sha256": "feffd9f3901ed8eacfd504f862cade6252a05f726fa6cc42bf43608d8322adab",
    "size": 264590
@@ -369,12 +425,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "453e69d77659884d734f8c1e07f1df2fea0bda80330daaf377ce879391636e05",
-   "size": 4017855
+   "sha256": "b7b42614cb4406a2f9c5cd38b0ad97e609a2013881f45b9f5090f768d16797dc",
+   "size": 4023952
   },
   "index.html": {
-   "sha256": "14e4bb2125f99b505ea624046fb85c020b95d155ed3036325f85050337442a68",
-   "size": 58033
+   "sha256": "846a3aa0ba1a2549f7681e2c51ea38c553d28701ffedca46444b49c9a873a224",
+   "size": 59455
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",

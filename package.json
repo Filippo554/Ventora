@@ -45,6 +45,7 @@
       "assets/tex/**",
       "assets/fonts/**",
       "assets/beasts/**",
+      "assets/mondi/**",
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "desktop/icon.png",
