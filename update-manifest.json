@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612302041",
- "build": 1798663293,
+ "version": "1.0.2612302152",
+ "build": 1798667541,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -332,6 +332,10 @@
    "sha256": "fd5fd08752ec7cd13729aa8bcae7c480b75d1b71e3a7e974775a2ec7dcbc497a",
    "size": 11730
   },
+  "assets/mondi/vicolo.webp": {
+   "sha256": "f887f1dd784f99d86a8585362f61bccfbdd46d2a917ed08fa0e4ba68a2d510ae",
+   "size": 25924
+  },
   "assets/mondi/zucche.webp": {
    "sha256": "3d676d20e381c2d581dc3cd2067922382f6027dddfd58d58a29b945d9ebed5d5",
    "size": 21802
@@ -465,12 +469,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "706c3ff3141d37570669f0e80f93d9135175ccc2e1ae59884051e5b804c417eb",
-   "size": 5059540
+   "sha256": "de70e5fcee47f71c5834289f5a8925ae5520c2b01e6963cd69fc61416516bcd6",
+   "size": 5204473
   },
   "index.html": {
-   "sha256": "8efb8e764337a2f03ab239cb426c7b6771ed47b3b056c0f706e44ced34bada80",
-   "size": 79074
+   "sha256": "fd489a24ebc7d48e363b3dfc4f4bef530c00ba368b0206b13e57d5a1fc7023ae",
+   "size": 79415
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",

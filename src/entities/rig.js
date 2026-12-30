@@ -6,6 +6,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { metalEnv } from './character.js';
 import { noSnow } from '../engine/atmos.js';
 import { Face } from './face.js';
+const MQ = new THREE.Quaternion(), MA = new THREE.Quaternion(), MP = new THREE.Quaternion(), MD = new THREE.Quaternion(), MI = new THREE.Quaternion(), MV = new THREE.Vector3(), MW = new THREE.Vector3();
 
 const LIB = { models: {}, clips: {}, ready: false, tex: new Map() };
 const MODELS = ['Rogue', 'Rogue_Hooded', 'Knight', 'Mage', 'Barbarian', 'Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage',
@@ -220,13 +221,19 @@ export class Rig {
   }
   talk(dt, on) { this.talkT = on ? this.talkT + dt : 0; }
   update(dt) {
-    this.mixer.update(dt); this.face?.update(dt);
+    // the mixer writes a bone only when its value changes: what was added by hand last time has to be taken away first
+    const m = this.aMano ||= new Map(); for (const [b, q] of m) b.quaternion.copy(q); this.mixer.update(dt); this.face?.update(dt); const h = this.headBone; if (h) { const q = m.get(h); q ? q.copy(h.quaternion) : m.set(h, h.quaternion.clone()); }
     if (this.oneShot && !this.oneShot.isRunning() && !this.oneShot.clampWhenFinished) { this.oneShot = null; this.oneShotName = null; }
     // post-animation tweaks
     if (this.headBone) {
       if (this.talkT > 0) { this.headBone.rotation.x += Math.sin(this.talkT * 9) * 0.04; this.headBone.rotation.z += Math.sin(this.talkT * 4.3) * 0.03; }
       if (this.lookYaw) this.headBone.rotation.y += this.lookYaw;
     }
+    if (this.verso) for (const n in this.verso) { const b = this.bones[n]; if (b) { const q = m.get(b); q ? q.copy(b.quaternion) : m.set(b, b.quaternion.clone()); this.mira(b, ...this.verso[n]); } } else if (m.size > 1) m.forEach((q, b) => { if (b !== h) m.delete(b); });
+  }
+  // turns a bone so that it points towards (x, y, z), seen from the body, by the part k
+  mira(b, x, y, z, k = 1) {
+    this.root.getWorldQuaternion(MQ); b.getWorldQuaternion(MA); b.parent.getWorldQuaternion(MP); MV.set(0, 1, 0).applyQuaternion(MA); MW.set(x, y, z).normalize().applyQuaternion(MQ); MD.setFromUnitVectors(MV, MW); if (k < 1) MD.slerp(MI, 1 - k); b.quaternion.copy(MP.invert().multiply(MD).multiply(MA));
   }
   shotDone() { return !this.oneShot || (!this.oneShot.isRunning()); }
   attach(slot, obj) { const b = this.bones[slot]; if (b) b.add(noSnow(obj)); return obj; }
