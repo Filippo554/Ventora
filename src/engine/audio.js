@@ -398,6 +398,25 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the hanging wood: a waltz one can swing on; he who cuts; and the first morning with the wings open
+  sospeso: {
+    bpm: 126, bar: 3,
+    chords: 'D:3 A:3 Bm:3 G:3 D:3 F#m:3 G:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 G:3 A:3 A:3 G:3 A:3 F#m:3 Bm:3 Em:3 A:3 D:3 D:3',
+    lead: 'A5:2 F#5:1 E5:1.5 C#5:.5 E5:1 F#5:2 D5:1 B4:3 A5:1 B5:1 D6:1 C#6:2 A5:1 B5:1.5 A5:.5 G5:1 A5:3 D6:2 B5:1 A5:1.5 F#5:.5 A5:1 B5:1 G5:1 D5:1 F#5:3 G5:1 A5:1 B5:1 D6:2 B5:1 C#6:1.5 B5:.5 A5:1 E5:3 B5:1 D6:1 G6:1 E6:2 C#6:1 A5:1 C#6:1 F#6:1 D6:3 G5:1 B5:1 E6:1 C#6:1 A5:1 E5:1 D5:3 r:3',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  tenaglia: {
+    bpm: 138, bar: 4,
+    chords: 'Bm:4 Bm:4 G:4 F#:4 Bm:4 D:4 Em:4 F#:4 G:4 A:4 Bm:4 Bm:4 Em:4 G:4 F#:4 F#:4',
+    lead: 'B4:1 F#5:1.5 E5:.5 D5:1 C#5:1 D5:1 F#5:2 B5:2 A5:1 G5:1 F#5:1 A#5:1 C#6:2 D6:1.5 C#6:.5 B5:1 F#5:1 A5:2 F#5:1 D5:1 E5:1 G5:1 B5:1 G5:1 F#5:3 r:1 B5:1 D6:1 G5:1 B5:1 C#6:1.5 B5:.5 A5:1 E5:1 F#5:1 B5:1 D6:2 F#5:2 r:2 G5:1 E5:1 B4:1 E5:1 D5:1 G5:1 B5:2 A#5:1 F#5:1 C#5:1 F#5:1 A#5:1 C#6:1 F#5:2',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  sospesoquiete: {
+    bpm: 66, bar: 3,
+    chords: 'G:3 D:3 Em:3 Bm:3 G:3 D:3 A:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 D:3',
+    lead: 'B5:2 A5:1 F#5:3 G5:1 B5:1 E5:1 D5:3 B5:1 D6:1 B5:1 A5:2 F#5:1 E5:1.5 F#5:.5 A5:1 C#5:3 D5:1 F#5:1 B5:1 C#6:2 A5:1 B5:1.5 A5:.5 G5:1 F#5:3 G5:1 F#5:1 E5:1 A5:1 G5:1 C#5:1 D5:3 r:3',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
   museo: {
     bpm: 88, bar: 4,
     chords: 'D:4 F#m:4 G:4 D:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 Gm:4 D:4 Bm:4 Em:2 A:2 D:4',

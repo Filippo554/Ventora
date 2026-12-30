@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the hanging wood: one button jumps and holds the thread, the right stick looks around
+    if (g.sospeso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis, sp = 1400 * dt; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyK', 'ShiftLeft']) this.hold(k, false); a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; this.hold('Space', this.btn(B.A)); this.hold('KeyJ', this.btn(B.RT) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.LT) || this.hit(B.LB)) this.tap('KeyE'); if (this.hit(B.Y)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
+    }
     // the great descent: the stick leans, the triggers push and brake
     if (g.discesa?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; this.steer = undefined; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyK']) this.hold(k, false); a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; this.hold('Space', this.btn(B.A)); this.hold('KeyJ', this.btn(B.B)); this.hold('ShiftLeft', this.btn(B.RT) || this.btn(B.RB)); this.hold('KeyQ', this.btn(B.LB)); g.discesa.padFr = this.btn(B.LT); if (this.hit(B.X)) this.tap('KeyE'); if (this.hit(B.Y)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;

@@ -842,7 +842,7 @@ export class Player {
     else if (st === 'glide' || st === 'seme') R.play('Jump_Idle', { fade: 0.2 });
     else if (st === 'surf') R.play('2H_Melee_Idle', { fade: 0.18 });
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
-    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart', 'scala'].includes(st)) { if (st === 'cart' && !this.sit && g.level.lana) R.locomote(dt, g.gomitolo.passo); else if (st === 'cart' && g.level.citta) R.locomote(dt, Math.hypot(this.vel.x, this.vel.z)); else R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle'); }
+    else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart', 'scala'].includes(st)) { if (st === 'cart' && !this.sit && g.level.lana) R.locomote(dt, g.gomitolo.passo); else if (st === 'cart' && g.level.sospeso) { if (g.sospeso.X?.st === 'terra') R.locomote(dt, Math.hypot(this.vel.x, this.vel.z)); else R.play('Idle', { fade: 0.12 }); } else if (st === 'cart' && g.level.citta) R.locomote(dt, Math.hypot(this.vel.x, this.vel.z)); else R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle'); }
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
     else if ((this.lockTarget || (g.level.mantice && g.hotel.mirando) || (g.level.ghiande && g.ghiande.punta1)) && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);
@@ -852,15 +852,15 @@ export class Player {
     if (g.level.mantice) this.manW = damp(this.manW || 0, g.save.hotel?.mantice && st === 'normal' ? (g.hotel.mirando ? 1 : 0.55) : 0, 12, dt); else if (g.level.ghiande) this.manW = damp(this.manW || 0, st === 'normal' && g.ghiande.punta1 ? 0.55 + (g.ghiande.br || 0) * 0.45 : 0, 16, dt); R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : g.level.mantice || g.level.ghiande ? this.manW : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.montagna && st === 'cart') g.discesa.posa(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
+    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.montagna && st === 'cart') g.discesa.posa(dt); if (g.level.sospeso && st === 'cart') g.sospeso.posa(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail', 'surf'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);
