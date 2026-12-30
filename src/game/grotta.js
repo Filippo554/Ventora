@@ -3,12 +3,12 @@
 // she takes Arin for one of hers and carries them back to the nest. Five pups to bring home, one chord, and a flight over the valley by night.
 // save.grotta = { p: {pups}, rec, med, giri, volo, prese }   flags diapason, grotta, grottaPrimo, grottaFine, grottaDono, grottaZitto, grottaVolo
 import * as THREE from 'three';
-import { clamp, damp, dampAngle, lerp } from '../engine/noise.js';
+import { clamp, damp, dampAngle } from '../engine/noise.js';
 import { VLight } from '../engine/vlights.js';
 import { noSnow } from '../engine/atmos.js';
 import { GrottaLevel, TINTE, eco } from '../world/grotta.js';
-import { Volo, NA, BATT } from '../world/volo.js';
-import { Buio, RAMI, luogo, SALE, CANTO, NOTE_C, NIDO, zona, raggio, aria, SENTIERO, NICCHIE, PIETRE } from './buio.js';
+import { Volo, NA } from '../world/volo.js';
+import { Buio, RAMI, luogo, SALE, CANTO, NOTE_C, zona, raggio, SENTIERO, NICCHIE, PIETRE } from './buio.js';
 import { Nottola, Nottolino, Olmo, Grillo } from '../entities/nottola.js';
 import { materiali } from '../entities/manichini.js';
 import { Kit } from '../world/treno.js';
@@ -80,6 +80,7 @@ export class Grotta {
   async apre() {
     const g = this.game, N = this.N, vv = () => this.on && this.N === N, n = N.finiti, [ox, oz] = this.po; g.mode = 'cutscene'; this.busy = true; g.ui.areaTitle('La Grotta che Ascolta', this.gara ? 'Cinque piccoli, a tempo' : 'Qui si vede solo quello che si sente'); await wait(this.gara ? 1000 : 1700); if (!vv()) return;
     if (!this.gara && !n && !this.F.grottaPrimo) { const A = N.A; g.camRig.setCut(V(ox - 0.6, 1.15, oz - 3.3), V(ox - 0.1, 0.55, oz), 2.2, { snap: true, drift: V(0.03, 0, 0.05) }); await g.say([b('Eccoti. Sono sceso per la via dell\'acqua. È più corta, e non si bagna nessuno che non sia già bagnato.'), b('Non vedi niente? <b>Bene</b>. Adesso siamo pari.')]); if (!vv()) return; g.camRig.setCut(V(A.x + 2.4, 2.1, A.z + 3.6), V(A.x, 1.2, A.z - 3), 2, { snap: true }); await wait(700); if (!vv()) return; N.suona(); this.gesto('suona'); await wait(2100); if (!vv()) return; await g.say([b('Ecco. Questo è un <b>la</b>. E questa è una grotta.'), b('I passi fanno poca luce. Il diapason tanta. I <b>sonagli</b> li lanci lontano: fanno luce là, e se lei arriva, arriva <b>là</b>. Non da te.'), b('Se ti trova, non ti farà del male. Ti riporta nel nido. Ma se hai un piccolo in braccio, quello <b>si spaventa e scappa</b>.')]); if (!vv()) return; g.camRig.clearCut(); }
+    if (!this.gara && n >= 5) return this.tutti(); // they were all home already: the song was cut short
     g.mode = 'play'; this.busy = false; this.objective(); if (!this.gara) { const k = this.tasti(); g.ui.tip('grotta1', `<b>${k.suona}</b> batti il diapason. <b>${k.lancia}</b> lancia un sonaglio. <b>${k.felpa}</b> in punta di piedi. <b>${k.olmo}</b> chiedi consiglio a Olmo.`, 13); }
   }
 
@@ -146,7 +147,7 @@ export class Grotta {
     this.sonU.forEach((m, i) => { const s = N.son[i]; m.visible = !!s && s.y > -8; if (s) { m.position.set(s.x, s.y, s.z); m.rotation.x += dt * 8; } }); this.fL = damp(this.fL || 0, 0, 2.4, dt); this.fM.emissiveIntensity = 0.25 + this.fL * 2.2; const cr = this.L.cr[5]; if (N.porta === 'cristallo') { cr.position.set(A.x, A.y + 1.72, A.z); cr.rotation.y += dt * 0.6; }
   }
   tickVolo(dt, play, c, p) {
-    const W = this.volo, L = this.L, B = this.no, inv = this.game.settings?.invertY ? -1 : 1; void inv; if (play || this.busy) W.passo(dt, play ? { x: c.ax ?? c.x ?? 0, y: c.ay ?? c.y ?? 0, grida: c.suona || c.salta } : {}); const s = W.S, o = B.obj; if (!s) return; o.position.copy(W.p); const yaw = Math.atan2(s.d.x, s.d.z); o.rotation.set(0, dampAngle(o.rotation.y, yaw - W.vx * 0.035, 5, dt), 0); this.rolla = damp(this.rolla || 0, W.vx * 0.06, 5, dt); const su = Math.asin(clamp(s.d.y, -1, 1)); B.update(dt, { vel: 9, rolla: this.rolla, occhi: true, plana: s.d.y < -0.12 || (Math.sin(W.t * 0.7) > 0.55) }); B.S.rotation.x = damp(B.S.rotation.x, -su - W.vy * 0.03, 6, dt);
+    const W = this.volo, L = this.L, B = this.no; if (play || this.busy) W.passo(dt, play ? { x: c.ax ?? c.x ?? 0, y: c.ay ?? c.y ?? 0, grida: c.suona || c.salta } : {}); const s = W.S, o = B.obj; if (!s) return; o.position.copy(W.p); const yaw = Math.atan2(s.d.x, s.d.z); o.rotation.set(0, dampAngle(o.rotation.y, yaw - W.vx * 0.035, 5, dt), 0); this.rolla = damp(this.rolla || 0, W.vx * 0.06, 5, dt); const su = Math.asin(clamp(s.d.y, -1, 1)); B.update(dt, { vel: 9, rolla: this.rolla, occhi: true, plana: s.d.y < -0.12 || (Math.sin(W.t * 0.7) > 0.55) }); B.S.rotation.x = damp(B.S.rotation.x, -su - W.vy * 0.03, 6, dt);
     // on her back, just behind the ears
     V2.set(0, 0.62, -0.25).applyEuler(B.S.rotation); V2.y += B.S.position.y; V2.applyAxisAngle(V3.set(0, 1, 0), o.rotation.y); p.pos.copy(o.position).add(V2); p.vel.set(0, 0, 0); p.yaw = o.rotation.y; p.sit = true; p.onGround = true; p.lastSafe.copy(p.pos);
     this.pic.forEach((m, i) => { const a = [-1.5, 1.5, -2.4, 2.4, 0.4][i], d = [1.6, 1.6, 0.2, 0.2, -6][i], t = W.t * 1.4 + i * 1.9; const q = W.sist(Math.min(1, Math.max(0, W.u - d / W.lun))); V1.copy(q.p).addScaledVector(q.r, W.ox * (1 - d * 0.03) + a * 1.7 + Math.sin(t) * 0.3).addScaledVector(q.s, W.oy * (1 - d * 0.03) + 0.4 + Math.cos(t * 1.3) * 0.35); m.obj.position.copy(V1); m.obj.rotation.y = Math.atan2(q.d.x, q.d.z); m.obj.scale.setScalar(1.35); m.update(dt, { vola: true, luce: 0.35 }); });
@@ -177,4 +178,3 @@ export class Grotta {
     const g = this.game, p = g.player; if (g.transitioning) return; g.transitioning = true; g.mode = 'cutscene'; await g.ui.whiteout(true, 800); this.on = false; const L = this.L; this.pulisci(); g.tempo.clear(L); const cover = g.overworld.sky.clouds; g.setLevel(g.overworld); if (cover.reset) cover.reset(); const [x, z] = this.w(1.9, 3.9); p.state = 'normal'; p.obj.rotation.set(0, 0, 0); p.obj.visible = true; p.vel.set(0, 0, 0); p.setPos(x, this.ow.terrain.heightAt(x, z), z, POZZA[2] + PI + 0.6); g.ui.fade(false, 0); g.camRig.snapBehind(p); g.camRig.pitch = 0.32; g.camRig.pivot.copy(p.pos); g.camRig.clearCut(); this.L = null; this.sync(); g.ui.updateHud(); g.audio.setAmbience('outdoor'); g.audio.setReverb(0.25); g.mode = 'play'; g.overworld.area = null; this.objective(); g.saveGame(); g.updateMusic(true); await g.warmLevel(); await g.ui.whiteout(false, 800); g.transitioning = false;
   }
 }
-void lerp; void aria; void NIDO; void BATT;
