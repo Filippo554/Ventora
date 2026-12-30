@@ -251,6 +251,13 @@ export const TRACKS = {
     leadInst: 'organ', counter: 'brass', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'bell', arpRate: 0.5, bass: 'levare', drums: 'levare',
   },
   // the museum at night: steps on marble, and something small being very sure of itself
+  // the night of fireworks: twelve bars, twenty-four squares of Miccia's notebook, two beats each
+  fuochi: {
+    bpm: 100, bar: 4,
+    chords: 'D:4 A:4 Bm:4 G:4 D:4 F#m:4 G:4 A:4 Bm:4 G:4 A:4 D:4',
+    lead: 'F#5:1 A5:1 D6:2 C#6:1 B5:1 A5:2 B5:1 D6:1 F#6:2 E6:1 D6:1 B5:2 A5:1 D6:1 F#6:1 A6:1 A6:1 F#6:1 C#6:2 D6:1 E6:1 F#6:1 G6:1 E6:3 r:1 F#6:1.5 F#6:.5 D6:1 B5:1 G6:1.5 G6:.5 D6:1 B5:1 A6:1 G6:1 E6:1 C#6:1 D6:3 r:1',
+    leadInst: 'brass', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
   museo: {
     bpm: 88, bar: 4,
     chords: 'D:4 F#m:4 G:4 D:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 Gm:4 D:4 Bm:4 Em:2 A:2 D:4',
@@ -965,6 +972,7 @@ export class AudioEngine {
       case 'conchiglia': for (const [m, q] of [[1, 0.15], [2, 0.05], [3, 0.022], [0.5, 0.05]]) this.osc('sine', 523.25 * p * m, t, 0.5, o, q * v, { a: 0.07, d: 0.3, s: 0.55, r: 1.1 }); this.osc('triangle', 526 * p, t, 0.4, o, 0.03 * v, { a: 0.1, d: 0.3, s: 0.4, r: 0.9 }); this.noise(t, 0.4, o, 0.03 * v, { type: 'bandpass', f: 1050 * p, f2: 1500 * p, q: 6 }, { a: 0.08, d: 0.2, s: 0.4, r: 0.4 }); break;
       case 'delfino': for (let i = 0; i < 7; i++) this.osc('sine', (2100 + (i * 7 % 5) * 260) * p, t + i * 0.075, 0.06, o, 0.05 * v, { slide: (3000 + (i * 3 % 4) * 240) * p, slideT: 0.05, a: 0.005, d: 0.03, s: 0.5, r: 0.03 }); this.osc('sine', 1900 * p, t + 0.62, 0.4, o, 0.05 * v, { slide: 3300 * p, slideT: 0.3, a: 0.04, d: 0.1, s: 0.7, r: 0.12 }); break;
       case 'whale': { const w = (f0, f1, at, d, a) => { this.osc('sine', f0, t + at, d, o, a * v, { slide: f1, slideT: d * 0.9, a: d * 0.28, d: 0.3, s: 0.8, r: 0.5 }); this.osc('triangle', f0 * 2.01, t + at, d, o, a * 0.28 * v, { slide: f1 * 2.01, slideT: d * 0.9, a: d * 0.35, d: 0.3, s: 0.7, r: 0.5 }); this.osc('sine', f0 * 0.5, t + at, d, o, a * 0.7 * v, { slide: f1 * 0.5, slideT: d * 0.9, a: d * 0.3, d: 0.3, s: 0.8, r: 0.6 }); }; w(196, 294, 0, 1.5, 0.2); w(294, 220, 1.45, 1.1, 0.17); w(330, 494, 2.7, 0.9, 0.1); w(440, 247, 3.5, 1.9, 0.14); this.noise(t, 3.6, o, 0.03 * v, { type: 'bandpass', f: 500, f2: 260, q: 0.7 }, { a: 1.2, d: 0.6, s: 0.6, r: 1.2 }); break; }
+      case 'crepitio': for (let i = 0; i < 46; i++) { const q = t + 1.1 + Math.random() * 1.5; this.noise(q, 0.018, o, (0.05 + Math.random() * 0.07) * v, { type: 'highpass', f: 2600 + Math.random() * 3000, q: 1 }, { a: 0.001, d: 0.014, s: 0, r: 0.01 }); } break;
       case 'crackle': { const big = Math.random() < 0.15; this.noise(t, big ? 0.05 : 0.014, o, (big ? 0.06 : 0.035) * v, { type: 'bandpass', f: big ? 700 : 1800 + Math.random() * 2600, q: 1.4 }, { a: 0.001, d: big ? 0.04 : 0.012, s: 0, r: 0.01 }); break; }
       case 'meow': { const f = (560 + Math.random() * 120) * p; this.osc('sawtooth', f, t, 0.42, o, 0.045 * v, { slide: f * 1.35, slideT: 0.16, a: 0.05, d: 0.2, s: 0.6, r: 0.16 }); this.osc('sine', f * 2, t, 0.4, o, 0.05 * v, { slide: f * 1.6, slideT: 0.3, a: 0.06, d: 0.2, s: 0.5, r: 0.15 }); break; }
       // the fox: a short bright yap, a whimper that slides down, a low growl, the chatter of a happy fox, a nose at work

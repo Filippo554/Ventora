@@ -1,6 +1,8 @@
 // Title screen: cinematic camera shots over the valley, Arin hero shot,
 // animated logo, "press any key" stage, keyboard/mouse menu, wind overlay.
 
+import { oggi } from './fuochi.js';
+
 const $ = (id) => document.getElementById(id);
 const ease = (u) => u * u * (3 - 2 * u);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -17,12 +19,15 @@ const SHOTS = [
     from: [22.5, 2.4, 65], lookFrom: [10.5, 13, 108], to: [18.5, 3.3, 71], lookTo: [7.5, 14, 108] },
   { id: 'ruins', t: 0.69, dur: 13,
     from: [-79, 4, -1], lookFrom: [-118, 4, -23], to: [-85, 4.2, -7], lookTo: [-118, 4, -29] },
+  // the lake at night, with somebody trying out fireworks (first of all in the days around the new year)
+  { id: 'fuochi', t: 0.9, dur: 18, fuochi: true,
+    from: [84, 2.6, 53.5], lookFrom: [104, 11, 24], to: [87, 3.4, 51.5], lookTo: [104, 14, 24] },
 ];
 
 const DESC = {
   'b-new': 'Inizia l\'avventura di Arin dall\'inizio.',
   'b-load': 'Riprendi una delle tre partite salvate.',
-  'b-mondi': 'Quattordici avventure da giocare subito, senza finire la storia.',
+  'b-mondi': 'Quindici avventure da giocare subito, senza finire la storia.',
   'b-controls': 'Tastiera, mouse e tasti rapidi.',
   'b-options': 'Audio, grafica e telecamera.',
   'b-ach': 'Le imprese compiute nella valle, in tutte le partite.',
@@ -87,7 +92,7 @@ export class TitleScreen {
     this.restartIntro();
     this.refresh();
     this.select(0, false);
-    this.shot = 0; this.startShot(0);
+    { const d = oggi(), m = d.getMonth(), n = d.getDate(), a = m === 11 && n >= 28 ? d.getFullYear() + 1 : m === 0 && n <= 6 ? d.getFullYear() : 0; $('t-anno').textContent = !a ? '' : m === 0 ? `Buon ${a}!` : n === 31 ? `Stanotte arriva il ${a}: a mezzanotte guarda il cielo` : `Sul lago provano già i fuochi per il ${a}`; this.shot = a ? SHOTS.length - 1 : 0; this.startShot(this.shot); }
     this.booted = true;
     g.player.obj.visible = true;
     const gi = g.gpuInfo();
@@ -135,7 +140,7 @@ export class TitleScreen {
     const g = this.g, ow = g.overworld, T = ow.terrain, S = SHOTS[i];
     this.shot = i; this.shotT = 0;
     ow.sky.time = S.t;
-    const p = g.player;
+    const p = g.player; g.fuochi.cielo?.spegni(); g.fuochi.vt = 0.2;
     if (S.hero) {
       const [x, z, lx, lz] = S.hero;
       const yaw = Math.atan2(lx - x, lz - z);
@@ -149,7 +154,7 @@ export class TitleScreen {
   }
   update(dt) {
     const g = this.g, S = SHOTS[this.shot];
-    this.shotT += dt;
+    this.shotT += dt; if (S.fuochi && this.shotT < S.dur - 1.5) g.fuochi.vetrina(dt, 1.25);
     const u = ease(Math.min(1, this.shotT / S.dur));
     const tm = g.time;
     const cam = g.camera;

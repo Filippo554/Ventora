@@ -446,6 +446,7 @@ export class NPC {
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
     let sp = 0; const J = g.giornata ? g.giornata.drive(this, dt, d) : null;
     if (J) sp = J.sp;
+    else if (this.guarda) this.yaw = this.guarda; // looking at something, whoever is near
     else if (this.talking || d < 3.2) {
       this.yaw = dampAngle(this.yaw, Math.atan2(p.pos.x - this.pos.x, p.pos.z - this.pos.z), 5, dt);
     } else if (this.path) {

@@ -50,6 +50,8 @@ export const ACH = [
   { id: 'giostre', name: 'C\'è qualcuno?', desc: 'Entra nel Luna Park spento.', ok: (S) => S.flags.giostre },
   { id: 'lampadine', name: 'Contatto!', desc: 'Riaccendi le quattro lampadine maestre.', ok: (S) => Object.values(S.giostre?.acc || {}).filter(Boolean).length >= 4 },
   { id: 'saltamolla', name: 'Lo sapevo', desc: 'Fai girare la Grande Ruota.', ok: (S) => S.flags.giostreFine },
+  { id: 'fuochi', name: 'Naso all\'insù', desc: 'Accendi il tuo primo spettacolo sul lago.', ok: (S) => S.flags.fuochi },
+  { id: 'fuochifine', name: 'Gran finale', desc: 'Esaudisci tutti i desideri della Notte dei Fuochi.', ok: (S) => S.flags.fuochiFine },
   { id: 'occhio', name: 'Guardare ma non toccare', desc: 'Entra nel museo più piccolo del mondo.', ok: (S) => S.flags.occhio },
   { id: 'magnifico', name: 'Un passo indietro', desc: 'Rimpicciolisci Sua Grandezza Magnifico.', ok: (S) => S.flags.occhioFine },
   { id: 'stelline', name: 'Occhio di lince', desc: 'Trova le cinque stelline del museo.', ok: (S) => S.flags.occhioStelle },

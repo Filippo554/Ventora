@@ -238,11 +238,14 @@ export class UI {
     const el = $('dlgtxt'); el.textContent = '';
     $('dlgmore').style.visibility = 'hidden';
     const said = this.game.secondo.words(text), v = said === text ? this.game.voice : null; if (!v) this.game.voice?.stop(); // a line with its east and west changed is only read
-    this.typing = true; this.full = said; this.shown = 0; this.typeAcc = 0; this.openT = this.game.time;
+    this.parole(said); this.typing = true; this.shown = 0; this.typeAcc = 0; this.openT = this.game.time;
     this.voiced = !!(v && v.has(name, text));
     if (v) v.play(name, text);
     return new Promise((res) => { this.dlgResolve = res; });
   }
+  // a line may carry <b>words</b> in it: they are counted without their marks, and shown in bold as they are written
+  parole(t) { this.gras = []; let s = '', at = -1; for (const q of t.split(/(<\/?b>)/)) { if (q === '<b>') at = s.length; else if (q === '</b>') { if (at >= 0) this.gras.push([at, s.length]); at = -1; } else s += q; } this.full = s; }
+  scrivi(n) { const el = $('dlgtxt'), s = this.full; el.textContent = ''; let i = 0; for (const [a, b] of this.gras) { if (a >= n) break; el.append(s.slice(i, a)); const k = document.createElement('b'); k.textContent = s.slice(a, Math.min(b, n)); el.append(k); i = Math.min(b, n); } if (i < n) el.append(s.slice(i, n)); }
   closeDialogue() { this.hide('dlg'); this.typing = false; this.game.voice?.stop(); }
   choose(options, name) {
     const d = $('dlg'); d.classList.remove('hide', 'cine');
@@ -274,10 +277,10 @@ export class UI {
       const n = Math.floor(this.typeAcc);
       if (n > this.shown) {
         this.shown = Math.min(this.full.length, n);
-        $('dlgtxt').textContent = this.full.slice(0, this.shown);
+        this.scrivi(this.shown);
         if (this.shown % 3 === 0 && !this.voiced) this.game.audio.play('blip');
       }
-      if (adv && this.shown > 2) { this.shown = this.full.length; $('dlgtxt').textContent = this.full; }
+      if (adv && this.shown > 2) { this.shown = this.full.length; this.scrivi(this.shown); }
       if (this.shown >= this.full.length) { this.typing = false; $('dlgmore').style.visibility = 'visible'; }
       return;
     }
@@ -484,6 +487,7 @@ export class UI {
     if (S.canto2) { const n = S.scaglie || 0; side.push(q(F.specchioFine ? 'done' : 'on', 'Il Secondo Canto', F.specchioFine ? 'Hai cantato la valle due volte, da una parte e dall\'altra dello specchio.' : 'La valle è la stessa, vista allo specchio. I nemici colpiscono più forte, e alcuni sono d\'oro: ognuno lascia una scaglia.', bar(Math.min(n, 30), 30) + `<small>scaglie d'oro ${n}${n < 30 ? `/${n < 5 ? 5 : n < 15 ? 15 : 30} per il prossimo premio` : ''}</small>`)); }
     if (F.nadira) { let n = 0; for (let i = 0; i < 12; i++) if (F['rosa' + i]) n++; const md = F.duneMedal ? ' · ' + ['', 'bronzo', 'argento', 'oro'][F.duneMedal] : ''; side.push(q(F.sabbiaFine ? 'done' : 'on', 'Il Mare di Sabbia', F.sabbiaFine ? 'L\'acqua dell\'oasi è tornata, e Bottone ci fa il bagno con i bagagli.' : !F.surf ? 'Nadira cerca qualcuno che aggiusti le cose. Bottone conosce la strada.' : F.mordisabbia ? 'Mordisabbia non beve più. Nadira ti aspetta all\'oasi.' : F.corno ? 'Il Corno delle Dune va suonato sul bordo della fossa, a nord-ovest.' : F.piramide ? 'La piramide è aperta.' : F.sabir ? 'Quattro specchi si passavano il sole fino alla porta della piramide. Il vento li ha girati.' : 'Sabir, vicino alla tenda gialla, dice di sapere perché l\'acqua cala.', F.surf ? `<small>rose del deserto ${n}/12${S.duneBest ? ` · miglior discesa ${S.duneBest.toFixed(1).replace('.', ',')} s${md}` : ''}</small>` : '')); }
     if (F.erba) { const M = this.game.meadow, n = M.sacs, l = M.found, r = M.given; side.push(q(F.erbaFine ? 'done' : 'on', 'Il Regno nell\'Erba', F.erbaFine ? 'La Colonna Due è tornata al granaio, e Dama Falce fa la guardia.' : F.damafalce ? 'Dama Falce ha perso, ed è felicissima. Regina Mirtilla ti aspetta.' : !F.mirtilla ? 'Le formiche ti aspettano: segui la colonna fino al formicaio.' : n < 5 ? 'Dama Falce duella solo con chi profuma di fiori. Serve il polline dei cinque fiori più belli.' : 'Profumi di primavera. Dama Falce ti aspetta sulla grande foglia, a nord-ovest.', F.mirtilla && !F.damafalce ? bar(n, 5) : '')); side.push(q(F.petali ? 'done' : 'on', 'Oggetti smarriti', F.petali ? 'Otto cose perse, otto cose ritrovate. E un mantello cucito da novemila zampe.' : l > r ? 'Nel cesto accanto al cerchio di funghi c\'è qualcosa da restituire.' : 'Nel Regno nell\'Erba sono cadute otto cose della valle. Viste da lì, sono gigantesche.', F.petali ? '' : bar(l, 8))); }
+    if (F.miccia) side.push(q(F.fuochiFine ? 'done' : 'on', 'La Notte dei Fuochi', F.fuochiFine ? 'Tutti hanno visto quello che volevano. Il quaderno di Miccia, sulla riva sud del lago, è sempre aperto.' : `Sulla riva sud del lago Miccia aspetta il tuo spettacolo. Desideri esauditi: ${Object.values(S.fuochi?.ok || {}).filter(Boolean).length} di 6.`));
     if (F.palpebra) side.push(q(F.occhioFine && F.occhioDono ? 'done' : 'on', 'Il Museo del Colpo d\'Occhio', !F.occhioFine ? `Su un tavolo oltre il fiume, sulla via delle rovine, c'è il più piccolo museo del mondo. Sale attraversate: ${S.occhio?.sala || 0} di 4.` : !F.occhioDono ? 'Magnifico sta su una mensola, accanto a una mela. Palpebra aspetta vicino al tavolo.' : `Magnifico fa le visite guidate. Stelline: ${(S.occhio?.stelle || []).length} di 5.`));
     if (F.girandola) side.push(q(F.giostreFine && F.girandolaDono ? 'done' : 'on', 'Il Luna Park spento', !F.giostreFine ? `Nei prati a sud del borgo c'è un Luna Park al buio. Lampadine maestre riaccese: ${Object.values(S.giostre?.acc || {}).filter(Boolean).length} di 4.` : !F.girandolaDono ? 'Le luci sono tornate, e la gente pure. Girandola aspetta al cancello.' : `La Grande Ruota gira. Gettoni: ${(S.giostre?.gett || []).length} di 16. Record: talpe ${S.giostre?.rec?.talpe || 0} punti, autoscontri ${S.giostre?.rec?.auto || '-'} secondi, Bruco ${S.giostre?.rec?.russe || 0} lampadine.`));
     if (F.celeste) side.push(q(F.organoFine && F.celesteDono ? 'done' : 'on', 'Il Grande Organo', !F.organoFine ? 'Il vento della valle è stonato. Nei prati a est, dentro la canna più grande, qualcuno tiene il tempo sbagliato.' : !F.celesteDono ? 'L\'organo ha ritrovato il ritmo, anzi uno nuovo. Celeste aspetta vicino alle canne.' : `Il Contrattempo suona la batteria, e le foglie dondolano. Note d\'oro: ${(S.organo?.note || []).length} di 24.`));

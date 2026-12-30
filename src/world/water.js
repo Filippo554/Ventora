@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAMPI, LAMPI_GLSL } from '../engine/fuochi.js';
 import { L } from './terrain.js';
 import { smoothstep } from '../engine/noise.js';
 import { ripples } from './wavemap.js';
@@ -44,7 +45,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
     uDeep: { value: new THREE.Color('#0d4558') }, uShallow: { value: new THREE.Color('#3fa79a') }, uLand: { value: new THREE.Color('#3f5a34') }, uLandFar: { value: new THREE.Color('#a59478') },
     uBed: { value: bedTexture() }, uSea: SEA, uWater: { value: ripples() }, uFlow: { value: currents(size) }, uLine: { value: skyline(terrain, size, terrain.treeline) },
     uHN: { value: terrain.N }, uHeight: { value: terrain.heightTex }, uWorld: { value: size },
-    uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
+    ...LAMPI, uSpecDir: { value: new THREE.Vector3(0, 1, 0) }, uSpecCol: { value: new THREE.Color('#ffffff') }, uAmb: { value: new THREE.Color(1, 1, 1) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, fog: true, depthWrite: false,
@@ -70,6 +71,7 @@ export function createWater(terrain, size, y = 0, sky = null) {
       ${SWELL_GLSL}
       #include <fog_pars_fragment>
       ${SKY_PARS}
+      ${LAMPI_GLSL}
       // the ripples carried by the current: two copies that take turns, so that they never stretch
       vec4 flowing(vec2 p, vec2 fl, float t){
         float a = fract(t), b = fract(t + 0.5);
@@ -120,6 +122,8 @@ export function createWater(terrain, size, y = 0, sky = null) {
         float sp = pow(nh, mix(900.0, 170.0, rough)) * mix(9.0, 1.7, rough) + pow(nh, 60.0) * 0.08;
         float gl = smoothstep(0.62, 0.8, g.b * 0.5 + b.b * 0.5) * pow(nh, 90.0) * 2.2 * (1.0 - rough * 0.6);
         col += uSpecCol * (sp + gl) * shade;
+        // fireworks, mirrored
+        col += lampi(R, vW) * (0.1 + 0.9 * fres) * (0.55 + 0.9 * g.b);
         // foam: a lace that comes and goes along the shore, streaks where the river runs fast
         float lace = texture2D(uWater, p * 0.33 + s * 0.12 + vec2(uTime * 0.01, 0.0)).a, fine = texture2D(uWater, p * 0.81 - fl * uTime * 0.2).a;
         float beat = 0.16 + 0.07 * sin(uTime * 0.9 + (c.b + a.b) * 7.0);

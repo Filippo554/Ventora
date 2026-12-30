@@ -1,6 +1,7 @@
 // Spoken dialogue: pre-recorded lines packed one after the other in voices.mp3, indexed by voices.json.
 // A line is found by the hash of "speaker|text" (FNV-1a, the same as the tool that packs the file).
 export function voiceKey(s, t) {
+  t = t.replace(/<\/?b>/g, ''); // bold marks are not spoken
   const str = (s || '') + '|' + t;
   let x = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
