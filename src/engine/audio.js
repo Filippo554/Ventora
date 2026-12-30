@@ -676,7 +676,7 @@ export class AudioEngine {
   }
 
   // ---------- instruments (music) ----------
-  inst(name, m, t, dur, vel, dest) {
+  inst(name, m, t, dur, vel, dest) { if (!Number.isFinite(m)) return;
     const f = mtof(m);
     switch (name) {
       case 'flute': {
@@ -797,7 +797,7 @@ export class AudioEngine {
       if (d.arp) {
         const notes = [...c.notes, c.notes[0] + 12].map((x) => x + 12);
         let k = 0;
-        for (let b = 0; b < e.d - 1e-6; b += d.arpRate) { ev.push({ t: e.t + b, i: d.arpInst, n: notes[d.arp[k % d.arp.length] % notes.length], d: d.arpRate * tr.spb, v: 0.8, L: 'arp' }); k++; }
+        for (let b = 0; b < e.d - 1e-6; b += d.arpRate) { const q = d.arp[k++ % d.arp.length]; if (q >= 0) ev.push({ t: e.t + b, i: d.arpInst, n: notes[q % notes.length], d: d.arpRate * tr.spb, v: 0.8, L: 'arp' }); } // -1 = a rest
       }
       if (d.waltz) {
         for (let b = 1; b < e.d; b++) for (const n of c.notes) ev.push({ t: e.t + b, i: 'pluck', n: n + 12, d: 0.3, v: 0.55 });
