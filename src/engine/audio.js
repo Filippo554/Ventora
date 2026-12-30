@@ -217,6 +217,26 @@ export const TRACKS = {
     lead: 'B4:1 r:1 D5:.5 C#5:.5 B4:1 F#5:2 r:2 G5:1 F#5:.5 E5:.5 D5:1 B4:1 C#5:3 r:1 B4:1 r:1 D5:.5 C#5:.5 B4:1 G5:2 E5:2 B5:1 A5:.5 G5:.5 F#5:1 D5:1 A#4:3 r:1 E5:1 G5:1 B5:1 G5:1 F#5:2 D5:2 E5:1 C#5:1 G#5:1 E5:1 F#5:3 r:1 G5:1 B5:1 D6:1 B5:1 C#6:2 A5:2 B5:1 F#5:1 D5:1 B4:1 A#4:3 r:1',
     leadInst: 'strings', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato',
   },
+  // the Great Organ, in time: a march for pipes that wakes up one voice after the other; the one who is always half a beat late;
+  // and the same march once somebody has let him play
+  organo: {
+    bpm: 116, bar: 4,
+    chords: 'Dm:4 Bb:4 F:4 C:4 Dm:4 Gm:4 Bb:2 C:2 A:4 F:4 C:4 Dm:4 Bb:4 Gm:4 Dm:4 Gm:2 A:2 Dm:4',
+    lead: 'D5:1 F5:1 A5:1.5 G5:.5 F5:1 D5:1 Bb4:2 C5:1 F5:1 A5:1 C6:1 G5:3 r:1 A5:1 F5:1 D5:1 F5:1 G5:1 Bb5:1 D6:2 D6:1 Bb5:1 C6:1 G5:1 A5:3 r:1 C6:1 A5:1 F5:1 C6:1 Bb5:1 G5:1 E5:2 F5:1 A5:1 D6:1 A5:1 Bb5:1 F5:1 D5:2 Bb5:1 A5:1 G5:1 D5:1 F5:1 E5:1 D5:1 A4:1 G5:1 Bb5:1 A5:1 C#5:1 D5:3 r:1',
+    leadInst: 'organ', pad: 'organ', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'passo',
+  },
+  contrattempo: {
+    bpm: 116, bar: 4,
+    chords: 'Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 Gm:4 A:4 Bb:4 F:4 Gm:4 Dm:4 Eb:4 Bb:4 A:4 A:4',
+    lead: 'r:.5 D5:1 D5:1 F5:1 E5:.5 r:.5 D5:1 A4:1 D5:1 r:.5 r:.5 G5:1 G5:1 Bb5:1 A5:.5 r:.5 A5:1 E5:1 C#5:1 r:.5 r:.5 D5:1 F5:1 A5:1 D6:.5 r:.5 D6:1 Bb5:1 F5:1 r:.5 r:.5 G5:1 Bb5:1 D6:1 C6:.5 r:.5 A5:1 C#6:1 E6:1 r:.5 r:.5 D6:1 Bb5:1 F5:1 Bb5:.5 r:.5 C6:1 A5:1 F5:1 r:.5 r:.5 Bb5:1 G5:1 D5:1 G5:.5 r:.5 A5:1 F5:1 D5:1 r:.5 r:.5 G5:1 Bb5:1 Eb6:1 D6:.5 r:.5 Bb5:1 F5:1 D5:1 r:.5 r:.5 A5:1 E5:1 C#5:1 E5:.5 A5:3 r:1',
+    leadInst: 'brass', counter: 'organ', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
+  organofesta: {
+    bpm: 116, bar: 4,
+    chords: 'F:4 C:4 Dm:4 Bb:4 F:4 Gm:4 Bb:2 C:2 F:4 Bb:4 F:4 Gm:4 Dm:4 Bb:4 F:4 Gm:2 C:2 F:4',
+    lead: 'C6:1 A5:.5 F5:1 A5:.5 C6:1 Bb5:1 G5:.5 E5:1 G5:.5 C5:1 D5:1 F5:.5 A5:1 D6:.5 A5:1 Bb5:1 D6:.5 F6:1 D6:.5 Bb5:1 C6:1 A5:.5 F5:1 A5:.5 C6:1 D6:1 Bb5:.5 G5:1 Bb5:.5 D6:1 D6:1 F6:1 E6:1 C6:1 F6:3 r:1 D6:1 Bb5:.5 F5:1 Bb5:.5 D6:1 C6:1 A5:.5 F5:1 A5:.5 C6:1 Bb5:1 G5:.5 D5:1 G5:.5 Bb5:1 A5:2 F5:1 D5:1 F5:1 Bb5:.5 D6:1 Bb5:.5 F5:1 A5:1 C6:.5 F6:1 C6:.5 A5:1 Bb5:1 D6:1 C6:1 E5:1 F5:3 r:1',
+    leadInst: 'organ', counter: 'flute', pad: 'organ', arp: [0, 2, 1, 3], arpInst: 'harp', arpRate: 0.5, bass: 'levare', drums: 'festa',
+  },
   // a night train: the wheels keep the time; and what comes up from behind
   treno: {
     bpm: 112, bar: 4,
@@ -454,6 +474,8 @@ export class AudioEngine {
         fl.connect(g); g.connect(dest);
         break;
       }
+      // a flue pipe: a breath, then its first harmonics, all at once and all the way
+      case 'organ': { const c = this.ctx, g = c.createGain(); this.env(g, t, 0.025, vel * 0.075, 0.1, 0.88, 0.09, dur * 0.94); for (const [k, a] of [[1, 1], [2, 0.55], [3, 0.2], [4, 0.24], [6, 0.07]]) { if (f * k > 7000) continue; const o = c.createOscillator(), q = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; o.detune.value = (k - 2) * 1.6; q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + dur + 0.6); } g.connect(dest); this.noise(t, 0.05, dest, vel * 0.02, { type: 'bandpass', f: Math.min(6000, f * 3), q: 1.5 }); break; }
       case 'pluck': this.osc('triangle', f, t, 0.05, dest, vel * 0.16, { a: 0.003, d: 0.18, s: 0.0, r: 0.25 }); this.osc('square', f, t, 0.03, dest, vel * 0.025, { a: 0.002, d: 0.08, s: 0, r: 0.1 }); break;
       case 'harp': this.osc('sine', f, t, 0.05, dest, vel * 0.14, { a: 0.002, d: 0.6, s: 0.0, r: 0.6 }); this.osc('triangle', f * 2, t, 0.02, dest, vel * 0.03, { a: 0.002, d: 0.2, s: 0, r: 0.2 }); break;
       case 'bass': this.osc('sine', f, t, dur * 0.9, dest, vel * 0.32, { a: 0.01, d: 0.3, s: 0.6, r: 0.1 }); this.osc('triangle', f * 2, t, dur * 0.5, dest, vel * 0.06, { a: 0.01, d: 0.15, s: 0.3, r: 0.1 }); break;
@@ -517,6 +539,10 @@ export class AudioEngine {
     this.playMusic(name, 0.05); if (this.track && this.ctx) this.track.start = this.ctx.currentTime + delay;
   }
   stopMusic(fade = 1.5) { this.playMusic(null, fade); }
+  // what a track plays and when, in beats, for those who must move with it (sound on or off)
+  spartito(name) { const def = TRACKS[name], tr = { name, def, spb: 60 / def.bpm, lead: seq(def.lead), ch: chords(def.chords) }; return { spb: tr.spb, loopLen: tr.ch.len, events: this.buildEvents(tr) }; }
+  // one note of an instrument, now: v loudness
+  nota(i, m, d = 0.5, v = 1) { if (!this.ctx || this.ctx.state !== 'running') return; this.inst(i, m, this.ctx.currentTime, d, v * 2.2, this.sfxOut()); }
   buildEvents(tr) {
     const d = tr.def; const ev = [];
     for (const e of tr.lead.ev) for (const n of e.n) ev.push({ t: e.t, i: d.leadInst, n, d: e.d * tr.spb, v: 1, L: 'lead' });
@@ -546,6 +572,7 @@ export class AudioEngine {
         case 'walk': ev.push({ t: e.t, i: 'bass', n: r, d: 1.5 * tr.spb, v: 0.9 }); ev.push({ t: e.t + 1.5, i: 'bass', n: r + 7, d: 0.5 * tr.spb, v: 0.7 }); ev.push({ t: e.t + 2, i: 'bass', n: r + 12, d: 1 * tr.spb, v: 0.7 }); ev.push({ t: e.t + 3, i: 'bass', n: r + 7, d: 1 * tr.spb, v: 0.7 }); break;
         case 'waltz': ev.push({ t: e.t, i: 'bass', n: r, d: 1 * tr.spb, v: 0.9 }); break;
         case 'drone': ev.push({ t: e.t, i: 'bass', n: r - 12 + 12, d: e.d * tr.spb, v: 0.6 }); break;
+        case 'levare': for (let b = 0; b < e.d; b++) { ev.push({ t: e.t + b, i: 'bass', n: r + (b % 2 ? 7 : 0), d: 0.4 * tr.spb, v: 0.85 }); ev.push({ t: e.t + b + 0.5, i: 'bass', n: r + 12, d: 0.35 * tr.spb, v: 0.75 }); } break;
         case 'ostinato': for (let b = 0; b < e.d; b += 0.5) ev.push({ t: e.t + b, i: 'bass', n: r + ((b * 2) % 4 === 3 ? 12 : (b * 2) % 4 === 2 ? 7 : 0), d: 0.45 * tr.spb, v: 0.9 }); break;
       }
       const bar = d.bar;
@@ -556,6 +583,8 @@ export class AudioEngine {
           case 'waltz': ev.push({ t: t0, i: 'kick', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 1, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); ev.push({ t: t0 + 2, i: 'shaker', n: 0, d: 0.1, v: 0.8 }); break;
           case 'tribal': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.35 }); ev.push({ t: t0 + 2.5, i: 'taiko', n: 0, d: 0.1, v: 0.22 }); ev.push({ t: t0 + 3, i: 'taiko', n: 0, d: 0.1, v: 0.25 }); break;
           case 'festa': for (let s = 0; s < bar; s++) { ev.push({ t: t0 + s, i: s % 2 ? 'shaker' : 'taiko', n: 0, d: 0.1, v: s % 2 ? 1 : 0.42 }); ev.push({ t: t0 + s + 0.5, i: 'shaker', n: 0, d: 0.1, v: 0.6 }); } ev.push({ t: t0 + 2.5, i: 'taiko', n: 0, d: 0.1, v: 0.24 }); ev.push({ t: t0 + 3.5, i: 'taiko', n: 0, d: 0.1, v: 0.3 }); break;
+          case 'passo': for (let s = 0; s < bar; s++) { ev.push({ t: t0 + s, i: 'kick', n: 0, d: 0.1, v: s ? 0.6 : 0.85 }); ev.push({ t: t0 + s + 0.5, i: 'hat', n: 0, d: 0.05, v: 0.9 }); } ev.push({ t: t0 + 1, i: 'snare', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 3, i: 'snare', n: 0, d: 0.1, v: 0.38 }); break;
+          case 'levare': for (let s = 0; s < bar; s++) { ev.push({ t: t0 + s, i: 'kick', n: 0, d: 0.1, v: 0.75 }); ev.push({ t: t0 + s + 0.5, i: 'snare', n: 0, d: 0.1, v: s % 2 ? 0.5 : 0.3 }); ev.push({ t: t0 + s + 0.5, i: 'hat', n: 0, d: 0.05, v: 1 }); } ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.35 }); break;
           case 'pulse': ev.push({ t: t0, i: 'taiko', n: 0, d: 0.1, v: 0.3 }); ev.push({ t: t0 + 0.5, i: 'taiko', n: 0, d: 0.1, v: 0.15 }); break;
           case 'battle':
             for (let s = 0; s < bar; s += 0.5) ev.push({ t: t0 + s, i: 'hat', n: 0, d: 0.05, v: 0.8 });
@@ -580,8 +609,8 @@ export class AudioEngine {
       const t = tr.start + (tr.loop * tr.loopLen + e.t) * tr.spb;
       if (t > ahead) break;
       if (t >= c.currentTime - 0.05 && this.layerOn(tr, e.L)) {
-        const hum = e.L === 'drums' ? 0 : (Math.random() - 0.5) * 0.012, vel = e.v * (e.L === 'lead' && tr.loop % 4 === 3 ? 0.8 : 1) * (0.92 + Math.random() * 0.16);
-        const n = e.L === 'lead' && tr.loop % 4 === 3 && tr.def.leadInst !== 'brass' ? e.n - 12 : e.n;
+        const hum = e.L === 'drums' || tr.def.drums === 'passo' ? 0 : (Math.random() - 0.5) * 0.012, vel = e.v * (e.L === 'lead' && tr.loop % 4 === 3 ? 0.8 : 1) * (0.92 + Math.random() * 0.16);
+        const n = e.L === 'lead' && tr.loop % 4 === 3 && !['brass', 'organ'].includes(tr.def.leadInst) ? e.n - 12 : e.n;
         this.inst(e.L === 'lead' && tr.loop % 4 === 3 && tr.def.altInst ? tr.def.altInst : e.i, n, Math.max(t + hum, c.currentTime), e.d, vel, tr.gain);
       }
       tr.evIdx++;
@@ -593,6 +622,7 @@ export class AudioEngine {
     const k = tr.loop, battle = tr.name === 'boss';
     if (battle) return L !== 'counter' || k % 2 === 1;
     if (tr.name === 'valley' && this.valleyK !== undefined && this.valleyK < 4) return L === 'arp' || (L === 'pad' && this.valleyK > 1) || (L === 'bass' && this.valleyK > 1) || (L === 'counter' && this.valleyK > 2) || (L === 'drums' && this.valleyK > 2);
+    if (tr.name === 'organo') return ({ arp: 1, pad: 2, counter: 3, lead: 3 }[L] ?? 0) <= (this.strati ?? 3); if (tr.name === 'contrattempo' || tr.name === 'organofesta') return true; // the hall follows the notes: none may be missing
     if (L === 'counter') return k % 3 !== 0;
     if (tr.name === 'festa') return true;
     if (L === 'drums') return k > 0 || !tr.def.leadInst || tr.name === 'village';

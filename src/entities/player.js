@@ -473,14 +473,15 @@ export class Player {
 
   // ---------------------------------------------------------------- actions
   startAttack(i) {
+    this.tempoK = this.game.level.alColpo?.(this);
     const g = this.game; if (g.level.home) return;
     this.state = 'attack'; this.attackIdx = i; this.waved = false; this.t2 = 0; this.queued = false; this.hitSet.clear();
     g.audio.play(i === 2 ? 'swingBig' : 'swing', { pitch: 0.9 + Math.random() * 0.2 });
     if (this.lockTarget) this.yaw = Math.atan2(this.lockTarget.pos.x - this.pos.x, this.lockTarget.pos.z - this.pos.z);
   }
-  startSpin() { this.did('spin'); this.state = 'spin'; this.t2 = 0; this.game.forge.spin(); this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
+  startSpin() { this.tempoK = this.game.level.alColpo?.(this); this.did('spin'); this.state = 'spin'; this.t2 = 0; this.game.forge.spin(); this.hitSet.clear(); this.game.audio.play('swingBig'); this.game.audio.play('swing', { delay: 0.15 }); this.chargeReady = false; }
   // only where the valley is seen from the side (the shadow theatre): a real jump, higher the longer the key is held
-  hop() { const g = this.game; this.rollBuf = 0; this.coyT = 0; if (this.state !== 'normal') this.state = 'normal'; this.vel.y = 11.9; this.onGround = false; this.hopping = true; this.pos.y += 0.02; g.audio.play('swing', { vol: 0.25, pitch: 1.5 }); g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 3, g.level.dustColor); }
+  hop() { const g = this.game; this.rollBuf = 0; this.coyT = 0; if (this.state !== 'normal') this.state = 'normal'; this.vel.y = 11.9; this.onGround = false; this.hopping = true; this.pos.y += 0.02; g.level.alSalto?.(this); g.audio.play('swing', { vol: 0.25, pitch: 1.5 }); g.particles.dust(this.pos.x, this.pos.y, this.pos.z, 3, g.level.dustColor); }
   startRoll(wish) {
     if (this.game.level.flat || this.game.level.salto) { if (this.onGround || this.coyT > 0) this.hop(); else this.state = 'normal'; return; }
     this.did('roll'); this.state = 'roll'; this.t2 = 0; this.rollCut = false;
@@ -615,7 +616,7 @@ export class Player {
   swordBase() { const v = this.sword.userData.baseLocal.clone(); return this.sword.localToWorld(v); }
   swingHits(range, arcCos, dmg, kind, atk = SPIN) {
     if (mealGives(this.game.save, 'forza')) dmg++; if (this.game.save.items.emberBlade) dmg++; dmg += this.game.forge.bonus + this.game.tower.power;
-    const g = this.game; const fwd = this.facing.clone(), rip = this.ripT > 0; if (rip) dmg *= 2;
+    const g = this.game; const fwd = this.facing.clone(), rip = this.ripT > 0; if (rip) dmg *= 2; if (g.level.alColpo) dmg *= this.tempoK || 1;
     for (const e of g.level.entities) {
       if (!e.alive || !e.hurt || this.hitSet.has(e)) continue;
       const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z; const d = Math.hypot(dx, dz);
