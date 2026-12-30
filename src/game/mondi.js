@@ -8,7 +8,7 @@ const V0 = (n) => [n.pos.x, n.pos.z];
 // id, name, what it is, the flag that says it is done, hour of the day, who to stand in front of, what to do
 export const MONDI = [
   { id: 'hotel', nome: 'Il Grand Hotel Penombra', t: 'Una casa di bambole, nove stanze e troppi ospiti', fine: 'hotelFine', ora: 0.7, chi: (g) => g.hotel.ambE, fa: (g) => g.hotel.talk() },
-  { id: 'zucche', nome: 'Il Gran Premio delle Zucche', t: 'Kart, sbandate e una lumaca con molta fretta', fine: 'zuccheFine', ora: 0.42, chi: (g) => g.zucche.ruz, fa: (g) => g.zucche.talk() },
+  { id: 'zucche', nome: 'Il Gran Premio delle Zucche', t: 'Kart per uno o per due, e una lumaca con molta fretta', fine: 'zuccheFine', ora: 0.42, chi: (g) => g.zucche.ruz, fa: (g) => g.zucche.talk() },
   { id: 'fuochi', nome: 'La Notte dei Fuochi', t: 'Componi lo spettacolo, poi alza gli occhi', fine: 'fuochiFine', ora: 0.86, chi: (g) => g.fuochi.mic, fa: (g) => g.fuochi.talk() },
   { id: 'giostre', nome: 'Il Luna Park spento', t: 'Autoscontri, montagne russe, specchi che mentono', fine: 'giostreFine', ora: 0.79, chi: (g) => g.giostre.gir, fa: (g) => g.giostre.talk() },
   { id: 'occhio', nome: 'Il Museo del Colpo d\'Occhio', t: 'Le cose sono grandi quanto ti sembrano', fine: 'occhioFine', ora: 0.42, chi: (g) => g.occhio.pal, fa: (g) => g.occhio.talk() },

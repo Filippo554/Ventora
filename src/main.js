@@ -255,10 +255,10 @@ class Game {
     if (qualityChanged) this.resize();
   }
   resize() {
-    const w = innerWidth, h = innerHeight;
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight, meta = this.zucche?.vera ? 2 : 1; // two at the wheel: each has half
+    this.camera.aspect = w / meta / h; this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
-    this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
+    this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w / meta, h);
     for (const lv of [this.overworld, this.dungeon]) if (lv && lv.particles) lv.particles.setScale(h * this.renderer.getPixelRatio());
   }
   snapshot() { return { save: this.save }; }
@@ -1257,7 +1257,7 @@ class Game {
     this.print.uniforms.uTime.value = this.time;
     this.updateRays();
     if (this.level && this.level.slots && this.player) this.level.slots.update(dt, this.player.pos);
-    if (!this.borgo.eye.full) this.composer.render(dt);
+    if (this.zucche.vera && this.zucche.doppio) this.zucche.disegna(dt); else if (!this.borgo.eye.full) this.composer.render(dt);
     this.album.drawn(); if (this.photoShot) this.takePhoto();
     inp.endFrame();
   }

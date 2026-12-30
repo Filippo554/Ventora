@@ -59,6 +59,8 @@ export const ACH = [
   { id: 'hotelFine', name: 'Offre la casa', desc: 'Salda il conto del Grand Hotel Penombra.', ok: (S) => S.flags.hotelFine },
   { id: 'hotelCart', name: 'Saluti da qui', desc: 'Trova le sei cartoline dell\'albergo.', ok: (S) => S.flags.hotelCart },
   { id: 'zucche', name: 'Patente vegetale', desc: 'Finisci una corsa del Gran Premio delle Zucche.', ok: (S) => Object.keys(S.zucche?.rec || {}).length > 0 },
+  { id: 'duello', name: 'Sulla stessa poltrona', desc: 'Finisci un testa a testa: due persone, due ortaggi, uno schermo.', ok: (S) => (S.zucche?.duelli || 0) > 0 },
+  { id: 'cronoOro', name: 'Più veloce di ieri', desc: 'Oro nella prova a tempo su tutte e tre le piste delle zucche.', ok: (S) => ['orto', 'cucina', 'comete'].every((k) => S.zucche?.crono?.[k]?.m === 3) },
   { id: 'zuccheCoppa', name: 'Piano, adesso', desc: 'Arriva davanti a Lampo su tutte e tre le piste.', ok: (S) => S.flags.zuccheFine },
   { id: 'zuccheOro', name: 'Tre volte primo posto', desc: 'Vinci su tutte e tre le piste del Gran Premio.', ok: (S) => ['orto', 'cucina', 'comete'].every((k) => S.zucche?.rec?.[k]?.p === 1) },
   { id: 'stelline', name: 'Occhio di lince', desc: 'Trova le cinque stelline del museo.', ok: (S) => S.flags.occhioStelle },

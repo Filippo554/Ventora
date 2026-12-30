@@ -111,6 +111,12 @@ export class GamepadInput {
       if (this.hit(B.A) || this.hit(B.X) || this.hit(B.RT)) this.tap('KeyE'); if (this.hit(B.B) || this.hit(B.START)) this.tap('Escape');
       return;
     }
+    // at the wheel: A or RT to go, B or LT to stop, a shoulder to slide, X or Y for what is in the basket
+    if (g.zucche?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
+      this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (this.steer !== undefined) { this.steer = undefined; this.hold('KeyW', false); this.hold('KeyS', false); }
     const teaching = !!g.flute?.listening; // a lesson: the player repeats the song during a scene
     const flute = g.mode === 'flute' || teaching;
     const dialog = !teaching && (g.mode === 'dialog' || g.mode === 'cutscene' || g.ui.choiceResolve);

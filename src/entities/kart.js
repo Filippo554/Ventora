@@ -65,9 +65,10 @@ export class Parco {
 export const CARICA = [0.75, 1.55, 2.6], SPINTE = [0.75, 1.25, 1.95], LUCE = ['#6ad0ff', '#ffb030', '#d86aff'];
 export class Kart {
   constructor(gara, p, i) {
-    this.G = gara; this.p = p; this.i = i; this.nome = p.nome; this.io = i === 0; this.s = this.d = this.h = this.v = this.a = this.vh = this.ster = 0; this.prog = 0; this.spinta = 0; this.dr = 0; this.car = 0; this.gira = 0; this.bolla = 0; this.inv = 0; this.semi = 0; this.ogg = null; this.n = 0; this.scia = 0; this.fine = 0; this.pos = V(); this.f = {}; this.vis = 0; this.salto = 0; this.cade = 0; this.lin = 0; this.rit = 0.5 + Math.random(); this.rnd = Math.random() * 9;
+    this.G = gara; this.p = p; this.i = i; this.nome = p.nome; this.io = i === 0; this.io2 = false; this.s = this.d = this.h = this.v = this.a = this.vh = this.ster = 0; this.prog = 0; this.spinta = 0; this.dr = 0; this.car = 0; this.gira = 0; this.bolla = 0; this.inv = 0; this.semi = 0; this.ogg = null; this.n = 0; this.scia = 0; this.fine = 0; this.pos = V(); this.f = {}; this.vis = 0; this.salto = 0; this.cade = 0; this.lin = 0; this.rit = 0.5 + Math.random(); this.rnd = Math.random() * 9;
   }
-  get max() { return VMAX * (1 + this.semi * 0.005) * (this.spinta > 0 ? 1.36 : this.scia > 0.8 ? 1.07 : 1) * (this.io ? 1 : (this.p.abi || 1) * (this.el || 1)); }
+  get max() { return VMAX * (1 + this.semi * 0.005) * (this.spinta > 0 ? 1.36 : this.scia > 0.8 ? 1.07 : 1) * (this.um ? 1 : (this.p.abi || 1) * (this.el || 1)); }
+  get um() { return this.io || this.io2; } // somebody's hands on the wheel
   get livello() { return this.car > CARICA[2] ? 3 : this.car > CARICA[1] ? 2 : this.car > CARICA[0] ? 1 : 0; }
   posa(prog, d) { this.prog = prog; this.d = d; this.s = prog; this.v = this.a = this.h = this.vh = 0; }
   spingi(t) { this.spinta = Math.max(this.spinta, t); this.v = Math.max(this.v, Math.min(this.max, this.v + 7)); }
@@ -93,7 +94,7 @@ export class Kart {
     // the edge: a rail, or nothing at all
     if (Math.abs(this.d) > w) { const e = Math.sign(this.d); if (this.G.sponda(this.s, e)) { const q = Math.abs(Math.sin(this.a)) * this.v; this.d = e * w; if (this.a * e > 0) { this.a *= -0.25; if (q > 4) { this.v *= 1 - Math.min(0.42, q * 0.022); this.dr = this.car = 0; this.G.botto(this, q, e); } } } else if (Math.abs(this.d) > w + 1.3 && this.h < 0.3) { this.cade = 1.25; this.vh = 2; this.dr = this.car = this.spinta = 0; this.G.caduto(this); } }
     // a wedge of cheese lifts, and at the end of it one flies
-    const rh = this.G.rampa(this); if (rh !== null && this.v > 0 && this.vh <= 0.5 && rh > this.h - 0.12) { this.h = rh; this.vh = 0; this.ramp = true; return; } if (this.ramp) { this.ramp = false; if (this.h > 0.9) { this.vh = Math.min(9.5, 1.5 + this.v * 0.24); this.salto = 1; if (this.io) this.G.suono('whoosh', this, 0.5, 0.8); } }
+    const rh = this.G.rampa(this); if (rh !== null && this.v > 0 && this.vh <= 0.5 && rh > this.h - 0.12) { this.h = rh; this.vh = 0; this.ramp = true; return; } if (this.ramp) { this.ramp = false; if (this.h > 0.9) { this.vh = Math.min(9.5, 1.5 + this.v * 0.24); this.salto = 1; if (this.um) this.G.suono('whoosh', this, 0.5, 0.8); } }
     // in the air: gravity is whatever the road says
     if (aria) { this.vh -= 25 * dt; this.h += this.vh * dt; if (this.h <= 0) { this.h = 0; const g = this.vh < -6; this.vh = 0; this.sq = g ? 1 : 0.4; if (this.salto) { if (this.salto === 2) { this.spingi(0.85); this.G.turbo(this, 1); } this.salto = 0; } if (g) this.G.atterra(this); } }
   }
