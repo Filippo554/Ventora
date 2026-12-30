@@ -501,6 +501,7 @@ export class UI {
     const hp = S.heartPieces || 0, songs = Object.keys(SONGS).filter((k) => S.songs[k]).length, songN = Object.keys(SONGS).length;
     const col = [q(hp >= HEART_TOTAL ? 'done' : 'on', 'Frammenti di cuore', 'Sparsi per la valle, nascosti o in premio. Ogni quattro, un cuore in più.', bar(hp, HEART_TOTAL) + `<small>${hp}/${HEART_TOTAL} trovati</small>`),
       q(songs >= songN ? 'done' : 'on', 'Melodie del flauto', 'Antiche canzoni incise nella pietra della valle.', bar(songs, songN) + `<small>${songs}/${songN} imparate</small>`)];
+    if (F.inDue) { const D = this.game.duo.S; col.push(q('on', 'In due', 'Quello che Scintilla ha fatto per Arin finora.', `<small>${D.raccolte} oggetti raccolti · ${D.lampi} nemici abbagliati · ${D.frecce} frecce accese · ${D.cuori} cuori donati · ${D.salvi} ${D.salvi === 1 ? 'volta' : 'volte'} Arin di nuovo in piedi</small>`)); }
     const done = side.filter((h) => h.includes('q done')).length;
     return `<h3 class="cz kbh">Storia</h3><div class="quests">${out.join('')}</div>
       <h3 class="cz kbh">Missioni secondarie <small>${done}/${side.length}</small></h3><div class="quests">${side.join('')}</div>
@@ -529,9 +530,10 @@ export class UI {
       ['Pausa / mappa', `${k(ps ? 'Options' : 'Start')} · ${k(ps ? 'Share' : 'View')} apre la mappa`], ['Nei menu', `Croce o levetta, ${f('A', '✕')} conferma, ${f('B', '○')} indietro, ${k(ps ? 'L1' : 'LB')}${k(ps ? 'R1' : 'RB')} cambia scheda`],
     ];
     const grid = (r) => `<div class="grid2">${r.map(([a, b]) => `<div class="ctl"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+    const duo = '<h3 class="cz" style="margin:18px 0 10px;color:var(--gold)">In due: Scintilla</h3>' + grid(this.game.duo.righe());
     const padFirst = this.game.gamepad?.active;
     const kbH = '<h3 class="cz" style="margin:4px 0 10px;color:var(--gold)">Tastiera e mouse</h3>', padH = '<h3 class="cz" style="margin:18px 0 10px;color:var(--gold)">Controller</h3>';
-    return padFirst ? padH.replace('18px', '4px') + grid(pad) + kbH.replace('4px', '18px') + grid(rows) : kbH + grid(rows) + padH + grid(pad);
+    return (padFirst ? padH.replace('18px', '4px') + grid(pad) + kbH.replace('4px', '18px') + grid(rows) : kbH + grid(rows) + padH + grid(pad)) + duo;
   }
   isFullscreen() { try { return window.ventoraDesktop ? window.ventoraDesktop.isFullscreen() : !!document.fullscreenElement; } catch (e) { return false; } }
   setFullscreen(on) {
@@ -561,6 +563,9 @@ export class UI {
       <label class="opt"><span>Campo visivo</span><input type="range" id="o-fov" min="50" max="80" step="1" value="${s.fov || 60}"><output>${s.fov || 60}°</output></label>
       <label class="opt"><span>Scuotimento telecamera</span><input type="range" id="o-shake" min="0" max="1" step="0.1" value="${shakeV(s)}"><output>${Math.round(shakeV(s) * 100)}%</output></label>
       <label class="opt"><span>Vibrazione controller</span><input type="checkbox" id="o-rumble" ${s.rumble !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
+      ${this.game.touch ? '' : `<h3 class="cz kbh">In due</h3>
+      <label class="opt"><span>Chi guida Scintilla</span><select id="o-duo"><option value="auto">Il secondo controller, premendo A</option><option value="pad">L'unico controller (Arin con tastiera e mouse)</option><option value="mouse">Il mouse (Arin con il controller)</option><option value="no">Nessuno</option></select><span></span></label>
+      <p style="opacity:.7;font-size:14px">Chi sta accanto vola con Arin: Scintilla è una lucciola che raccoglie gemme, acceca i nemici, accende le frecce e, a lanterna piena, restituisce un cuore.</p>`}
       <h3 class="cz kbh">Gioco</h3>
       <label class="opt"><span>Difficoltà</span><select id="o-diff"><option value="facile">Storia (danni dimezzati)</option><option value="normale">Normale</option><option value="difficile">Eroica (danni +50%)</option></select><span></span></label>
       <label class="opt"><span>Meteo dinamico</span><input type="checkbox" id="o-weather" ${s.weather !== false ? 'checked' : ''} style="width:24px;height:24px"><span></span></label>
@@ -606,6 +611,7 @@ export class UI {
     const sel = (id, key, v) => { const el = root.querySelector('#' + id); el.value = String(v); if (el.selectedIndex < 0) el.selectedIndex = 1; el.addEventListener('change', () => { s[key] = +el.value; g.applySettings(); }); };
     sel('o-tspeed', 'textSpeed', s.textSpeed || 55); sel('o-tsize', 'textSize', s.textSize || 1);
     const pick = (id, key, v) => { const el = root.querySelector('#' + id); el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; el.addEventListener('change', () => { s[key] = el.value; g.applySettings(); }); };
+    if (root.querySelector('#o-duo')) pick('o-duo', 'duo', s.duo || 'auto');
     pick('o-flash', 'flashes', s.flashes || 'full'); pick('o-lowhp', 'lowHpAlarm', s.lowHpAlarm || 'loop');
     bind('o-bright', 'bright', (v) => Math.round(v * 100) + '%');
     bind('o-shake', 'shake', (v) => Math.round(v * 100) + '%');

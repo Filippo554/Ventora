@@ -14,16 +14,17 @@ export class GamepadInput {
     this.style = 'xbox'; this.rumbleUntil = 0; this.rumbleS = 0;
     addEventListener('gamepadconnected', (e) => {
       this.style = /054c|playstation|dualshock|dualsense/i.test(e.gamepad.id) ? 'ps' : 'xbox';
-      game.ui?.toast?.('Controller collegato');
+      const n = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected && p.buttons.length >= 12).length : 1;
+      game.ui?.toast?.(n > 1 && (game.settings?.duo || 'auto') === 'auto' ? 'Secondo controller: premi A per volare con Arin' : 'Controller collegato', n > 1 ? 5000 : undefined);
     });
     addEventListener('gamepaddisconnected', () => { if (!this.pad()) { this.setActive(false); this.releaseAll(); game.ui?.toast?.('Controller scollegato'); } });
-    const kb = (e) => { if (e.isTrusted) this.setActive(false); };
+    const kb = (e) => { if (e.isTrusted && !this.g.duo?.mouse) this.setActive(false); };
     addEventListener('keydown', kb, true); addEventListener('mousedown', kb, true);
-    addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.setActive(false); }, true);
+    addEventListener('mousemove', (e) => { if (e.isTrusted && !this.g.duo?.mouse && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.setActive(false); }, true);
   }
   pad() {
     const ps = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const p of ps) if (p && p.connected && p.buttons.length >= 12) return p;
+    const hers = this.g.duo ? this.g.duo.idx : -1; for (let i = 0; i < ps.length; i++) { const p = ps[i]; if (i !== hers && p && p.connected && p.buttons.length >= 12) return p; } // the second player's is not ours
     return null;
   }
   setActive(on) {

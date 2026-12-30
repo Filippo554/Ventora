@@ -57,6 +57,7 @@ export class Input {
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousedown', (e) => {
       if (e.target !== canvas && !this.locked) return;
+      if (this.due) { this.due(e.button); e.preventDefault(); return; } // the mouse is the second player's
       this.mouse.buttons |= 1 << e.button;
       this.mPressed.add(e.button);
       if (e.button === 1) e.preventDefault();
@@ -72,7 +73,7 @@ export class Input {
         this.mouse.dx += e.movementX; this.mouse.dy += e.movementY;
       }
     });
-    canvas.addEventListener('wheel', (e) => { this.mouse.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { if (this.due) { this.dueWheel = Math.sign(e.deltaY); e.preventDefault(); return; } this.mouse.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
       this.locked = document.pointerLockElement === canvas;
@@ -95,7 +96,7 @@ export class Input {
   label(canon) { return keyName(this.keyFor(canon)); }
   norm(e) { const r = this.remap && this.remap.get(e.code); return r || e.code; }
   requestLock() {
-    if (this.locked || this.lockPermanent) return;
+    if (this.locked || this.lockPermanent || this.due) return;
     this.lockAsked = navigator.userActivation ? navigator.userActivation.isActive : true;
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: false });

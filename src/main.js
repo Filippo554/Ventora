@@ -66,6 +66,7 @@ import { Lune } from './game/lune.js';
 import { Tela } from './game/tela.js';
 import { Treno } from './game/treno.js';
 import { Organo } from './game/organo.js';
+import { Duo } from './game/duo.js';
 import { TideTemple } from './world/temple3.js';
 import { L, WORLD, HALF } from './world/terrain.js';
 import { Slime, BrambleKnight, Bat } from './entities/enemies.js';
@@ -178,7 +179,7 @@ class Game {
     this.story = new Story(this);
     this.vlights = VLIGHTS; // the virtual lights alive (read by the checks)
     this.fishing = new Fishing(this);
-    this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.libro = new Libro(this); this.teatro = new Teatro(this); this.gigante = new Gigante(this); this.lune = new Lune(this); this.tela = new Tela(this); this.treno = new Treno(this); this.organo = new Organo(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
+    this.duo = new Duo(this); this.archery = new Archery(this); this.race = new Race(this); this.dream = new Dream(this); this.silence = new Silence(this); this.sea = new Sea(this); this.dive = new Dive(this); this.album = new Album(this); this.forge = new Forge(this); this.tower = new Tower(this); this.fox = new Volpe(this); this.mine = new Mine(this); this.orto = new Orto(this); this.masks = new Masks(this); this.mercato = new Mercato(this); this.giornata = new Giornata(this); this.stagioni = new Stagioni(this); this.desert = new Desert(this); this.meadow = new Meadow(this); this.borgo = new Borgo(this); this.maestro = new Maestro(this); this.tempo = new Tempo(this); this.ora = new Ora(this); this.libro = new Libro(this); this.teatro = new Teatro(this); this.gigante = new Gigante(this); this.lune = new Lune(this); this.tela = new Tela(this); this.treno = new Treno(this); this.organo = new Organo(this); this.secondo = new Secondo(this); this.lenta = new Lenta(this); this.festa = new Festa(this); this.snow = new Snow(this); this.cooking = new Cooking(this); this.sky = new Sky(this); this.isles = new Isles(this); this.flame = new Flame(this);
     this.ach = new Achievements(this);
     this.title = new TitleScreen(this);
     this.save = defaultSave();
@@ -192,7 +193,7 @@ class Game {
     window.__game = this; this.THREE = THREE;
     this.watchErrors();
     this.input.onLockChange = (locked) => {
-      if (!locked && ['play', 'flute'].includes(this.mode) && !this.input.lockFailed) this.pause();
+      if (!locked && ['play', 'flute'].includes(this.mode) && !this.input.lockFailed && !this.input.due) this.pause();
       document.getElementById('clickhint').classList.add('hide');
     };
     this.canvas.addEventListener('click', () => {
@@ -948,6 +949,7 @@ class Game {
     return list.map((x) => x.e);
   }
   onPlayerDeath() {
+    if (this.duo.salva()) return; // whoever plays beside had a full lamp
     const p = this.player;
     p.state = 'dead'; p.t2 = 0; p.setLock(null);
     this.mode = 'dying'; this.audio.stopMusic(0.5); this.audio.play('gameOver');
@@ -1225,7 +1227,7 @@ class Game {
     const inp = this.input;
     this.time += dt; this.secondo.update();
     this.audio.update();
-    this.gamepad.update(dt); // before the tickers: a flute lesson reads the pad's notes in one of them
+    this.duo.leggi(); this.gamepad.update(dt); // before the tickers: a flute lesson reads the pad's notes in one of them
     for (const f of [...this.tickers]) f(dt);
     this.ach.update(dt);
     this.ui.tipTick(dt);
@@ -1286,7 +1288,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt); this.duo.update(dt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

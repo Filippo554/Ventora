@@ -626,7 +626,7 @@ export class Player {
       const dot = d > 0.01 ? (dx * fwd.x + dz * fwd.z) / d : 1;
       if (dot < arcCos && d > (e.radius || 0.5) + 0.4) continue;
       this.hitSet.add(e);
-      const res = e.hurt(dmg, { from: this.pos, kind, knock: atk.knock, dir: new THREE.Vector3(dx, 0, dz).normalize() });
+      const res = e.hurt(dmg + g.duo.piu(e), { from: this.pos, kind, knock: atk.knock, dir: new THREE.Vector3(dx, 0, dz).normalize() });
       if (res === false) continue; if (rip && res !== 'soft' && res !== 'blocked') { this.ripT = 0; g.particles.ring(e.pos.x, ey, e.pos.z, '#ffe9a0', 1.8, 24); }
       const hp = new THREE.Vector3(e.pos.x - dx / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8, ey, e.pos.z - dz / Math.max(d, 0.01) * (e.radius || 0.5) * 0.8);
       if (res === 'blocked') {
