@@ -232,7 +232,7 @@ export class UI {
   // ---------------------------------------------------------------- dialogue
   line(name, text, opts = {}) {
     const d = $('dlg');
-    d.classList.remove('hide'); d.classList.toggle('cine', !!opts.cinematic);
+    d.classList.remove('hide'); d.classList.toggle('cine', !!opts.cinematic); this.dlgChi = name || '';
     $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
     $('choices').innerHTML = '';
     const el = $('dlgtxt'); el.textContent = '';
