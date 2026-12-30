@@ -398,6 +398,25 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the alley at night: a tiptoe in minor, a chase that trips over itself, and the waltz of the Sundays
+  vicolo: {
+    bpm: 104, bar: 4,
+    chords: 'Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 Gm:4 A:4 F:4 C:4 Gm:4 Dm:4 Bb:4 Gm:4 A:4 Dm:4',
+    lead: 'r:1 D5:.5 F5:.5 A5:1 r:1 r:1 G#5:.5 A5:.5 F5:1 D5:1 r:1 A#4:.5 D5:.5 G5:1 r:1 E5:.5 C#5:.5 A4:1 r:2 r:1 D5:.5 F5:.5 A5:1 D6:1 C6:.5 A#5:.5 F5:1 D5:2 A#5:1 A5:.5 G5:.5 D5:1 r:1 C#5:.5 E5:.5 A5:1 r:2 C6:1 A5:.5 F5:.5 C5:2 E5:1 G5:.5 E5:.5 C5:1 r:1 A#5:.5 A5:.5 G5:1 D5:1 r:1 F5:.5 E5:.5 D5:1 r:2 D5:.5 F5:.5 A#5:1 A5:.5 F5:.5 D5:1 G5:.5 A#5:.5 D6:1 C6:.5 A#5:.5 G5:1 A5:1 E5:.5 C#5:.5 A4:1 C#5:1 D5:2 r:2',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, -1, 2, -1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  vicolocaccia: {
+    bpm: 168, bar: 4,
+    chords: 'Dm:4 Dm:4 A:4 A:4 Dm:4 Gm:4 A:4 Dm:4',
+    lead: 'D5:.5 E5:.5 F5:.5 D5:.5 A5:1 F5:1 D5:.5 E5:.5 F5:.5 D5:.5 A5:1 r:1 C#5:.5 D5:.5 E5:.5 C#5:.5 G5:1 E5:1 A5:.5 G5:.5 F5:.5 E5:.5 C#5:1 r:1 D6:.5 C6:.5 A5:.5 F5:.5 D5:1 F5:1 A#5:.5 A5:.5 G5:.5 D5:.5 A#4:1 D5:1 A5:.5 G#5:.5 A5:.5 E5:.5 C#5:1 E5:1 D5:1 A4:1 D5:1 r:1',
+    leadInst: 'pluck', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  vicolocena: {
+    bpm: 112, bar: 3,
+    chords: 'F:3 F:3 C:3 C:3 Gm:3 Gm:3 C:3 F:3 F:3 Dm:3 Bb:3 Bb:3 F:3 C:3 F:3 F:3',
+    lead: 'A5:2 C6:1 A5:2 F5:1 G5:2 E5:1 C5:3 A#5:2 D6:1 A#5:2 G5:1 E5:1 G5:1 A#5:1 A5:3 C6:2 F6:1 D6:2 A5:1 A#5:1 D6:1 F6:1 D6:3 C6:2 A5:1 G5:1 A5:1 G5:1 F5:3 r:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz',
+  },
   // the palace that lies: a clockwork in a key that keeps turning; the rubber's march; and what was missing
   palazzo: {
     bpm: 96, bar: 4,

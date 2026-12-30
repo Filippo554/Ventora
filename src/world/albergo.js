@@ -49,7 +49,7 @@ export function lumeggia(m, U, base) {
 // ---------------------------------------------------------------- papers and boards, drawn here
 const tela = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 const grana = (x, n, k, r) => { for (let i = 0; i < k; i++) { x.fillStyle = `rgba(${r() > 0.5 ? '255,240,215' : '15,5,15'},${r() * 0.07})`; x.fillRect(r() * n, r() * n, 2 + r() * 26, 1 + r() * 2); } };
-function carta([tipo, a, b, c]) {
+export function carta([tipo, a, b, c]) {
   return tela(512, (x, n) => {
     const r = mulberry32(tipo.length * 7 + a.charCodeAt(2)); x.fillStyle = a; x.fillRect(0, 0, n, n);
     const fiore = (u, v, s) => { x.save(); x.translate(u, v); x.scale(s, s); x.fillStyle = b; for (const k of [-1, 1]) { x.beginPath(); x.moveTo(0, 90); x.bezierCurveTo(k * 90, 60, k * 96, -20, k * 30, -34); x.bezierCurveTo(k * 62, -4, k * 40, 34, 0, 52); x.fill(); x.beginPath(); x.moveTo(0, 20); x.bezierCurveTo(k * 40, 0, k * 34, -60, 0, -96); x.fill(); x.beginPath(); x.arc(k * 50, -62, 12, 0, TAU); x.fill(); } x.fillStyle = c; x.beginPath(); x.ellipse(0, -16, 9, 26, 0, 0, TAU); x.fill(); for (const k of [-1, 1]) { x.beginPath(); x.arc(k * 24, 66, 6, 0, TAU); x.fill(); } x.restore(); };
@@ -61,7 +61,7 @@ function carta([tipo, a, b, c]) {
     if (tipo !== 'piastre' && tipo !== 'mosaico') grana(x, n, 700, r);
   });
 }
-function suolo([tipo, a, b]) {
+export function suolo([tipo, a, b]) {
   return tela(512, (x, n) => {
     const r = mulberry32(a.charCodeAt(3) + 5), leg = (u, v, w, h, c) => { x.save(); x.beginPath(); x.rect(u, v, w, h); x.clip(); x.fillStyle = c; x.fillRect(u, v, w, h); const L = w > h; for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(${r() > 0.5 ? '255,220,170' : '30,10,0'},${0.03 + r() * 0.08})`; if (L) x.fillRect(u, v + r() * h, w, 1 + r() * 2.5); else x.fillRect(u + r() * w, v, 1 + r() * 2.5, h); } x.strokeStyle = 'rgba(20,8,4,.55)'; x.lineWidth = 2; x.strokeRect(u, v, w, h); x.restore(); }; const m = (k) => '#' + C(a).lerp(C(b), k).getHexString();
     if (tipo === 'assi') for (let i = 0; i < 8; i++) { const o = r() * n; for (const k of [0, 1, 2]) leg((o + k * 256) % 768 - 256, i * 64, 256, 64, m(r())); }

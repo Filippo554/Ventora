@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  vicolo: { scarf: '#e8a04a', name: 'Manto del Gatto', how: 'Apparecchia la cena nel Vicolo dei Tre Camini', color: '#8a5c3a', look: { '1,1': '#4a2c1c', '0,1': '#f0dcc0' } },
   palazzo: { scarf: '#fff6e4', name: 'Manto a Filo d\'Inchiostro', how: 'Arriva in cima al Palazzo che Mente', color: '#46305a', look: { '1,1': '#f2e4c8', '0,1': '#e09a10' } },
   sospeso: { scarf: '#fff4d8', name: 'Manto di Seta dell\'Alba', how: 'Libera le ali di Tenaglia nel Bosco Sospeso', color: '#f6c2b0', look: { '1,1': '#e8a08a', '0,1': '#3f7a5a' } },
   officina: { scarf: '#e2a93a', name: 'Manto da Officina', how: 'Ridai la carica a Ferrovecchio', color: '#2f8f8a', look: { '1,1': '#2f7f7a', '0,1': '#b8542e' } },
