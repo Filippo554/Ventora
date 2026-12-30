@@ -59,7 +59,7 @@ export class Telaio {
 
   avanza(dt, C) { this.acc = Math.min(this.acc + dt, 0.07); while (this.acc >= DT) { this.acc -= DT; this.passo(DT, C); } }
   passo(dt, C) {
-    const P = this.P, m = this.m, v = this.v, om = this.om, R = this.R; if (!P.length) return; v[1] -= G * dt; this.terra = 0; this.bagnato = 0; this.sotto = 0; const vf = v[0] * R[2] + v[1] * R[5] + v[2] * R[8]; this.vf = vf;
+    const P = this.P, m = this.m, v = this.v, om = this.om, R = this.R; if (!P.length) return; v[1] -= G * dt; { const n = this.n.pallone || 0, L = n * PEZZI.pallone.F * clamp(1 - Math.max(0, this.pos[1] - (this.w.quota ?? 0)) / 95, 0.1, 1), W = m * G; this.reg = L > W ? W * (this.terra ? 0.7 : 1) / L : 1; } this.terra = 0; this.bagnato = 0; this.sotto = 0; const vf = v[0] * R[2] + v[1] * R[5] + v[2] * R[8]; this.vf = vf;
     this.sterzo += clamp(C.x * (0.52 / (1 + Math.abs(vf) * 0.055)) - this.sterzo, -2.6 * dt, 2.6 * dt); const cs = Math.cos(this.sterzo), sn = Math.sin(this.sterzo);
     if (this.salto > 0) this.salto -= dt; const scatta = C.azione && this.salto <= 0 && this.n.molla; if (scatta) this.salto = 0.9; if (C.azione && this.n.razzo && this.bru <= 0 && this.fuel >= 1) this.bru = 1.7; if (this.bru > 0) { this.bru -= dt; this.fuel = Math.max(0, this.bru / 1.7); } else this.fuel = Math.min(1, this.fuel + dt / 5); this.acceso = this.bru > 0;
     let su = 0, ali = 0; for (const p of P) {
@@ -68,7 +68,7 @@ export class Telaio {
       if (T.R) this.ruota(p, T, x, y, z, dt, C, cs, sn);
       else if (p.t === 'ventola') { const d = DIR[p.r], k = d[1] ? (C.su ? 1 : C.giu ? -0.35 : 0) : C.y; p.c += (k - p.c) * Math.min(1, dt * 6); if (Math.abs(p.c) > 0.01) { mv(R, d, FF); const s = T.F * p.c * (p.c < 0 ? 0.6 : 1) * dt; PP[0] = FF[0] * s; PP[1] = FF[1] * s; PP[2] = FF[2] * s; this.urto(PP, RR); } }
       else if (p.t === 'razzo') { if (this.acceso) { mv(R, DIR[p.r], FF); const s = T.F * dt; PP[0] = FF[0] * s; PP[1] = FF[1] * s; PP[2] = FF[2] * s; this.urto(PP, RR); } }
-      else if (p.t === 'pallone') { const q = clamp(1 - Math.max(0, y - (this.w.quota ?? 0)) / 95, 0.1, 1) * (C.su ? 1.32 : C.giu ? 0.55 : 1); su += T.F * q; PP[0] = 0; PP[1] = T.F * q * dt; PP[2] = 0; RR[1] += R[4] * 0.7; this.urto(PP, RR); }
+      else if (p.t === 'pallone') { const q = clamp(1 - Math.max(0, y - (this.w.quota ?? 0)) / 95, 0.1, 1) * (C.su ? 1.32 : C.giu ? Math.min(0.55, this.reg * 0.6) : this.reg); su += T.F * q; PP[0] = 0; PP[1] = T.F * q * dt; PP[2] = 0; RR[1] += R[4] * 0.7; this.urto(PP, RR); }
       else if (p.t === 'ala') { ali++; const e = p.r ? 0 : 1; FF[0] = R[e]; FF[1] = R[3 + e]; FF[2] = R[6 + e]; this.vel(RR, VP); const s = Math.hypot(VP[0], VP[1], VP[2]), n = dot(VP, FF), f = Math.max(0, VP[0] * R[2] + VP[1] * R[5] + VP[2] * R[8]); let k = -n * s * 13 + (p.r ? 0 : f * f * 0.85); k = clamp(k, -1500, 1500) * dt; PP[0] = FF[0] * k; PP[1] = FF[1] * k; PP[2] = FF[2] * k; this.urto(PP, RR); }
       if (scatta && p.t === 'molla') { const d = DIR[p.r]; mv(R, d, FF); let c = 0; for (let i = 1; i <= 4 && !c; i++) { const s = 0.4 + i * 0.35, X = x + FF[0] * s, Y = y + FF[1] * s, Z = z + FF[2] * s; if (Y < this.piano(X, Y + 0.3, Z)) c = 1 - i * 0.12; } p.car = 1; if (c) { const s = 1050 * c; PP[0] = -FF[0] * s; PP[1] = -FF[1] * s; PP[2] = -FF[2] * s; this.urto(PP, RR); this.scattata = true; } }
     }

@@ -31,8 +31,10 @@ export class CameraRig {
     if (level.shot && !this.cut && level.shot(this, dt, mouse)) { this.applyShake(dt); return; }
     // cutscene camera
     if (this.cut) {
-      if (this.cut.vp) this.cut.pos.addScaledVector(this.cut.vp, dt);
-      if (this.cut.vl) this.cut.look.addScaledVector(this.cut.vl, dt);
+      // a slow drift does not go on for ever: whoever takes their time over a line does not end up inside a wall
+      const du = this.cut.t = (this.cut.t || 0) + dt, dk = dt * Math.min(1, Math.max(0, 1 - (du - 10) / 5));
+      if (this.cut.vp) this.cut.pos.addScaledVector(this.cut.vp, dk);
+      if (this.cut.vl) this.cut.look.addScaledVector(this.cut.vl, dk);
       this.pos.lerp(this.cut.pos, 1 - Math.exp(-this.cut.speed * dt));
       this.lookAt.lerp(this.cut.look, 1 - Math.exp(-this.cut.speed * dt));
       cam.position.copy(this.pos); cam.lookAt(this.lookAt);

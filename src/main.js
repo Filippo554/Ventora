@@ -1412,6 +1412,7 @@ class Game {
     if (foe && !p.lockTarget) h.push(`${K.atk} spada · ${K.shield} scudo`, `${K.lock} aggancia · ${K.roll} ${salta ? 'salta' : 'capriola'}`);
     if (p.lockTarget) h.push(`${K.atk} spada · ${K.roll} ${salta ? 'salta' : 'capriola'}`, `${K.lock} sgancia · ${K.next} cambia bersaglio`);
     if (p.state === 'aim') h.push(`${K.shoot} scocca · ${K.bow} annulla`);
+    if (this.officina.on) { h.length = 0; h.push(...this.officina.dritte()); }
     const html = h.join('<br>');
     if (html !== this.lastHint) { this.ui.hint(html); this.lastHint = html; }
   }
