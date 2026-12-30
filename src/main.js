@@ -287,7 +287,7 @@ class Game {
     this.titleScreen();
     this.ui.doneLoading();
     let intent = null; try { intent = sessionStorage.getItem('ventora-intent'); sessionStorage.removeItem('ventora-intent'); } catch (e) {}
-    if (intent === 'new') this.newGame(); else if (intent === 'continue') this.continueGame(); else if (intent && intent.startsWith('mondo:')) this.mondi.go(intent.slice(6));
+    if (intent === 'new') this.newGame(); else if (intent === 'continue') this.continueGame(); else if (intent && intent.startsWith('mondo:')) this.mondi.go(intent.slice(6).replace('!', ''), intent.endsWith('!'));
     this.last = performance.now();
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -963,7 +963,7 @@ class Game {
   }
   onPlayerDeath() {
     if (this.duo.salva()) return; // whoever plays beside had a full lamp
-    const p = this.player;
+    this.mondi.ko(); const p = this.player;
     p.state = 'dead'; p.t2 = 0; p.setLock(null);
     this.mode = 'dying'; this.audio.stopMusic(0.5); this.audio.play('gameOver');
     this.flute.close();
@@ -1301,7 +1301,7 @@ class Game {
       for (const e of lv.entities) if (e.remove && e.obj) { lv.scene.remove(e.obj); }
       lv.entities = lv.entities.filter((e) => !e.remove);
     }
-    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.giostre.update(gdt); this.occhio.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt); this.duo.update(dt); this.mondi.update(); this.fuochi.update(gdt);
+    this.festa.update(gdt); this.snow.update(gdt); this.sky.update(gdt); this.isles.update(gdt); this.sea.update(gdt); this.album.update(gdt); this.forge.update(gdt); this.tower.update(gdt); this.fox.update(gdt); this.mine.update(gdt); this.orto.update(gdt); this.lenta.update(gdt); this.mercato.update(gdt); this.giornata.update(gdt); this.stagioni.update(gdt); this.desert.update(gdt); this.meadow.update(gdt); this.borgo.update(gdt, mouse); this.maestro.update(gdt); this.ora.update(gdt); this.libro.update(gdt); this.teatro.update(gdt); this.gigante.update(gdt); this.lune.update(gdt); this.tela.update(gdt); this.treno.update(gdt); this.organo.update(gdt); this.giostre.update(gdt); this.occhio.update(gdt); this.tempo.update(gdt); this.masks.update(gdt); this.cooking.update(gdt); this.flame.update(gdt); this.silence.update(gdt); this.duo.update(dt); this.mondi.update(gdt); this.fuochi.update(gdt);
     this.particles.update(gdt);
     // petals after ending
     if (this.petals && lv === this.overworld && rate(0.8, dt)) {

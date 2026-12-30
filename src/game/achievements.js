@@ -52,6 +52,7 @@ export const ACH = [
   { id: 'saltamolla', name: 'Lo sapevo', desc: 'Fai girare la Grande Ruota.', ok: (S) => S.flags.giostreFine },
   { id: 'fuochi', name: 'Naso all\'insù', desc: 'Accendi il tuo primo spettacolo sul lago.', ok: (S) => S.flags.fuochi },
   { id: 'fuochifine', name: 'Gran finale', desc: 'Esaudisci tutti i desideri della Notte dei Fuochi.', ok: (S) => S.flags.fuochiFine },
+  { id: 'mondiStelle', name: 'Cielo stellato', desc: 'Guadagna venti stelle nei Mondi.', ok: (S) => Object.values(S.mondiR || {}).reduce((n, r) => n + (r.s & 1) + (r.s >> 1 & 1) + (r.s >> 2 & 1), 0) >= 20 },
   { id: 'occhio', name: 'Guardare ma non toccare', desc: 'Entra nel museo più piccolo del mondo.', ok: (S) => S.flags.occhio },
   { id: 'magnifico', name: 'Un passo indietro', desc: 'Rimpicciolisci Sua Grandezza Magnifico.', ok: (S) => S.flags.occhioFine },
   { id: 'stelline', name: 'Occhio di lince', desc: 'Trova le cinque stelline del museo.', ok: (S) => S.flags.occhioStelle },
@@ -173,8 +174,10 @@ export class Achievements {
     this.t += dt; if (this.t < 1) return; this.t = 0;
     const g = this.g, S = g.save;
     if (!S || !['play', 'fishing', 'flute', 'dialog', 'cutscene', 'credits'].includes(g.mode)) return;
+    // the Worlds start with a valley already saved: what that start would give for free is not an achievement
+    if (g.mondi?.on && !this.dati) { const Z = g.mondi.seme(g.freshSave()); this.dati = new Set(ACH.filter((a) => { try { return a.ok(Z); } catch (e) { return false; } }).map((a) => a.id)); }
     for (const a of ACH) {
-      if (this.got[a.id]) continue;
+      if (this.got[a.id] || (g.mondi?.on && this.dati.has(a.id))) continue;
       let ok = false; try { ok = !!a.ok(S); } catch (e) {}
       if (ok) { this.got[a.id] = Date.now(); this.queue.push(a); }
     }

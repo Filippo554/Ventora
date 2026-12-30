@@ -23,34 +23,72 @@ export const MONDI = [
   { id: 'miniera', nome: 'La Miniera di Monte Brace', t: 'Una corsa in carrello tra i cristalli', ora: 0.45, dove: (g) => { const e = porta(g, 'La miniera'); return V0(e); }, fa: (g) => g.mine.ask() },
   { id: 'torre', nome: 'La Torre degli Echi', t: 'Dodici piani, ogni volta diversi', ora: 0.7, dove: (g) => V0(porta(g, 'Entra nella Torre degli Echi')), fa: (g) => g.tower.ask() },
 ];
+// what each world writes down, so that it can be played again from its first page: its own drawer in the save, and its flags.
+// People one has already met stay met, and presents stay given.
+export const PAGINE = {
+  giostre: ['giostre', 'giostre giostreFine giostreGettoni giostreRuota brucoTutte specchiNessuno'], occhio: ['occhio', 'occhio occhioFine occhioStelle'], treno: ['treno', 'treno trenoFine'],
+  organo: ['organo', 'organo organoFine organoFila organoNote'], tela: ['tela', 'tela telaFine'], lune: ['lune', 'lune luneFine'], gigante: ['gigante', 'gigante giganteFine scosse capreNives'],
+  teatro: ['teatro', 'teatro teatroFine stelleTeatro levaOmbre'], libro: ['libro', 'libro libroFine dragoAmico finali frasi parole'], ora: ['ora', 'ora oraFine oraPorta cucu cucuVisto oraCuore rispedito toc'],
+  erba: [null, 'erba erbaFine briciola mirtilla damafalce polline0 polline1 polline2 polline3 polline4'], deserto: [null, 'sabbia sabbiaFine surf sabir piramide corno mordisabbia'],
+};
+export const minuti = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, z = (n) => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(s % 60)}` : `${m}:${z(s % 60)}`; };
+const STELLE = ['Arriva in fondo', 'Arriva in fondo senza finire mai i cuori', 'Batti il tuo tempo'];
+const stelle = (r) => [0, 1, 2].map((i) => `<em class="${r && r.s & (1 << i) ? 'si' : ''}">★</em>`).join('');
 const porta = (g, l) => g.overworld.staticEntities.find((e) => e.interact && e.interact.label === l);
 
 export class Mondi {
   constructor(game) { this.game = game; this.qui = null; }
+  // save.mondiR = { id: { n: times finished, best: seconds, s: stars (bits) } }; save.corse = { id: { t, ko, sfida } } while one is being played
+  get R() { return (this.game.save.mondiR ||= {}); }
+  get corse() { return (this.game.save.corse ||= {}); }
+  static conta(S) { return Object.values(S?.mondiR || {}).reduce((n, r) => n + [1, 2, 4].filter((b) => r.s & b).length, 0); }
+  ko() { const c = this.on && this.qui && this.corse[this.qui]; if (c) c.ko = (c.ko || 0) + 1; }
   get on() { return this.game._slot === SLOT; }
   html() {
-    const S = this.game.readSlot(SLOT), F = S?.flags || {}, n = MONDI.filter((m) => m.fine && F[m.fine]).length, tot = MONDI.filter((m) => m.fine).length;
-    return `<p class="slotlead">Scegli e parti. È una partita a sé, già pronta: spada, scudo, arco e dieci cuori. Le tue avventure non cambiano.</p><div class="mondi">${MONDI.map((m) => `<button class="mondo" data-m="${m.id}"><img src="assets/mondi/${m.id}.webp" alt="" loading="lazy" width="432" height="243"><b>${m.nome}</b><span>${m.t}</span>${F[m.fine] ? '<i>Completato</i>' : ''}</button>`).join('')}</div>${S ? `<p class="mondi-fondo">Completati ${n} di ${tot}. <button class="btn small" id="b-mondi0">Ricomincia da capo</button></p>` : ''}`;
+    const S = this.game.readSlot(SLOT), F = S?.flags || {}, R = S?.mondiR || {}, n = MONDI.filter((m) => m.fine && (F[m.fine] || R[m.id])).length, tot = MONDI.filter((m) => m.fine).length, st = Mondi.conta(S);
+    return `<p class="slotlead">Scegli e parti. È una partita a sé, già pronta: spada, scudo, arco e dieci cuori. Le tue avventure non cambiano.</p><div class="mondi">${MONDI.map((m) => `<button class="mondo" data-m="${m.id}"><img src="assets/mondi/${m.id}.webp" alt="" loading="lazy" width="432" height="243"><b>${m.nome}</b><span>${m.t}</span>${R[m.id] ? `<i class="st">${stelle(R[m.id])}<s>${minuti(R[m.id].best)}</s></i>` : F[m.fine] ? '<i>Completato</i>' : ''}</button>`).join('')}</div>${S ? `<p class="mondi-fondo">Completati ${n} di ${tot} · ★ ${st} di ${Object.keys(PAGINE).length * 3} <button class="btn small" id="b-mondi0">Ricomincia da capo</button></p>` : ''}`;
   }
   open() {
     const g = this.game; g.ui.openModal('I Mondi', this.html(), (r) => {
-      r.querySelectorAll('.mondo').forEach((b) => b.addEventListener('click', () => { g.audio.play('select'); g.ui.hide('menuModal'); this.go(b.dataset.m); }));
+      r.querySelectorAll('.mondo').forEach((b) => b.addEventListener('click', () => { g.audio.play('select'); const id = b.dataset.m; if (PAGINE[id] && (g.readSlot(SLOT)?.mondiR || {})[id]) return this.scheda(id); g.ui.hide('menuModal'); this.go(id); }));
       const z = r.querySelector('#b-mondi0'); if (z) z.addEventListener('click', () => { if (!z.dataset.ok) { z.dataset.ok = 1; z.textContent = 'Cancello tutto? Premi ancora'; g.audio.play('menu'); return; } g.clearSlot(SLOT); g.audio.play('back'); this.open(); });
     }); document.querySelector('#menuModal .card').classList.add('largo');
   }
+  // a world already finished: its stars, its best time, and the way to play it again from the start
+  scheda(id) {
+    const g = this.game, m = MONDI.find((q) => q.id === id), S = g.readSlot(SLOT), r = S.mondiR[id], c = (S.corse || {})[id], viva = c && !S.flags[m.fine];
+    g.ui.openModal(m.nome, `<div class="mondo-s"><img src="assets/mondi/${id}.webp" alt="" width="432" height="243"><div><p class="mondo-t">${minuti(r.best)}<small>il tuo tempo migliore${r.n > 1 ? ` · finito ${r.n} volte` : ''}</small></p><ul>${STELLE.map((t, i) => `<li class="${r.s & (1 << i) ? 'si' : ''}">★ ${t}</li>`).join('')}</ul>
+      <div class="mondo-b"><button class="btn" id="b-msfida">Da capo, a tempo</button><button class="btn small" id="b-mentra">${viva ? 'Continua' : 'Entra e basta'}</button><button class="btn small" id="b-mtorna">Gli altri mondi</button></div></div></div>`, (k) => {
+      const f = (b, h) => k.querySelector(b).addEventListener('click', () => { g.audio.play('select'); h(); });
+      f('#b-msfida', () => { g.ui.hide('menuModal'); this.go(id, true); }); f('#b-mentra', () => { g.ui.hide('menuModal'); this.go(id); }); f('#b-mtorna', () => this.open());
+    }); document.querySelector('#menuModal .card').classList.add('largo');
+  }
+  // back to the first page of one world: nothing else in the save changes
+  daCapo(id) { const S = this.game.save, [k, fl] = PAGINE[id]; for (const f of fl.split(' ')) delete S.flags[f]; if (k && S[k]) { const rec = S[k].rec; delete S[k]; if (rec && id === 'giostre') S[k] = { acc: {}, rec, gett: [] }; } this.corse[id] = { t: 0, ko: 0, sfida: true }; }
+  // the last page: the stars earned, and a card that says so
+  arrivo(id) {
+    const g = this.game, m = MONDI.find((q) => q.id === id), c = this.corse[id], v = this.R[id], r = (this.R[id] = { n: (v?.n || 0) + 1, best: v ? Math.min(v.best, c.t) : c.t, s: v?.s || 0 }), rec = v && c.t < v.best, prima = r.s;
+    r.s |= 1 | (c.ko ? 0 : 2) | (rec ? 4 : 0); delete this.corse[id]; const el = document.getElementById('mondo-fine'), nuove = [0, 1, 2].filter((i) => r.s & ~prima & (1 << i));
+    el.innerHTML = `<b>${m.nome}</b><div class="gr">${stelle(r)}</div><p>${minuti(c.t)}</p><span>${rec ? `Nuovo record: prima era ${minuti(v.best)}` : v ? `Il tuo record resta ${minuti(v.best)}` : 'Primo tempo registrato'}</span>${nuove.map((i) => `<small>★ ${STELLE[i]}</small>`).join('')}`; el.classList.remove('su'); void el.offsetWidth; el.classList.add('su'); clearTimeout(this.elT); this.elT = setTimeout(() => el.classList.remove('su'), 9000);
+    g.audio.play('fanfare'); g.saveGame();
+  }
+  tempo(c) { const el = document.getElementById('mondo-tempo'), t = c && c.sfida ? minuti(c.t) : ''; if (t === this.scritto) return; this.scritto = t; el.textContent = t; el.classList.toggle('su', !!t); const b = c && this.R[this.qui]?.best; el.classList.toggle('tardi', !!(b && c.t > b)); }
   // the first time: a valley already saved, and what is needed to go anywhere
   seme(S) {
     Object.assign(S.items, { sword: true, shield: true, bow: true, flute: true }); Object.assign(S.songs, { awake: true, sun: true, breeze: true }); S.hp = S.maxHp = 40; S.arrows = 30; S.potions = 1; S.gems = 100;
     Object.assign(S.flags, { gotGear: true, swordTaken: true, templeOpen: true, bossDead: true, ending: true, cirillo: true, morvathIntro: true, usedSun: true, bowHint: true, mineKey: true }); S.borgo = { done: { torre: true }, stars: {}, on: null, t: 0 }; S.mondi = true; return S;
   }
-  async go(id) {
-    const g = this.game, m = MONDI.find((q) => q.id === id); if (!m) return; if (this.on && g.sessionPlayed && g.mode !== 'title') g.saveGame(); g._slot = SLOT; this.qui = null; this.dentro = false; if (await g.reloadFor('mondo:' + id)) return;
-    if (!g.readSlot(SLOT)) { g.album.forget(SLOT); g.save = this.seme(g.freshSave()); } else g.adopt(g.readSlot(SLOT)); const S = g.save; S.objective = ''; S.flags.ending = true; g.overworld.sky.time = m.ora; g.overworld.openSeal(true); g.overworld.greatTree.userData.bloom();
+  async go(id, sfida) {
+    const g = this.game, m = MONDI.find((q) => q.id === id); if (!m) return; if (this.on && g.sessionPlayed && g.mode !== 'title') g.saveGame(); g._slot = SLOT; this.qui = null; this.dentro = false; if (await g.reloadFor('mondo:' + id + (sfida ? '!' : ''))) return;
+    if (!g.readSlot(SLOT)) { g.album.forget(SLOT); g.save = this.seme(g.freshSave()); } else g.adopt(g.readSlot(SLOT)); const S = g.save; if (sfida && PAGINE[id]) this.daCapo(id); else if (PAGINE[id] && !S.flags[m.fine]) this.corse[id] ||= { t: 0, ko: 0 }; S.objective = ''; S.flags.ending = true; g.overworld.sky.time = m.ora; g.overworld.openSeal(true); g.overworld.greatTree.userData.bloom();
     for (const e of g.overworld.entities) if (e.flag && e.lid) { e.opened = !!S.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
     await g.startPlaying('village', true, true); g.overworld.sky.time = m.ora; const n = m.chi && m.chi(g), p = g.player, C = g.overworld.collision; let x, z, yaw;
     if (n) { const a = n.yaw || 0; x = n.pos.x + Math.sin(a) * 1.9; z = n.pos.z + Math.cos(a) * 1.9; yaw = a + Math.PI; } else { [x, z] = m.dove(g); yaw = p.yaw; }
     p.setPos(x, n ? C.heightAt(x, z, n.pos.y + 1.2) : g.overworld.terrain.heightAt(x, z), z, yaw); p.lastSafe.copy(p.pos); g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); this.qui = id; g.saveGame(); await wait(500); g.mode = 'play'; await g.ui.fade(false, 700); g.ui.areaTitle(m.nome, m.t); await wait(1500); if (g.mode === 'play' && g.level === g.overworld) await m.fa(g);
   }
   // back in the valley: how to go to another one
-  update() { const g = this.game; if (!this.on || !this.qui) return; if (g.level !== g.overworld) this.dentro = true; else if (this.dentro && g.mode === 'play' && !g.transitioning) { this.dentro = false; if (!g.save.flags.mondiVisti) { g.save.flags.mondiVisti = true; g.ui.tip('mondi', 'Sei nella valle: puoi girarla quanto vuoi. Per cambiare mondo apri la <b>Pausa</b> e scegli <b>I Mondi</b>.', 12); } } }
+  update(dt = 0) { const g = this.game; if (!this.on || !this.qui) { if (this.scritto) this.tempo(null); return; }
+    const c = this.corse[this.qui], m = MONDI.find((q) => q.id === this.qui), dentro = g.level !== g.overworld; if (c && dentro && g.mode === 'play' && !g.transitioning) c.t += dt;
+    if (c && g.mode === 'play' && !g.transitioning && g.save.flags[m.fine]) this.arrivo(this.qui); this.tempo(dentro && g.mode !== 'title' ? this.corse[this.qui] : null);
+    if (g.level !== g.overworld) this.dentro = true; else if (this.dentro && g.mode === 'play' && !g.transitioning) { this.dentro = false; if (!g.save.flags.mondiVisti) { g.save.flags.mondiVisti = true; g.ui.tip('mondi', 'Sei nella valle: puoi girarla quanto vuoi. Per cambiare mondo apri la <b>Pausa</b> e scegli <b>I Mondi</b>.', 12); } } }
 }

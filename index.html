@@ -247,6 +247,15 @@ body.cine #savenote,body.photo #savenote{display:none}
 .mondo i{position:absolute;top:9px;right:9px;padding:3px 9px;font-style:normal;font-size:12px;font-weight:700;color:#12240e;background:#9fe08a;border-radius:3px}
 .mondo:hover,.mondo:focus-visible,.mondo.padfocus{border-color:#f0cc78;background:rgba(240,204,120,.12);transform:translateY(-2px);outline:none}
 .mondo:hover img,.mondo:focus-visible img,.mondo.padfocus img{filter:none}
+.mondo i.st{display:flex;align-items:center;gap:7px;padding:3px 9px;color:#ffe9b8;background:rgba(10,14,26,.82)}.mondo i.st s{text-decoration:none;font-variant-numeric:tabular-nums}
+.mondo em,.gr em{font-style:normal;color:rgba(255,255,255,.22)}.mondo em.si,.gr em.si{color:#ffcf5a}
+.mondo-s{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.mondo-s img{width:min(432px,100%);height:auto;border-radius:4px}.mondo-s>div{flex:1 1 320px}
+.mondo-t{margin:0 0 14px;font:400 46px/1 'Marcellus SC',Cinzel,Georgia,serif;color:#f3d58f;font-variant-numeric:tabular-nums}.mondo-t small{display:block;margin-top:8px;font:400 15px/1.3 Nunito,sans-serif;color:#fff4dc;opacity:.8}
+.mondo-s ul{list-style:none;margin:0 0 20px;padding:0;line-height:1.75}.mondo-s li{opacity:.5}.mondo-s li.si{opacity:1;color:#ffe2a0}.mondo-b{display:flex;gap:10px;flex-wrap:wrap}
+#mondo-tempo{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:none;pointer-events:none;z-index:12;padding:5px 16px;border-radius:4px;background:rgba(10,14,26,.6);color:#ffe9b8;font:400 24px/1.2 'Marcellus SC',Cinzel,Georgia,serif;font-variant-numeric:tabular-nums}#mondo-tempo.su{display:block}#mondo-tempo.tardi{color:#ffb39a}
+#mondo-fine{position:fixed;top:14vh;left:50%;transform:translateX(-50%);display:none;pointer-events:none;z-index:41;min-width:380px;padding:22px 34px 24px;text-align:center;color:#fff4dc;background:rgba(10,14,26,.9);border:1px solid rgba(240,204,120,.5);border-radius:6px}#mondo-fine.su{display:block;animation:mfine 9s ease both}
+#mondo-fine b{display:block;font:400 26px/1.2 'Marcellus SC',Cinzel,Georgia,serif;color:#f3d58f}#mondo-fine .gr{margin:8px 0 2px;font-size:44px;line-height:1;letter-spacing:.12em}#mondo-fine p{margin:6px 0;font:400 34px/1 'Marcellus SC',Cinzel,Georgia,serif;font-variant-numeric:tabular-nums}#mondo-fine span,#mondo-fine small{display:block;font-size:15px;line-height:1.6}#mondo-fine small{color:#ffcf5a}
+@keyframes mfine{0%{opacity:0;transform:translate(-50%,-18px)}5%,92%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
 .mondi-fondo{margin:18px 0 0;opacity:.85}
 .slotlead{text-align:center;opacity:.8;margin:0 0 14px}
 .slots{display:flex;flex-direction:column;gap:10px}
@@ -551,6 +560,8 @@ body.indoor #minimap,body.indoor #hint{display:none}
 <div id="menuModal" class="modal hide"><div class="card"><h2 id="mmTitle"></h2><div id="mmBody"></div><div class="row"><button class="btn small" id="b-mmclose">Chiudi</button></div></div></div>
 
 <div id="conto" aria-live="polite"></div>
+<div id="mondo-tempo"></div>
+<div id="mondo-fine" role="status"></div>
 <div id="gameover" class="modal hide"><div class="card narrow"><h2>Sei a terra</h2><p>Il vento non ha ancora smesso di soffiare per te.</p><button class="btn" id="b-retry">Riprova</button><button class="btn" id="b-gotitle">Torna al titolo</button><p class="gohint">Premi <kbd>Invio</kbd> o <kbd>Spazio</kbd> per riprovare</p></div></div>
 
 <div id="credits" class="hide"><div><h1>Ventora</h1><p id="cr-ch" style="letter-spacing:.3em;text-transform:uppercase;font-size:15px;opacity:.85">Fine del Capitolo 1</p><p id="cr-a" class="cz" style="font-size:24px;color:#ffe6f0">L'Albero Madre è di nuovo in fiore.</p><p id="cr-b">Il vento è tornato a cantare tra i rami, e la valle respira.</p><p id="cr-c" style="opacity:.7;font-size:16px">Puoi continuare a esplorare la valle: le lucciole dorate e i forzieri nascosti ti aspettano.</p><button class="btn" id="b-credits" style="width:auto;display:inline-block;padding:10px 40px">Continua ad esplorare</button></div></div>
