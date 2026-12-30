@@ -250,6 +250,19 @@ export const TRACKS = {
     lead: 'D5:.5 F5:.5 A5:1 r:.5 A5:.5 F5:1 D5:.5 F5:.5 A5:1 D6:1 r:1 C#6:.5 A5:.5 E5:1 r:.5 E5:.5 G5:1 F5:1 D5:1 D5:1 r:1 D5:.5 F5:.5 A5:1 r:.5 A5:.5 F5:1 G5:.5 Bb5:.5 D6:1 Bb5:1 r:1 C#6:1 E6:1 C#6:1 A5:1 D6:2 r:2 D6:.5 Bb5:.5 F5:1 Bb5:.5 D6:.5 F6:1 C6:.5 A5:.5 F5:1 A5:.5 C6:.5 F6:1 Bb5:.5 G5:.5 D5:1 G5:.5 Bb5:.5 D6:1 C#6:1 A5:1 E5:2 F6:1 D6:.5 Bb5:.5 F5:2 D6:1 Bb5:.5 G5:.5 D5:2 E5:.5 A5:.5 C#6:.5 E6:.5 G6:1 E6:1 C#6:1 A5:1 r:2',
     leadInst: 'organ', counter: 'brass', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'bell', arpRate: 0.5, bass: 'levare', drums: 'levare',
   },
+  // the museum at night: steps on marble, and something small being very sure of itself
+  museo: {
+    bpm: 88, bar: 4,
+    chords: 'D:4 F#m:4 G:4 D:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 Gm:4 D:4 Bm:4 Em:2 A:2 D:4',
+    lead: 'A5:1 F#5:.5 D5:.5 r:1 F#5:1 C#6:2 A5:1 r:1 B5:1 G5:.5 D5:.5 r:1 G5:1 F#5:3 r:1 D6:1 B5:.5 F#5:.5 r:1 B5:1 G5:2 B5:1 r:1 E5:1 G5:.5 B5:.5 E6:1 D6:1 C#6:3 r:1 A5:1 F#5:.5 D5:.5 r:1 F#5:1 C#6:2 E6:1 r:1 D6:1 B5:.5 G5:.5 r:1 D6:1 Bb5:2 G5:1 r:1 F#5:1 A5:1 D6:1 F#6:1 D6:2 B5:1 F#5:1 G5:1 E5:1 C#5:1 E5:1 D5:3 r:1',
+    leadInst: 'bell', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk',
+  },
+  magnifico: {
+    bpm: 126, bar: 4,
+    chords: 'Cm:4 Cm:4 G:4 Cm:4 Fm:4 Cm:4 G:4 G:4 Ab:4 Eb:4 Bb:4 G:4 Ab:4 Fm:4 G:4 Cm:4',
+    lead: 'C5:1.5 C5:.5 Eb5:1 G5:1 C6:2 G5:2 B5:1.5 G5:.5 D5:1 B5:1 C6:3 r:1 Ab5:1.5 Ab5:.5 F5:1 C5:1 G5:2 Eb5:2 D5:1 Eb5:1 F5:1 D5:1 G5:3 r:1 C6:1.5 Ab5:.5 Eb5:1 Ab5:1 Bb5:2 G5:2 D6:1.5 Bb5:.5 F5:1 Bb5:1 B5:2 G5:2 C6:1 Eb6:1 Ab5:2 F5:1 Ab5:1 C6:2 B5:1 G5:1 D5:1 B5:1 C6:3 r:1',
+    leadInst: 'brass', counter: 'organ', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
   organofesta: {
     bpm: 116, bar: 4,
     chords: 'F:4 C:4 Dm:4 Bb:4 F:4 Gm:4 Bb:2 C:2 F:4 Bb:4 F:4 Gm:4 Dm:4 Bb:4 F:4 Gm:2 C:2 F:4',

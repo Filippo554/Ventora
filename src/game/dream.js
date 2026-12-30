@@ -33,6 +33,7 @@ export const CLOAKS = {
   specchio: { scarf: '#e8f4ff', name: 'Manto dello Specchio', how: 'Arriva in fondo al Secondo Canto', color: '#b8d4e8', look: { '1,1': '#c4dcec', '0,1': '#3a5a7a' } },
   sabbia: { scarf: '#2f8a96', name: 'Manto delle Dune', how: 'Trova le dodici rose del deserto', color: '#d89a4a', look: { '1,1': '#d0903e', '0,1': '#1f5f6a' } },
   petali: { scarf: '#fff0f6', name: 'Manto di Petali', how: 'Riporta gli otto oggetti smarriti nel Regno nell\'Erba', color: '#f088b8', look: { '1,1': '#ec80b2', '0,1': '#6f9f3c' } },
+  occhio: { scarf: '#f0d080', name: 'Manto del Colpo d\'Occhio', how: 'Rimpicciolisci Magnifico nel museo sul tavolo', color: '#4a2a5a', look: { '1,1': '#5f3a74', '0,1': '#efe6d2' } },
   luminarie: { scarf: '#ffd27a', name: 'Manto delle Luminarie', how: 'Fai girare la Grande Ruota del Luna Park', color: '#1c2a5e', look: { '1,1': '#2a3c7e', '0,1': '#ff8ad0' } },
   armonia: { scarf: '#ffd050', name: 'Manto dell\'Armonia', how: 'Suona insieme al Contrattempo, nel Grande Organo', color: '#6a2a6a', look: { '1,1': '#7a3478', '0,1': '#e8b458' } },
   viaggio: { scarf: '#e8b84a', name: 'Manto del Viaggio', how: 'Riaccendi il fanale di coda del Treno delle Cose Perdute', color: '#24346e', look: { '1,1': '#2c4080', '0,1': '#e8dcc0' } },

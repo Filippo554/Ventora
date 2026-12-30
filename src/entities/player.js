@@ -224,6 +224,8 @@ export class Player {
       case 'normal': {
         if (ctl) {
           if (S.flags.surf && (inp.mHit(2) || inp.hit('KeyK')) && (!this.onGround || Math.hypot(this.vel.x, this.vel.z) > 7) && !this.lockTarget && this.canSurf()) { this.startSurf(); break; }
+          // in the museum the hands stay in the pockets: it is the eye that takes
+          if (g.level.occhiata) { if (this.atkBuf > 0) { this.atkBuf = 0; g.occhio.tocca(); } if (inp.hit('KeyR')) g.occhio.gira(); if (this.rollBuf > 0 && this.coyT > 0) this.hop(); if (inp.hit('KeyH')) g.usePotion(); if (inp.hit('KeyE')) g.tryInteract(); } else {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
@@ -238,6 +240,7 @@ export class Player {
           if (inp.hit('KeyF')) { g.openFlute(); break; }
           if (inp.hit('KeyH')) { g.usePotion(); }
           if (inp.hit('KeyE')) g.tryInteract();
+          }
         }
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
