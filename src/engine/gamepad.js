@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the palace: the shoulders turn the page, X the wheel, B the runner, Y an idea
+    if (g.palazzo?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis, su = this.btn(B.UP) - this.btn(B.DOWN), de = this.btn(B.RIGHT) - this.btn(B.LEFT); for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyJ', 'KeyK', 'ShiftLeft', 'Space']) this.hold(k, false); a.x = de || lx; a.y = su || -ly; a.on = Math.hypot(a.x, a.y) > 0.3; if (this.hit(B.LB) || this.hit(B.LT)) this.tap('KeyQ'); if (this.hit(B.RB) || this.hit(B.RT)) this.tap('KeyE'); if (this.hit(B.X)) this.tap('KeyJ'); if (this.hit(B.B)) this.tap('KeyK'); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); return;
+    }
     // the hanging wood: one button jumps and holds the thread, the right stick looks around
     if (g.sospeso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis, sp = 1400 * dt; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyK', 'ShiftLeft']) this.hold(k, false); a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; this.hold('Space', this.btn(B.A)); this.hold('KeyJ', this.btn(B.RT) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.LT) || this.hit(B.LB)) this.tap('KeyE'); if (this.hit(B.Y)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;

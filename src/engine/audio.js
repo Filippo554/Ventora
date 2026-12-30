@@ -398,6 +398,25 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the palace that lies: a clockwork in a key that keeps turning; the rubber's march; and what was missing
+  palazzo: {
+    bpm: 96, bar: 4,
+    chords: 'C:4 E:4 Am:4 Ab:4 C:4 G:4 F:4 Fm:4 C:4 E:4 Am:4 F#m:4 Dm:4 G:4 C:4 G:4',
+    lead: 'E5:1 G5:.5 E5:.5 B5:2 G#5:1 B5:.5 G#5:.5 E5:2 C6:1.5 B5:.5 A5:1 E5:1 Eb5:1 G#5:1 C6:2 G5:1 E5:.5 G5:.5 C6:2 B5:1 D6:1 G5:2 A5:1 C6:.5 A5:.5 F5:2 G#5:1 F5:1 C5:2 E5:1 G5:.5 C6:.5 E6:2 D6:1 B5:1 G#5:2 A5:1 C6:1 E6:2 C#6:1 A5:1 F#5:2 F5:1 A5:1 D6:2 B5:1 A5:.5 G5:.5 D5:2 E5:1 G5:1 C6:2 r:4',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  gomma: {
+    bpm: 148, bar: 4,
+    chords: 'Am:4 Am:4 F:4 E:4 Am:4 C:4 Dm:4 E:4 F:4 G:4 C:4 Am:4 Dm:4 F:4 E:4 E:4',
+    lead: 'A4:.5 C5:.5 E5:1 D#5:.5 E5:.5 C5:1 A4:.5 C5:.5 E5:1 A5:2 F5:.5 A5:.5 C6:1 B5:.5 A5:.5 F5:1 G#5:.5 B5:.5 E5:1 D5:.5 C5:.5 B4:1 A4:.5 C5:.5 E5:1 D#5:.5 E5:.5 A5:1 G5:.5 E5:.5 C5:1 E5:.5 G5:.5 C6:1 D6:.5 C6:.5 A5:1 F5:.5 D5:.5 A4:1 B4:.5 D5:.5 G#5:1 B5:2 C6:1 A5:.5 F5:.5 A5:1 C6:1 D6:1 B5:.5 G5:.5 B5:1 D6:1 E6:1 C6:.5 G5:.5 E5:1 G5:1 A5:1.5 E5:.5 C5:1 A4:1 D5:.5 F5:.5 A5:1 D6:.5 C6:.5 A5:1 C6:.5 A5:.5 F5:1 D5:1 C5:1 B4:.5 D5:.5 G#5:1 F5:.5 E5:.5 D5:1 E5:3 r:1',
+    leadInst: 'pluck', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  palazzoquiete: {
+    bpm: 62, bar: 4,
+    chords: 'F:4 C:4 Dm:4 Bb:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'A5:2 F5:1 A5:1 G5:3 E5:1 F5:2 A5:1 D6:1 D6:2 A#5:2 C6:2 A5:1 F5:1 E5:2 A5:2 A#5:1 A5:1 G5:1 F5:1 G5:3 r:1 A5:2 D6:1 F6:1 E6:2 C6:2 D6:1 C6:1 A#5:1 F5:1 A5:3 r:1 A#5:2 G5:1 D5:1 E5:1 G5:1 C6:2 A5:1 G5:1 F5:2 r:4',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
   // the hanging wood: a waltz one can swing on; he who cuts; and the first morning with the wings open
   sospeso: {
     bpm: 126, bar: 3,
