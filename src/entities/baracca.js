@@ -8,6 +8,14 @@ const PI = Math.PI, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3
 // l wood, v paint, f iron, o brass, x light, s cloth, g rubber
 const STOFFE = { l: 0, v: 1, f: 2, o: 3, x: 4, s: 5, g: 6 };
 let FM = null;
+// all eighteen screws: the same machine, dipped in gold; every colour keeps only its light and dark
+let ORO = null;
+export function oroMat() {
+  if (ORO) return ORO; const f = ferroMat(), m = ORO = f.clone(); m.defines = { NOSNOW: '' };
+  m.onBeforeCompile = (s, r) => { f.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('float roughnessFactor = gR;', `{ float lu = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(0.5, 0.17, 0.01), vec3(1.0, 0.56, 0.045), smoothstep(0.0, 0.5, lu)); gR = 0.22 + 0.12 * vn(vO * 6.0); gM = 0.25; gL = max(gL, 0.1); }
+      float roughnessFactor = gR;`); };
+  m.customProgramCacheKey = () => f.customProgramCacheKey() + '|oro'; return m;
+}
 export function ferroMat() {
   if (FM) return FM; const m = FM = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.7, metalness: 0 }); m.defines = { NOSNOW: '' }; m.userData.uLuce = { value: 1 };
   m.onBeforeCompile = (s) => { s.uniforms.uLuce = m.userData.uLuce;
