@@ -314,6 +314,25 @@ export const TRACKS = {
     lead: 'A4:1 C5:1 F5:1 E5:1.5 G5:.5 C5:1 F5:1 A5:1 D6:1 D6:1.5 C6:.5 Bb5:1 A5:2 C5:1 G5:1.5 E5:.5 C5:1 D5:1 F5:1 Bb5:1 G5:2 r:1 A5:1 D6:1 F6:1 E6:1.5 C6:.5 A5:1 D6:1 Bb5:1 F5:1 A5:2 C6:1 Bb5:1 G5:1 D5:1 E5:1 G5:1 C6:1 A5:3 F5:2 r:1',
     leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'none',
   },
+  // the Land of Wool: a polka for something that rolls; the kitten, on tiptoe and then not; and a lullaby for a moon
+  gomitolo: {
+    bpm: 122, bar: 4,
+    chords: 'C:4 C:4 F:4 G:4 C:4 Am:4 D:4 G:4 F:4 C:4 F:4 C:4 Dm:4 G:4 C:4 C:4',
+    lead: 'G5:.5 E5:.5 C5:.5 E5:.5 G5:1 G5:.5 A5:.5 G5:.5 E5:.5 C5:.5 D5:.5 E5:1 r:1 A5:.5 C6:.5 A5:.5 F5:.5 A5:1 C6:1 B5:.5 G5:.5 A5:.5 B5:.5 D6:1 r:1 E6:.5 C6:.5 G5:.5 C6:.5 E6:1 D6:.5 C6:.5 C6:.5 A5:.5 E5:.5 A5:.5 C6:1 B5:.5 A5:.5 F#5:.5 A5:.5 D6:.5 A5:.5 F#6:1 E6:.5 D6:.5 D6:1 B5:1 G5:1 r:1 A5:1.5 F5:.5 C6:1 A5:1 G5:1.5 E5:.5 C6:1 G5:1 A5:.5 Bb5:.5 A5:.5 F5:.5 C6:1 F6:1 E6:.5 D6:.5 C6:.5 G5:.5 E5:1 r:1 F5:.5 A5:.5 D6:.5 A5:.5 F6:1 D6:1 B5:.5 D6:.5 G6:.5 F6:.5 D6:.5 B5:.5 G5:1 C6:.5 r:.5 G5:.5 r:.5 E5:.5 G5:.5 C6:1 E6:.5 r:.5 D6:.5 r:.5 C6:1 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'levare',
+  },
+  briciola: {
+    bpm: 132, bar: 4,
+    chords: 'Am:4 Am:4 Dm:4 E:4 Am:4 F:4 Dm:4 E:4 C:4 G:4 F:4 C:4 Dm:4 Am:4 E:4 E:4',
+    lead: 'A4:.5 r:.5 C5:.5 r:.5 E5:.5 r:.5 D#5:.5 E5:.5 A5:1 r:1 E5:.5 D5:.5 C5:.5 B4:.5 D5:.5 r:.5 F5:.5 r:.5 A5:.5 r:.5 G#5:.5 A5:.5 B5:1 G#5:1 E5:1 r:1 A5:.5 r:.5 C6:.5 r:.5 E6:.5 r:.5 D#6:.5 E6:.5 F6:1.5 E6:.5 C6:1 A5:1 D6:.5 C6:.5 A5:.5 F5:.5 D5:1 F5:1 E5:.5 G#5:.5 B5:.5 E6:.5 D6:.5 B5:.5 G#5:1 C6:1 G5:.5 E5:.5 G5:1 C6:1 B5:1 D6:.5 B5:.5 G5:2 A5:.5 C6:.5 F6:1 E6:.5 C6:.5 A5:1 G5:1 E5:1 C5:1 r:1 F5:.5 A5:.5 D6:1 A5:.5 F5:.5 D5:1 E5:.5 A5:.5 C6:1 A5:.5 E5:.5 C5:1 B4:.5 D5:.5 E5:.5 G#5:.5 B5:.5 D6:.5 E6:1 G#5:.5 r:.5 E5:.5 r:.5 E5:2',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'levare',
+  },
+  ninnaluna: {
+    bpm: 72, bar: 3,
+    chords: 'C:3 Am:3 F:3 G:3 C:3 Em:3 F:3 G:3 Am:3 Em:3 F:3 C:3 Dm:3 G:3 C:3 C:3',
+    lead: 'E5:2 G5:1 C6:2 B5:1 A5:1.5 G5:.5 F5:1 G5:3 E5:1 G5:1 C6:1 E6:2 D6:1 C6:1 A5:1 F5:1 D5:2 r:1 C6:2 B5:.5 A5:.5 G5:2 E5:1 F5:1 A5:1 C6:1 G5:2 E5:1 F5:1.5 E5:.5 D5:1 B4:1 D5:1 G5:1 C5:3 C5:2 r:1',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'none',
+  },
   saltamolla: {
     bpm: 152, bar: 4,
     chords: 'Dm:4 Dm:4 A:4 Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 F:4 Gm:4 A:4 Bb:4 Gm:4 A:4 A:4',
