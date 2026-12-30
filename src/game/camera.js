@@ -28,7 +28,7 @@ export class CameraRig {
     const level = game.level;
     const cam = this.cam;
     // a level with its own way of looking (the cart in the mine)
-    if (level.shot && !this.cut && level.shot(this, dt)) { this.applyShake(dt); return; }
+    if (level.shot && !this.cut && level.shot(this, dt, mouse)) { this.applyShake(dt); return; }
     // cutscene camera
     if (this.cut) {
       if (this.cut.vp) this.cut.pos.addScaledVector(this.cut.vp, dt);
