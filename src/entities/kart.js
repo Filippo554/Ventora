@@ -57,6 +57,7 @@ export class Parco {
     const bo = new THREE.Mesh(new THREE.SphereGeometry(1.65, 28, 18), new THREE.MeshBasicMaterial({ color: '#a8f0ff', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })); bo.position.y = 0.95; bo.visible = false; G.add(bo); this.G.add(G); const o = { G, B, rig, bo, giro: 0, i: this.k.length }; this.k.push(o); this.ru.count = this.k.length * 4; return o;
   }
   ruote(o, ster, v, dt) { o.giro += v * dt / 0.36; for (let j = 0; j < 4; j++) { const [x, y, z] = RUOTE[j]; Q0.setFromEuler(E0.set(o.giro, j < 2 ? -ster * 0.42 : 0, 0, 'YXZ')); M4.compose(V0.set(x, y, z), Q0, V1.set(1, 1, 1)); M4.premultiply(o.B.matrix).premultiply(o.G.matrix); this.ru.setMatrixAt(o.i * 4 + j, M4); } this.ru.instanceMatrix.needsUpdate = true; }
+  nascondi(o) { o.G.visible = false; M4.makeScale(0, 0, 0); for (let j = 0; j < 4; j++) this.ru.setMatrixAt(o.i * 4 + j, M4); }
   via() { this.S.remove(this.G); this.ru.dispose(); }
 }
 
@@ -101,7 +102,7 @@ export class Kart {
     const T = this.G.T, f = T.frame(this.s, this.f), G = o.G, B = o.B; G.position.copy(f.p).addScaledVector(f.r, this.d).addScaledVector(f.u, this.h); this.pos.copy(G.position); M4.makeBasis(V0.copy(f.r).negate(), f.u, f.t); G.quaternion.setFromRotationMatrix(M4); G.updateMatrix();
     this.vis = damp(this.vis, this.dr ? -this.dr * 0.46 : 0, 8, dt); this.lin = damp(this.lin, clamp(this.ster * 0.07 + this.dr * 0.09, -0.2, 0.2) * clamp(this.v / 14, 0, 1), 8, dt); const giro = this.gira > 0 ? smoothstep(0, 1.15, 1.15 - this.gira) * TAU * 2 : 0, vite = this.salto === 2 ? smoothstep(0, 0.42, this.tv += dt) * TAU : 0;
     B.rotation.set(this.h > 0.05 ? clamp(-this.vh * 0.03, -0.3, 0.3) : -clamp(this.spinta, 0, 0.4) * 0.16, -this.a + this.vis + giro, this.lin + vite, 'YXZ'); const j = this.v > 2 && !this.h ? Math.sin(this.G.t * 38 + this.i) * 0.012 : 0; B.position.y = j; const q = this.sq || 0; B.scale.set(1 + q * 0.14, 1 - q * 0.2, 1 + q * 0.1); B.updateMatrix(); P.ruote(o, this.ster, this.v, dt); o.bo.visible = this.bolla > 0; if (this.bolla > 0) { o.bo.scale.setScalar(1 + Math.sin(this.G.t * 5) * 0.03); o.bo.material.opacity = this.bolla < 1.5 ? 0.12 + 0.12 * Math.sin(this.G.t * 18) : 0.2; }
-    if (o.rig) { o.rig.root.rotation.z = -this.lin * 0.8; o.rig.update(dt); } G.visible = !(this.inv > 0 && this.gira <= 0 && Math.sin(this.G.t * 32) > 0.55);
+    if (o.rig) { o.rig.root.rotation.z = -this.lin * 0.8; o.rig.update(dt); } G.visible = !(this.inv > 0 && this.gira <= 0 && Math.sin(this.G.t * 32) > 0.55); if (!G.visible) P.nascondi(o);
   }
   // ---------------------------------------------------------------- the others think
   pensa(dt) {
