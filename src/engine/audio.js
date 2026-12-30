@@ -398,6 +398,31 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the cave: almost nothing, and what there is leaves room to listen. Then she comes. Then the nest. Then the valley, from above
+  grotta: {
+    bpm: 58, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 C:4 Dm:4 Am:4 Gm:4 Dm:4',
+    lead: 'r:4 r:2 A5:1 D6:1 r:4 r:2 G5:1 E5:1 r:4 r:1 C6:1 A5:2 r:4 r:2 F5:1 D5:1',
+    leadInst: 'harp', pad: 'dark', arp: [-1, -1, 2, -1, -1, 1, -1, -1], arpInst: 'harp', arpRate: 1, bass: 'drone',
+  },
+  grottacerca: {
+    bpm: 96, bar: 4,
+    chords: 'Dm:4 Dm:4 Eb:4 Eb:4 Dm:4 Dm:4 Gm:4 A:4',
+    lead: 'r:2 A5:.5 r:.5 A5:1 r:4 r:2 A#5:.5 r:.5 A#5:1 r:4 r:2 D6:.5 r:.5 D6:1 r:4 r:2 A#5:1 G5:1 A5:2 r:2',
+    leadInst: 'strings', pad: 'dark', arp: [0, -1, 0, -1], arpInst: 'pluck', arpRate: 0.5, bass: 'drone', drums: 'soft',
+  },
+  grottanido: {
+    bpm: 72, bar: 3,
+    chords: 'D:3 A:3 Bm:3 F#m:3 G:3 D:3 G:3 A:3',
+    lead: 'F#5:2 A5:1 E5:2 C#5:1 D5:2 F#5:1 C#5:3 B4:2 D5:1 A4:2 D5:1 G5:2 F#5:1 E5:3',
+    leadInst: 'flute', counter: 'strings', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  grottavolo: {
+    bpm: 108, bar: 3,
+    chords: 'D:3 D:3 A:3 A:3 Bm:3 Bm:3 F#m:3 F#m:3 G:3 G:3 D:3 D:3 Em:3 Em:3 A:3 A:3 D:3 D:3 F#m:3 F#m:3 G:3 G:3 A:3 A:3 Bm:3 G:3 D:3 A:3 G:3 A:3 D:3 D:3',
+    lead: 'F#5:2 A5:1 D6:3 C#6:2 B5:1 A5:3 B5:2 D6:1 F#6:3 E6:2 C#6:1 A5:3 G5:2 B5:1 D6:2 B5:1 A5:2 F#5:1 D5:3 E5:1 G5:1 B5:1 E6:2 D6:1 C#6:3 A5:3 F#5:2 A5:1 D6:2 E6:1 F#6:2 E6:1 C#6:3 D6:2 B5:1 G5:2 B5:1 A5:1 B5:1 C#6:1 E6:3 F#6:2 D6:1 B5:2 D6:1 A5:2 F#5:1 E5:3 G5:1 B5:1 D6:1 C#6:1 E6:1 A6:1 F#6:3 D6:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'waltz', drums: 'waltz',
+  },
   // the alley at night: a tiptoe in minor, a chase that trips over itself, and the waltz of the Sundays
   vicolo: {
     bpm: 104, bar: 4,
@@ -778,7 +803,7 @@ export class AudioEngine {
   // what a track plays and when, in beats, for those who must move with it (sound on or off)
   spartito(name) { const def = TRACKS[name], tr = { name, def, spb: 60 / def.bpm, lead: seq(def.lead), ch: chords(def.chords) }; return { spb: tr.spb, loopLen: tr.ch.len, events: this.buildEvents(tr) }; }
   // one note of an instrument, now: v loudness
-  nota(i, m, d = 0.5, v = 1) { if (!this.ctx || this.ctx.state !== 'running') return; this.inst(i, m, this.ctx.currentTime, d, v * 2.2, this.sfxOut()); }
+  nota(i, m, d = 0.5, v = 1, pan = 0) { if (!this.ctx || this.ctx.state !== 'running') return; this.inst(i, m, this.ctx.currentTime, d, v * 2.2, this.sfxOut(pan * (this.side || 1))); }
   buildEvents(tr) {
     const d = tr.def; const ev = [];
     for (const e of tr.lead.ev) for (const n of e.n) ev.push({ t: e.t, i: d.leadInst, n, d: e.d * tr.spb, v: 1, L: 'lead' });

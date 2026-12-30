@@ -12,11 +12,11 @@ export const NW = 18;
 export const TINTE = { sala: '#8f9cff', ingresso: '#b8a8e8', canne: '#ffb45c', lago: '#4fd8d0', cristalli: '#7cc4ff', muschio: '#8fe070', grilli: '#ff8fb8' };
 export const SUONI = { diapason: '#fff0c8', piedi: '#a8b8ff', sonaglio: '#ffd070', cristallo: '#8fe8ff', goccia: '#6fb8ff', nottola: '#c88cff', piccolo: '#ffd24a', grillo: '#c8f06a', tuffo: '#6fe0ff' };
 
-const ONDE = `uniform vec4 uO[${NW}]; uniform vec4 uK[${NW}]; uniform float uT, uNido; uniform vec3 uA;
+const ONDE = `uniform vec4 uO[${NW}]; uniform vec4 uK[${NW}]; uniform float uT, uNido, uV, uBu, uSc; uniform vec3 uA;
   // what the waves leave on a point: x, y, z = colour that lingers; and the bright edge apart
   void ascolta(vec3 P, vec3 N, out vec3 resta, out vec3 fronte){ resta = vec3(0.0); fronte = vec3(0.0);
-    for (int i = 0; i < ${NW}; i++) { vec4 o = uO[i], k = uK[i]; if (o.w <= 0.0) continue; vec3 q = o.xyz - P; float d = length(q), r = k.w * ${B.VEL.toFixed(1)}; if (d > o.w || d > r) continue; float a = (r - d) / ${B.VEL.toFixed(1)}, cala = pow(1.0 - d / o.w, 0.55), n = 0.5 + 0.5 * dot(N, q / max(d, 0.001));
-      resta += k.rgb * exp(-a * 1.25) * cala * (0.35 + 0.65 * n); float b = r - d; fronte += k.rgb * cala * (exp(-b * b * 14.0) + 0.35 * exp(-pow(b - 1.1, 2.0) * 9.0) + 0.16 * exp(-pow(b - 2.3, 2.0) * 7.0)); }
+    for (int i = 0; i < ${NW}; i++) { vec4 o = uO[i], k = uK[i]; if (o.w <= 0.0) continue; vec3 q = o.xyz - P; float d = length(q), r = k.w * uV; if (d > o.w || d > r) continue; float a = (r - d) / uV, cala = pow(1.0 - d / o.w, 0.55), n = 0.5 + 0.5 * dot(N, q / max(d, 0.001));
+      resta += k.rgb * exp(-a * 1.25) * cala * (0.35 + 0.65 * n); float b = (r - d) * uSc; fronte += k.rgb * cala * (exp(-b * b * 14.0) + 0.35 * exp(-pow(b - 1.1, 2.0) * 9.0) + 0.16 * exp(-pow(b - 2.3, 2.0) * 7.0)); }
     float h = length(P); resta += vec3(0.62, 0.66, 1.0) * uNido * exp(-max(0.0, h - 3.0) / (4.0 + uNido * 9.0)) * 0.9; float ha = length(P - uA); resta += vec3(0.5, 0.55, 0.8) * 0.2 * exp(-ha * ha * 0.16); }`;
 // lavoro: 0 rock, 1 fur and leather, 2 crystal
 export function eco(U, o = {}) {
@@ -38,18 +38,18 @@ export function eco(U, o = {}) {
       float punti(vec2 q, float s){ q *= s; vec2 i = floor(q), f = fract(q) - 0.5, o = (vec2(h2(i), h2(i + 17.3)) - 0.5) * 0.62; float w = max(fwidth(q.x), fwidth(q.y)), r = 0.1 + 0.07 * h2(i + 5.1); return mix(smoothstep(r + w * 0.7, r - w * 0.7, length(f - o)) * step(0.16, h2(i + 9.7)), 0.1, smoothstep(0.35, 0.95, w)); }
       void main(){ vec3 N = normalize(vN); vec3 W = normalize(cameraPosition - vP); if (!gl_FrontFacing) N = -N; vec3 an = abs(N), resta, fronte; ascolta(vP, N, resta, fronte); vec3 c = vC * uTi; float bordo = pow(1.0 - max(0.0, dot(N, W)), 2.4);
       #if LAVORO == 0
-        vec2 q = an.y > 0.62 ? vP.xz : an.x > an.z ? vP.zy : vP.xy; float pu = punti(q, 7.5) + 0.4 * punti(q + 3.3, 15.0); float y = vP.y * 1.9 + 0.25 * sin(vP.x * 0.9 + vP.z * 0.7), w = fwidth(y), li = (1.0 - smoothstep(w * 0.6, w * 1.9, abs(fract(y) - 0.5) )) * smoothstep(0.92, 0.6, an.y) * smoothstep(0.7, 0.25, w);
+        vec2 q = an.y > 0.62 ? vP.xz : an.x > an.z ? vP.zy : vP.xy; q *= uSc; float pu = punti(q, 7.5) + 0.4 * punti(q + 3.3, 15.0); float y = vP.y * 1.9 * uSc + 0.25 * sin(vP.x * 0.9 + vP.z * 0.7), w = fwidth(y), li = (1.0 - smoothstep(w * 0.6, w * 1.9, abs(fract(y) - 0.5) )) * smoothstep(0.92, 0.6, an.y) * smoothstep(0.7, 0.25, w);
         vec3 lu = c * resta * (0.09 + 1.6 * pu + 0.66 * li + 0.4 * bordo); lu += mix(fronte, fronte * c, 0.4) * (0.4 + 1.2 * pu + 0.5 * li);
       #elif LAVORO == 1
         float pu = punti(an.y > 0.62 ? vP.xz : an.x > an.z ? vP.zy : vP.xy, 16.0); vec3 l = resta + vec3(0.5, 0.52, 0.8) * uSe; vec3 lu = c * l * (0.42 + 0.35 * max(0.0, N.y) + 0.5 * bordo + 0.25 * pu) + fronte * c * 0.55 + c * uAc;
       #else
         float fa = pow(abs(dot(N, W)), 3.0); vec3 lu = c * (resta * (0.3 + 1.1 * fa + 1.1 * bordo) + fronte * 0.7 + (0.05 + uAc * (0.55 + 0.9 * fa + 0.8 * bordo)));
       #endif
-        { float gr = dot(lu, vec3(0.3, 0.55, 0.15)); lu = max(vec3(0.0), mix(vec3(gr), lu, 1.3)); lu *= 0.3 + 0.7 * exp(-distance(cameraPosition, vP) * 0.022); } gl_FragColor = vec4(lu / (1.0 + max(max(lu.r, lu.g), lu.b) * 0.22), 1.0); #include <colorspace_fragment>
+        { float gr = dot(lu, vec3(0.3, 0.55, 0.15)); lu = max(vec3(0.0), mix(vec3(gr), lu, 1.3)); lu *= 0.3 + 0.7 * exp(-distance(cameraPosition, vP) * uBu); } gl_FragColor = vec4(lu / (1.0 + max(max(lu.r, lu.g), lu.b) * 0.22), 1.0); #include <colorspace_fragment>
       }`.replace('; #include', ';\n#include') });
 }
-const acqua = (U) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }', fragmentShader: `varying vec3 vP; ${ONDE}
-  void main(){ vec2 g = vec2(0.0); vec3 onda = vec3(0.0); for (int i = 0; i < ${NW}; i++) { vec4 o = uO[i], k = uK[i]; if (o.w <= 0.0) continue; vec2 q = vP.xz - o.xz; float d = length(q), dy = abs(o.y - vP.y), r = sqrt(max(0.0, pow(k.w * ${B.VEL.toFixed(1)} * 0.62, 2.0) - dy * dy)); if (d > o.w || d > r) continue; float a = r - d, s = exp(-a * 0.42) * pow(1.0 - d / o.w, 0.6), f = sin(a * 5.2); onda += k.rgb * s * (0.12 + 0.88 * pow(0.5 + 0.5 * f, 5.0)); g += q / max(d, 0.01) * cos(a * 5.2) * s * 0.35; }
+export const acqua = (U) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }', fragmentShader: `varying vec3 vP; ${ONDE}
+  void main(){ vec2 g = vec2(0.0); vec3 onda = vec3(0.0); for (int i = 0; i < ${NW}; i++) { vec4 o = uO[i], k = uK[i]; if (o.w <= 0.0) continue; vec2 q = vP.xz - o.xz; float d = length(q), dy = abs(o.y - vP.y), r = sqrt(max(0.0, pow(k.w * uV * 0.62, 2.0) - dy * dy)); if (d > o.w || d > r) continue; float a = (r - d) * uSc, s = exp(-a * 0.42) * pow(1.0 - d / o.w, 0.6), f = sin(a * 5.2); onda += k.rgb * s * (0.12 + 0.88 * pow(0.5 + 0.5 * f, 5.0)); g += q / max(d, 0.01) * cos(a * 5.2) * s * 0.35; }
     g += 0.05 * vec2(sin(vP.x * 1.3 + uT * 0.8) + sin(vP.z * 2.1 - uT * 0.6), cos(vP.z * 1.1 + uT * 0.7) + sin(vP.x * 1.9 + uT * 0.5)); vec3 N = normalize(vec3(-g.x, 1.0, -g.y)), W = normalize(cameraPosition - vP), resta, fronte; ascolta(vP, N, resta, fronte); float fr = 0.06 + 0.94 * pow(1.0 - max(0.0, dot(N, W)), 4.0); vec3 R = reflect(-W, N); float st = pow(max(0.0, R.y), 6.0);
     vec3 c = vec3(0.31, 0.85, 0.82); vec3 lu = c * onda * 0.85 + resta * c * (0.10 + 0.5 * fr) + st * resta * 0.12 + fronte * 0.35; gl_FragColor = vec4(lu, 0.62 + 0.3 * fr);
     #include <colorspace_fragment>
@@ -75,7 +75,7 @@ export class GrottaLevel {
   constructor(game, N) {
     this.name = 'grotta'; this.title = 'La Grotta che Ascolta'; this.subtitle = 'Qui si vede solo quello che si sente'; this.game = game; this.N = N; this.grotta = true; this.piatta = true; this.t = 0; this.entities = []; const S = this.scene = new THREE.Scene(); S.background = C('#020308'); this.killY = -600; this.particles = new Particles(S, 1500); indoorAir(); this.playerSpawn = { x: B.INIZIO[0], z: B.INIZIO[1], yaw: PI }; this.dustColor = '#8890c0'; this.q = { bassa: 0, media: 1, alta: 2, ultra: 3 }[game.settings.quality] ?? 2; this.r = mulberry32(23);
     this.collision = { near: () => [], heightAt: (x, z, y = 3) => { const h = N.suolo(x, z, Math.min(y, 4)); return h < -90 ? 0 : h; }, resolve: (x, z) => ({ x, z, hit: null }), raycast: () => 1, onPlatform: () => null };
-    this.U = { uO: { value: Array.from({ length: NW }, () => new THREE.Vector4(0, 0, 0, 0)) }, uK: { value: Array.from({ length: NW }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: 0 }, uNido: { value: 0 }, uA: { value: V() } };
+    this.U = { uO: { value: Array.from({ length: NW }, () => new THREE.Vector4(0, 0, 0, 0)) }, uK: { value: Array.from({ length: NW }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: 0 }, uNido: { value: 0 }, uA: { value: V() }, uV: { value: B.VEL }, uBu: { value: 0.022 }, uSc: { value: 1 } };
     this.hemi = new THREE.HemisphereLight('#aab4ff', '#3a3458', 0.95); S.add(this.hemi); this.luce = new THREE.DirectionalLight('#fff0d8', 0.5); this.luce.position.set(2, 5, 3); S.add(this.luce);
     const R = this.R = eco(this.U); R.vertexColors = true; for (const g of pelle((x, y, z, n, c) => { tinta(x, y, z, c); if (n[1] > 0.7 && y < 0.6) c.lerp(BIANCO, 0.22); })) { const m = new THREE.Mesh(g, R); m.matrixAutoUpdate = false; S.add(m); }
     this.canne(); this.denti(); this.cose(); this.cristalli(); this.porta(); this.nido(); this.lago(); this.muschio(); this.bolle();
@@ -109,12 +109,14 @@ export class GrottaLevel {
   // moss: thousands of soft tufts that swallow the steps
   muschio() { const r = this.r, n = [500, 900, 1500, 2200][this.q], g = new THREE.SphereGeometry(0.16, 7, 5).scale(1, 0.62, 1), M = new THREE.InstancedMesh(g, eco(this.U, { lavoro: 1, se: 0.02 }), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = C('#fff'); let k = 0; for (let i = 0; i < n * 8 && k < n; i++) { const s = B.SALE.muschio, a = r() * TAU, d = Math.sqrt(r()) * 16.5, x = s[0] + Math.sin(a) * d, z = s[1] + Math.cos(a) * d, y = this.N.suolo(x, z, 0.3); if (y < -1.6) continue; const w = 0.35 + r() * 0.95; m.compose(V(x, y - 0.02, z), q.setFromEuler(new THREE.Euler(0, r() * TAU, 0)), V(w, w * (0.7 + r() * 0.6), w)); M.setMatrixAt(k, m); c.setHSL(0.27 + r() * 0.07, 0.6, 0.45 + r() * 0.2); M.setColorAt(k, c); k++; } M.count = k; M.frustumCulled = false; this.scene.add(M); }
 
-  update(dt) {
-    const N = this.N, U = this.U; this.t += dt; U.uT.value = this.t; const A = N.A; U.uA.value.set(A.x, A.y + 0.9, A.z); const cam = this.game.camera.position;
+  shot(rig, dt, mouse) { return this.game.grotta.shot(rig, dt, mouse); } seat(o) { this.game.grotta.seat(o); }
+  update() {}
+  aggiorna(dt, volo = null) {
+    const N = volo || this.N, U = this.U; this.t += dt; U.uT.value = this.t; const A = N.A; U.uA.value.set(A.x, A.y + 0.9, A.z); const cam = this.game.camera.position;
     // the loudest and the nearest waves, when there are more than the picture can hold
     const L = N.onde; let l = L; if (L.length > NW) { l = [...L].sort((a, b) => peso(b, cam) - peso(a, cam)).slice(0, NW); } for (let i = 0; i < NW; i++) { const o = l[i], a = U.uO.value[i], b = U.uK.value[i]; if (!o) { a.w = 0; continue; } a.set(o.x, o.y, o.z, o.R); const c = CS[o.chi] || CS.piedi, f = FO[o.chi] || 1; b.set(c.r * f, c.g * f, c.b * f, o.t); }
-    { let k = 0; for (let i = L.length - 1; i >= 0 && k < 5; i--) { const o = L[i], r = o.t * B.VEL; if (r > o.R || r < 0.1 || (o.R < 6 && o.chi !== 'piccolo')) continue; const m = this.bol[k++]; m.visible = true; m.position.set(o.x, o.y, o.z); m.scale.setScalar(r); m.material.uniforms.c.value.copy(CS[o.chi] || CS.piedi); m.material.uniforms.a.value = Math.pow(1 - r / o.R, 1.2) * (FO[o.chi] || 1) * 0.55; } for (; k < 5; k++) this.bol[k].visible = false; }
-    const nn = N.pace ? 1.5 : N.finiti * 0.17; U.uNido.value += (nn - U.uNido.value) * (1 - Math.exp(-dt * 1.2)); for (const m of this.pietre) m.position.y = m.p.y + Math.sin(this.t * 1.1 + m.p.x) * 0.012 + (m.p.t > 1.1 && m.p.g < 0.5 ? Math.sin(this.t * 34) * 0.018 : 0);
+    { let k = 0; for (let i = L.length - 1; i >= 0 && k < 5; i--) { const o = L[i], r = o.t * U.uV.value; if (r > o.R || r < 0.1 || (o.R < 6 && o.chi !== 'piccolo')) continue; const m = this.bol[k++]; m.visible = true; m.position.set(o.x, o.y, o.z); m.scale.setScalar(r); m.material.uniforms.c.value.copy(CS[o.chi] || CS.piedi); m.material.uniforms.a.value = Math.pow(1 - r / o.R, 1.2) * (FO[o.chi] || 1) * 0.55; } for (; k < 5; k++) this.bol[k].visible = false; }
+    if (volo) return; const nn = N.pace ? 1.5 : N.finiti * 0.17; U.uNido.value += (nn - U.uNido.value) * (1 - Math.exp(-dt * 1.2)); for (const m of this.pietre) m.position.y = m.p.y + Math.sin(this.t * 1.1 + m.p.x) * 0.012 + (m.p.t > 1.1 && m.p.g < 0.5 ? Math.sin(this.t * 34) * 0.018 : 0);
     for (const m of this.cr) { const c = m.c, giu = N.porta === 'cristallo' && c.sciolto; m.a.value = 1.5 * Math.exp(-Math.max(0, N.t - c.t) * 1.5) + (c.nota >= 0 && N.seq.length > c.nota && !N.aperta ? 0.3 : 0) + (N.aperta && c.nota >= 0 ? 0.25 : 0) + (c.suona > 0 ? 0.25 : 0); if (!giu) { m.position.set(c.x, c.y - 0.7, c.z); m.visible = true; } }
     this.orA += ((N.aperta ? 1 : 0) - this.orA) * (1 - Math.exp(-dt * 1.3)); this.or.rotation.z = -this.orA * 1.9; this.or.position.x = this.or.x0 ??= this.or.position.x; const a = this.or.rotation.y; this.or.position.x = this.or.x0 + Math.cos(a) * this.orA * 4.2; this.or.position.z = (this.or.z0 ??= this.or.position.z) - Math.sin(a) * this.orA * 4.2; for (const m of this.tacche) m.a.value = N.aperta || N.seq.length > m.i ? 1.1 : 0.05;
     for (const m of this.madri) { const on = N.P[m.k].st === 'nido'; m.a.value += ((on ? 0.55 + 0.25 * Math.sin(this.t * 1.6 + m.position.x) : 0) - m.a.value) * Math.min(1, dt * 1.5); }
