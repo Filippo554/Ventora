@@ -56,7 +56,7 @@ export const BEASTS = [
   { id: 'forbici', name: 'Forbici mordaci', where: 'Il Paese di Lana',
     desc: 'Tagliano il filo, il discorso e la corda. Non hanno mai cucito niente, e un po\' ci soffrono.',
     tip: 'Il gomitolo piccolo lo fanno a pezzi. Torna quando sei più grande di un albero, e arrotolale.' },
-  { id: 'briciola', name: 'Briciola', boss: true, where: 'Il Paese di Lana',
+  { id: 'polpetta', name: 'Polpetta', boss: true, where: 'Il Paese di Lana',
     desc: 'Una collina coi baffi. Anzi no: una gattina di tre mesi, in un cesto molto piccolo. Ha giocato con la Luna perché era tonda.',
     tip: 'Quando sculetta sta per saltare: scansati. Se atterra a vuoto, falle il solletico col gomitolo.' },
   { id: 'cervovolante', name: 'Cervo volante', where: 'Il bosco delle ghiande',
