@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   ok('la barra di caricamento mostra le sue fasi', texts.length >= 4, texts);
   // into the game, rendering every frame (the real game does)
   const r1 = await E(async () => { const g = window.__game; Object.assign(g.save.items, { sword: true, shield: true, flute: true, bow: true, gauntlet: true }); g.save.arrows = 30; Object.assign(g.save.flags, { gotGear: true, templeOpen: true });
-    await g.startPlaying('home'); await until(() => g.mode === 'play'); const warm = await linksDuring(20);
+    await g.startPlaying('home'); await until(() => g.mode === 'play'); g.overworld.sky.time = 0.36; /* a new game starts in the morning; the title, during the feast, is by night */ const warm = await linksDuring(20);
     // enemies carrying a light come and go: same light count, no new shader
     const n0 = lightCount(), l0 = window.__links; const Ctor = g.overworld.entities.find((e) => e.eyeLight)?.constructor;
     let spawned = 0; if (Ctor) { for (let i = 0; i < 3; i++) { const e = new Ctor(g, g.player.pos.x + 3 + i, g.player.pos.z + 3); g.addEntity(e); spawned++; } }

@@ -81,6 +81,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     const g = __game; for (let i = 0; i < 400 && g.ui.tipLeft > 0; i++) step(1, 1 / 30);
     g.ui.cinematic(true); g.mode = 'cutscene';
     g.ui.tip('prova', 'Un consiglio di prova.'); for (let i = 0; i < 60; i++) step(1, 1 / 30);
+    for (let k = 0; k < 30 && +getComputedStyle(document.getElementById('tipcard')).opacity > 0; k++) await new Promise((r) => setTimeout(r, 100)); // the fade runs on the clock, not on our steps
     const during = [getComputedStyle(document.getElementById('tipcard')).opacity, document.getElementById('tipcard').classList.contains('on')];
     g.ui.cinematic(false); g.mode = 'play'; for (let i = 0; i < 40; i++) step(1, 1 / 30);
     const el = document.getElementById('tipcard');

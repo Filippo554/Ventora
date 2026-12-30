@@ -34,6 +34,7 @@ export const CLOAKS = {
   sabbia: { scarf: '#2f8a96', name: 'Manto delle Dune', how: 'Trova le dodici rose del deserto', color: '#d89a4a', look: { '1,1': '#d0903e', '0,1': '#1f5f6a' } },
   petali: { scarf: '#fff0f6', name: 'Manto di Petali', how: 'Riporta gli otto oggetti smarriti nel Regno nell\'Erba', color: '#f088b8', look: { '1,1': '#ec80b2', '0,1': '#6f9f3c' } },
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
+  hotel: { scarf: '#e0b050', name: 'Manto della Penombra', how: 'Salda il conto del Grand Hotel Penombra', color: '#7a1c38', look: { '1,1': '#7a1c38', '0,1': '#2a2440' } },
   zucche: { scarf: '#ffd27a', name: 'Manto della Zucca d\'Oro', how: 'Arriva davanti a Lampo su tutte le piste', color: '#e8701a', look: { '1,1': '#e0761e', '0,1': '#3f7a34' } },
   occhio: { scarf: '#f0d080', name: 'Manto del Colpo d\'Occhio', how: 'Rimpicciolisci Magnifico nel museo sul tavolo', color: '#4a2a5a', look: { '1,1': '#5f3a74', '0,1': '#efe6d2' } },
   luminarie: { scarf: '#ffd27a', name: 'Manto delle Luminarie', how: 'Fai girare la Grande Ruota del Luna Park', color: '#1c2a5e', look: { '1,1': '#2a3c7e', '0,1': '#ff8ad0' } },

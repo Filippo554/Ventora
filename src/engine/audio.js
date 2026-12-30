@@ -270,6 +270,31 @@ export const TRACKS = {
     lead: 'D5:1 A5:1.5 F#5:.5 A5:1 B5:1 F#5:1.5 D5:.5 F#5:1 G5:1 B5:1 D6:2 C#6:2 A5:2 D6:1 A5:1.5 F#5:.5 A5:1 C#6:1.5 B5:.5 A5:2 B5:1 G5:1 D6:2 Bb5:2 G5:2 A5:3 r:1 F6:1.5 D6:.5 Bb5:2 E6:1.5 C6:.5 G5:2 F#5:4',
     leadInst: 'flute', counter: 'harp', pad: 'organ', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
   },
+  // the hotel: a waltz for a ballroom with nobody in it; the chase through the corridors; the bill; and the morning after
+  penombra: {
+    bpm: 122, bar: 3,
+    chords: 'Dm:3 Dm:3 Gm:3 Dm:3 Bb:3 Gm:3 A:3 A:3 Dm:3 Dm:3 Gm:3 Dm:3 Bb:3 A:3 Dm:3 Dm:3 F:3 C:3 Gm:3 Dm:3 Bb:3 F:3 A:3 A:3',
+    lead: 'A4:1 D5:1 F5:1 A5:1.5 G#5:.5 A5:1 Bb5:1 A5:1 G5:1 F5:2 D5:1 F5:1 Bb5:1 D6:1 D6:1.5 C#6:.5 Bb5:1 A5:1 C#5:1 E5:1 G5:2 r:1 A4:1 D5:1 F5:1 A5:1.5 G#5:.5 A5:1 D6:1 Bb5:1 G5:1 A5:2 F5:1 G5:1 F5:1 D5:1 E5:1 C#5:1 A4:1 D5:2 A5:1 D5:2 r:1 C6:1.5 A5:.5 F5:1 G5:1 E5:1 C5:1 Bb5:1.5 G5:.5 D5:1 F5:1 A5:1 D5:1 Bb5:1 D6:1 F6:1 E6:1 C6:1 A5:1 C#6:1.5 Bb5:.5 A5:1 E5:2 r:1',
+    leadInst: 'bell', counter: 'flute', pad: 'dark', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'waltz', drums: 'none',
+  },
+  spettri: {
+    bpm: 144, bar: 4,
+    chords: 'Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 Gm:4 A:4 F:4 C:4 Gm:4 Dm:4 Bb:4 Gm:4 A:4 A:4',
+    lead: 'D5:.5 r:.5 F5:.5 r:.5 A5:.5 G#5:.5 A5:1 D6:.5 r:.5 C#6:.5 r:.5 D6:2 Bb5:.5 A5:.5 G5:.5 r:.5 D5:.5 r:.5 G5:1 A5:.5 G5:.5 E5:.5 C#5:.5 A4:2 D5:.5 r:.5 F5:.5 r:.5 A5:.5 G#5:.5 A5:1 F6:1 D6:1 Bb5:1 F5:1 G5:.5 Bb5:.5 D6:.5 Bb5:.5 G5:1 D6:1 C#6:1 E6:1 A5:2 C6:1.5 A5:.5 F5:1 A5:1 G5:1 E5:.5 G5:.5 C6:2 Bb5:1.5 G5:.5 D5:1 G5:1 A5:1 F5:1 D5:2 D6:.5 r:.5 Bb5:.5 r:.5 F5:1 Bb5:1 G5:.5 A5:.5 Bb5:.5 C6:.5 D6:2 E6:.5 C#6:.5 A5:.5 G5:.5 E5:1 C#5:1 A4:.5 C#5:.5 E5:.5 G5:.5 A5:2',
+    leadInst: 'pluck', counter: 'flute', pad: 'organ', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'levare',
+  },
+  ilconto: {
+    bpm: 152, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 A:4 Dm:4 Dm:4 Gm:4 A:4 F:4 C:4 Bb:4 F:4 Gm:4 Dm:4 A:4 A:4 Dm:4 Eb:4 Dm:4 Eb:4 Bb:4 Gm:4 A:4 A:4',
+    lead: 'D5:.5 D5:.5 r:.5 D5:.5 F5:1 E5:.5 D5:.5 A5:1.5 G5:.5 F5:1 E5:1 D5:.5 F5:.5 Bb5:1 D6:1 Bb5:1 A5:1 C#6:1 E6:2 D5:.5 D5:.5 r:.5 D5:.5 F5:1 E5:.5 D5:.5 D6:1.5 C6:.5 A5:1 F5:1 G5:1 Bb5:1 D6:1 G6:1 E6:1.5 D6:.5 C#6:2 F6:2 C6:1 A5:1 E6:1.5 D6:.5 C6:2 D6:1 Bb5:1 F5:1 Bb5:1 A5:2 C6:2 Bb5:1 G5:1 D6:1 Bb5:1 A5:1.5 F5:.5 D5:2 C#5:1 E5:1 A5:1 C#6:1 E6:3 r:1 D6:.5 D6:.5 A5:.5 F5:.5 D5:2 Eb6:.5 Eb6:.5 Bb5:.5 G5:.5 Eb5:2 F6:.5 D6:.5 A5:.5 F5:.5 D6:2 G6:.5 Eb6:.5 Bb5:.5 G5:.5 Eb6:2 D6:1 F6:1 Bb5:2 Bb5:1 D6:1 G5:2 A5:.5 C#6:.5 E6:.5 G6:.5 A6:2 A5:1 G5:1 E5:1 C#5:1',
+    leadInst: 'brass', counter: 'organ', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'pluck', arpRate: 0.25, bass: 'ostinato', drums: 'battle',
+  },
+  buonanotte: {
+    bpm: 96, bar: 3,
+    chords: 'D:3 D:3 G:3 D:3 Bm:3 G:3 A:3 A:3 D:3 F#m:3 G:3 D:3 G:3 A:3 D:3 D:3',
+    lead: 'A4:1 D5:1 F#5:1 A5:2 A5:1 B5:1 A5:1 G5:1 F#5:2 D5:1 F#5:1 B5:1 D6:1 D6:1.5 C#6:.5 B5:1 A5:1 C#5:1 E5:1 A5:2 r:1 F#5:1 A5:1 D6:1 C#6:2 A5:1 B5:1 D6:1 G5:1 A5:2 F#5:1 G5:1 F#5:1 D5:1 E5:1 C#5:1 A4:1 D5:3 D5:2 r:1',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'none',
+  },
   saltamolla: {
     bpm: 152, bar: 4,
     chords: 'Dm:4 Dm:4 A:4 Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 F:4 Gm:4 A:4 Bb:4 Gm:4 A:4 A:4',

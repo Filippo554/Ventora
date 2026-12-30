@@ -206,7 +206,7 @@ export class Player {
     // at the end of a swing, an attack at the end of a roll or a stagger)
     this.atkBuf = atkHit ? 0.2 : Math.max(0, (this.atkBuf || 0) - dt);
     this.rollBuf = ctl && inp.hit('Space') ? 0.2 : Math.max(0, (this.rollBuf || 0) - dt);
-    const shieldDown = ctl && S.items.shield && (inp.mDown(2) || inp.down('KeyK'));
+    const shieldDown = ctl && S.items.shield && !g.level.mantice && (inp.mDown(2) || inp.down('KeyK'));
 
     // leaving the aim any other way (a fall, deep water, a hit, a door) also takes the crosshair away
     if (this.xhairOn && this.state !== 'aim') { g.ui.crosshair(false); this.xhairOn = false; }
@@ -225,7 +225,7 @@ export class Player {
         if (ctl) {
           if (S.flags.surf && (inp.mHit(2) || inp.hit('KeyK')) && (!this.onGround || Math.hypot(this.vel.x, this.vel.z) > 7) && !this.lockTarget && this.canSurf()) { this.startSurf(); break; }
           // in the museum the hands stay in the pockets: it is the eye that takes
-          if (g.level.occhiata) { if (this.atkBuf > 0) { this.atkBuf = 0; g.occhio.tocca(); } if (inp.hit('KeyR')) g.occhio.gira(); if (this.rollBuf > 0 && this.coyT > 0) this.hop(); if (inp.hit('KeyH')) g.usePotion(); if (inp.hit('KeyE')) g.tryInteract(); } else {
+          if (g.level.occhiata) { if (this.atkBuf > 0) { this.atkBuf = 0; g.occhio.tocca(); } if (inp.hit('KeyR')) g.occhio.gira(); if (this.rollBuf > 0 && this.coyT > 0) this.hop(); if (inp.hit('KeyH')) g.usePotion(); if (inp.hit('KeyE')) g.tryInteract(); } else if (g.level.mantice) g.hotel.comandi(ctl, wish, inp); else {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
@@ -245,8 +245,9 @@ export class Player {
         this.shieldT = damp(this.shieldT, shieldDown ? 1 : 0, 18, dt);
         const sprint = ctl && inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3;
         const base = (this.lockTarget ? 4.6 : sprint ? 9.2 : 6.2) * (mealGives(S, 'passo') ? 1.2 : 1) * g.tower.speed * g.masks.speed;
-        speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1);
-        this.locomotion(dt, wish, speedTarget, this.lockTarget ? 0 : 14);
+        const punta = !!g.level.mantice && g.hotel.mirando; // the bellows in use: slower, and turned to where it points
+        speedTarget = base * (1 - this.shieldT * 0.65) * (this.landT > 0 ? 0.4 : 1) * (g.level.mantice ? g.hotel.passo : 1);
+        this.locomotion(dt, wish, speedTarget, this.lockTarget || punta ? 0 : 14);
         g.camRig.fovKick = damp(g.camRig.fovKick, sprint && wish.lengthSq() > 0.1 ? 6 : 0, 4, dt);
         if (sprint && wish.lengthSq() > 0.1 && Math.random() < dt * 10 && this.onGround) g.particles.dust(this.pos.x, this.pos.y + 0.05, this.pos.z, 1, g.level.dustColor);
         break;
@@ -843,12 +844,12 @@ export class Player {
     else if (g.level.name === 'deep' && st !== 'item') R.play('Idle', { fade: 0.25 });
     else if (['talk', 'cutscene', 'frozen', 'item', 'flute', 'fish', 'whale', 'sail', 'cart', 'scala'].includes(st)) R.play(this.sit ? 'Sit_Chair_Idle' : 'Idle');
     else if (st === 'charge' || st === 'aim') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw, { walk: sp > 0.3 ? 'Walking_A' : undefined, idle: st === 'aim' ? 'Idle' : '2H_Melee_Idle' });
-    else if (this.lockTarget && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
+    else if ((this.lockTarget || (g.level.mantice && g.hotel.mirando)) && st === 'normal') R.locomoteDir(dt, this.vel.x, this.vel.z, this.yaw);
     else R.locomote(dt, sp);
     // overlays
     const shieldW = (st === 'normal') ? this.shieldT : 0;
     R.overlay('Blocking@up', shieldW);
-    R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : 0);
+    if (g.level.mantice) this.manW = damp(this.manW || 0, g.save.hotel?.mantice && st === 'normal' ? (g.hotel.mirando ? 1 : 0.55) : 0, 12, dt); R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : g.level.mantice ? this.manW : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
     R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
@@ -857,9 +858,9 @@ export class Player {
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);

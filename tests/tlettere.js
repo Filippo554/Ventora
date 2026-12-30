@@ -17,7 +17,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
     window.talkLena = async () => { const n = lena(); tp(n.pos.x + 1.6, n.pos.z, -Math.PI / 2); step(2); n.interact.do(); for (let i = 0; i < 30 && g.mode === 'play'; i++) { step(1); await tick(10); } await settle(900); };
     window.toast = () => document.getElementById('toast').textContent;
     window.clearFoes = () => { for (const e of g.level.entities) if (e.enemy && e.alive) { e.alive = false; e.remove = true; } step(2); };
-    clearFoes(); });
+    g.overworld.sky.time = 0.36; clearFoes(); }); // in the days of the feast the title is by night, and here nobody pressed New game
   // before chapter two: nothing to see, nothing to lock on to, no marker on Lena
   const r0 = await E(() => { step(2); const g = __game, L = [0, 1, 2, 3].map(letter);
     return [L.length, L.map((e) => e.obj.visible), L.map((e) => !!e.targetable), !!lena().marker(g), g.findLockTargets().some((e) => e.letter)]; });

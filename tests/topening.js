@@ -25,7 +25,7 @@ const open = require('./h.js'); const auto = require('./auto.js');
   ok('attacco senza spada: un avviso, non ripetuto entro 5 s', /spada/.test(r3[0]) && r3[1] === '', r3);
   // the prompt next to Orla, the marker size
   const r4 = await E(() => { const g = __game; tp(-12, 59.2, Math.PI); step(10); const txt = document.getElementById('prompttxt')?.textContent || '';
-    const mk = g.markers.find((x) => x.e.def && x.e.def.id === 'orla') || g.markers[0]; const near = mk ? +mk.m.scale.x.toFixed(2) : null;
+    const mk = g.markers.find((x) => x.e.name === 'Maestra Orla') || g.markers[0]; const near = mk ? +mk.m.scale.x.toFixed(2) : null;
     tp(-12, 20, 0); step(10); const far = mk ? +mk.m.scale.x.toFixed(2) : null; return [txt, near, far, mk && mk.m.visible]; });
   ok('vicino a Orla il comando dice «Parla con la Maestra Orla»', r4[0] === 'Parla con la Maestra Orla', r4);
   ok('il segnalino cresce con la distanza', r4[1] >= 1 && r4[2] > r4[1], r4);
