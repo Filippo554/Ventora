@@ -244,6 +244,32 @@ export const TRACKS = {
     lead: 'C5:1 F5:1 A5:1 C6:2 A5:1 Bb5:1 G5:1 E5:1 G5:2 r:1 C5:1 E5:1 G5:1 Bb5:2 G5:1 A5:1 F5:1 C5:1 F5:2 r:1 A5:1 C6:1 F6:1 F6:2 C6:1 D6:1 Bb5:1 F5:1 D6:2 r:1 Bb5:1 D6:1 G5:1 C6:1 A5:1 F5:1 G5:1 E5:1 G5:1 F5:2 r:1 A5:1 F5:1 A5:1 D6:3 C6:1 A5:1 E5:1 C6:3 Bb5:1 F5:1 Bb5:1 D6:3 C6:1 A5:1 F5:1 A5:3 Bb5:1 G5:1 Bb5:1 D6:2 Bb5:1 C6:1 A5:1 F5:1 A5:1 F5:1 D5:1 F5:1 Bb5:1 D6:1 C6:1 G5:1 E5:1 F5:1 A5:1 C6:1 F6:2 r:1',
     leadInst: 'organ', counter: 'flute', pad: 'organ', arp: [0, 1, 2, 3], arpInst: 'bell', arpRate: 0.5, bass: 'waltz', drums: 'waltz',
   },
+  // the pumpkin race: a village band that lost its brakes; the kitchen at midnight, on tiptoe and then not; the road of comets
+  granpremio: {
+    bpm: 172, bar: 4,
+    chords: 'G:4 G:4 C:4 G:4 G:4 Em:4 A:4 D:4 G:4 G:4 C:4 Cm:4 G:4 D:4 G:4 G:4 C:4 C:4 G:4 G:4 A:4 A:4 D:4 D:4',
+    lead: 'D5:.5 E5:.5 G5:.5 A5:.5 B5:1 G5:1 D5:.5 E5:.5 G5:.5 E5:.5 D5:2 E5:.5 G5:.5 C6:.5 B5:.5 A5:1 G5:1 B5:1.5 A5:.5 G5:2 D5:.5 E5:.5 G5:.5 A5:.5 B5:1 D6:1 E6:1 D6:.5 B5:.5 G5:2 A5:.5 B5:.5 C#6:.5 A5:.5 E5:1 A5:1 D6:3 r:1 D5:.5 E5:.5 G5:.5 A5:.5 B5:1 G5:1 D6:.5 B5:.5 G5:.5 B5:.5 D6:2 E6:.5 D6:.5 C6:.5 A5:.5 G5:1 E5:1 Eb5:1 G5:1 C6:2 B5:1 G5:.5 B5:.5 D6:1 B5:1 A5:1 F#5:1 D5:1 F#5:1 G5:1 B5:.5 G5:.5 D5:1 G5:1 G5:2 r:2 E6:1 C6:1 G5:1 C6:1 E6:.5 D6:.5 C6:.5 D6:.5 E6:2 D6:1 B5:1 G5:1 B5:1 D6:.5 C6:.5 B5:.5 A5:.5 G5:2 C#6:1 A5:1 E5:1 A5:1 C#6:.5 D6:.5 E6:1 C#6:2 D6:1 A5:1 F#5:1 A5:1 D6:1 C6:1 A5:2',
+    leadInst: 'pluck', counter: 'brass', pad: 'organ', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
+  cucina: {
+    bpm: 160, bar: 4,
+    chords: 'Am:4 Am:4 Dm:4 Am:4 F:4 Dm:4 E:4 E:4 Am:4 Am:4 Dm:4 Am:4 F:4 E:4 Am:4 Am:4 C:4 G:4 Dm:4 Am:4 F:4 C:4 E:4 E:4',
+    lead: 'A4:.5 r:.5 C5:.5 r:.5 E5:.5 D#5:.5 E5:1 A5:.5 r:.5 G#5:.5 r:.5 A5:2 F5:.5 r:.5 D5:.5 r:.5 A5:.5 G5:.5 F5:1 E5:1.5 C5:.5 A4:2 F5:1 A5:1 C6:1 A5:1 D6:.5 C6:.5 A5:.5 F5:.5 D5:2 E5:1 G#5:1 B5:1 D6:1 C6:.5 B5:.5 G#5:1 E5:2 A4:.5 r:.5 C5:.5 r:.5 E5:.5 D#5:.5 E5:1 A5:.5 B5:.5 C6:.5 B5:.5 A5:2 D6:1 A5:1 F5:1 A5:1 C6:1.5 B5:.5 A5:2 A5:.5 C6:.5 F6:1 E6:1 C6:1 B5:1 G#5:1 E5:1 G#5:1 A5:1 E5:1 C5:1 E5:1 A5:2 r:2 G5:1 C6:1 E6:1.5 D6:.5 D6:1 B5:1 G5:2 F5:1 A5:1 D6:1.5 C6:.5 C6:1 A5:1 E5:2 A5:1 C6:1 F6:1 E6:1 E6:1 C6:1 G5:1 C6:1 B5:.5 C6:.5 B5:.5 A5:.5 G#5:1 B5:1 E6:3 r:1',
+    leadInst: 'bell', counter: 'pluck', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'levare',
+  },
+  comete: {
+    bpm: 148, bar: 4,
+    chords: 'D:4 D:4 Bm:4 Bm:4 G:4 G:4 A:4 A:4 D:4 D:4 F#m:4 F#m:4 G:4 Gm:4 D:4 D:4 Bb:4 Bb:4 C:4 C:4 D:4 D:4 A:4 A:4',
+    lead: 'D5:1 A5:1.5 F#5:.5 D5:1 E5:.5 F#5:.5 A5:3 B5:1 F#5:1.5 D5:.5 B4:1 C#5:.5 D5:.5 F#5:3 G5:1 B5:1 D6:1.5 B5:.5 A5:1 G5:1 B5:2 C#6:1 A5:1 E5:1 A5:1 C#6:1 D6:1 E6:2 D6:1 A5:1.5 F#5:.5 D5:1 F#5:.5 A5:.5 D6:3 C#6:1 A5:1 F#5:1 A5:1 E6:1.5 D6:.5 C#6:2 D6:1 B5:1 G5:1 B5:1 D6:1 Bb5:1 G5:1 Bb5:1 A5:2 F#5:1 A5:1 D6:3 r:1 F6:1.5 D6:.5 Bb5:1 D6:1 F6:1 G6:1 F6:2 E6:1.5 C6:.5 G5:1 C6:1 E6:1 F6:1 G6:2 F#6:2 D6:1 A5:1 F#5:1 A5:1 D6:2 E6:2 C#6:1 A5:1 E6:2 r:2',
+    leadInst: 'flute', counter: 'bell', pad: 'organ', arp: [0, 1, 2, 3, 2, 1], arpInst: 'bell', arpRate: 0.25, bass: 'ostinato', drums: 'festa',
+  },
+  // the same road, slowly
+  giropiano: {
+    bpm: 74, bar: 4,
+    chords: 'D:4 Bm:4 G:4 A:4 D:4 F#m:4 G:4 Gm:4 D:4 Bb:4 C:4 D:4',
+    lead: 'D5:1 A5:1.5 F#5:.5 A5:1 B5:1 F#5:1.5 D5:.5 F#5:1 G5:1 B5:1 D6:2 C#6:2 A5:2 D6:1 A5:1.5 F#5:.5 A5:1 C#6:1.5 B5:.5 A5:2 B5:1 G5:1 D6:2 Bb5:2 G5:2 A5:3 r:1 F6:1.5 D6:.5 Bb5:2 E6:1.5 C6:.5 G5:2 F#5:4',
+    leadInst: 'flute', counter: 'harp', pad: 'organ', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'none',
+  },
   saltamolla: {
     bpm: 152, bar: 4,
     chords: 'Dm:4 Dm:4 A:4 Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 F:4 Gm:4 A:4 Bb:4 Gm:4 A:4 A:4',

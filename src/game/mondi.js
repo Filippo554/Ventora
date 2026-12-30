@@ -7,6 +7,7 @@ export const SLOT = 4;
 const V0 = (n) => [n.pos.x, n.pos.z];
 // id, name, what it is, the flag that says it is done, hour of the day, who to stand in front of, what to do
 export const MONDI = [
+  { id: 'zucche', nome: 'Il Gran Premio delle Zucche', t: 'Kart, sbandate e una lumaca con molta fretta', fine: 'zuccheFine', ora: 0.42, chi: (g) => g.zucche.ruz, fa: (g) => g.zucche.talk() },
   { id: 'fuochi', nome: 'La Notte dei Fuochi', t: 'Componi lo spettacolo, poi alza gli occhi', fine: 'fuochiFine', ora: 0.86, chi: (g) => g.fuochi.mic, fa: (g) => g.fuochi.talk() },
   { id: 'giostre', nome: 'Il Luna Park spento', t: 'Autoscontri, montagne russe, specchi che mentono', fine: 'giostreFine', ora: 0.79, chi: (g) => g.giostre.gir, fa: (g) => g.giostre.talk() },
   { id: 'occhio', nome: 'Il Museo del Colpo d\'Occhio', t: 'Le cose sono grandi quanto ti sembrano', fine: 'occhioFine', ora: 0.42, chi: (g) => g.occhio.pal, fa: (g) => g.occhio.talk() },
@@ -26,7 +27,7 @@ export const MONDI = [
 // what each world writes down, so that it can be played again from its first page: its own drawer in the save, and its flags.
 // People one has already met stay met, and presents stay given.
 export const PAGINE = {
-  giostre: ['giostre', 'giostre giostreFine giostreGettoni giostreRuota brucoTutte specchiNessuno'], occhio: ['occhio', 'occhio occhioFine occhioStelle'], treno: ['treno', 'treno trenoFine'],
+  zucche: ['zucche', 'zucche zuccheFine'], giostre: ['giostre', 'giostre giostreFine giostreGettoni giostreRuota brucoTutte specchiNessuno'], occhio: ['occhio', 'occhio occhioFine occhioStelle'], treno: ['treno', 'treno trenoFine'],
   organo: ['organo', 'organo organoFine organoFila organoNote'], tela: ['tela', 'tela telaFine'], lune: ['lune', 'lune luneFine'], gigante: ['gigante', 'gigante giganteFine scosse capreNives'],
   teatro: ['teatro', 'teatro teatroFine stelleTeatro levaOmbre'], libro: ['libro', 'libro libroFine dragoAmico finali frasi parole'], ora: ['ora', 'ora oraFine oraPorta cucu cucuVisto oraCuore rispedito toc'],
   erba: [null, 'erba erbaFine briciola mirtilla damafalce polline0 polline1 polline2 polline3 polline4'], deserto: [null, 'sabbia sabbiaFine surf sabir piramide corno mordisabbia'],
