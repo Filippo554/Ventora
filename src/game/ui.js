@@ -755,7 +755,7 @@ export class UI {
     if (!$('p-quest').classList.contains('hide')) $('p-quest').innerHTML = this.journalHTML();
     $('p-ctl').innerHTML = this.controlsHTML();
     $('p-opt').innerHTML = this.optionsHTML(); this.bindOptions($('p-opt'));
-    { const b = $('b-pmondi'); b.style.display = this.game.mondi.on ? '' : 'none'; for (const i of ['b-pgara', 'b-pvia']) { $(i).style.display = this.game.zucche.on || this.game.gomitolo.on || this.game.officina.on || this.game.citta.on ? '' : 'none'; $(i).textContent = this.game.citta.on ? (i === 'b-pvia' ? 'Torna nella valle' : 'Ricomincia questo posto') : this.game.officina.on ? (i === 'b-pvia' ? 'Torna nella valle' : 'Ricomincia dal cortile') : this.game.gomitolo.on ? (i === 'b-pvia' ? 'Torna nella valle' : 'Ricomincia da un bottone') : i === 'b-pvia' ? 'Lascia la corsa' : 'Ricomincia la corsa'; } } this.show('pause');
+    { const b = $('b-pmondi'); b.style.display = this.game.mondi.on ? '' : 'none'; for (const i of ['b-pgara', 'b-pvia']) { $(i).style.display = this.game.zucche.on || this.game.gomitolo.on || this.game.officina.on || this.game.citta.on ? '' : 'none'; $(i).textContent = this.game.citta.on ? (i === 'b-pvia' ? (this.game.citta.z?.id === 'piazza' ? 'Torna nella valle' : 'Torna in piazza') : 'Ricomincia questo posto') : this.game.officina.on ? (i === 'b-pvia' ? 'Torna nella valle' : 'Ricomincia dal cortile') : this.game.gomitolo.on ? (i === 'b-pvia' ? 'Torna nella valle' : 'Ricomincia da un bottone') : i === 'b-pvia' ? 'Lascia la corsa' : 'Ricomincia la corsa'; } } this.show('pause');
   }
   // the small turning wind sign by the minimap while the game saves by itself
   saveNote() {

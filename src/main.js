@@ -404,7 +404,7 @@ class Game {
     $('b-resume').addEventListener('click', () => this.resume());
     $('b-photo').addEventListener('click', () => this.photoMode(true));
     $('b-pgara').addEventListener('click', () => { this.resume(); if (this.transitioning) return; if (this.zucche.on) this.zucche.ancora(); else if (this.gomitolo.on) this.gomitolo.ancora(); else if (this.officina.on) this.officina.ancora(); else if (this.citta.on) this.citta.ancora(); });
-    $('b-pvia').addEventListener('click', () => { this.resume(); if (this.transitioning) return; if (this.zucche.on) this.zucche.leave(); else if (this.gomitolo.on && !this.gomitolo.busy) this.gomitolo.leave(); else if (this.officina.on && !this.officina.busy) this.officina.leave(); else if (this.citta.on && !this.citta.busy) this.citta.leave(); });
+    $('b-pvia').addEventListener('click', () => { this.resume(); if (this.transitioning) return; if (this.zucche.on) this.zucche.leave(); else if (this.gomitolo.on && !this.gomitolo.busy) this.gomitolo.leave(); else if (this.officina.on && !this.officina.busy) this.officina.leave(); else if (this.citta.on && !this.citta.busy) this.citta.via(); });
     $('b-save').addEventListener('click', () => { this.saveGame(); this.ui.toast(this.lastSaveOk ? `Partita ${this.slot} salvata.` : 'Impossibile salvare in questo browser.'); });
     $('b-quit').addEventListener('click', () => { this.ui.hide('pause'); this.saveGame(); this.quitToTitle(); });
     // leaving the page (closing the tab or the window, switching app on a phone) keeps the game as it is

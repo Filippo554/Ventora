@@ -191,6 +191,8 @@ export class Citta {
   again() { this.busy = false; this.regia = null; this.cad = false; this.game.player.state = 'cart'; this.game.camRig.clearCut(); if (this.on) this.stanza(this.z?.id || 'piazza'); }
   ancora() { if (this.busy || this.game.transitioning || !this.z) return; this.vai(this.z.id); }
   pulisci() { document.body.classList.remove('citta'); this.el?.remove(); this.el = null; this.gesso = null; this.z = null; this.calce = null; this.amici = []; this.chi = {}; this.regia = null; this.festa = false; this.busy = false; this.game.renderer.shadowMap.autoUpdate = true; this.game.renderer.localClippingEnabled = false; this.game.camera.fov = 60; this.game.camera.updateProjectionMatrix(); }
+  // from the pause: out of a room into the square, out of the square into the valley
+  via() { const z = this.z; return z && z.id !== 'piazza' ? this.vai('piazza', z.id) : this.leave(); }
   async leave() {
     const g = this.game, p = g.player; if (g.transitioning) return; g.transitioning = true; g.mode = 'cutscene'; await g.ui.whiteout(true, 800); this.on = false; const L = this.L; this.pulisci(); g.tempo.clear(L); L.varchi.butta(); const cover = g.overworld.sky.clouds; g.setLevel(g.overworld); if (cover.reset) cover.reset(); const [x, z] = this.w(0.2, 2.8); p.state = 'normal'; p.sit = false; p.obj.rotation.set(0, 0, 0); p.obj.visible = true; p.setPos(x, this.ow.terrain.heightAt(x, z), z, SOGLIA[2]); g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); g.camRig.clearCut(); this.L = null; this.sync(); g.ui.updateHud(); g.audio.setAmbience('outdoor'); g.audio.setReverb(0.25); g.mode = 'play'; g.overworld.area = null; this.objective(); g.saveGame(); g.updateMusic(true); await g.warmLevel(); await g.ui.whiteout(false, 800); g.transitioning = false;
   }
