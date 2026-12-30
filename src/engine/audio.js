@@ -333,6 +333,19 @@ export const TRACKS = {
     lead: 'E5:2 G5:1 C6:2 B5:1 A5:1.5 G5:.5 F5:1 G5:3 E5:1 G5:1 C6:1 E6:2 D6:1 C6:1 A5:1 F5:1 D5:2 r:1 C6:2 B5:.5 A5:.5 G5:2 E5:1 F5:1 A5:1 C6:1 G5:2 E5:1 F5:1.5 E5:.5 D5:1 B4:1 D5:1 G5:1 C5:3 C5:2 r:1',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'none',
   },
+  // the Hill of Scraps: a march for things that rattle; and the same tune, small, out of a tin
+  baracca: {
+    bpm: 126, bar: 4,
+    chords: 'F:4 F:4 Bb:4 C:4 F:4 Dm:4 G:4 C:4 Bb:4 F:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'F5:.5 r:.5 A5:.5 F5:.5 C5:1 r:1 A4:.5 C5:.5 F5:.5 A5:.5 G5:.5 F5:.5 C5:1 D5:.5 r:.5 F5:.5 D5:.5 Bb4:1 D5:1 E5:.5 G5:.5 Bb5:.5 G5:.5 C6:1 r:1 A5:.5 r:.5 C6:.5 A5:.5 F5:1 A5:1 D6:.5 C6:.5 A5:.5 F5:.5 D5:1 F5:1 G5:.5 B5:.5 D6:.5 B5:.5 G5:.5 F5:.5 D5:1 E5:1 G5:1 C5:1 r:1 D6:1.5 Bb5:.5 F5:1 Bb5:1 C6:1.5 A5:.5 F5:1 A5:1 Bb5:.5 C6:.5 D6:.5 Bb5:.5 F6:1 D6:1 C6:1 A5:.5 F5:.5 C5:1 r:1 G5:.5 Bb5:.5 D6:.5 Bb5:.5 G5:1 Bb5:1 C6:.5 Bb5:.5 G5:.5 E5:.5 C5:.5 D5:.5 E5:1 F5:.5 r:.5 A5:.5 r:.5 C6:.5 A5:.5 F6:1 C6:.5 r:.5 A5:.5 r:.5 F5:1 r:1',
+    leadInst: 'brass', counter: 'pluck', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'levare',
+  },
+  latta: {
+    bpm: 84, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Bb:3 F:3 Gm:3 C:3 C:3 Bb:3 F:3 Gm:3 Dm:3 Bb:3 C:3 F:3 F:3',
+    lead: 'F5:1 A5:1 C6:1 E5:2 G5:1 F5:1 A5:1 D6:1 D6:2 Bb5:1 C6:1 A5:1 F5:1 G5:1.5 A5:.5 Bb5:1 A5:1 G5:1 E5:1 C5:2 r:1 D5:1 F5:1 Bb5:1 A5:2 F5:1 G5:1 Bb5:1 D6:1 F6:2 D6:1 C6:1 Bb5:1 G5:1 E5:1 F5:1 G5:1 F5:3 F5:2 r:1',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'none',
+  },
   saltamolla: {
     bpm: 152, bar: 4,
     chords: 'Dm:4 Dm:4 A:4 Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 F:4 Gm:4 A:4 Bb:4 Gm:4 A:4 A:4',

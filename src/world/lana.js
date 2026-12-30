@@ -47,7 +47,7 @@ export function lanaMat(passo = 0.5, o = {}) {
 }
 const MK = { k: 1, p: 0, m: -1, e: 2 };
 // the same thing seen from far away: fewer sides, no small stuff
-class Povero extends Kit {
+export class Povero extends Kit {
   get povero() { return true; }
   ball(m, r, c, x, y, z, s) { if (r < this.min) return this; const g = new THREE.SphereGeometry(r, 9, 6); if (s) g.scale(...s); return this.add(m, g, c, x, y, z); }
   cyl(m, a, b, h, c, x, y, z, rot) { if (Math.max(a, b) < this.min * 0.5) return this; return this.add(m, new THREE.CylinderGeometry(a, b, h, 8, 1), c, x, y, z, rot); }
