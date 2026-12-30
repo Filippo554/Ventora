@@ -63,7 +63,7 @@ export class Citta {
   async enter() {
     const g = this.game, p = g.player; if (g.transitioning) return; g.saveGame(); g.transitioning = true; g.mode = 'cutscene'; p.setLock(null); p.vel.set(0, 0, 0); g.audio.stopMusic(1.2); g.audio.play('creak', { vol: 0.7, pitch: 0.8 }); { const [x, z] = this.w(0.1, 3.4), y = this.por.position.y; g.camRig.setCut(V(x, y + 1.75, z), V(SOGLIA[0], y + 1.6, SOGLIA[1]), 2.4); } this.apre = true; await wait(1100); await g.ui.whiteout(true, 700); this.apre = false;
     if (g.dungeon) { g.tempo.clear(g.dungeon); g.disposeScene(g.dungeon.scene); } const L = g.dungeon = new CittaLevel(g); this.L = L; L.particles.setScale(innerHeight * g.renderer.getPixelRatio()); this.on = true; this.festa = false; g.setLevel(L); g.camRig.clearCut(); this.arnesi(); this.stanza('piazza'); g.audio.setAmbience('wind'); g.audio.setReverb(0.45); g.ui.updateHud(); g.updateMusic(true); this.tick(0.01); await g.warmLevel(); g.mode = 'cutscene'; await g.ui.whiteout(false, 1100); g.ui.areaTitle(L.title, L.subtitle); g.mode = 'play'; g.transitioning = false; this.F.citta = true; this.objective(); g.saveGame();
-    if (!this.D.visto) { this.D.visto = 1; await wait(1800); if (this.L === L) this.lezione(); }
+    if (!this.D.visto) { this.D.visto = 1; setTimeout(() => this.on && this.L === L && this.lezione(), 1800); }
   }
   lezione() { const g = this.game, t = g.touch, [a, b] = this.tasti(); g.ui.tip('citta', `${t ? 'Il tasto della spada' : `<b>${a}</b>`}: la porta del <b>Sole</b>. ${t ? 'Quello dello scudo' : `<b>${b}</b>`}: la porta della <b>Luna</b>. Solo sulla <b>calce chiara</b>. Con tutte e due disegnate, si passa.`, 14); }
   // the things that belong to the hand and to the page
