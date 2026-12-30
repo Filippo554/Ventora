@@ -440,7 +440,7 @@ export class NPC {
     this.marker = o.marker;
   }
   // a word about the mask first, then whatever there is to say
-  meet(o) { const M = this.game.masks; return M?.on && !M.S.said[this.name === 'Pia' ? 'Pia ' + M.on : this.name] ? M.react(this).then(() => o.talk(this)) : o.talk(this); }
+  meet(o) { if (this.game.treno?.ha(this.name)) return this.game.treno.rende(this); const M = this.game.masks; return M?.on && !M.S.said[this.name === 'Pia' ? 'Pia ' + M.on : this.name] ? M.react(this).then(() => o.talk(this)) : o.talk(this); }
   update(dt) {
     const g = this.game, p = g.player;
     const d = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);

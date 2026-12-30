@@ -217,6 +217,19 @@ export const TRACKS = {
     lead: 'B4:1 r:1 D5:.5 C#5:.5 B4:1 F#5:2 r:2 G5:1 F#5:.5 E5:.5 D5:1 B4:1 C#5:3 r:1 B4:1 r:1 D5:.5 C#5:.5 B4:1 G5:2 E5:2 B5:1 A5:.5 G5:.5 F#5:1 D5:1 A#4:3 r:1 E5:1 G5:1 B5:1 G5:1 F#5:2 D5:2 E5:1 C#5:1 G#5:1 E5:1 F#5:3 r:1 G5:1 B5:1 D6:1 B5:1 C#6:2 A5:2 B5:1 F#5:1 D5:1 B4:1 A#4:3 r:1',
     leadInst: 'strings', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato',
   },
+  // a night train: the wheels keep the time; and what comes up from behind
+  treno: {
+    bpm: 112, bar: 4,
+    chords: 'Am:4 F:4 C:4 G:4 Am:4 Dm:4 F:2 G:2 E:4 F:4 C:4 Dm:4 Am:4 F:4 G:4 C:2 G:2 Am:4',
+    lead: 'E5:1.5 A5:.5 C6:1 B5:1 A5:2 F5:2 G5:1.5 E5:.5 C5:1 E5:1 D5:3 r:1 E5:1.5 A5:.5 C6:1 D6:1 F6:2 D6:2 C6:1 A5:1 B5:1 D6:1 G#5:3 r:1 A5:1 C6:1 F6:1 E6:1 E6:2 C6:2 D6:1.5 C6:.5 A5:1 F5:1 E5:3 r:1 F5:1 A5:1 C6:1 A5:1 B5:1.5 A5:.5 G5:1 D5:1 E5:1 G5:1 D5:1 B4:1 A4:4',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  dimenticanza: {
+    bpm: 144, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 A:4 Dm:4 Gm:4 Bb:4 A:4 Gm:4 Dm:4 Eb:4 A:4 Bb:4 C:4 Dm:4 A:4',
+    lead: 'D5:1.5 F5:.5 A5:2 G5:1 F5:1 E5:1 D5:1 Bb5:2 A5:1 F5:1 E5:3 r:1 D5:1.5 F5:.5 A5:2 Bb5:1 A5:1 G5:2 D6:2 C6:1 Bb5:1 A5:3 r:1 Bb5:1 G5:1 D5:1 G5:1 A5:2 F5:2 G5:1 Bb5:1 Eb5:1 G5:1 A5:1 G5:1 E5:1 C#5:1 D5:1 F5:1 Bb5:1 D6:1 C6:2 G5:2 A5:1 F5:1 D5:2 C#5:3 r:1',
+    leadInst: 'strings', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato',
+  },
   // a waltz for small round worlds; and for the one who eats them
   lune: {
     bpm: 104, bar: 3,
@@ -882,6 +895,9 @@ export class AudioEngine {
       // Zefira: two long calls that slide, with a breath underneath
       case 'voce': for (const [m, a, w] of [[1, 0.16, 'triangle'], [2, 0.05, 'sine'], [3, 0.035, 'sine'], [1.006, 0.09, 'triangle']]) this.osc(w, 146.8 * m * p, t, 1.5, o, a * v, { a: 0.14, d: 0.4, s: 0.75, r: 0.7 }); this.noise(t, 1.3, o, 0.025 * v, { type: 'bandpass', f: 420 * p, q: 3 }, { a: 0.2, d: 0.4, s: 0.6, r: 0.5 }); break;
       case 'gabbiano': for (let i = 0; i < 3; i++) this.osc('sawtooth', (1250 - i * 90) * p, t + i * 0.24, 0.17, o, 0.02 * v, { slide: 820 * p, slideT: 0.17, a: 0.03, d: 0.08, s: 0.6, r: 0.06 }); break;
+      // a steam whistle, three pipes slightly sour; and the joint between two rails
+      case 'fischio': for (const [f, k] of [[466, 0.1], [587, 0.09], [698, 0.07]]) { this.osc('triangle', f * p * 0.94, t, 1.5, o, k * v, { slide: f * p, slideT: 0.18, a: 0.07, d: 0.3, s: 0.85, r: 0.35 }); this.osc('sawtooth', f * p * 1.004, t, 1.45, o, k * 0.22 * v, { a: 0.09, d: 0.3, s: 0.8, r: 0.35 }); } this.noise(t, 1.5, o, 0.1 * v, { type: 'bandpass', f: 2300 * p, q: 0.8 }, { a: 0.05, d: 0.4, s: 0.6, r: 0.4 }); break;
+      case 'rotaia': for (const k of [0, 0.11, 0.3, 0.41]) { this.noise(t + k, 0.06, o, 0.3 * v, { type: 'lowpass', f: 420, f2: 160 }, { a: 0.001, d: 0.03, s: 0.2, r: 0.03 }); this.osc('sine', 92, t + k, 0.08, o, 0.2 * v, { slide: 54, a: 0.002, d: 0.04, s: 0.2, r: 0.03 }); } break;
       case 'steam': this.noise(t, 1.5, o, 0.34 * v, { type: 'highpass', f: 2400, q: 0.6 }, { a: 0.02, d: 0.5, s: 0.35, r: 0.9 }); this.noise(t, 0.5, o, 0.25 * v, { type: 'bandpass', f: 900, q: 0.8 }); break;
       case 'scatto': this.noise(t, 0.02, o, 0.34 * v, { type: 'highpass', f: 2600, q: 0.8 }); this.osc('square', 190 * p, t, 0.012, o, 0.1 * v, { a: 0.001, d: 0.01, s: 0.1, r: 0.01 }); this.noise(t + 0.08, 0.035, o, 0.24 * v, { type: 'bandpass', f: 1700, q: 1.4 }); break;
       case 'conchiglia': for (const [m, q] of [[1, 0.15], [2, 0.05], [3, 0.022], [0.5, 0.05]]) this.osc('sine', 523.25 * p * m, t, 0.5, o, q * v, { a: 0.07, d: 0.3, s: 0.55, r: 1.1 }); this.osc('triangle', 526 * p, t, 0.4, o, 0.03 * v, { a: 0.1, d: 0.3, s: 0.4, r: 0.9 }); this.noise(t, 0.4, o, 0.03 * v, { type: 'bandpass', f: 1050 * p, f2: 1500 * p, q: 6 }, { a: 0.08, d: 0.2, s: 0.4, r: 0.4 }); break;
