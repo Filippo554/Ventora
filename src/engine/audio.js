@@ -360,6 +360,25 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:2 C#6:1 B5:1 A5:2 B5:1 D6:1 F#6:2 E6:1 D6:1 B5:2 A5:1 D6:1 F#6:1 A6:1 A6:1 F#6:1 C#6:2 D6:1 E6:1 F#6:1 G6:1 E6:3 r:1 F#6:1.5 F#6:.5 D6:1 B5:1 G6:1.5 G6:.5 D6:1 B5:1 A6:1 G6:1 E6:1 C#6:1 D6:3 r:1',
     leadInst: 'brass', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'festa',
   },
+  // the city without doors: long shadows, one bell, a clarinet that has all the time in the world
+  citta: {
+    bpm: 66, bar: 4,
+    chords: 'Am:4 Fmaj7:4 Dm:4 E:4 Am:4 C:4 Dm:4 E:4 F:4 G:4 Em:4 Am:4 Dm:4 Bb:4 E:4 Am:4',
+    lead: 'E5:2.5 D5:.5 C5:1 A4:3 r:1 F4:1 A4:1 D5:1.5 C5:.5 B4:3 r:1 E5:2.5 F5:.5 E5:1 G5:3 r:1 F5:1 E5:1 D5:1 C5:1 B4:3 r:1 A5:2 G5:1 F5:1 G5:2 D5:2 B4:1 E5:1 G5:1.5 F#5:.5 E5:3 r:1 F5:1.5 E5:.5 D5:1 A4:1 Bb4:2 D5:2 C5:1 B4:1 G#4:1 B4:1 A4:3 r:1',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'walk',
+  },
+  distanza: {
+    bpm: 104, bar: 4,
+    chords: 'Am:4 Am:4 F:4 E:4 Am:4 C:4 Bb:4 E:4 Dm:4 Am:4 F:4 C:4 Dm:4 Bb:4 E:4 E:4',
+    lead: 'A4:1 E5:2 D5:1 E5:3 r:1 A4:1 F5:2 E5:1 B4:3 r:1 A4:1 E5:2 G5:1 E5:3 r:1 D5:1 F5:1 Bb5:1 A5:1 G#5:3 r:1 A5:1.5 F5:.5 D5:2 C5:1.5 E5:.5 A5:2 C6:1.5 A5:.5 F5:2 G5:3 r:1 F5:1 E5:1 D5:2 Bb5:1.5 A5:.5 G5:1 F5:1 E5:2 G#5:2 B5:3 r:1',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
+  cittafesta: {
+    bpm: 112, bar: 4,
+    chords: 'A:4 D:4 E:4 A:4 F#m:4 D:4 Bm:4 E:4 D:4 A:4 E:4 F#m:4 D:4 Bm:4 E:4 A:4',
+    lead: 'E5:1 A5:.5 B5:.5 C#6:1 A5:1 F#5:1 A5:1 D6:2 B5:1 G#5:.5 A5:.5 B5:1 E5:1 A5:3 r:1 A5:.5 G#5:.5 F#5:1 C#6:1 A5:1 F#5:1 D5:1 A5:2 D5:1 F#5:1 B5:1 A5:1 G#5:3 r:1 D6:1.5 C#6:.5 B5:1 A5:1 C#6:2 E5:2 B5:1.5 A5:.5 G#5:1 B5:1 A5:2 F#5:2 A5:1 F#5:1 D5:1 F#5:1 B5:1 A5:1 F#5:1 D5:1 E5:1 G#5:1 B5:1 D6:1 A5:3 r:1',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk',
+  },
   museo: {
     bpm: 88, bar: 4,
     chords: 'D:4 F#m:4 G:4 D:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 Gm:4 D:4 Bm:4 Em:2 A:2 D:4',
@@ -994,6 +1013,9 @@ export class AudioEngine {
       case 'scarica': this.noise(t, 0.42, o, 0.34 * v, { type: 'bandpass', f: 2600 * p, f2: 500 * p, q: 0.8 }, { a: 0.002, d: 0.16, s: 0.35, r: 0.2 }); for (let i = 0; i < 7; i++) this.osc('square', (180 + Math.random() * 900) * p, t + i * 0.035, 0.03, o, 0.05 * v, { slide: 90 }); this.osc('sine', 90 * p, t, 0.5, o, 0.4 * v, { slide: 38 * p }); break;
       case 'chiodovia': this.noise(t, 0.7, o, 0.4 * v, { type: 'lowpass', f: 900, f2: 120 }, { a: 0.003, d: 0.25, s: 0.4, r: 0.35 }); for (const [f, a] of [[196, 0.2], [293, 0.12], [523, 0.09], [831, 0.06]]) this.osc('triangle', f * p, t + 0.05, 1.6, o, a * v, { slide: f * 1.5 * p, slideT: 1.2, a: 0.004, d: 0.6, s: 0.3, r: 0.9 }); this.osc('sine', 60, t, 0.9, o, 0.5 * v, { slide: 28 }); break;
       // the white canvas: a wet slap of paint, a rubber on paper, and someone sighing over your shoulder
+      // chalk on a wall, one stroke round; and going through a door that was drawn
+      case 'gesso': for (const [k, d, f] of [[0, 0.09, 3100], [0.1, 0.13, 3900], [0.24, 0.08, 2900]]) { this.noise(t + k, d, o, 0.3 * v, { type: 'bandpass', f: f * p, f2: f * 1.25 * p, q: 3.2 }, { a: 0.012, d: 0.04, s: 0.7, r: 0.03 }); this.noise(t + k, d, o, 0.12 * v, { type: 'highpass', f: 5200 * p }, { a: 0.01, d: 0.03, s: 0.5, r: 0.03 }); this.osc('triangle', 170 * p, t + k, 0.03, o, 0.08 * v, { slide: 110 * p, a: 0.002, d: 0.02, s: 0.1, r: 0.02 }); } break;
+      case 'varco': this.noise(t, 0.42, o, 0.2 * v, { type: 'bandpass', f: 360 * p, f2: 1900 * p, q: 1.6 }, { a: 0.05, d: 0.14, s: 0.5, r: 0.2 }); for (const [f, d] of [[294, 0], [440, 0.06]]) { this.osc('sine', f * p, t + d, 0.4, o, 0.13 * v, { slide: f * 1.5 * p, slideT: 0.16, a: 0.02, d: 0.14, s: 0.35, r: 0.2 }); this.osc('triangle', f * 2 * p, t + d + 0.05, 0.24, o, 0.03 * v, { a: 0.02, d: 0.1, s: 0.2, r: 0.14 }); } break;
       case 'pittura': this.noise(t, 0.11, o, 0.5 * v, { type: 'lowpass', f: 1900 * p, f2: 380 * p }, { a: 0.001, d: 0.05, s: 0.2, r: 0.05 }); this.osc('sine', 210 * p, t, 0.13, o, 0.3 * v, { slide: 85 * p, a: 0.002, d: 0.06, s: 0.2, r: 0.05 }); for (let i = 0; i < 4; i++) this.osc('sine', (500 + Math.random() * 700) * p, t + 0.06 + i * 0.045 + Math.random() * 0.03, 0.05, o, 0.06 * v, { slide: (900 + Math.random() * 700) * p, a: 0.003, d: 0.02, s: 0.3, r: 0.02 }); break;
       case 'gomma': for (let i = 0; i < 3; i++) { this.osc('triangle', (620 + (i % 2) * 260) * p, t + i * 0.09, 0.085, o, 0.09 * v, { slide: (860 - (i % 2) * 260) * p, a: 0.012, d: 0.03, s: 0.6, r: 0.03 }); this.noise(t + i * 0.09, 0.08, o, 0.12 * v, { type: 'bandpass', f: 2600 * p, f2: 1700 * p, q: 2.5 }, { a: 0.01, d: 0.03, s: 0.5, r: 0.03 }); } break;
       case 'dubbio': this.noise(t, 1.1, o, 0.24 * v, { type: 'bandpass', f: 780 * p, f2: 300 * p, q: 1.4 }, { a: 0.22, d: 0.3, s: 0.5, r: 0.45 }); for (const [f, a] of [[146, 0.12], [173, 0.08], [220, 0.05]]) this.osc('triangle', f * p, t + 0.05, 1, o, a * v, { slide: f * 0.78 * p, slideT: 0.9, a: 0.2, d: 0.2, s: 0.6, r: 0.4 }); break;

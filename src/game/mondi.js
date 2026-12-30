@@ -8,6 +8,7 @@ const V0 = (n) => [n.pos.x, n.pos.z];
 // id, name, what it is, the flag that says it is done, hour of the day, who to stand in front of, what to do
 export const MONDI = [
   { id: 'officina', nome: 'L\'Officina delle Baracche', t: 'Costruisci un veicolo pezzo per pezzo e portalo in cima alla collina', fine: 'officinaFine', ora: 0.6, chi: (g) => g.officina.bru, fa: async (g) => { await g.officina.talk(); if (g.level === g.overworld && g.save.flags.brugola) g.officina.enter(); } },
+  { id: 'citta', nome: 'La Città Senza Porte', t: 'Un gesso con due punte: disegna due porte, entra da una, esci dall\'altra', fine: 'cittaFine', ora: 0.68, chi: (g) => g.citta.comp, fa: async (g) => { await g.citta.talk(); if (g.level === g.overworld && g.save.flags.compasso) g.citta.enter(); } },
   { id: 'lana', nome: 'Il Paese di Lana', t: 'Fai rotolare il gomitolo: raccoglie bottoni, poi pecore, poi case', fine: 'lanaFine', ora: 0.68, chi: (g) => g.gomitolo.topE, fa: async (g) => { await g.gomitolo.talk(); if (g.level === g.overworld) await g.gomitolo.enter(); } },
   { id: 'ghiande', nome: 'Il Popolo delle Ghiande', t: 'Un fischio, un buon braccio e sessanta ghiande', fine: 'ghiandeFine', ora: 0.45, chi: (g) => g.ghiande.cocE, fa: async (g) => { await g.ghiande.talk(); if (g.level === g.overworld) await g.ghiande.enter(); } },
   { id: 'hotel', nome: 'Il Grand Hotel Penombra', t: 'Una casa di bambole, nove stanze e troppi ospiti', fine: 'hotelFine', ora: 0.7, chi: (g) => g.hotel.ambE, fa: (g) => g.hotel.talk() },
@@ -32,6 +33,7 @@ export const MONDI = [
 // People one has already met stay met, and presents stay given.
 export const PAGINE = {
   officina: ['officina', 'officina officinaFine'],
+  citta: ['citta', 'citta cittaFine'],
   lana: ['lana', 'lana lanaFine'],
   ghiande: ['ghiande', 'ghiande ghiandeFine'],
   hotel: ['hotel', 'hotel hotelFine hotelCart vCuoco vGem vDiva vConto'], zucche: ['zucche', 'zucche zuccheFine'], giostre: ['giostre', 'giostre giostreFine giostreGettoni giostreRuota brucoTutte specchiNessuno'], occhio: ['occhio', 'occhio occhioFine occhioStelle'], treno: ['treno', 'treno trenoFine'],

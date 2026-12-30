@@ -175,6 +175,8 @@ export class CittaLevel {
     if (this.carri) { const T = S.treno, P = T.passa ? S.W.P[T.i] : null; this.piani[0].constant = P ? T.o.x + T.muro + 0.002 : 1e4; const A = P && S.W.P[1 - T.i]; if (A) this.piani[1].setFromNormalAndCoplanarPoint(A.n, A.c); this.carri.forEach((L, m) => L.forEach((c, i) => { const k = T.carri[i]; c.visible = !!k.b[m].on && !!k.p; if (c.visible) { c.position.copy(k.p[m]); c.rotation.y = Math.atan2(k.d[m].x, k.d[m].z); } })); }
     for (const m of this.gente) m.update(dt, m.guarda === undefined ? o : m.guarda); this.varchi.update(dt); this.particles.update(dt, this.game.camera);
   }
-  beforeDraw(cam) { const g = this.game, r = g.renderer, w = r.getPixelRatio(), v = r.getSize(new THREE.Vector2()), k = g.settings.quality === 'bassa' ? 0.6 : 1; this.varchi.liv = g.settings.quality === 'bassa' ? 2 : 3; this.varchi.misura(Math.max(64, Math.round(v.x * w * k)), Math.max(64, Math.round(v.y * w * k))); this.varchi.disegna(r, cam); }
+  shot(rig, dt, mouse) { return this.game.citta.shot(rig, dt, mouse); }
+  seat(o) { this.game.citta.seat(o); }
+  beforeDraw(cam) { this.game.citta?.prima(cam); const g = this.game, r = g.renderer, w = r.getPixelRatio(), v = r.getSize(new THREE.Vector2()), k = g.settings.quality === 'bassa' ? 0.6 : 1; this.varchi.liv = g.settings.quality === 'bassa' ? 2 : 3; this.varchi.misura(Math.max(64, Math.round(v.x * w * k)), Math.max(64, Math.round(v.y * w * k))); this.varchi.disegna(r, cam); }
   mapMarkers() { return []; }
 }

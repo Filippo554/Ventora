@@ -43,6 +43,8 @@ export const STANZE = {
     const t = S.torre = q(-6, 6, 0, 30, -4 - LONTANO - 6, -4 - LONTANO, 'cotto', { mobile: true }); S.fronte = q(-3.4, 3.4, 0, 5.2, t.b.z, t.b.z + 0.15, 'calce', { mobile: true }); S.fronte.lontana = true; S.dama = { fase: 1, d: LONTANO, x: 0, t: 0, k: 1, box: q(-1.3, 1.3, 0, 3.4, 60, 60.3, 'calce', { mobile: true, on: false }), acceso: -1 };
   } },
 };
+// she stands still, surprised, once the way through her is open
+const W3 = (S, b) => S.W.aperte && S.W.P.some((p) => p.b === b);
 export const ORDINE = ['canale', 'gemelli', 'slancio', 'luce', 'treno', 'distanza'];
 
 export class Stanza {
@@ -84,7 +86,7 @@ export class Stanza {
     if (D.fase > 0 && D.fase < 4) { if (!D.presa && t.b.z < 1e5 && c.p.z - f.b.z < 9) { D.presa = true; this.ev('raggiunta', D.fase); } if (!D.presa) { t.b.z = Math.min(c.p.z - D.d, t.b.z); t.a.z = t.b.z - 6; f.a.z = t.b.z; f.b.z = t.b.z + 0.15; } }
     if (D.fase === 2) { D.tp = (D.tp || 0) - dt; if (D.tp <= 0) { const v = this.pannelli.map((b, i) => [i, c.p.z - (b.a.z + b.b.z) / 2]).filter(([i, d]) => d > 5 && d < 26 && i !== D.acceso); D.acceso = v.length ? v[Math.floor((D.t * 7.3) % v.length)][0] : -1; D.tp = 6.5; this.ev('pannello'); } }
     this.pannelli.forEach((b, i) => { const g = D.fase === 1 || D.fase >= 4 || (D.fase === 2 && i === D.acceso); if (b.g !== g) { b.g = g; if (!g) for (let j = 0; j < 2; j++) if (this.W.P[j]?.b === b) { this.W.cancella(j); this.ev('spenta', j); } } });
-    if (D.fase === 3 && !D.presa) { const b = D.box; b.on = true; D.x = Math.sin(D.t * 0.55) * 4.2; const z = c.p.z - 7.5; D.z = D.z == null ? c.p.z - 40 : D.z + (z - D.z) * (1 - Math.exp(-dt * (D.ferma ? 0 : 1.6))); b.a.set(D.x - 1.3, 0, D.z - 0.15); b.b.set(D.x + 1.3, 3.4, D.z + 0.15); } else D.box.on = false;
+    if (D.fase === 3 && !D.presa) { const b = D.box; b.on = true; D.ferma = W3(this, b); if (D.ferma) D.t -= dt; D.x = Math.sin(D.t * 0.55) * 4.2; const z = c.p.z - 7.5; D.z = D.z == null ? c.p.z - 40 : D.z + (z - D.z) * (1 - Math.exp(-dt * (D.ferma ? 0 : 1.6))); b.a.set(D.x - 1.3, 0, D.z - 0.15); b.b.set(D.x + 1.3, 3.4, D.z + 0.15); } else D.box.on = false;
   }
   scorri(dz) { const D = this.dama; this.c.p.z += dz; for (const b of [this.torre, this.fronte]) { b.a.z += dz; b.b.z += dz; } if (D.z != null) D.z += dz; const n = Math.round(dz / PASSI); for (const p of this.W.P) if (p?.b.pan) { const j = this.pannelli.indexOf(p.b) - n; p.b = this.pannelli[j] || p.b; p.c.z += dz; p.o = null; } if (D.acceso >= 0) D.acceso -= n; this.ev('scorri', dz); }
   prossima() { const D = this.dama; D.fase++; D.presa = false; D.t = 0; D.tp = 0; D.d = LONTANO + (D.fase - 1) * 8; this.W.cancella(); this.torre.b.z = 1e6; }

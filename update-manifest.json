@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612301634",
- "build": 1798648480,
+ "version": "1.0.2612301711",
+ "build": 1798650689,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -240,6 +240,10 @@
    "sha256": "38a8b915a8249582e555bd323e1cf4012db1f91ab1248243af038db4037a9030",
    "size": 3491
   },
+  "assets/mondi/citta.webp": {
+   "sha256": "ae8cf1cb476247cce3ac10f9bc0a457846dea83e92eb67f992bd4e30e5f843df",
+   "size": 8150
+  },
   "assets/mondi/deserto.webp": {
    "sha256": "5ca6d33e6f9b0d0d9d015f3ef39fdb38f45de708bf9e95568d8084fa346613da",
    "size": 5560
@@ -449,12 +453,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "3afdff4289ac740ce18b8655da94d0d9671bdf92bf6ee82faf2c1aa27c5bf3f1",
-   "size": 4640825
+   "sha256": "f7434ad8fea91e7407917df4692e526b1c181736f8d5335be7f0fc5e9d2467b5",
+   "size": 4746796
   },
   "index.html": {
-   "sha256": "0f3d081c067b8c952526eab2385e5a0d6efde730501adfae235d691f890a4686",
-   "size": 78212
+   "sha256": "79341fcb13cb6f691f066fc8fd3181835e67dd11cbe973a6a865ed033eac438f",
+   "size": 78350
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
