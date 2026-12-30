@@ -188,7 +188,7 @@ export class Sky {
     const t = this.time;
     const o = this.sample(t);
     const ang = (t - 0.25) * Math.PI * 2;
-    const sunDir = this.sunDir.set(Math.cos(ang) * 0.85, Math.sin(ang), 0.45).normalize();
+    const sunDir = this.sunDir.set(Math.cos(ang) * 0.85, Math.sin(ang), this.sunZ ?? 0.45).normalize();
     const moonDir = (this.moonDir || (this.moonDir = new THREE.Vector3())).set(-sunDir.x, Math.max(0.12, -sunDir.y * 0.8 + 0.1), -0.62).normalize();
     const u = this.uniforms;
     u.uTop.value.copy(o.top); u.uHorizon.value.copy(o.horizon); u.uSunColor.value.copy(o.sun);

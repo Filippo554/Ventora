@@ -852,15 +852,15 @@ export class Player {
     if (g.level.mantice) this.manW = damp(this.manW || 0, g.save.hotel?.mantice && st === 'normal' ? (g.hotel.mirando ? 1 : 0.55) : 0, 12, dt); else if (g.level.ghiande) this.manW = damp(this.manW || 0, st === 'normal' && g.ghiande.punta1 ? 0.55 + (g.ghiande.br || 0) * 0.45 : 0, 16, dt); R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : g.level.mantice || g.level.ghiande ? this.manW : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
+    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.montagna && st === 'cart') g.discesa.posa(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail', 'surf'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);
