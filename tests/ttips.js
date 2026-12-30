@@ -61,11 +61,12 @@ const open = require('./h.js'); const auto = require('./auto.js');
   ok('il cavaliere para: un consiglio, una volta sola', r4[0] === 'blocked' && r4[1] === 'blocked' && /Parato/.test((r4[2] || [])[0] || '') && r4[3] <= 1 && r4[4], r4);
   // the first hits taken: a fireball teaches the shield, a blow teaches the roll
   const r5 = await E(() => {
-    const g = __game, n0 = __tips.length, T = g.save.flags.tips;
+    const g = __game, T = g.save.flags.tips;
     for (const e of g.level.entities) if (e.enemy && e.alive) e.state = 'idle';
     // a creature met for the first time has its own card: not what this check is about
     const tip0 = g.ui.tip; g.ui.tip = function (k, h) { return /^beast:/.test(k) ? null : tip0.call(this, k, h); };
     tp(-4, 44, 0); for (let i = 0; i < 400 && g.ui.tipLeft > 0; i++) step(1, 1 / 30);
+    const n0 = __tips.length; // counted only now: a card already in the queue is not an answer to the blow
     g.player.iframes = 0; g.damagePlayer(1, g.player.pos.clone().add(new g.THREE.Vector3(1, 0, 0)), { projectile: true });
     for (let i = 0; i < 120 && __tips.length === n0; i++) step(1, 1 / 30);
     const shield = __tips.slice(n0);
