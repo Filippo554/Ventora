@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612302203",
- "build": 1798668193,
+ "version": "1.0.2612302348",
+ "build": 1798674539,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -272,6 +272,10 @@
    "sha256": "19c9fe82f70bd546b063bbc8dd939e569a32af1eff8775db6866f72cdddae304",
    "size": 7962
   },
+  "assets/mondi/grotta.webp": {
+   "sha256": "10d66ecd3c7b95baf2dad003def5b0ecba91cd513ae11605ff02e29cfb558221",
+   "size": 26970
+  },
   "assets/mondi/hotel.webp": {
    "sha256": "c78ebc9c01c439b9587bbd25503dd0c79cea14da1af38946967fe84796385c86",
    "size": 12048
@@ -469,12 +473,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "3d7df26cb8d0e1280cbdcd36d68194bc49c960b0f66a990c27b139db2011f750",
-   "size": 5204517
+   "sha256": "ddf1b6276095b2b6fdb615edba827f70a6cba271c8a6a2973f2c41a69e746c05",
+   "size": 5308728
   },
   "index.html": {
-   "sha256": "fd489a24ebc7d48e363b3dfc4f4bef530c00ba368b0206b13e57d5a1fc7023ae",
-   "size": 79415
+   "sha256": "91de4f6e737ede14cf4281903f082250c628942772e53d439c95dbe425b97386",
+   "size": 79675
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",

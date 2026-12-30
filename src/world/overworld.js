@@ -609,7 +609,7 @@ export class Overworld {
     for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].filter(([x]) => x !== 48 || !g.save?.flags?.ending).map(dry)) list.push(new Slime(g, x, z));
     // a first, easy fight on the way north, right after Orla's lesson
     if (g.save && g.save.flags.gotGear) for (const [x, z] of [[3, -18], [-4, -31]].map(dry)) list.push(new Slime(g, x, z));
-    for (const [x, z] of [[25, -66], [-16, -86], [12, -102], [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
+    for (const [x, z] of [[25, -66], [-16, -86], [12, -102], g.save?.flags?.ending ? [-62, -84] : [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
     for (const [x, z] of [[-10, -72], [22, -84], [-30, -100]]) list.push(new Bat(g, x, z));
     // wind wisps drift down from the cliffs while Strix holds the wind
     const F = g.save && g.save.flags;
