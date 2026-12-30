@@ -802,7 +802,7 @@ export class Player {
     const sp = Math.hypot(this.vel.x, this.vel.z);
     const st = this.state;
     this.obj.rotation.set(0, st === 'roll' && this.rollAnim === 'side' ? this.rollYaw : this.yaw, 0);
-    if (st === 'cart') g.mine.seat(this.obj); else if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
+    if (st === 'cart') (g.level.seat ? g.level.seat(this.obj) : g.mine.seat(this.obj)); else if (st === 'ride' && this.horse) { // Arin sits on the saddle and follows every move of the mare's back
       const M = this.horse.M, b = M.body, u = Math.min(1, this.t2 / 0.3), k = Math.min(1, this.rideV / 11); this.horse.obj.position.copy(this.pos); this.horse.obj.rotation.set(0, this.yaw, -(this.lean || 0) * 0.28); this.horse.obj.updateMatrixWorld(true); const v = this.v3.set(0, 1.36, -0.12).applyMatrix4(b.matrixWorld);
       this.obj.position.set(v.x, v.y - SEAT + (k > 0.8 ? 0.05 : 0), v.z); if (u < 1) { const e = easeOut(u); this.obj.position.lerpVectors(this.mountFrom, this.obj.position, e); this.obj.position.y += Math.sin(e * Math.PI) * 0.55; } this.obj.rotation.set(b.rotation.x * 0.55 + k * 0.22, this.yaw, -(this.lean || 0) * 0.35, 'YXZ');
     } else if (st === 'glide') { this.obj.rotation.order = 'YXZ'; this.obj.rotation.x = clamp((this.gv - 6) * 0.045, 0, 0.5); this.obj.rotation.z = -(this.bank || 0) * 0.55; } else if (st === 'whale' && this.whale) { const w = this.whale; this.obj.rotation.set(w.pitch * 0.6 + clamp((w.v - 9) * 0.02, 0, 0.16), w.yaw, w.roll * 0.35, 'YXZ'); } else if (st === 'surf') this.surfPose(dt); else if (st === 'sail') { const q = g.sea; this.obj.rotation.set(q.pitch * 0.7, q.yaw, q.roll * 0.45, 'YXZ'); } else this.obj.rotation.order = 'XYZ';

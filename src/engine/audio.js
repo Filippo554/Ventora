@@ -231,6 +231,25 @@ export const TRACKS = {
     lead: 'r:.5 D5:1 D5:1 F5:1 E5:.5 r:.5 D5:1 A4:1 D5:1 r:.5 r:.5 G5:1 G5:1 Bb5:1 A5:.5 r:.5 A5:1 E5:1 C#5:1 r:.5 r:.5 D5:1 F5:1 A5:1 D6:.5 r:.5 D6:1 Bb5:1 F5:1 r:.5 r:.5 G5:1 Bb5:1 D6:1 C6:.5 r:.5 A5:1 C#6:1 E6:1 r:.5 r:.5 D6:1 Bb5:1 F5:1 Bb5:.5 r:.5 C6:1 A5:1 F5:1 r:.5 r:.5 Bb5:1 G5:1 D5:1 G5:.5 r:.5 A5:1 F5:1 D5:1 r:.5 r:.5 G5:1 Bb5:1 Eb6:1 D6:.5 r:.5 Bb5:1 F5:1 D5:1 r:.5 r:.5 A5:1 E5:1 C#5:1 E5:.5 A5:3 r:1',
     leadInst: 'brass', counter: 'organ', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'levare', drums: 'levare',
   },
+  // the fairground: a music box that has lost its last note; the same waltz with all its lights on; and the one in the box
+  giostre: {
+    bpm: 96, bar: 3,
+    chords: 'Dm:3 Dm:3 A:3 A:3 A:3 A:3 Dm:3 Dm:3 Dm:3 Dm:3 Gm:3 Gm:3 Gm:3 Dm:3 A:3 Dm:3',
+    lead: 'A4:1 D5:1 F5:1 A5:2 F5:1 G5:1 E5:1 C#5:1 E5:2 r:1 A4:1 C#5:1 E5:1 G5:2 E5:1 F5:1 D5:1 A4:1 D5:2 r:1 F5:1 A5:1 D6:1 D6:2 A5:1 Bb5:1 G5:1 D5:1 Bb5:2 r:1 G5:1 Bb5:1 D6:1 A5:1 F5:1 D5:1 E5:1 C#5:1 E5:1 r:3',
+    leadInst: 'bell', pad: 'dark', arp: [0, 1, 2], arpInst: 'bell', arpRate: 1, bass: 'waltz',
+  },
+  giostrefesta: {
+    bpm: 168, bar: 3,
+    chords: 'F:3 F:3 C:3 C:3 C:3 C:3 F:3 F:3 F:3 F:3 Bb:3 Bb:3 Gm:3 F:3 C:3 F:3 Dm:3 Dm:3 Am:3 Am:3 Bb:3 Bb:3 F:3 F:3 Gm:3 Gm:3 F:3 Dm:3 Bb:3 C:3 F:3 F:3',
+    lead: 'C5:1 F5:1 A5:1 C6:2 A5:1 Bb5:1 G5:1 E5:1 G5:2 r:1 C5:1 E5:1 G5:1 Bb5:2 G5:1 A5:1 F5:1 C5:1 F5:2 r:1 A5:1 C6:1 F6:1 F6:2 C6:1 D6:1 Bb5:1 F5:1 D6:2 r:1 Bb5:1 D6:1 G5:1 C6:1 A5:1 F5:1 G5:1 E5:1 G5:1 F5:2 r:1 A5:1 F5:1 A5:1 D6:3 C6:1 A5:1 E5:1 C6:3 Bb5:1 F5:1 Bb5:1 D6:3 C6:1 A5:1 F5:1 A5:3 Bb5:1 G5:1 Bb5:1 D6:2 Bb5:1 C6:1 A5:1 F5:1 A5:1 F5:1 D5:1 F5:1 Bb5:1 D6:1 C6:1 G5:1 E5:1 F5:1 A5:1 C6:1 F6:2 r:1',
+    leadInst: 'organ', counter: 'flute', pad: 'organ', arp: [0, 1, 2, 3], arpInst: 'bell', arpRate: 0.5, bass: 'waltz', drums: 'waltz',
+  },
+  saltamolla: {
+    bpm: 152, bar: 4,
+    chords: 'Dm:4 Dm:4 A:4 Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 F:4 Gm:4 A:4 Bb:4 Gm:4 A:4 A:4',
+    lead: 'D5:.5 F5:.5 A5:1 r:.5 A5:.5 F5:1 D5:.5 F5:.5 A5:1 D6:1 r:1 C#6:.5 A5:.5 E5:1 r:.5 E5:.5 G5:1 F5:1 D5:1 D5:1 r:1 D5:.5 F5:.5 A5:1 r:.5 A5:.5 F5:1 G5:.5 Bb5:.5 D6:1 Bb5:1 r:1 C#6:1 E6:1 C#6:1 A5:1 D6:2 r:2 D6:.5 Bb5:.5 F5:1 Bb5:.5 D6:.5 F6:1 C6:.5 A5:.5 F5:1 A5:.5 C6:.5 F6:1 Bb5:.5 G5:.5 D5:1 G5:.5 Bb5:.5 D6:1 C#6:1 A5:1 E5:2 F6:1 D6:.5 Bb5:.5 F5:2 D6:1 Bb5:.5 G5:.5 D5:2 E5:.5 A5:.5 C#6:.5 E6:.5 G6:1 E6:1 C#6:1 A5:1 r:2',
+    leadInst: 'organ', counter: 'brass', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'bell', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
   organofesta: {
     bpm: 116, bar: 4,
     chords: 'F:4 C:4 Dm:4 Bb:4 F:4 Gm:4 Bb:2 C:2 F:4 Bb:4 F:4 Gm:4 Dm:4 Bb:4 F:4 Gm:2 C:2 F:4',
