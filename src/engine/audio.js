@@ -398,6 +398,20 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the Silk Road: a harp alone, and one more instrument for every few friends who climb on (see strati)
+  seta: {
+    bpm: 100, bar: 4,
+    chords: 'D:4 Eb:4 D:4 Cm:4 Gm:4 Eb:4 Cm:4 D:4 Gm:4 D:4 Cm:4 D:4 Eb:4 Cm:4 D:4 D:4',
+    lead: 'D5:1 Eb5:.5 F#5:.5 G5:1 F#5:.5 Eb5:.5 G5:1 F5:.5 Eb5:.5 Bb4:1 Eb5:1 F#5:1.5 G5:.5 A5:1 F#5:1 Eb5:1 D5:.5 C5:.5 Eb5:1 C5:1 D5:1 G5:1 Bb5:1 A5:.5 G5:.5 Bb5:1 G5:.5 Eb5:.5 G5:2 C6:1 Bb5:.5 A5:.5 G5:1 Eb5:1 F#5:1 Eb5:1 D5:1 r:1 G5:.5 A5:.5 Bb5:1 D6:1 Bb5:1 A5:1 F#5:1 A5:1.5 G5:.5 G5:1 Eb5:1 C5:1 Eb5:1 D5:2 F#5:1 A5:1 Bb5:1.5 A5:.5 G5:1 Eb5:1 C5:1 Eb5:1 G5:1 F5:.5 Eb5:.5 F#5:1 G5:.5 F#5:.5 Eb5:1 F#5:1 D5:3 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'soft', drums: 'soft',
+  },
+  // the courtyard: everybody has brought an instrument
+  corte: {
+    bpm: 124, bar: 4,
+    chords: 'D:4 D:4 Gm:4 D:4 Gm:4 Cm:4 D:4 D:4 Bb:4 F:4 Gm:4 D:4 Eb:4 Cm:4 D:4 D:4',
+    lead: 'D5:.5 Eb5:.5 F#5:.5 G5:.5 A5:1 A5:1 Bb5:.5 A5:.5 G5:.5 F#5:.5 A5:2 D6:.5 C6:.5 Bb5:.5 A5:.5 G5:1 Bb5:1 A5:1 F#5:.5 G5:.5 A5:2 G5:.5 A5:.5 Bb5:.5 C6:.5 D6:1 Bb5:1 C6:.5 Bb5:.5 A5:.5 G5:.5 Eb5:1 G5:1 F#5:.5 Eb5:.5 F#5:.5 G5:.5 F#5:1 Eb5:1 D5:2 r:2 F5:1 Bb5:1 D6:1 C6:.5 Bb5:.5 A5:1 C6:1 F5:2 G5:.5 A5:.5 Bb5:1 A5:.5 G5:.5 D5:1 F#5:1 A5:1 D6:2 Eb6:1 D6:.5 C6:.5 Bb5:1 G5:1 C6:1 Bb5:.5 A5:.5 G5:1 Eb5:1 F#5:.5 G5:.5 A5:.5 G5:.5 F#5:.5 Eb5:.5 D5:.5 Eb5:.5 D5:3 r:1',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 2, 3, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'soft', drums: 'soft',
+  },
   // the inn above the clouds: tiptoeing round a sofa; the hour when people tell the truth; and six in the morning, at last
   alba: {
     bpm: 104, bar: 4,
@@ -782,6 +796,8 @@ export const TRACKS = {
     leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
   },
 };
+// the Song of the Valley, sung by everybody at once, whatever verses have come home
+TRACKS.setacanto = { ...TRACKS.valley, bpm: 84, leadInst: 'strings', counter: 'flute', drums: 'soft' };
 
 export class AudioEngine {
   constructor() {
@@ -1059,6 +1075,7 @@ export class AudioEngine {
     const k = tr.loop, battle = tr.name === 'boss';
     if (battle) return L !== 'counter' || k % 2 === 1;
     if (tr.name === 'valley' && this.valleyK !== undefined && this.valleyK < 4) return L === 'arp' || (L === 'pad' && this.valleyK > 1) || (L === 'bass' && this.valleyK > 1) || (L === 'counter' && this.valleyK > 2) || (L === 'drums' && this.valleyK > 2);
+    if (tr.name === 'seta') return ({ arp: 1, bass: 2, pad: 2, lead: 3, counter: 4, drums: 4 }[L] ?? 0) <= (this.strati ?? 4); if (tr.name === 'corte' || tr.name === 'setacanto') return true;
     if (tr.name === 'organo') return ({ arp: 1, pad: 2, counter: 3, lead: 3 }[L] ?? 0) <= (this.strati ?? 3); if (tr.name === 'contrattempo' || tr.name === 'organofesta') return true; // the hall follows the notes: none may be missing
     if (L === 'counter') return k % 3 !== 0;
     if (tr.name === 'festa') return true;

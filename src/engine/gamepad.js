@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the Silk Road: the stick unrolls, A winds back, Y asks, LB looks from above; in the courtyard one simply walks
+    if (g.seta?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; const sp = 1400 * dt; if (g.seta.T) { this.hold('Space', this.btn(B.A) || this.btn(B.LT) || this.btn(B.RT)); this.hold('KeyC', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.Y)) this.tap('KeyF'); } else { this.hold('ShiftLeft', this.btn(B.L3) || Math.hypot(lx, ly) > 0.97); inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('Space'); } if (this.hit(B.START)) g.pause(); return;
+    }
     // at the inn above the clouds: A talks, X raises the glass, Y opens the notebook; on a sheet the cross or the stick chooses
     if (g.alba?.on && !g.ui.choiceResolve && (g.alba.pan || g.mode === 'play')) {
       const a = inp.axis; for (const k of ['KeyJ', 'KeyK']) this.hold(k, false); if (g.alba.pan) { a.x = a.y = 0; a.on = false; if (navHit) this.tap({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[navHit]); if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.B) || this.hit(B.Y)) this.tap('KeyQ'); return; }

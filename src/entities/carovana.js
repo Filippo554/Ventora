@@ -31,7 +31,7 @@ import { Compasso, Squadra } from './architetti.js';
 import { makeTopo } from './meccanici.js';
 import { makeAnt } from './smallfolk.js';
 import { FoxRig } from './fox.js';
-import { makeHeron } from './airone.js';
+import { Airone } from './airone.js';
 import { bambola } from '../game/gomitolo.js';
 import { berretto } from '../game/treno.js';
 
@@ -82,7 +82,7 @@ export const GENTE = {
   // those who come only for the last evening
   ...Object.fromEntries(NPCS.map((n) => [n.id, [n.name, '', n.id === 'pia' ? 1.3 : 1.8]])),
   nocciola: ['Nocciola', '', 0.6, () => { const f = new FoxRig({}); f.scarf?.('#c8403a'); return { obj: f.obj, salta: 0, upd: (dt, q) => { f.speed = q.v || 0; f.pose = q.v > 0.2 ? '' : q.gioia ? 'joy' : 'sit'; f.update(dt); } }; }],
-  airone: ['Maestro Airone', '', 2.1, () => { const M = makeHeron(), R = G(); R.add(M.G); return { obj: R, salta: 0.3, upd: () => {} }; }],
+  airone: ['Maestro Airone', '', 2.1, (g) => { const A = new Airone(g, 0, 0), R = G(), o = A.obj; o.removeFromParent(); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); R.add(o); return { obj: R, salta: 0, upd: (dt, q) => { A.pose(dt, clamp((q.v || 0) / 3, 0, 1)); } }; }],
 };
 export const nome = (id) => GENTE[id][0], mondo = (id) => GENTE[id][1];
 
