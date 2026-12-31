@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the pillow ring: the stick and the cross dodge, A jumps, B ducks, X hits, a trigger holds the pillow up, Y spends the golden feathers
+    if (g.cuscini?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; for (const k of ['KeyJ', 'KeyW', 'KeyS', 'KeyA', 'KeyD']) this.hold(k, false); a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); a.y = -ly + (this.btn(B.UP) ? 1 : 0) - (this.btn(B.DOWN) ? 1 : 0); a.on = Math.hypot(a.x, a.y) > 0.3; this.hold('KeyK', this.btn(B.LT) || this.btn(B.LB)); if (this.hit(B.X) || this.hit(B.RT) || this.hit(B.RB)) this.tap('KeyJ'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.B)) this.tap('KeyS'); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); return;
+    }
     // the Silk Road: the stick unrolls, A winds back, Y asks, LB looks from above; in the courtyard one simply walks
     if (g.seta?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; const sp = 1400 * dt; if (g.seta.T) { this.hold('Space', this.btn(B.A) || this.btn(B.LT) || this.btn(B.RT)); this.hold('KeyC', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.Y)) this.tap('KeyF'); } else { this.hold('ShiftLeft', this.btn(B.L3) || Math.hypot(lx, ly) > 0.97); inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('Space'); } if (this.hit(B.START)) g.pause(); return;
