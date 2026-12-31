@@ -119,7 +119,7 @@ export class GamepadInput {
     }
     // the long line: the stick walks, A held lays, B takes back, Y gives the push
     if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
-      const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); return;
+      const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.fila?.pad) g.fila.pad = null;
     // the card table: stick and cross choose, A picks up and lays, X ends the turn, B takes back

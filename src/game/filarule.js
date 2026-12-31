@@ -98,7 +98,7 @@ export const STANZE = [
     muri: [{ t: 'parete', x: 1.2, z: -2.65, a: 0.12, b: 1.55 }, { t: 'parete', x: 1.2, z: 1.85, a: 0.12, b: 0.75 }, { t: 'baule', x: 4.2, z: -1.6, a: 0.6, b: 0.45 }, { t: 'manichino', x: -6.5, z: 0.9, r: 0.4 }] },
   { id: 'salone', nome: 'Il salone', w: 22, d: 14.5, oro: [-9.9, 5.4, SU], n: 220, par: 130, mete: [[0, 6.3]], camp: [[-9.9, -5.6], [-4.6, -6.4], [4.6, -6.4], [9.9, -5.6], [9.7, 5.2]], pre: campo(0, -3.6), campo: true, muri: [{ t: 'candelabro', x: -8.3, z: 0.6, r: 0.4 }, { t: 'candelabro', x: 8.3, z: 0.6, r: 0.4 }] },
   { id: 'libera', nome: 'Il pavimento tutto tuo', w: 20, d: 12, oro: [-8.6, 4.4, DX], n: 700, par: 0, libera: true, mete: [[8.8, -5.0]], camp: [[-8.6, -4.6], [0, 5.0], [0, -5.0], [8.6, 4.6]], pre: libri(4.4, -0.6, DX, [1, 1.35, 1.8, 2.4, 3.2]), pedane: [[-3, -1.6, 1, 1.6, 0.16], [-2.2, -1, 0.2, 1, 0.32]],
-    gad: [{ tipo: 'carillon', in: [-6.0, 0], out: [[-5.0, 0, DX]], dur: 3.2, x: -5.5, z: 0, rr: 0.4 }, { tipo: 'catapulta', in: [3.0, 3.6], out: [[7.2, 3.6, DX]], dur: 1.7, x: 3.25, z: 3.6, rr: 0.24 }], muri: [] },
+    gad: [{ tipo: 'carillon', in: [-6.0, 0], out: [[-5.0, 0, DX]], dur: 3.2, x: -5.5, z: 0, rr: 0.4 }, { tipo: 'catapulta', in: [3.0, 3.6], out: [[7.2, 3.6, DX]], dur: 1.7, x: 3.25, z: 3.6, rr: 0.24 }], muri: [{ t: 'pianta', x: -9.35, z: -2, r: 0.35 }, { t: 'orso', x: 9.2, z: 1.2, r: 0.6 }] },
 ];
 // what must be laid by hand to prove a room can be done: strokes of [x, z]
 export const PROVE = {

@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612311926",
- "build": 1798745192,
+ "version": "1.0.2612312025",
+ "build": 1798748741,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -272,6 +272,10 @@
    "sha256": "9e6dc8934e6c0c8d0f25d5a509cc26546987c7351273a9e7aa73ab294084cf5f",
    "size": 23164
   },
+  "assets/mondi/fila.webp": {
+   "sha256": "be266ced065fda9d851d3333b8a3f9930967659244c8eebbf694883268539672",
+   "size": 24030
+  },
   "assets/mondi/flipper.webp": {
    "sha256": "b1904f51bddb8001e7904ab53a1e226ef4da5cf70983f1553cc85426ee31baa2",
    "size": 23396
@@ -541,12 +545,12 @@
    "size": 5771539
   },
   "game.js": {
-   "sha256": "1dc8c9a08031cd41a7c266d0e9ac1c88bf15b600531d3cd35d73a4642e4b31d2",
-   "size": 6872017
+   "sha256": "a6286dd6a7bb3d5ce2af55041ccf6e64cf700c09b898fb473024cfc113d7e077",
+   "size": 6955355
   },
   "index.html": {
-   "sha256": "a945025222619e5bd0928ddb758843ecf21cd3dfc0c31a2650e29d5a6ff39ee9",
-   "size": 84084
+   "sha256": "70550fffbbc6a4913f447f8d22f659d232a181c0150b12e895871d512d71f2c1",
+   "size": 84815
   },
   "voices.json": {
    "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",
