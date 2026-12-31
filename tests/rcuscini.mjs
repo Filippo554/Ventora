@@ -1,0 +1,9 @@
+// the rules alone, played thousands of times by somebody good, somebody ordinary and somebody who only hits: who wins, how long, how many stars
+import { Incontro, Pugile, SFIDANTI } from '../src/game/cuscinate.js';
+const gioca = (n, o, b) => { const I = new Incontro(n, o), P = new Pugile(I, b); I.via(); let t = 0; while (I.stato !== 'fine' && t < 600) { if (I.stato === 'angolo') I.riprendi(); P.passo(1 / 60); I.passo(1 / 60); I.ev = []; t += 1 / 60; } return I; };
+const TIPI = { esperto: { riflessi: 0.2, sbagli: 0.01, svelto: 0.2, anticipo: 0.05 }, pratico: { riflessi: 0.3, sbagli: 0.16, svelto: 0.27, anticipo: 0.16, contro: 0.35 }, principiante: { riflessi: 0.5, sbagli: 0.38, svelto: 0.36, anticipo: 0.2, contro: 0.15 } };
+let guasti = 0; const N = 120;
+for (const f of [0, 1, -1]) for (const [nome, b] of Object.entries(TIPI)) console.log((f === 1 ? 'facile' : f ? 'difficile' : 'normale').padEnd(10), nome.padEnd(13), SFIDANTI.map((D, n) => { let v = 0, t = 0, st = 0, giu = 0, tu = 0; for (let i = 0; i < N; i++) { const I = gioca(n, { seme: i + 1, facile: f }, { ...b, seme: i * 7 + 3 }); if (I.vinto) { v++; t += I.tot; st += I.stelle; tu += I.turno; } giu += I.A.giu; } if (!f && nome === 'esperto' && v < N * 0.97) guasti++; return `${D.id.slice(0, 5)} ${String(Math.round(v / N * 100)).padStart(3)}% ${v ? Math.round(t / v) : '-'}s ★${v ? (st / v).toFixed(1) : '-'} ↓${(giu / N).toFixed(1)}`; }).join('  '));
+// whoever does nothing loses, whoever only hits loses
+for (const n of SFIDANTI.keys()) for (const solo of [null, 'c']) { const I = new Incontro(n, {}); I.via(); let t = 0; while (I.stato !== 'fine' && t < 600) { if (I.stato === 'angolo') I.riprendi(); if (solo && Math.floor(t * 60) % 14 === 0) I.premi(solo); I.passo(1 / 60); I.ev = []; t += 1 / 60; } if (I.vinto && n) { guasti++; console.log('FAIL vince senza schivare', SFIDANTI[n].id, solo); } }
+console.log(guasti ? `ROSSO ${guasti}` : 'VERDE'); process.exit(guasti ? 1 : 0);
