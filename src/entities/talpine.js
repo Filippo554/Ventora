@@ -1,0 +1,33 @@
+// Pertugio, who digs a hole in everything, and the rest of the family: small moles that come out of the lawn to watch, wince, clap and duck.
+import * as THREE from 'three';
+import { clamp, damp } from '../engine/noise.js';
+import { Kit } from '../world/treno.js';
+import { mats } from './osteria.js';
+
+const S = Math.sin, K0 = Math.cos, PI = Math.PI, TAU = PI * 2, G = () => new THREE.Group();
+const PELI = ['#5a4652', '#4a3c4c', '#6a5248', '#54505e', '#7a5c4a'], CAPP = ['#d8483a', '#3f8ac0', '#e8a838', '#5a9a4a', '#9a5ab8', '#e8e0cc'];
+
+export class Talpina {
+  // i: which one; pertugio: the boy with the flat cap too big for him and a pencil behind it
+  constructor({ i = 0, pertugio = false, s = 1 } = {}) {
+    const M = mats(), pe = pertugio ? '#6a4c44' : PELI[i % 5], ca = pertugio ? '#c8503a' : CAPP[(i * 5 + 1) % 6], ch = '#a88a7c', RO = '#f09a94'; this.i = i; this.t = i * 1.37; this.su = 0; this.gi = 0; this.obj = G(); this.obj.scale.setScalar(s); const B = this.B = G(); this.obj.add(B);
+    let k = new Kit(); k.ball('s', 0.36, pe, 0, 0.36, 0, [1, 1.12, 0.92]).ball('s', 0.27, ch, 0, 0.33, 0.13, [0.92, 1.08, 0.84]); if (pertugio) { k.box('s', 0.34, 0.3, 0.03, '#3f7a9a', 0, 0.32, 0.365, [-0.12, 0, 0], 0.02).box('s', 0.18, 0.11, 0.03, '#2f6282', 0, 0.27, 0.385, [-0.12, 0, 0], 0.015); for (const e of [-1, 1]) k.cyl('s', 0.016, 0.016, 0.34, '#2f6282', e * 0.14, 0.53, 0.28, [-0.7, 0, 0], 6); } for (const e of [-1, 1]) k.ball('l', 0.11, RO, e * 0.17, 0.05, 0.14, [1, 0.5, 1.5]); k.fino(M, B);
+    const T = this.T = G(); T.position.set(0, 0.68, 0.02); B.add(T); k = new Kit(); k.ball('s', 0.27, pe, 0, 0.06, 0, [1.05, 0.95, 1]).ball('s', 0.17, C2(pe), 0, 0, 0.2, [0.95, 0.8, 1.3]); for (const e of [-1, 1]) { k.ball('s', 0.07, RO, e * 0.24, 0.16, -0.04, [0.6, 1, 1]); for (let j = 0; j < 3; j++) k.cyl('s', 0.004, 0.006, 0.24, '#e8dcd0', e * 0.2, -0.03 + j * 0.04, 0.3, [0, 0, PI / 2 + e * (j - 1) * 0.22], 4); k.box('l', 0.05, 0.075, 0.02, '#fff8e8', e * 0.028, -0.135, 0.36, null, 0.008); } k.cyl('s', 0.004, 0.004, 0.01, '#000000', 0, 0, 0, null, 3);
+    if (pertugio) { k.add('s', new THREE.SphereGeometry(0.33, 22, 12, 0, TAU, 0, PI / 2).scale(1.05, 0.62, 1.05), ca, 0.02, 0.17, -0.02, [-0.12, 0, -0.08]); k.add('s', new THREE.CylinderGeometry(0.26, 0.28, 0.035, 20, 1, false, -1.15, 2.3).scale(1, 1, 1.25), C2(ca, -0.1), 0.02, 0.17, 0.12, [0.14, 0, -0.06]).ball('s', 0.045, ca, 0.02, 0.39, -0.03).cyl('s', 0.018, 0.018, 0.3, '#f0c040', 0.3, 0.2, 0.05, [PI / 2 - 0.3, 0, 0], 6).cyl('s', 0.002, 0.018, 0.05, '#f4dcb4', 0.3, 0.246, 0.215, [PI / 2 - 0.3, 0, 0], 6); }
+    else if (i % 4 === 0) k.add('l', new THREE.SphereGeometry(0.27, 20, 10, 0, TAU, 0, PI / 2).scale(1.05, 0.8, 1.05), ca, 0, 0.12, -0.02).toro('l', 0.28, 0.028, C2(ca, -0.08), 0, 0.12, -0.02, [PI / 2, 0, 0]).cyl('luce', 0.05, 0.05, 0.04, '#fff0b0', 0, 0.23, 0.25, [PI / 2, 0, 0], 12);
+    else if (i % 4 === 1) k.toro('s', 0.2, 0.05, '#e8c878', 0, 0.23, -0.02, [PI / 2, 0, 0]).add('s', new THREE.CylinderGeometry(0.42, 0.44, 0.02, 22), '#f0d48a', 0, 0.21, -0.02).add('s', new THREE.SphereGeometry(0.21, 18, 10, 0, TAU, 0, PI / 2), '#f0d48a', 0, 0.22, -0.02).toro('s', 0.21, 0.025, ca, 0, 0.25, -0.02, [PI / 2, 0, 0]);
+    else if (i % 4 === 2) { for (const e of [-1, 1]) k.add('s', new THREE.ConeGeometry(0.09, 0.16, 10), ca, e * 0.1, 0.33, 0.02, [0, 0, e * 1.35]); k.ball('s', 0.05, C2(ca, -0.1), 0, 0.33, 0.02); }
+    else k.toro('l', 0.075, 0.016, '#2a2430', -0.095, 0.1, 0.27, null).toro('l', 0.075, 0.016, '#2a2430', 0.095, 0.1, 0.27, null).cyl('l', 0.012, 0.012, 0.05, '#2a2430', 0, 0.11, 0.285, [0, 0, PI / 2], 6);
+    k.fino(M, T); this.occ = [-1, 1].map((e) => { const q = G(), z = new Kit(); z.ball('l', 0.042, '#140c12', 0, 0, 0, [1, 1.2, 0.7]).ball('l', 0.013, '#ffffff', 0.012, 0.018, 0.026); z.fino(M, q, { noShadow: true }); q.position.set(e * 0.1, 0.1, 0.24); T.add(q); return q; });
+    const N = this.N = G(); N.position.set(0, 0.01, 0.42); k = new Kit(); k.ball('l', 0.055, RO, 0, 0, 0); for (let j = 0; j < 9; j++) { const a = j / 9 * TAU; k.ball('l', 0.026, '#f6aaa2', S(a) * 0.066, K0(a) * 0.066, -0.004, [1 + Math.abs(S(a)) * 0.7, 1 + Math.abs(K0(a)) * 0.7, 0.8]); } k.fino(M, N); T.add(N); const J = this.J = G(); J.position.set(0, -0.11, 0.2); k = new Kit(); k.ball('s', 0.1, '#8a4a50', 0, 0, 0.06, [0.8, 0.36, 1.1]); k.fino(M, J); T.add(J);
+    this.br = [-1, 1].map((e) => { const q = G(), z = new Kit(); q.position.set(e * 0.29, 0.5, 0.05); z.cyl('s', 0.075, 0.085, 0.24, pe, 0, -0.1, 0, null, 12).ball('l', 0.115, RO, 0, -0.26, 0.02, [1, 0.62, 1.05]); for (let j = 0; j < 4; j++) z.add('l', new THREE.ConeGeometry(0.02, 0.09, 7), '#fff2dc', (j - 1.5) * 0.052, -0.33, 0.05, [PI, 0, 0]); z.fino(M, q); B.add(q); return q; });
+  }
+  // su: how far out of the ground; gioia 0..1; paura: hides the eyes; parla; guarda: turn of the head
+  update(dt, { su = 1, gioia = 0, paura = 0, parla = false, guarda = 0, alza = 0 } = {}) {
+    const t = (this.t += dt), g = this.gi = damp(this.gi, gioia, 7, dt), f = this.pa = damp(this.pa || 0, paura, 12, dt); this.su = damp(this.su, su, su > this.su ? 9 : 14, dt); this.gu = damp(this.gu || 0, guarda, 7, dt); const h = Math.abs(S(t * 8)) * g; this.B.position.y = (this.su - 1) * 1.18 + h * 0.16; this.B.visible = this.su > 0.02; this.B.scale.set(1 + h * 0.03, 1 + S(t * 2.1) * 0.012 - h * 0.03, 1 + h * 0.03); this.T.rotation.set(-0.08 * g + f * 0.3 + (parla ? S(t * 11) * 0.05 : S(t * 1.3) * 0.03), clamp(this.gu, -1.1, 1.1), S(t * 1.7) * 0.05 + S(t * 8) * 0.08 * g); this.J.rotation.x = 0.1 + (parla ? Math.abs(S(t * 12)) * 0.42 : g * 0.42); this.N.rotation.z = S(t * 5) * 0.2; this.N.scale.setScalar(1 + S(t * 9) * 0.05);
+    const bl = t % 3.3 < 0.12 || g > 0.75; for (const e of this.occ) e.scale.y = damp(e.scale.y, bl ? 0.15 : 1, 26, dt); this.al = damp(this.al || 0, alza, 8, dt); this.br.forEach((b, j) => { const e = j ? 1 : -1, cl = S(t * 15) * 0.3 * g; b.rotation.set(-0.35 - 1.25 * g - 2.0 * f - (j ? this.al * 2.3 : 0) + S(t * 1.6 + j) * 0.05, 0, e * (0.42 - 0.72 * g - 0.5 * f + cl)); });
+  }
+}
+function C2(c, d = 0.06) { return new THREE.Color(c).offsetHSL(0, 0, d); }
+// the little mountain they come out of
+export function mucchio(K, x, y, z, s = 1, i = 0) { for (let j = 0; j < 11; j++) { const a = j / 11 * TAU + i, r = 0.42 + 0.1 * S(j * 7.1 + i); K.ball('s', 0.2 + 0.06 * S(j * 3.7), j % 3 ? '#6a4a34' : '#7e5a40', x + S(a) * r * s, y + 0.03 * s, z + K0(a) * r * s, [s, 0.8 * s, s]); } for (let j = 0; j < 9; j++) { const a = j * 2.4 + i, r = 0.75 + 0.2 * S(j * 5.3); K.ball('s', 0.05 + 0.03 * S(j * 2.9), '#5e402c', x + S(a) * r * s, y + 0.02, z + K0(a) * r * s); } K.cyl('s', 0.34 * s, 0.34 * s, 0.02, '#1c1210', x, y + 0.14 * s, z, null, 18); return K; }
