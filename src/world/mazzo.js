@@ -86,5 +86,6 @@ export class MazzoLevel {
     for (const P of this.piatti) { P.a = damp(P.a, P.aa, 9, dt); P.al.material.uniforms.uA.value = P.a; P.al.material.uniforms.uT.value = t; P.al.visible = P.a > 0.01; P.m.material.emissiveIntensity = P.a * 0.1; if (P.pl.userData.gira) P.pl.userData.gira.rotation.z = -this.giri * 2; }
     const D = this.D ||= new THREE.Object3D(), sw = 0.06 + this.spinta * 0.35; this.lant.forEach((l, i) => { const a = S(t * 1.7 + i) * sw; D.position.set(l.p.x + S(a) * 0.2, l.p.y - 0.2 * K0(a), l.p.z); D.rotation.set(0, 0, a); D.updateMatrix(); this.lm.setMatrixAt(i, D.matrix); }); this.lm.instanceMatrix.needsUpdate = true;
   }
+  shot(rig, dt, mouse) { return !!this.game.mazzo?.shot(rig, dt, mouse); } seat() {} surfaceAt() { return 'wood'; } isUnsafe() { return false; } cutGrassAt() {} cameraFloor() { return -900; } heightAt() { return 0; } get mapSize() { return 20; } get area() { return 'mazzo'; } mapMarkers() { return []; } fires() { return []; } isBlocked() { return false; } waterAt() { return false; }
   dispose() {}
 }
