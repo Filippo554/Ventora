@@ -60,6 +60,8 @@ export const ACH = [
   { id: 'cittaCerchi', name: 'Sei cerchi di latta', desc: 'Trova i sei cerchi di Ombretta nella Città Senza Porte.', ok: (S) => Object.keys(S.citta?.cerchi || {}).length >= 6 },
   { id: 'discesaPosta', name: 'Posta aerea', desc: 'Consegna una lettera al volo nella Grande Discesa.', ok: (S) => S.flags.discesaPosta },
   { id: 'discesaFine', name: 'A chi sta sotto la neve', desc: 'Consegna la nona lettera.', ok: (S) => S.flags.discesaFine },
+  { id: 'flipperFine', name: 'Schiarite', desc: 'Libera il Temporale dal flipper di Zia Saetta.', ok: (S) => S.flags.flipperFine },
+  { id: 'flipperMilione', name: 'Un milione di gocce', desc: 'Fai un milione di punti al flipper.', ok: (S) => S.flags.flipperMilione },
   { id: 'minutoFine', name: 'Buon anno', desc: 'Fai arrivare la mezzanotte con nove invitati contenti.', ok: (S) => S.flags.minutoFine },
   { id: 'minutoOtto', name: 'Otto mosse', desc: 'Sistema l\'ultimo minuto spostando solo otto cose.', ok: (S) => (S.minuto?.best || 99) <= 8 },
   { id: 'minutoCarte', name: 'Minuti da ricordare', desc: 'Raccogli tutte le cartoline dell\'ultimo minuto.', ok: (S) => S.flags.minutoCarte },

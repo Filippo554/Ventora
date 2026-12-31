@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the pinball: the triggers are the bats, A pulls the plunger, a flick of the stick shakes the table
+    if (g.flipper?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      for (const k of ['KeyW', 'KeyS', 'KeyJ', 'KeyK']) this.hold(k, false); inp.axis.on = false; this.hold('KeyA', this.btn(B.LT) || this.btn(B.LB) || this.btn(B.X)); this.hold('KeyD', this.btn(B.RT) || this.btn(B.RB) || this.btn(B.B)); this.hold('Space', this.btn(B.A)); const f = Math.abs(lx) > 0.75 ? Math.sign(lx) : 0; if (f && !this.flk) this.tap(f < 0 ? 'KeyQ' : 'KeyE'); this.flk = f; if (this.hit(B.START)) g.pause(); return;
+    }
     // in the last minute: LT rewinds, RT forward, Y lets it run, B takes and puts down, A jumps
     if (g.minuto?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis, sp = 1400 * dt; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyJ', 'KeyK']) this.hold(k, false); a.x = lx; a.y = -ly; a.on = Math.hypot(lx, ly) > 0.05; inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; this.hold('KeyQ', this.btn(B.LT) || this.btn(B.LB)); this.hold('KeyR', this.btn(B.RT) || this.btn(B.RB)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.B) || this.hit(B.X)) this.tap('KeyE'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
