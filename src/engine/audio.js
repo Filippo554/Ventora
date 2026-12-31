@@ -398,6 +398,18 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the last minute: the hall holds its breath (the Maestro does the rest). Then a new year, all twelve bells of it
+  minuto: {
+    bpm: 40, bar: 3,
+    chords: 'D:3 D:3 Bm:3 G:3 D:3 A:3 Bm:3 G:3',
+    lead: 'r:24', leadInst: 'bell', pad: 'soft', bass: 'drone',
+  },
+  capodanno: {
+    bpm: 168, bar: 3,
+    chords: 'D:3 D:3 G:3 G:3 A:3 A:3 D:3 D:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 D:3',
+    lead: 'A5:2 F#5:1 D6:2 A5:1 B5:1 D6:1 G6:1 F#6:3 E6:2 C#6:1 A5:2 C#6:1 D6:3 A5:3 B5:2 D6:1 C#6:2 A5:1 B5:1 A5:1 G5:1 A5:3 G5:1 B5:1 E6:1 D6:1 C#6:1 E6:1 D6:3 r:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
   // the river: an oar that hurries nobody. The gorge: drops and small lights. The lagoon: one hears it twice. Then the group photograph
   timidi: {
     bpm: 76, bar: 3,

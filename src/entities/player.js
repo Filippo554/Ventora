@@ -212,7 +212,7 @@ export class Player {
     if (this.xhairOn && this.state !== 'aim') { g.ui.crosshair(false); this.xhairOn = false; }
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
-    if (ctl && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
+    if (ctl && !g.level.minuto && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
     // at sea, in the saddle, on the whale and under water the glass opens without stopping the journey
     if (S.items.spyglass) this.lensKeys(ctl); const spying = this.state === 'spy' || !!this.lens;
     if (spying !== !!this.spyOn) { this.spyOn = spying; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
@@ -225,7 +225,7 @@ export class Player {
         if (ctl) {
           if (S.flags.surf && (inp.mHit(2) || inp.hit('KeyK')) && (!this.onGround || Math.hypot(this.vel.x, this.vel.z) > 7) && !this.lockTarget && this.canSurf()) { this.startSurf(); break; }
           // in the museum the hands stay in the pockets: it is the eye that takes
-          if (g.level.occhiata) { if (this.atkBuf > 0) { this.atkBuf = 0; g.occhio.tocca(); } if (inp.hit('KeyR')) g.occhio.gira(); if (this.rollBuf > 0 && this.coyT > 0) this.hop(); if (inp.hit('KeyH')) g.usePotion(); if (inp.hit('KeyE')) g.tryInteract(); } else if (g.level.mantice) g.hotel.comandi(ctl, wish, inp); else if (g.level.ghiande) g.ghiande.comandi(ctl, wish, inp); else {
+          if (g.level.occhiata) { if (this.atkBuf > 0) { this.atkBuf = 0; g.occhio.tocca(); } if (inp.hit('KeyR')) g.occhio.gira(); if (this.rollBuf > 0 && this.coyT > 0) this.hop(); if (inp.hit('KeyH')) g.usePotion(); if (inp.hit('KeyE')) g.tryInteract(); } else if (g.level.mantice) g.hotel.comandi(ctl, wish, inp); else if (g.level.ghiande) g.ghiande.comandi(ctl, wish, inp); else if (g.level.minuto) g.minuto.comandi(ctl, wish, inp); else {
           if (this.atkBuf > 0 && S.items.sword) { this.atkBuf = 0; if (!this.techAttack(wish, inp.down('ShiftLeft') && !this.lockTarget && this.shieldT < 0.3)) this.startAttack(0); break; }
           // an attack with empty hands says why (not for the click that captures the mouse)
           if (atkHit && !S.items.sword && (inp.locked || inp.lockFailed || inp.hit('KeyJ')) && !(this.noSwordT > g.time)) { this.noSwordT = g.time + 5; g.ui.toast('Ti serve una spada: la Maestra Orla ti aspetta.'); }
@@ -858,9 +858,9 @@ export class Player {
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);

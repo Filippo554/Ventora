@@ -8,6 +8,7 @@ const V0 = (n) => [n.pos.x, n.pos.z];
 // id, name, what it is, the flag that says it is done, hour of the day, who to stand in front of, what to do
 export const MONDI = [
   { id: 'officina', nome: 'L\'Officina delle Baracche', t: 'Costruisci un veicolo pezzo per pezzo e portalo in cima alla collina', fine: 'officinaFine', ora: 0.6, chi: (g) => g.officina.bru, fa: async (g) => { await g.officina.talk(); if (g.level === g.overworld && g.save.flags.brugola) g.officina.enter(); } },
+  { id: 'minuto', nome: 'L\'Ultimo Minuto', t: 'Un ballo dentro una palla di neve, sessanta secondi da riavvolgere a mano', fine: 'minutoFine', ora: 0.8, chi: (g) => g.minuto.npc, fa: async (g) => { await g.minuto.talk(); if (g.level === g.overworld && g.save.flags.lancetta) g.minuto.enter(); } },
   { id: 'timidi', nome: 'Il Fiume dei Timidi', t: 'Un safari fotografico in mezza noce, tra creature che si nascondono', fine: 'timidiFine', ora: 0.36, chi: (g) => g.timidi.npc, fa: async (g) => { await g.timidi.talk(); if (g.level === g.overworld && g.save.flags.fotocamera) g.timidi.enter(); } },
   { id: 'torta', nome: 'Il Compleanno del Gigante', t: 'Una torta grande come una collina, da scavare col cucchiaio', fine: 'tortaFine', ora: 0.42, chi: (g) => g.torta.npc, fa: async (g) => { await g.torta.talk(); if (g.level === g.overworld && g.save.flags.cucchiaio) g.torta.enter(); } },
   { id: 'grotta', nome: 'La Grotta che Ascolta', t: 'Buio totale: si vede solo dove arriva il suono', fine: 'grottaFine', ora: 0.72, chi: (g) => g.grotta.npc, fa: async (g) => { await g.grotta.talk(); if (g.level === g.overworld && g.save.flags.diapason) g.grotta.enter(); } },
@@ -40,7 +41,7 @@ export const MONDI = [
 // People one has already met stay met, and presents stay given.
 export const PAGINE = {
   officina: ['officina', 'officina officinaFine'],
-  timidi: ['timidi', 'fotocamera timidiFine timidiTutte'], torta: ['torta', 'torta tortaFine tortaPrima tortaVoglia'], grotta: ['grotta', 'grotta grottaFine grottaPrimo grottaCoro'], vicolo: ['vicolo', 'vicolo vicoloFine vicoloPrimo vicoloGatti'], palazzo: ['palazzo', 'palazzo palazzoFine palazzoPrimo'], citta: ['citta', 'citta cittaFine'], discesa: ['discesa', 'discesa discesaFine'], sospeso: ['sospeso', 'sospeso sospesoFine sospesoFilo'],
+  minuto: ['minuto', 'lancetta minutoFine minutoCarte'], timidi: ['timidi', 'fotocamera timidiFine timidiTutte'], torta: ['torta', 'torta tortaFine tortaPrima tortaVoglia'], grotta: ['grotta', 'grotta grottaFine grottaPrimo grottaCoro'], vicolo: ['vicolo', 'vicolo vicoloFine vicoloPrimo vicoloGatti'], palazzo: ['palazzo', 'palazzo palazzoFine palazzoPrimo'], citta: ['citta', 'citta cittaFine'], discesa: ['discesa', 'discesa discesaFine'], sospeso: ['sospeso', 'sospeso sospesoFine sospesoFilo'],
   lana: ['lana', 'lana lanaFine'],
   ghiande: ['ghiande', 'ghiande ghiandeFine'],
   hotel: ['hotel', 'hotel hotelFine hotelCart vCuoco vGem vDiva vConto'], zucche: ['zucche', 'zucche zuccheFine'], giostre: ['giostre', 'giostre giostreFine giostreGettoni giostreRuota brucoTutte specchiNessuno'], occhio: ['occhio', 'occhio occhioFine occhioStelle'], treno: ['treno', 'treno trenoFine'],
