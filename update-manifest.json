@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612302348",
- "build": 1798674539,
+ "version": "1.0.2612310101",
+ "build": 1798678909,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -332,6 +332,10 @@
    "sha256": "82514d35dbed89f193704a87274516ac3cd833261481f3a1b6f7b092128fa38b",
    "size": 8308
   },
+  "assets/mondi/torta.webp": {
+   "sha256": "bd2cf4762c75e8bac5064ccd95e4284a6b6c924ec1831b9222be00684f08f2ee",
+   "size": 15594
+  },
   "assets/mondi/treno.webp": {
    "sha256": "fd5fd08752ec7cd13729aa8bcae7c480b75d1b71e3a7e974775a2ec7dcbc497a",
    "size": 11730
@@ -473,12 +477,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "ddf1b6276095b2b6fdb615edba827f70a6cba271c8a6a2973f2c41a69e746c05",
-   "size": 5308728
+   "sha256": "1dbabcdefa8dbe96068947241466090865af14a154580282cb0ec746e4914ed5",
+   "size": 5411671
   },
   "index.html": {
-   "sha256": "91de4f6e737ede14cf4281903f082250c628942772e53d439c95dbe425b97386",
-   "size": 79675
+   "sha256": "031530293d8bb102374cdbec03359170179c4673a0494e89992b97f224cc147e",
+   "size": 79976
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
