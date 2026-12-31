@@ -212,7 +212,7 @@ export class Player {
     if (this.xhairOn && this.state !== 'aim') { g.ui.crosshair(false); this.xhairOn = false; }
     // validate lock target
     if (this.lockTarget && (!this.lockTarget.alive || this.lockTarget.targetable === false || this.lockTarget.pos.distanceTo(this.pos) > 26)) this.setLock(null);
-    if (ctl && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
+    if (ctl && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && !g.level.golf && (inp.hit('KeyQ') || inp.mHit(1) || inp.hit('Tab') || inp.hit('LockPrev'))) this.toggleLock();
     // at sea, in the saddle, on the whale and under water the glass opens without stopping the journey
     if (S.items.spyglass) this.lensKeys(ctl); const spying = this.state === 'spy' || !!this.lens;
     if (spying !== !!this.spyOn) { this.spyOn = spying; document.getElementById('spyglass').classList.toggle('on', this.spyOn); g.camRig.mode = 'free'; }
@@ -852,15 +852,15 @@ export class Player {
     if (g.level.mantice) this.manW = damp(this.manW || 0, g.save.hotel?.mantice && st === 'normal' ? (g.hotel.mirando ? 1 : 0.55) : 0, 12, dt); else if (g.level.ghiande) this.manW = damp(this.manW || 0, st === 'normal' && g.ghiande.punta1 ? 0.55 + (g.ghiande.br || 0) * 0.45 : 0, 16, dt); R.overlay('1H_Ranged_Aiming@up', st === 'aim' ? 1 : g.level.mantice || g.level.ghiande ? this.manW : 0);
     R.overlay('2H_Melee_Idle@up', st === 'charge' || st === 'fish' ? 1 : 0);
     if (st === 'charge' && R.oneShot) R.stopShot(0.15);
-    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.montagna && st === 'cart') g.discesa.posa(dt); if (g.level.sospeso && st === 'cart') g.sospeso.posa(dt); if (g.level.torta && st === 'cart') g.torta.posa(dt); if (g.level.cena && st === 'cart') g.cena.posa(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
+    R.eyes = ['hurt', 'bonk', 'dead', 'flute'].includes(st) ? 'shut' : st === 'item' ? 'happy' : null; this.swimUndo(); R.update(dt); if (g.level.montagna && st === 'cart') g.discesa.posa(dt); if (g.level.sospeso && st === 'cart') g.sospeso.posa(dt); if (g.level.torta && st === 'cart') g.torta.posa(dt); if (g.level.cena && st === 'cart') g.cena.posa(dt); if (g.level.golf && st === 'cart') g.golf.posa(dt); if (g.level.name === 'deep' && st !== 'item') this.swimLimbs();
     // equipment
     const stow = ['aim', 'flute', 'item', 'frozenShot', 'fish', 'ride', 'glide', 'whale', 'sail', 'surf'].includes(st) || g.level.name === 'deep';
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && !g.level.golf && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && !g.level.golf && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && !g.level.minuto && !g.level.flipper && !g.level.guardia && !g.level.cena && !g.level.golf;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);

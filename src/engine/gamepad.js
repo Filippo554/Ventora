@@ -116,6 +116,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the nine holes: either stick aims, A or the trigger (held) shoots, B thinks again, Y looks from above, X starts over
+    if (g.golf?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; for (const k of ['KeyS', 'KeyA', 'KeyD', 'KeyJ', 'KeyK']) this.hold(k, false); a.x = lx * 0.7 + (this.btn(B.RIGHT) ? 0.35 : 0) - (this.btn(B.LEFT) ? 0.35 : 0); a.y = -ly; a.on = Math.hypot(a.x, a.y) > 0.05; this.hold('KeyW', this.btn(B.Y) || this.btn(B.UP) || this.btn(B.LB)); this.hold('KeyE', this.btn(B.A) || this.btn(B.RT)); if (this.hit(B.B)) this.tap('KeyQ'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
+    }
     // the kitchen: A takes and puts, X (held) chops and washes, B throws, Y dashes
     if (g.cena?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyK']) this.hold(k, false); a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); a.y = -ly + (this.btn(B.UP) ? 1 : 0) - (this.btn(B.DOWN) ? 1 : 0); a.on = Math.hypot(a.x, a.y) > 0.05; this.hold('KeyJ', this.btn(B.X) || this.btn(B.RT)); if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('KeyQ'); if (this.hit(B.Y) || this.hit(B.RB)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
