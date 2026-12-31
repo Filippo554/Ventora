@@ -11,23 +11,23 @@ export { seg };
 // p: height at the left and at the right; letto: an old bed [points, width, depth]; monte: a heap; conca: a hollow; roccia: rock that no shovel moves
 export const TRATTI = [
   { id: 'sorgente', nome: 'La sorgente', p: [1.15, 0.0], fonte: [-8.3, -1.2, 0.17], pozza: [-8.3, -1.2, 1.25, 0.62], foce: [9.2, 0.9, 1.1],
-    letti: [[[[-6.7, -0.9], [-4.6, 0.7], [-2.2, 1.2], [0.2, -0.2], [2.6, -1.5], [5.4, -0.8], [7.4, 0.6], [9.2, 0.9]], 0.62, 0.42]], monti: [[-0.9, 0.55, 1.15, 0.62]], rocce: [[-5.6, -2.7, 0.7, 0.7], [-3.4, 3.2, 0.8, 0.8], [3.4, 1.5, 0.75, 0.6], [6.9, -2.9, 0.9, 0.9], [-1.6, -3.4, 0.6, 0.6]], aiuole: [[-3.0, -0.75], [4.2, -3.1]], par: 1.9 },
+    letti: [[[[-6.7, -0.9], [-4.6, 0.7], [-2.2, 1.2], [0.2, -0.2], [2.6, -1.5], [5.4, -0.8], [7.4, 0.6], [9.2, 0.9]], 0.62, 0.42]], monti: [[-0.9, 0.55, 1.15, 0.62]], rocce: [[-5.6, -2.7, 0.7, 0.7], [-3.4, 3.2, 0.8, 0.8], [3.4, 1.5, 0.75, 0.6], [6.9, -2.9, 0.9, 0.9], [-1.6, -3.4, 0.6, 0.6]], aiuole: [[-3.0, -0.75], [4.2, -3.1]], par: 2.8 },
   { id: 'sassaia', nome: 'La sassaia', p: [1.3, 0.0], fonte: [-8.4, 1.6, 0.18], pozza: [-8.4, 1.6, 1.2, 0.6], foce: [9.2, -1.6, 1.1],
     letti: [[[[-7.2, 1.5], [-5.2, 0.9], [-3.7, 0.4]], 0.6, 0.4], [[[4.6, -0.4], [6.6, -1.2], [9.2, -1.6]], 0.62, 0.42]], monti: [],
-    rocce: [[-2.0, 0.3, 1.25, 1.1], [0.1, -1.2, 0.85, 0.9], [0.6, 1.35, 0.95, 1.0], [2.9, 0.3, 0.9, 0.8], [-3.6, -2.3, 0.8, 0.8], [-4.3, 3.1, 0.75, 0.7], [2.9, -3.0, 0.9, 0.9], [3.6, 3.2, 0.9, 0.8], [-0.6, 3.6, 0.6, 0.6], [6.6, 1.9, 0.8, 0.7], [-6.4, -2.6, 0.7, 0.6]], aiuole: [[-1.5, -2.9], [5.1, 2.7], [6.3, -3.2]], par: 4.0 },
+    rocce: [[-2.0, 0.3, 1.25, 1.1], [0.1, -1.2, 0.85, 0.9], [0.6, 1.35, 0.95, 1.0], [2.9, 0.3, 0.9, 0.8], [-3.6, -2.3, 0.8, 0.8], [-4.3, 3.1, 0.75, 0.7], [2.9, -3.0, 0.9, 0.9], [3.6, 3.2, 0.9, 0.8], [-0.6, 3.6, 0.6, 0.6], [6.6, 1.9, 0.8, 0.7], [-6.4, -2.6, 0.7, 0.6]], aiuole: [[-1.5, -2.9], [5.1, 2.7], [6.3, -3.2]], par: 5.4 },
   { id: 'mulino', nome: 'Il mulino', p: [1.35, 0.0], fonte: [-8.4, -0.4, 0.2], pozza: [-8.4, -0.4, 1.25, 0.6], foce: [9.2, 1.6, 1.1],
     letti: [[[[-7.2, -0.2], [-5.0, 0.6], [-2.6, 1.6], [0.4, 1.9], [3.2, 1.6], [6.4, 1.9], [9.2, 1.6]], 0.64, 0.46], [[[1.2, -2.5], [3.4, -2.9], [5.6, -2.4], [7.6, -0.4], [8.6, 1.0]], 0.55, 0.42]], monti: [[-5.8, 0.25, 0.8, 0.5]],
-    rocce: [[-2.9, -0.4, 0.75, 0.8], [5.0, -0.3, 0.9, 0.8], [-5.6, -2.9, 0.8, 0.7], [-0.3, 3.9, 0.7, 0.7], [-5.4, 3.2, 0.7, 0.6], [2.6, 0.35, 0.62, 0.9], [2.7, 3.1, 0.7, 0.9], [2.4, -3.75, 0.55, 0.7], [2.5, -1.75, 0.55, 0.7]], ruote: [{ x: 2.4, z: -2.75, a: 0.1, giri: 3 }], cancelli: [{ x: 2.6, z: 1.7, a: -0.05, l: 2.4, da: 0 }], aiuole: [[-1.2, -3.6], [5.9, 3.5]], par: 3.6 },
+    rocce: [[-2.9, -0.4, 0.75, 0.8], [5.0, -0.3, 0.9, 0.8], [-5.6, -2.9, 0.8, 0.7], [-0.3, 3.9, 0.7, 0.7], [-5.4, 3.2, 0.7, 0.6], [2.6, 0.35, 0.62, 0.9], [2.7, 3.1, 0.7, 0.9], [2.4, -3.75, 0.55, 0.7], [2.5, -1.75, 0.55, 0.7]], ruote: [{ x: 2.4, z: -2.75, a: 0.1, giri: 3 }], cancelli: [{ x: 2.6, z: 1.7, a: -0.05, l: 2.4, da: 0 }], aiuole: [[-1.2, -3.6], [5.9, 3.5]], par: 5.2 },
   { id: 'conca', nome: 'La conca', p: [1.35, 0.1], fonte: [-8.4, 0.6, 0.24], pozza: [-8.4, 0.6, 1.2, 0.6], foce: [9.2, -0.8, 1.1],
     letti: [[[[-7.2, 0.5], [-5.2, -0.4], [-3.0, -0.3]], 0.62, 0.44], [[[3.4, 0.1], [5.4, 0.9], [7.4, 0.0], [9.2, -0.8]], 0.62, 0.44]], monti: [[-5.9, 0.0, 0.8, 0.5]], conche: [[-0.2, 0.0, 2.5, 0.72]], buche: [[-0.5, 0.7, 0.5]],
-    rocce: [[2.5, 1.7, 0.8, 0.8], [2.3, -1.9, 0.8, 0.8], [-3.2, 2.7, 0.8, 0.7], [-3.0, -2.9, 0.8, 0.8], [6.3, -2.4, 0.8, 0.7]], aiuole: [[-1.9, -3.4], [4.4, 3.2]], par: 2.2 },
+    rocce: [[2.5, 1.7, 0.8, 0.8], [2.3, -1.9, 0.8, 0.8], [-3.2, 2.7, 0.8, 0.7], [-3.0, -2.9, 0.8, 0.8], [6.3, -2.4, 0.8, 0.7]], aiuole: [[-1.9, -3.4], [4.4, 3.2]], par: 3.4 },
   { id: 'borgo', nome: 'I piedi asciutti', p: [1.3, 0.0], fonte: [-8.4, -1.6, 0.2], pozza: [-8.4, -1.6, 1.2, 0.6], foce: [9.2, 0.4, 1.1],
     letti: [[[[-7.2, -1.4], [-5.2, -0.6], [-3.2, -0.1], [-0.6, 0.2], [2.0, 0.1], [4.6, 0.3], [6.8, 0.5], [9.2, 0.4]], 0.62, 0.36]], monti: [[-5.6, -0.8, 0.75, 0.45]], conche: [[0.7, 0.2, 2.0, 0.2]],
-    case: [[-0.5, -0.7], [0.4, 0.95], [1.5, -0.55], [2.1, 0.75]], rocce: [[-2.7, 3.4, 0.7, 0.7], [-4.4, -3.2, 0.8, 0.8], [5.4, -2.7, 0.8, 0.8], [5.2, 3.3, 0.8, 0.8]], aiuole: [[-0.2, -4.0], [2.6, 3.9]], par: 4.6 },
+    case: [[-0.5, -0.7], [0.4, 0.95], [1.5, -0.55], [2.1, 0.75]], rocce: [[-2.7, 3.4, 0.7, 0.7], [-4.4, -3.2, 0.8, 0.8], [5.4, -2.7, 0.8, 0.8], [5.2, 3.3, 0.8, 0.8]], aiuole: [[-0.2, -4.0], [2.6, 3.9]], par: 6.2 },
   { id: 'diga', nome: 'La vecchia diga', p: [1.25, -0.25], lago: [-5.4, 1.12], foce: [9.2, 0.2, 1.7], diga: [-4.1, 0.7, 1.4], barche: 40,
     letti: [[[[-3.4, 0.2], [-1.4, 0.9], [0.8, 0.5], [3.0, -0.8], [5.4, -0.9], [7.4, 0], [9.2, 0.2]], 0.85, 0.5]], monti: [[-1.2, 0.9, 1.0, 0.55], [3.4, -0.9, 1.1, 0.6], [6.6, -0.4, 0.9, 0.45]],
-    rocce: [[-1.8, -2.7, 0.8, 0.8], [1.2, 3.2, 0.9, 0.8], [4.4, 2.2, 0.8, 0.7], [1.6, -3.3, 0.8, 0.8], [6.6, -3.2, 0.9, 0.8]], aiuole: [[-0.4, 3.4], [3.6, -3.4], [6.2, 2.4]], par: 5 },
-  { id: 'spiaggia', nome: 'La spiaggia', p: [0.75, -0.55], libera: true, marea: [-0.14, 0.2, 34], rocce: [[-7.4, -3.2, 0.9, 0.8], [6.9, -3.9, 0.8, 0.9], [-8.6, 3.4, 0.7, 0.6]], letti: [], monti: [], par: 0 },
+    rocce: [[-1.8, -2.7, 0.8, 0.8], [1.2, 3.2, 0.9, 0.8], [4.4, 2.2, 0.8, 0.7], [1.6, -3.3, 0.8, 0.8], [6.6, -3.2, 0.9, 0.8]], aiuole: [[-0.4, 3.4], [3.6, -3.4], [6.2, 2.4]], par: 6.4 },
+  { id: 'spiaggia', nome: 'La spiaggia', p: [0.75, -0.55], libera: true, marea: [-0.14, 0.2, 34], rocce: [[-7.4, -2.6, 0.9, 0.8], [7.4, -3.3, 0.8, 0.9], [-8.6, 3.6, 0.7, 0.6]], letti: [], monti: [], par: 0 },
 ];
 
 // what has to be dug and heaped to prove a stretch can be done: ['scava' | 'versa', points] or ['aspetta', seconds]
@@ -50,7 +50,7 @@ export class Fiume {
   terreno() {
     const q = this.q, rn = new Simplex2(q.id.length * 31 + q.id.charCodeAt(0)), { R, T, W, M, G } = this; this.S = this.S || null; const buche = this.buche = (q.buche || []).map(([x, z, r]) => ({ x, z, r, K: [], piena: false }));
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-      const k = j * NX + i, x = px(i), z = pz(j), u = (x + LX) / (2 * LX); let h = q.p[0] + (q.p[1] - q.p[0]) * (q.libera ? smoothstep(0.05, 1, (z + LZ) / (2 * LZ)) : u), sp = 0.95; h += rn.noise(x * 0.32, z * 0.32) * 0.09 + rn.noise(x * 1.1 + 40, z * 1.1) * 0.028;
+      const k = j * NX + i, x = px(i), z = pz(j), u = (x + LX) / (2 * LX); let h = q.p[0] + (q.p[1] - q.p[0]) * (q.libera ? smoothstep(0.05, 1, (LZ - z) / (2 * LZ)) : u), sp = 0.95; h += rn.noise(x * 0.32, z * 0.32) * 0.09 + rn.noise(x * 1.1 + 40, z * 1.1) * 0.028;
       if (!q.libera) h += smoothstep(4.3, 5.3, Math.abs(z)) * 0.62 + smoothstep(-9.1, -9.9, x) * 0.6 + smoothstep(9.3, 9.95, x) * 0.5;
       for (const [P, w, d] of q.letti) { const [l] = seg(P, x, z); h -= d * (1 - smoothstep(w * 0.45, w * 1.25, l)); } for (const [a, b, r, d] of q.conche || []) h -= d * (1 - smoothstep(r * 0.45, r * 1.05, hyp(x - a, z - b)));
       for (const [a, b, r, d] of q.monti) h += d * Math.exp(-((hyp(x - a, z - b) / (r * 0.62)) ** 2)); if (q.pozza) { const [a, b, r, d] = q.pozza, l = hyp(x - a, z - b), o = q.p[0] + 0.02; if (l < r * 1.12) h = o - d * (1 - smoothstep(r * 0.55, r * 1.08, l)); else h = Math.max(h, o + 0.05 - Math.max(0, l - r * 1.55) * 0.75); }
@@ -71,7 +71,9 @@ export class Fiume {
   // where the boats are laid on the water
   varo() { const q = this.q; if (q.libera) return []; const r = mulberry32(5); if (!q.lago) return [this.nuova(q.fonte[0] + 0.1, q.fonte[1] + 0.5)]; return Array.from({ length: q.barche }, () => this.nuova(-9 + r() * 3.3, -3.1 + r() * 6.2)); }
   nuova(x, z) { return { x, z, vx: 0, vz: 0, a: x * 7 % 6, y: 0, su: false, arr: false, ferma: 0, ro: 0, be: 0 }; }
-  richiama() { if (this.q.libera) return; if (this.q.lago) { for (const b of this.barche) if (!b.arr && b.ferma > 1 && b.x > -5) { b.x = -6 + (b.x * 13 % 1); b.z = b.z * 0.4; b.vx = b.vz = 0; } return; } this.barche[0] = this.nuova(this.q.fonte[0] + 0.1, this.q.fonte[1] + 0.5); }
+  richiama() { if (this.q.libera) return; if (this.q.lago) { for (const b of this.barche) if (!b.arr && b.ferma > 1 && b.x > -5) { b.x = -6 + (b.x * 13 % 1); b.z = b.z * 0.4; b.vx = b.vz = 0; } return; } this.barche[0] = this.posto(); }
+  // where a boat floats best around the spring: if someone has dug its mouth too deep the pond is not where it was
+  posto() { const [x, z] = this.q.fonte, r = this.q.pozza?.[2] ?? 1.2; let m = -9, a = x + 0.1, b = z + 0.5; for (let j = iz(z - r); j <= iz(z + r); j++) for (let i = ix(x - r * 0.4); i <= ix(x + r * 1.5); i++) { const k = j * NX + i, l = hyp(px(i) - x - 0.1, pz(j) - z - 0.5), w = Math.min(this.W[k], this.W[k - 1], this.W[k + 1], this.W[k - NX], this.W[k + NX]), p = Math.min(w, 0.2) * 6 - l * 0.35; if (w > 0.05 && p > m) { m = p; a = px(i); b = pz(j); } } return this.nuova(a, b); }
   // ---------------------------------------------------------------- the shovel
   quota(x, z) { const a = clamp((x + LX) / C - 0.5, 0, NX - 1.001), b = clamp((z + LZ) / C - 0.5, 0, NZ - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, k = j * NX + i, B = this.B; return (B[k] * (1 - u) + B[k + 1] * u) * (1 - v) + (B[k + NX] * (1 - u) + B[k + NX + 1] * u) * v; }
   prof(x, z) { const a = clamp((x + LX) / C - 0.5, 0, NX - 1.001), b = clamp((z + LZ) / C - 0.5, 0, NZ - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, k = j * NX + i, B = this.W; return (B[k] * (1 - u) + B[k + 1] * u) * (1 - v) + (B[k + NX] * (1 - u) + B[k + NX + 1] * u) * v; }
@@ -100,7 +102,7 @@ export class Fiume {
     for (k = 0; k < N; k++) { if (qx[k] > 0) qx[k] *= out[k]; else if (qx[k] < 0) qx[k] *= out[k + 1]; if (qz[k] > 0) qz[k] *= out[k]; else if (qz[k] < 0) qz[k] *= out[k + NX]; }
     for (k = 0; k < N; k++) { i = k % NX; const l = i ? qx[k - 1] : 0, s = k >= NX ? qz[k - NX] : 0; let w = W[k] + cc * (l - qx[k] + s - qz[k]); w -= w < 0.02 ? dt * 0.0035 : 0; W[k] = w > 0 ? w : 0; if (w > 0.008) { const e = Math.max(w, 0.03); vx[k] = (l + qx[k]) * 0.5 / e; vz[k] = (s + qz[k]) * 0.5 / e; } else vx[k] = vz[k] = 0; }
     if (this.fo) for (const k of this.fo.K) { const w = Math.max(0, this.fo.liv - B[k]); W[k] += (w - W[k]) * Math.min(1, dt * 6); }
-    if (q.marea) { const [a, b, T0] = q.marea; this.ml = a + (b - a) * (0.5 - 0.5 * K(this.t / T0 * PI * 2)) + S(this.t * 1.15) * 0.045 + S(this.t * 0.73 + 1) * 0.03; for (j = NZ - 5; j < NZ; j++) for (i = 0; i < NX; i++) { k = j * NX + i; W[k] = Math.max(0, this.ml - B[k]); } }
+    if (q.marea) { const [a, b, T0] = q.marea; this.ml = a + (b - a) * (0.5 - 0.5 * K(this.t / T0 * PI * 2)) + S(this.t * 1.15) * 0.045 + S(this.t * 0.73 + 1) * 0.03; for (j = 0; j < 5; j++) for (i = 0; i < NX; i++) { k = j * NX + i; W[k] = Math.max(0, this.ml - B[k]); } }
     // a hole drinks all the water that comes, until somebody fills it
     for (const b of this.buche) { let m = 0; for (const k of b.K) m += T[k] + R[k]; m /= b.K.length; const p = m > b.h - 0.1; if (p !== b.piena) { b.piena = p; this.eventi.push({ e: p ? 'tappata' : 'stappata', x: b.x, z: b.z }); } b.beve = 0; if (!p) for (const k of b.K) { const w = Math.min(W[k], dt * 0.7); W[k] -= w; b.beve += w; } }
     if (!q.fermo) this.erodi(dt); this.umido(dt); this.cose(dt); for (const b of this.barche) this.naviga(b, dt);
