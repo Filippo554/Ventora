@@ -17,9 +17,9 @@ export const MO = MONDI.slice(0, 0).concat(MONDI).filter((m) => m.id !== 'seta')
 export const POSTI = {
   nadira: [-9.5, 3.5], ersilia: [-13.8, 7.2, 1.2], brugola: [-15.6, 9.4, 1.9], ruzzola: [12.6, 9.2], nives: [15.6, 6.4], fosco: [8.4, -11.6, -0.5], miccia: [19.6, 15.6, -2.2], celeste: [-9.6, -12.6, 0.6], iride: [-5.6, -12.2, 0.3], adele: [15.6, 12.2], palpebra: [-19.2, -8.4, 1.5], girandola: [17.8, -8.8, -1.4], ottavia: [-17.2, -4.4, 1.5],
   pertugio: [-6.8, 14.6], tasso: [-12.6, 13.8, 2.4], bernarda: [18.6, 1.0], olmo: [-3.6, 9.8, 0.4], talpona: [-19.0, 14.8, 2.2], filo: [10.8, -14.2, -0.4], compasso: [6.4, 11.6], posa: [3.8, 9.4, -0.4], cocciuta: [-7.0, 6.2], toppa: [-17.4, 3.4, 1.5], saetta: [16.2, -3.2, -1.5], bartola: [12.4, -1.6, -1.2], baffone: [1.8, 8.6, 2.6], bigne: [9.6, 2.6, -1.6], ambrogio: [-13.4, -9.6, 0.9], rintocco: [13.4, -10.2, -0.8], bubbola: [-19.0, 8.8, 1.7], capitano: [7.6, 7.2], squadra: [10.2, 14.4, -2.6], ticetoc: [-10.6, 9.6, 2.0], briciola: [5.0, 14.8, 3.0], eco: [-15.4, -14.4, 0.7],
-  orla: [-3.4, -10.2, 0.2], pia: [2.8, 4.6], bruno: [-8.2, -2.4, 1.4], tomas: [19.8, 10.6, -1.8], lena: [-5.4, 3.0], brando: [15.2, 16.2, -2.4], gino: [-16.2, 17.4, 2.5], marta: [-11.6, 17.6, 2.8], corrado: [-9.2, -6.4, 1.2], nocciola: [1.2, 6.2, 0.4], airone: [-20.4, 1.0, 1.57],
+  orla: [-3.4, -10.2, 0.2], pia: [5.4, 1.8], bruno: [-8.2, -2.4, 1.4], tomas: [19.8, 10.6, -1.8], lena: [-5.4, 3.0], brando: [15.2, 16.2, -2.4], gino: [-16.2, 17.4, 2.5], marta: [-11.6, 17.6, 2.8], corrado: [-9.2, -6.4, 1.2], nocciola: [1.2, 6.2, 0.4], airone: [-20.4, 1.0, 1.57],
 };
-export const TRISTI = { grufolone: [19.2, -13.6, -0.9], dimenticanza: [20.4, 5.4, -1.6], distanza: [-20.2, -12.2, 1.0], dubbio: [-18.2, 11.8, 1.8], morvath: [5.2, -13.4, -0.25] };
+export const TRISTI = { grufolone: [19.2, -13.6, -0.9], dimenticanza: [20.4, 5.4, -1.6], distanza: [-20.2, -12.2, 1.0], dubbio: [-18.2, 11.8, 1.8], morvath: [14.8, -15.4, -0.75] };
 const arco = (w, h, n = 12) => { const P = []; for (let i = 0; i <= n; i++) { const u = i / n, a = u * 2 - 1, k = 1 - Math.pow(Math.abs(a), 1.7); P.push([a * w / 2, h + k * w * 0.42]); } return P; };
 
 Object.assign(SetaLevel.prototype, {
@@ -85,11 +85,11 @@ Object.assign(SetaLevel.prototype, {
     const n = 90, g = new THREE.PlaneGeometry(520, 520, n, n).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.max(Math.abs(x), Math.abs(z)) - 30; p.setY(i, d < 0 ? -0.3 : -0.3 + smoothstep(0, 40, d) * (3 + 9 * Math.pow(1 - Math.abs(this.nz3(x * 0.014, z * 0.018, 4)), 2) + 4 * this.nz3(x * 0.03, z * 0.03, 8))); } g.computeVertexNormals(); this.scene.add(new THREE.Mesh(g, std({ color: '#8a6474', roughness: 1 }))); this.crinali([[285, 40, -6, '#2a2c5c', 2.2, 5]]);
     for (const [i, [x, z, h]] of [[-31, -20, 8], [-32, 6, 9.5], [32, -8, 9], [31, 14, 8.4], [-31.5, 19, 7.8], [12, 32, 8.6], [-12, 32.5, 9]].entries()) { const K = new Kit(); palma(K, h, i % 2 ? 1 : -0.7); this.gruppo(K, x, 0, z, i); }
     const W = this.balena = whaleModel(); W.root.rotation.order = 'YXZ'; W.root.scale.setScalar(0.62); W.root.traverse((o) => { o.castShadow = false; }); this.scene.add(W.root);
-    const G = this.gig = new Crinale({ h: this.q < 1 ? 1.6 : 1.15, shadow: false }); G.walk = 0; G.open = 1; G.root.scale.setScalar(0.62); G.root.position.set(62, -34, -88); G.root.rotation.y = -0.55; G.root.traverse((o) => { o.castShadow = false; }); G.place(0, true); this.scene.add(G.root);
+    const G = this.gig = new Crinale({ h: this.q < 1 ? 1.6 : 1.15, shadow: false }); G.walk = 0; G.open = 1; G.root.scale.setScalar(0.62); G.root.position.set(-42, -6, -62); G.root.rotation.y = 0.5; G.root.traverse((o) => { o.castShadow = false; }); G.place(0, true); this.scene.add(G.root);
   },
   vivaCorte(dt, t) {
     const W = this.balena; if (W) { const a = t * 0.045 + 2.6, R = 74, o = W.root; o.position.set(S(a) * R, 36 + S(t * 0.21) * 3, K0(a) * R - 22); o.rotation.set(-0.04 * K0(t * 0.21), a + PI / 2, 0.14); if (W.U?.uT) W.U.uT.value = t; }
-    const G = this.gig; if (G) { G.t = t; G.root.position.y = -34 + S(t * 0.5) * 0.35; G.open = damp(G.open ?? 1, t % 7 < 0.18 ? 0 : 1, 14, dt || 0.01); G.place(dt || 0.01); }
+    const G = this.gig; if (G) { G.t = t; G.root.position.y = -6 + S(t * 0.5) * 0.35; G.open = damp(G.open ?? 1, t % 7 < 0.18 ? 0 : 1, 14, dt || 0.01); G.place(dt || 0.01); }
     for (const [i, l] of (this.luci || []).entries()) l.intensity = (this.buio ?? 1) * (40 + S(t * 7 + i * 2) * 2 + S(t * 13.3 + i) * 1.5);
   },
 });
