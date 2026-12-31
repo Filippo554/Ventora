@@ -399,6 +399,22 @@ export const TRACKS = {
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
+  // the long line: a clockwork walk on tiptoe, the same at dusk, and the ballroom
+  fila1: {
+    bpm: 112, bar: 4, chords: 'G:4 Em:4 C:4 D:4 G:4 Em:4 Am:4 D:4 C:4 D:4 Bm:4 Em:4 Am:4 D:4 G:4 G:4',
+    lead: 'G4:.5 B4:.5 D5:.5 B4:.5 C5:.5 D5:.5 E5:1 D5:.5 B4:.5 G4:1 r:1 A4:.5 B4:.5 C5:.5 E5:.5 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D4:1 F#4:1 G4:.5 B4:.5 D5:.5 G5:.5 F#5:1 E5:1 D5:.5 B4:.5 G4:1 r:2 C5:.5 E5:.5 A5:1 G5:.5 E5:.5 C5:1 A4:1 D5:2 r:1 E5:1 G5:.5 E5:.5 C5:2 F#5:1 A5:.5 F#5:.5 D5:2 D5:.5 F#5:.5 B5:1 A5:1 F#5:1 G5:1 E5:1 B4:2 C5:.5 B4:.5 A4:1 E5:1 C5:1 A4:1 F#4:1 D4:1 F#4:1 G4:2 r:2 r:4',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  fila2: {
+    bpm: 92, bar: 4, chords: 'Em:4 C:4 G:4 D:4 Em:4 C:4 Am:4 B:4 C:4 D:4 G:4 Em:4 Am:4 B:4 Em:4 Em:4',
+    lead: 'E4:1 G4:1 B4:1.5 A4:.5 G4:1 E4:1 G4:2 B4:1 D5:1 G5:1.5 F#5:.5 A4:1 D5:1 F#4:2 G4:1 B4:1 E5:1.5 D5:.5 C5:1 G4:1 E4:2 C5:1 A4:1 E4:1 A4:1 B4:3 r:1 E5:1 C5:1 G4:1 C5:1 F#5:1 D5:1 A4:2 B4:1 D5:1 G5:2 G5:1 F#5:.5 E5:.5 B4:2 C5:1 E5:1 A5:1 G5:1 F#5:1 D#5:1 B4:2 E5:3 r:1 r:4',
+    leadInst: 'bell', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
+  fila3: {
+    bpm: 96, bar: 3, chords: 'G:3 D:3 Em:3 C:3 G:3 Am:3 D:3 D:3 C:3 D:3 Bm:3 Em:3 Am:3 D:3 G:3 G:3',
+    lead: 'D5:2 B4:1 A4:2 F#4:1 G4:1 B4:1 E5:1 E5:2 C5:1 D5:2 G5:1 E5:1 C5:1 A4:1 F#4:1 A4:1 D5:1 D5:3 E5:1 G5:1 C6:1 A5:2 F#5:1 D5:1 F#5:1 B5:1 G5:2 E5:1 C5:1 E5:1 A5:1 F#5:1 D5:1 A4:1 B4:1 D5:1 G5:1 G5:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
   // the card table on the mill: a waltz that shuffles and cuts, then the same tune at sunset and by lantern light
   mazzo1: {
     bpm: 132, bar: 3, chords: 'G:3 G:3 C:3 D:3 G:3 Em:3 Am:3 D:3 G:3 G7:3 C:3 Cm:3 G:3 D:3 G:3 G:3',

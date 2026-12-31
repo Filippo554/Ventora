@@ -117,6 +117,11 @@ export class GamepadInput {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
+    // the long line: the stick walks, A held lays, B takes back, Y gives the push
+    if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.fila?.pad) g.fila.pad = null;
     // the card table: stick and cross choose, A picks up and lays, X ends the turn, B takes back
     if (g.mazzo?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.3; for (const [q, k] of [['UP', 'ArrowUp'], ['DOWN', 'ArrowDown'], ['LEFT', 'ArrowLeft'], ['RIGHT', 'ArrowRight']]) if (this.hit(B[q])) this.tap(k); if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.X)) this.tap('Space'); if (this.hit(B.B)) this.tap('KeyQ'); if (this.hit(B.START)) g.pause(); return;

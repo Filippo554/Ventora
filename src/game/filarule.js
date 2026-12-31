@@ -81,7 +81,7 @@ const riga = (x0, z0, x1, z1, k = 'pre', c) => { const l = hyp(x1 - x0, z1 - z0)
 // books, each a little taller than the last
 const libri = (x, z, a, S0) => { const o = []; let d = 0; for (const s of S0) { o.push([x + S(a) * d, z + K(a) * d, a, s, 'libro']); d += 0.27 * s + 0.1; } return o; };
 export const CAMPO = [54, 28], CD = [0.27, 0.25]; // the great picture: columns, rows, and how far apart
-const campo = (x, z) => { const o = []; for (let j = 0; j < CAMPO[1]; j++) for (let i = 0; i < CAMPO[0]; i++) o.push([x + (i - (CAMPO[0] - 1) / 2) * CD[0], z - j * CD[1], PI, 1, 'campo', j * CAMPO[0] + i]); return o; };
+const campo = (x, z) => { const o = []; for (let j = 0; j < CAMPO[1]; j++) for (let i = 0; i < CAMPO[0]; i++) o.push([x + (i - (CAMPO[0] - 1) / 2) * CD[0], z + j * CD[1], 0, 1, 'campo', j * CAMPO[0] + i]); return o; };
 const DX = PI / 2, SX = -PI / 2, SU = PI, GIU = 0;
 // w, d: size; oro: the first tile; n: how many Arin has; par: how many are enough; mete: what must ring; camp: the little bells;
 // muri: what one walks round (r: round; a, b: half sides); no: where nothing stands; pedane: [x0,z0,x1,z1,height]; gad: contraptions
@@ -96,7 +96,7 @@ export const STANZE = [
   { id: 'soffitta', nome: 'La soffitta', w: 14.5, d: 8.4, oro: [-6.4, -2.6, DX], n: 190, par: 128, mete: [[6.3, 0.2]], camp: [[-5.6, 3.1], [-0.9, -3.4], [3.7, 3.3], [5.6, -3.2]], no: [[0.7, 2.6, 1.7, 4.2]],
     gad: [{ tipo: 'cancello', leva: [-1.9, 2.9], dur: 1.5, riga: [1.2, -1.1, 1.2, 1.1], x: -1.9, z: 3.2, rr: 0.26 }, { tipo: 'carillon', in: [-3.6, -0.6], out: [[-2.6, -0.6, DX]], dur: 4.6, x: -3.1, z: -0.6, rr: 0.4 }],
     muri: [{ t: 'parete', x: 1.2, z: -2.65, a: 0.12, b: 1.55 }, { t: 'parete', x: 1.2, z: 1.85, a: 0.12, b: 0.75 }, { t: 'baule', x: 4.2, z: -1.6, a: 0.6, b: 0.45 }, { t: 'manichino', x: -6.5, z: 0.9, r: 0.4 }] },
-  { id: 'salone', nome: 'Il salone', w: 22, d: 14.5, oro: [-9.9, 5.4, SU], n: 260, par: 190, mete: [[0, -6.7]], camp: [[-9.7, -5.2], [-5.6, 5.2], [5.6, 5.2], [9.7, 5.2], [9.7, -5.2]], pre: campo(0, 3.15), campo: true, muri: [{ t: 'candelabro', x: -8.3, z: 0.6, r: 0.4 }, { t: 'candelabro', x: 8.3, z: 0.6, r: 0.4 }] },
+  { id: 'salone', nome: 'Il salone', w: 22, d: 14.5, oro: [-9.9, 5.4, SU], n: 220, par: 130, mete: [[0, 6.3]], camp: [[-9.9, -5.6], [-4.6, -6.4], [4.6, -6.4], [9.9, -5.6], [9.7, 5.2]], pre: campo(0, -3.6), campo: true, muri: [{ t: 'candelabro', x: -8.3, z: 0.6, r: 0.4 }, { t: 'candelabro', x: 8.3, z: 0.6, r: 0.4 }] },
   { id: 'libera', nome: 'Il pavimento tutto tuo', w: 20, d: 12, oro: [-8.6, 4.4, DX], n: 700, par: 0, libera: true, mete: [[8.8, -5.0]], camp: [[-8.6, -4.6], [0, 5.0], [0, -5.0], [8.6, 4.6]], pre: libri(4.4, -0.6, DX, [1, 1.35, 1.8, 2.4, 3.2]), pedane: [[-3, -1.6, 1, 1.6, 0.16], [-2.2, -1, 0.2, 1, 0.32]],
     gad: [{ tipo: 'carillon', in: [-6.0, 0], out: [[-5.0, 0, DX]], dur: 3.2, x: -5.5, z: 0, rr: 0.4 }, { tipo: 'catapulta', in: [3.0, 3.6], out: [[7.2, 3.6, DX]], dur: 1.7, x: 3.25, z: 3.6, rr: 0.24 }], muri: [] },
 ];
@@ -107,5 +107,5 @@ export const PROVE = {
   libreria: [[[-5.9, 0.2], [-3, 0.2], [-1.8, -0.9], [-1.5, -2.2], [-0.8, -2.35]], [[-3.6, 0.2], [-2.6, 0.6], [0.1, 0.75], [2.3, -0.15], [4.6, 0.4], [5.55, 2.5]], [[-5, 0.2], [-4.4, 1.4], [-3.7, 2.8]]],
   giochi: [[[-6.1, 3], [-6, 0.4], [-5.4, -1.5], [-4.4, -2.5]], [[-6.05, 2.1], [-4.6, 1.1], [-3.8, 1.05], [-2.8, 2.6], [-0.4, 2.9]], [[-0.2, -1.5], [-0.6, -2.4], [-1.15, -3.2]], [[3.2, 2.4], [3.5, 0.6], [5.0, 1.0], [5.75, 1.3], [5.9, -0.6], [6.1, -3.0]], [[3.4, 1.0], [2.5, 0.1], [1.5, -0.1]]],
   soffitta: [[[-6.4, -2.6], [-5.2, -2.3], [-4.6, -0.7], [-3.7, -0.6]], [[-2.6, -0.6], [-0.6, -0.2], [1.2, 0], [3.4, 0.1], [6.2, 0.2]], [[-5.0, -2.0], [-5.1, 0.4], [-5.3, 2.6], [-4.2, 3.3], [-2.0, 2.92]]],
-  salone: [[[-9.9, 5.4], [-9.7, 3.9], [-8.2, 4.6], [-5.7, 5.05], [-2, 4.6], [0, 4.4], [0, 3.35]], [[0, -4.0], [0, -5], [0, -6.6]]],
+  salone: [[[-9.9, 5.4], [-9.6, 2], [-9.7, -2], [-9.5, -5.2], [-7, -5.9], [-4.6, -6.1], [-1.5, -5.4], [0, -4.8], [0, -3.8]], [[0, 3.9], [0, 5], [0, 6.2]]],
 };

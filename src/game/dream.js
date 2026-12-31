@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  fila: { scarf: '#2f8088', name: 'Mantello di Scaglie', how: 'Fai cadere la Lunga Fila', color: '#a8743c', look: { '1,1': '#e8b050', '0,1': '#8a5a30' } },
   mazzo: { scarf: '#d8403a', name: 'Mantello Camaleonte', how: 'Trova il colore di Ada, la pittrice di carte', color: '#5fb87a', look: { '1,1': '#ffc23c', '0,1': '#8a68c8' } },
   stormo: { scarf: '#3a5a9a', name: 'Mantello di Venti Penne', how: 'Riporta a casa lo stormo di Vetta', color: '#f2f0ea', look: { '1,1': '#2c3040', '0,1': '#d8402e' } },
   traslochi: { scarf: '#e8b440', name: 'Mantello dei Quarantadue Quadri', how: 'Rimetti a posto le Cinque Case con Sor Paguro', color: '#a8485a', look: { '1,1': '#4a7ac0', '0,1': '#fff0d0' } },
