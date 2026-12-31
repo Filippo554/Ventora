@@ -37,7 +37,7 @@ function insegna(segno) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.35 }));
 }
 // the cap of the train
-function berretto(n) { const K = new Kit(), G = new THREE.Group(); K.cyl('s', 0.47, 0.43, 0.2, '#24346e', 0, 0.98, -0.02, [-0.12, 0, 0], 24).cyl('s', 0.53, 0.48, 0.09, '#2c4080', 0, 1.1, -0.05, [-0.12, 0, 0], 24).cyl('o', 0.445, 0.445, 0.055, OT, 0, 0.91, -0.01, [-0.12, 0, 0], 24).cyl('s', 0.36, 0.38, 0.035, '#181c34', 0, 0.88, 0.27, [0.18, 0, 0], 20).ball('o', 0.075, OT, 0, 1.02, 0.44); K.fino(M(), G); noSnow(G); n.H.headBone?.add(G); }
+export function berretto(n) { const K = new Kit(), G = new THREE.Group(); K.cyl('s', 0.47, 0.43, 0.2, '#24346e', 0, 0.98, -0.02, [-0.12, 0, 0], 24).cyl('s', 0.53, 0.48, 0.09, '#2c4080', 0, 1.1, -0.05, [-0.12, 0, 0], 24).cyl('o', 0.445, 0.445, 0.055, OT, 0, 0.91, -0.01, [-0.12, 0, 0], 24).cyl('s', 0.36, 0.38, 0.035, '#181c34', 0, 0.88, 0.27, [0.18, 0, 0], 20).ball('o', 0.075, OT, 0, 1.02, 0.44); K.fino(M(), G); noSnow(G); n.H.headBone?.add(G); }
 
 export class Treno {
   constructor(game) { this.game = game; this.on = false; this.L = null; this.t = 0; this.busy = false; this.ost = []; this.val = []; }
