@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  tasca: { scarf: '#f0c848', name: 'Mantello del Geometra', how: 'Finisci l\'ultima valle del geometra Tasso', color: '#3a6ea8', look: { '1,1': '#28508a', '0,1': '#dcecff' } },
   golf: { scarf: '#e0483a', name: 'Mantello del Prato', how: 'Finisci la nona buca di Pertugio', color: '#7cc04a', look: { '1,1': '#5a9a34', '0,1': '#a8d870' } },
   cena: { scarf: '#e2563a', name: 'Mantello a Quadretti', how: 'Porta l\'ultima zuppa a chi aspetta fuori', color: '#f4ead8', look: { '1,1': '#c8443a', '0,1': '#e8a090' } },
   guardia: { scarf: '#ffe9a0', name: 'Mantello di Coperta', how: 'Fai aspettare Domani fino all\'alba', color: '#5a7ab8', look: { '1,1': '#8a3e46', '0,1': '#e8c890' } },

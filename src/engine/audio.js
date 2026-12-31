@@ -398,6 +398,19 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the valley in a pocket: somebody drawing with the tongue between the teeth; and what is left in the bottom of a suitcase
+  tasca: {
+    bpm: 92, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Bb:3 F:3 Gm:3 C:3 F:3 Bb:3 F:3 Gm:3 Dm:3 Bb:3 F:3 C:3 F:3',
+    lead: 'A5:1 C6:1 F6:1 E6:1.5 D6:.5 C6:1 D6:1 A5:1 F5:1 G5:1 A5:.5 Bb5:.5 D6:1 C6:2 A5:1 Bb5:1 G5:1 D5:1 E5:1 G5:.5 Bb5:.5 E6:1 F6:2 r:1 D6:1 F6:1 D6:1 C6:1 A5:1 F5:1 G5:1.5 A5:.5 Bb5:1 A5:2 F5:1 D5:1 F5:.5 Bb5:.5 D6:1 C6:1 A5:.5 G5:.5 F5:1 G5:1 E5:1 C5:1 F5:2 r:1',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'soft',
+  },
+  valigia: {
+    bpm: 66, bar: 3,
+    chords: 'Dm:3 Bb:3 F:3 C:3 Dm:3 Gm:3 A:3 Dm:3 Bb:3 F:3 Gm:3 Dm:3 Bb:3 C:3 F:3 F:3',
+    lead: 'A5:2 F5:1 D5:2 F5:1 C5:3 E5:2 r:1 F5:1 A5:1 D6:1 Bb5:2 G5:1 E5:2 C#5:1 D5:2 r:1 D5:1 F5:1 Bb5:1 A5:2 C6:1 Bb5:1 G5:1 D5:1 F5:3 G5:1 F5:1 D5:1 E5:1 G5:1 C6:1 A5:3 F5:2 r:1',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
   // the nine holes: a whistle with its hands in its pockets; and the lullaby of somebody very large
   golf: {
     bpm: 112, bar: 4,

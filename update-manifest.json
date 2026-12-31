@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612310749",
- "build": 1798703364,
+ "version": "1.0.2612310830",
+ "build": 1798705842,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -340,6 +340,10 @@
    "sha256": "81031c76acd2b360473cfe578b1723b9882d22c6cf7ad6005bc1f13493ea0b4e",
    "size": 24230
   },
+  "assets/mondi/tasca.webp": {
+   "sha256": "386292d7dce35b4acc34abb6c12d0429dd3e84748e71b39bcffa91c7984192af",
+   "size": 23452
+  },
   "assets/mondi/teatro.webp": {
    "sha256": "27d41cee47eda767460371d794853180042829527e318df0b97aa8ada22c36b4",
    "size": 7182
@@ -501,12 +505,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "50e88c8074a4d7cbb229a948e2af0197d0dee0434d11b97ff504d8bc56b4f7a7",
-   "size": 6071873
+   "sha256": "62a54db782c76cc52da05ecd84b945c61b4dca2dc1a3a5960d668f839ecc47b8",
+   "size": 6161028
   },
   "index.html": {
-   "sha256": "e82b29c6fba7449dc8ff87ed282f4a755f1ac8e1144c123d931adf81f257ade4",
-   "size": 82011
+   "sha256": "223b3542dfcf74db96814e4ed6fd8250d8f160879bf1128a2a8bf88a398b9da0",
+   "size": 82310
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
