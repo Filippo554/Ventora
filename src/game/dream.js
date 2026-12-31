@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  traslochi: { scarf: '#e8b440', name: 'Mantello dei Quarantadue Quadri', how: 'Rimetti a posto le Cinque Case con Sor Paguro', color: '#a8485a', look: { '1,1': '#4a7ac0', '0,1': '#fff0d0' } },
   cuscini: { scarf: '#fff4d8', name: 'Mantello Piumone', how: 'Metti a nanna tutti al Gran Torneo dei Cuscini', color: '#6a86d8', look: { '1,1': '#ffe08a', '0,1': '#f6f0e4' } },
   seta: { scarf: '#ffe08a', name: 'Mantello di Tutti', how: 'Arriva in fondo alla Via della Seta', color: '#d8263c', look: { '1,1': '#2f62d8', '0,1': '#f2b51f' } },
   alba: { scarf: '#fff0b8', name: 'Mantello dell\'Alba', how: 'Scopri chi ha rubato l\'Alba', color: '#f08a6a', look: { '1,1': '#ffc070', '0,1': '#b86ac8' } },

@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612311510",
- "build": 1798729840,
+ "version": "1.0.2612311650",
+ "build": 1798735815,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -376,6 +376,10 @@
    "sha256": "bd2cf4762c75e8bac5064ccd95e4284a6b6c924ec1831b9222be00684f08f2ee",
    "size": 15594
   },
+  "assets/mondi/traslochi.webp": {
+   "sha256": "82f926d31e7853dafff6cc0819a8c15c4baff4d0f42bbe0f319126425c521a05",
+   "size": 16374
+  },
   "assets/mondi/treno.webp": {
    "sha256": "fd5fd08752ec7cd13729aa8bcae7c480b75d1b71e3a7e974775a2ec7dcbc497a",
    "size": 11730
@@ -521,12 +525,12 @@
    "size": 5889821
   },
   "game.js": {
-   "sha256": "f6b98d2f8286fdb8af1d130e2dbb88e8a2c8ba9cae3baeba11c60d89053b143c",
-   "size": 6572353
+   "sha256": "70dceeab24778c784f08872d67fc8cf80d003b23ffdd8775f8361fb62a91cd68",
+   "size": 6684700
   },
   "index.html": {
-   "sha256": "9f854fb911fd01431581dc4fa57e05fe798d88d359766bcc561c0cc4000ff6c4",
-   "size": 83305
+   "sha256": "48e244d2531c38bc70375cb184807a2c7f9a94e9185823a542bde51fc3512c50",
+   "size": 83692
   },
   "voices.json": {
    "sha256": "210debb280d89ab5f66c1e804b9315ed043b8f50a3595f5d2a267449bbe59bb3",

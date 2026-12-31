@@ -7,6 +7,7 @@ const dz = (v) => (Math.abs(v) < DZ ? 0 : (v - Math.sign(v) * DZ) / (1 - DZ));
 const B = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 const MODALS = ['menuModal', 'pause', 'gameover', 'credits'];
 
+const clamp1 = (v) => Math.max(-1, Math.min(1, v));
 export class GamepadInput {
   constructor(game) {
     this.g = game; this.prev = new Array(17).fill(false); this.cur = new Array(17).fill(false);
@@ -115,6 +116,10 @@ export class GamepadInput {
     if (g.zucche?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = lx + (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0); this.steer = Math.max(-1, Math.min(1, a.x)); a.x = a.y = 0; a.on = false; for (const k of ['KeyJ', 'KeyK', 'ShiftLeft']) this.hold(k, false);
       this.hold('KeyW', this.btn(B.A) || this.btn(B.RT) || ly < -0.45 || this.btn(B.UP)); this.hold('KeyS', this.btn(B.B) || this.btn(B.LT) || ly > 0.6 || this.btn(B.DOWN)); this.hold('Space', this.btn(B.LB) || this.btn(B.RB)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
+    }
+    // the five houses: the stick moves the hand, A takes and puts, X or the shoulders turn, Y asks
+    if (g.traslochi?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; a.x = clamp1(lx + rx * 0.5 + (this.btn(B.RIGHT) ? 0.4 : 0) - (this.btn(B.LEFT) ? 0.4 : 0)); a.y = clamp1(-ly - ry * 0.5 + (this.btn(B.UP) ? 0.4 : 0) - (this.btn(B.DOWN) ? 0.4 : 0)); a.on = Math.hypot(a.x, a.y) > 0.08; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.X) || this.hit(B.RB) || this.hit(B.LB)) this.tap('KeyR'); if (this.hit(B.Y)) this.tap('KeyH'); if (this.hit(B.START)) g.pause(); return;
     }
     // the pillow ring: the stick and the cross dodge, A jumps, B ducks, X hits, a trigger holds the pillow up, Y spends the golden feathers
     if (g.cuscini?.on && g.mode === 'play' && !g.ui.choiceResolve) {
