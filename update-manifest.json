@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612311816",
- "build": 1798741002,
+ "version": "1.0.2612311836",
+ "build": 1798742218,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -528,6 +528,10 @@
    "sha256": "8f43ec19e4abc0ce69c72dea5cda84434e60c76d3e177c6ad7ba941191eb5ed5",
    "size": 5889821
   },
+  "assets/voci/2.mp3": {
+   "sha256": "c7a8a864a5e5ccc8b87d902ba15f8adc92bb4ee11aca841165c7ded892a16242",
+   "size": 5771539
+  },
   "game.js": {
    "sha256": "4250991ceb02589a0b19fcbdcee3c3137921ccd8840a9fefed267c5bae683455",
    "size": 6776785
@@ -537,8 +541,8 @@
    "size": 83874
   },
   "voices.json": {
-   "sha256": "210debb280d89ab5f66c1e804b9315ed043b8f50a3595f5d2a267449bbe59bb3",
-   "size": 13322
+   "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",
+   "size": 17330
   },
   "voices.mp3": {
    "sha256": "2f7cf4869aa58e8be50acb0ed5f92ab4e630b1b798884210a804008b954e938e",
