@@ -246,12 +246,13 @@ export class UI {
   // a line may carry <b>words</b> in it: they are counted without their marks, and shown in bold as they are written
   parole(t) { this.gras = []; let s = '', at = -1; for (const q of t.split(/(<\/?b>)/)) { if (q === '<b>') at = s.length; else if (q === '</b>') { if (at >= 0) this.gras.push([at, s.length]); at = -1; } else s += q; } this.full = s; }
   scrivi(n) { const el = $('dlgtxt'), s = this.full; el.textContent = ''; let i = 0; for (const [a, b] of this.gras) { if (a >= n) break; el.append(s.slice(i, a)); const k = document.createElement('b'); k.textContent = s.slice(a, Math.min(b, n)); el.append(k); i = Math.min(b, n); } if (i < n) el.append(s.slice(i, n)); }
-  closeDialogue() { this.hide('dlg'); this.typing = false; this.game.voice?.stop(); }
+  closeDialogue() { this.hide('dlg'); this.chiusa = this.game.time; this.typing = false; this.game.voice?.stop(); }
   choose(options, name) {
     const d = $('dlg'); d.classList.remove('hide', 'cine');
     $('dlgname').textContent = name || ''; $('dlgname').style.display = name ? '' : 'none';
-    $('dlgtxt').textContent = ''; $('dlgmore').style.visibility = 'hidden';
-    const c = $('choices');
+    $('dlgmore').style.visibility = 'hidden'; // the question stays there while one thinks of the answer
+    if (this.full && this.dlgChi === (name || '') && this.game.time - (this.chiusa ?? -9) < 0.7) this.scrivi(this.full.length); else $('dlgtxt').textContent = '';
+    this.full = ''; const c = $('choices');
     c.innerHTML = options.map((o, i) => `<button data-i="${i}">${this.game.secondo.words(o).replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}</button>`).join('');
     this.choiceSel = 0; this.choiceN = options.length; this.openT = this.game.time;
     this.markChoice();
