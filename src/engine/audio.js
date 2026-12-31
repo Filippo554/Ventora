@@ -398,6 +398,31 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the river: an oar that hurries nobody. The gorge: drops and small lights. The lagoon: one hears it twice. Then the group photograph
+  timidi: {
+    bpm: 76, bar: 3,
+    chords: 'G:3 D:3 Em:3 C:3 G:3 D:3 C:3 D:3 Em:3 Bm:3 C:3 G:3 Am:3 D:3 G:3 G:3',
+    lead: 'D5:1.5 E5:.5 G5:1 F#5:2 r:1 E5:1.5 F#5:.5 G5:1 E5:3 D5:1.5 E5:.5 B5:1 A5:2 F#5:1 G5:1.5 A5:.5 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:1 D5:2 E5:1.5 G5:.5 E5:1 D5:3 C5:1.5 D5:.5 E5:1 F#5:1 A5:2 G5:3 r:3',
+    leadInst: 'flute', counter: 'strings', pad: 'soft', arp: [0, 2, 1, 2, -1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  timidigola: {
+    bpm: 64, bar: 4,
+    chords: 'Em:4 C:4 Am:4 Bm:4 Em:4 G:4 Am:2 B:2 Em:4',
+    lead: 'B5:.5 r:1.5 G5:.5 r:1.5 E5:1 G5:.5 r:2.5 C6:.5 r:1 A5:.5 E5:2 F#5:1 D5:1 r:2 B5:.5 r:1.5 E6:.5 r:1.5 D6:1 B5:1 G5:2 A5:.5 C6:.5 r:1 B5:.5 D#5:.5 r:1 E5:3 r:1',
+    leadInst: 'bell', counter: 'flute', pad: 'dark', arp: [0, -1, 2, -1, 1, -1, 2, -1], arpInst: 'pluck', arpRate: 0.5, bass: 'drone',
+  },
+  timidilaguna: {
+    bpm: 60, bar: 3,
+    chords: 'D:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 A:3 G:3 D:3',
+    lead: 'F#5:2 A5:1 E5:3 D5:2 F#5:1 C#5:3 B4:2 D5:1 F#5:2 A5:1 G5:2 E5:1 E5:3 A5:2 D6:1 C#6:2 A5:1 B5:1 A5:1 G5:1 F#5:3',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1, 2, 1], arpInst: 'bell', arpRate: 0.5, bass: 'long',
+  },
+  timidifesta: {
+    bpm: 104, bar: 3,
+    chords: 'G:3 G:3 C:3 G:3 Em:3 Am:3 D:3 D:3 G:3 G:3 C:3 G:3 C:3 D:3 G:3 G:3',
+    lead: 'D5:1 G5:1 B5:1 D6:2 B5:1 C6:1 B5:1 A5:1 B5:3 G5:1 F#5:1 E5:1 C6:2 A5:1 A5:1 F#5:1 D5:1 A5:3 D5:1 G5:1 B5:1 D6:2 G6:1 E6:1 D6:1 C6:1 B5:2 G5:1 E5:1 G5:1 C6:1 B5:1 A5:1 F#5:1 G5:3 r:3',
+    leadInst: 'flute', counter: 'strings', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
   // the cake: a kitchen in a good mood. Then something that bounces. Then the evening. Then everybody
   torta: {
     bpm: 116, bar: 4,

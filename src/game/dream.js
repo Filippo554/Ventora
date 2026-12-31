@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  timidi: { scarf: '#e8f4e0', name: 'Manto di Fiume', how: 'Fatti fotografare dal Timidissimo', color: '#5fb8a0', look: { '1,1': '#2f7a78', '0,1': '#e8d8a8' } },
   torta: { scarf: '#fff4e6', name: 'Manto di Glassa', how: 'Accendi le sette candeline del Gigante', color: '#ff8fb8', look: { '1,1': '#c84a7c', '0,1': '#fff0dc' } },
   grotta: { scarf: '#c88cff', name: 'Manto di Nottola', how: 'Riporta a casa i cinque piccoli della Grotta che Ascolta', color: '#3c2a68', look: { '1,1': '#241a44', '0,1': '#e8d8ff' } },
   vicolo: { scarf: '#e8a04a', name: 'Manto del Gatto', how: 'Apparecchia la cena nel Vicolo dei Tre Camini', color: '#8a5c3a', look: { '1,1': '#4a2c1c', '0,1': '#f0dcc0' } },

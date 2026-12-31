@@ -858,9 +858,9 @@ export class Player {
     this.mount(this.sword, stow ? this.swordBack : R.bones['handslot.r']);
     this.mount(this.shield, stow || !this.shieldInHand() ? this.shieldBack : R.bones['handslot.l']);
     const home = !!g.level.home; // at home the gear hangs on its hooks by the door
-    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && st !== 'scala' && !g.fox.busy && !g.orto.busy;
-    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && st !== 'surf' && st !== 'scala';
-    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta;
+    this.sword.visible = !!S.items.sword && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && st !== 'scala' && !g.fox.busy && !g.orto.busy;
+    this.shield.visible = !!S.items.shield && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi && st !== 'surf' && st !== 'scala';
+    this.quiver.visible = !!S.items.bow && !home && !g.level.mantice && !g.level.ghiande && !g.level.lana && !g.level.rottami && !g.level.citta && !g.level.montagna && !g.level.sospeso && !g.level.palazzo && !g.level.vicolo && !g.level.grotta && !g.level.torta && !g.level.timidi;
     this.bow.visible = st === 'aim' || st === 'frozenShot';
     if (this.bow.visible) this.mount(this.bow, R.bones['handslot.r']);
     this.flute.visible = st === 'flute'; if (g.level.name !== 'deep') this.techPose(dt); this.wear(dt, st, stow);

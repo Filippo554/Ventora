@@ -1,0 +1,17 @@
+// Somebody patient in the boat: looks at the nearest one, does what it likes, and shoots when the pose is the one asked for.
+(function (R) {
+  const H = Math.hypot; R.pilotaFiume = (F, { posa = 3 } = {}) => {
+    const P = { t: 0, ult: -9, fatte: {}, att: 0, f: 0 }; const alt = { ombrellino: 0.4, cannuccio: 1.2, tuffola: 0.2, cappellone: 0.7, filino: -0.2, velalontra: 0.7, lanternino: 0, occhietti: 0.4, bricco: 0.4 }, dentro = { ombrellino: 20, cannuccio: 24, tuffola: 18, cappellone: 26, filino: 19, velalontra: 18, lanternino: 18, occhietti: 18, bricco: 17, riflesso: 27 };
+    return (dt) => {
+      P.t += dt; const B = F.B, e = F.occhio(), av = [Math.sin(B.a), -0.05, Math.cos(B.a)]; if (F.arrivo) { const T = [B.x + av[0] * 20, 1, B.z + av[2] * 20], l = H(T[0] - e[0], T[1] - e[1], T[2] - e[2]); return { dir: T.map((v, i) => (v - e[i]) / l) }; }
+      const L = F.A.filter((a) => !(P.fatte[a.sp] >= posa) && F.dist(a) < dentro[a.sp] && (a.sp !== 'velalontra' || a.via) && ((a.x - B.x) * av[0] + (a.z - B.z) * av[2] > -9)).sort((a, b) => a.s0 - b.s0 || a.i - b.i); let a = L[0]; if (!a) return { dir: av }; if (a.sp === 'occhietti' || a.sp === 'cappellone') a = F.gli(a.sp)[2]; if (a.sp === 'ombrellino') a = F.gli(a.sp)[0]; if (a.sp === 'lanternino') { const q = F.gli('lanternino').filter((k) => k.posa === 3 || k.st === 'arco').sort((x, y) => y.posa - x.posa)[0]; if (q) a = q; }
+      const y = a.sp === 'riflesso' ? -(a.y + 1.1) : a.y + (alt[a.sp] || 0), l = H(a.x - e[0], y - e[1], a.z - e[2]), dir = [(a.x - e[0]) / l, (y - e[1]) / l, (a.z - e[2]) / l], c = { dir, frena: F.dist(a) < 15 && a.st !== 'arco' && a.st !== 'salta' };
+      const giu = (d) => { const vh = 11.5, T = H(a.x - e[0], a.z - e[2]), yy = Math.max(0, a.y) - e[1]; let best = null; for (let p = -0.5; p < 0.9; p += 0.02) { const vx = Math.cos(p) * vh, vy = Math.sin(p) * vh + 2.6, t = T / vx, yh = vy * t - 6.5 * t * t; if (best === null || Math.abs(yh - yy) < best[1]) best = [p, Math.abs(yh - yy)]; } const p = best[0], q = H(d[0], d[2]); return [d[0] / q * Math.cos(p), Math.sin(p), d[2] / q * Math.cos(p)]; };
+      if (P.t > P.att && a.posa < posa) {
+        const f = F.fischio, tira = (w = 1.1) => { c.tira = true; c.dir = giu(dir); P.att = P.t + w; }, fi = (w = 1.1) => { if (f) { c.fischia = true; P.att = P.t + w; } }; const D = F.dist(a);
+        if (a.sp === 'ombrellino') { if (D < 13) { if (a.st === 'base') tira(1.6); else fi(); } } else if (a.sp === 'cannuccio') { if (D < 15) fi(0.95); } else if (a.sp === 'tuffola') { if (D < 13) tira(1.7); } else if (a.sp === 'cappellone') { if (D < 17) tira(1.8); } else if (a.sp === 'filino') { if (f) { if (D < 11) fi(2.4); } else if (D < 10) tira(1.6); } else if (a.sp === 'velalontra') { if (D < 11) tira(1.5); } else if (a.sp === 'lanternino') { if (D < 13) fi(2.8); } else if (a.sp === 'occhietti') { if (D < 13) tira(1.8); } else if (a.sp === 'bricco') { if (D < 12) { if (a.st === 'base') tira(1.7); else fi(); } } else if (a.sp === 'riflesso') { if (D < 22) fi(3.5); }
+      }
+      if (P.t - P.ult > 0.7 && !c.tira) { c.lente = true; const v = F.giudica({ e, d: dir, fov: 34, asp: 16 / 9 }).find((q) => q.sp === a.sp); if (v && v.posa > (P.fatte[a.sp] || 0) && v.size > 0.08 && (v.posa >= posa || F.dist(a) < 9 || a.t > 1)) { c.scatta = true; P.ult = P.t; P.fatte[a.sp] = v.posa; } } return c;
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
