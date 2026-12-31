@@ -399,6 +399,22 @@ export const TRACKS = {
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
+  // the card table on the mill: a waltz that shuffles and cuts, then the same tune at sunset and by lantern light
+  mazzo1: {
+    bpm: 132, bar: 3, chords: 'G:3 G:3 C:3 D:3 G:3 Em:3 Am:3 D:3 G:3 G7:3 C:3 Cm:3 G:3 D:3 G:3 G:3',
+    lead: 'B4:1 D5:.5 B4:.5 G4:1 A4:1 B4:1 D5:1 E5:1.5 D5:.5 C5:1 A4:2 F#4:1 G4:1 B4:.5 D5:.5 G5:1 F#5:1 E5:1 B4:1 C5:1.5 E5:.5 A5:1 F#5:2 r:1 B5:1 A5:.5 G5:.5 D5:1 F5:1 D5:1 B4:1 E5:1.5 G5:.5 C6:1 D#5:1 G5:1 C6:1 B5:1 G5:1 D5:1 C5:1 A4:1 F#4:1 G4:3 r:3',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'walk', drums: 'soft',
+  },
+  mazzo2: {
+    bpm: 120, bar: 3, chords: 'Em:3 Em:3 Am:3 B:3 Em:3 C:3 Am:3 B:3 Em:3 E7:3 Am:3 F:3 Em:3 B:3 Em:3 Em:3',
+    lead: 'G4:1 B4:.5 G4:.5 E4:1 F#4:1 G4:1 B4:1 C5:1.5 B4:.5 A4:1 F#4:2 D#4:1 E4:1 G4:.5 B4:.5 E5:1 D5:1 C5:1 G4:1 A4:1.5 C5:.5 E5:1 D#5:2 r:1 G5:1 F#5:.5 E5:.5 B4:1 D5:1 B4:1 G#4:1 C5:1.5 E5:.5 A5:1 C5:1 F5:1 A5:1 G5:1 E5:1 B4:1 A4:1 F#4:1 D#4:1 E4:3 r:3',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'walk', drums: 'soft',
+  },
+  mazzo3: {
+    bpm: 104, bar: 3, chords: 'D:3 D:3 G:3 A:3 D:3 Bm:3 Em:3 A:3 D:3 D7:3 G:3 Gm:3 D:3 A:3 D:3 D:3',
+    lead: 'F#5:1 A5:.5 F#5:.5 D5:1 E5:1 F#5:1 A5:1 B5:1.5 A5:.5 G5:1 E5:2 C#5:1 D5:1 F#5:.5 A5:.5 D6:1 C#6:1 B5:1 F#5:1 G5:1.5 B5:.5 E5:1 C#5:2 r:1 F#5:1 E5:.5 D5:.5 A4:1 C5:1 A4:1 F#4:1 B4:1.5 D5:.5 G5:1 A#4:1 D5:1 G5:1 F#5:1 D5:1 A4:1 G4:1 E5:1 C#5:1 D5:3 r:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
   // the crossing: one tune for the whole way, and as many instruments as there are birds
   stormo1: {
     bpm: 98, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:4 G:4 A:4 D:4',
