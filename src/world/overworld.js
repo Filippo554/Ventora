@@ -608,7 +608,7 @@ export class Overworld {
     const list = [];
     // ground spawns never start in water: step outward until dry land
     const dry = ([x, z]) => { for (let r = 0; r < 20; r += 1.5) for (let a = 0; a < 6.28; a += 0.8) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (this.terrain.heightAt(px, pz) > 0.6) return [px, pz]; } return [x, z]; };
-    for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].filter(([x]) => x !== 48 || !g.save?.flags?.ending).map(dry)) list.push(new Slime(g, x, z));
+    for (const [x, z] of [[26, -12], [32, -24], [-24, -16], [56, 12], [-52, 4], [70, -32], [-70, -40], [48, 60], [-6, -118]].filter(([x]) => (x !== 48 && x !== 56) || !g.save?.flags?.ending).map(dry)) list.push(new Slime(g, x, z));
     // a first, easy fight on the way north, right after Orla's lesson
     if (g.save && g.save.flags.gotGear) for (const [x, z] of [[3, -18], [-4, -31]].map(dry)) list.push(new Slime(g, x, z));
     for (const [x, z] of [[25, -66], [-16, -86], [12, -102], g.save?.flags?.ending ? [-62, -84] : [-40, -60]].map(dry)) list.push(new BrambleKnight(g, x, z));
