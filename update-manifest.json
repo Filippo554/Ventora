@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612310206",
- "build": 1798682784,
+ "version": "1.0.2612310255",
+ "build": 1798685743,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -296,6 +296,10 @@
    "sha256": "564e488091a61440af2dd3d2aee2457844ad39224a6e09e2977a3508f8553fc1",
    "size": 23286
   },
+  "assets/mondi/minuto.webp": {
+   "sha256": "b988b167ffca49f10bc098934c505c630147507572fc0e81dd0b2bccb5a62957",
+   "size": 26990
+  },
   "assets/mondi/occhio.webp": {
    "sha256": "bc3d6dd08d28c8205bbd1ce79ddd9e76556eb356048937e53928af9076a2c8a0",
    "size": 6158
@@ -481,12 +485,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "7d3b70b9b061eff59589af0150ad5feaee495b02b3e52ba29c85db6c6dcc18ae",
-   "size": 5535912
+   "sha256": "9fbcea76e1c60305b5f9d52c7e8f52568266baa1b5de62791ceb5b634b57d38d",
+   "size": 5658898
   },
   "index.html": {
-   "sha256": "8bc407e02912b4e55deed1e4535d0483fbae4d574accaaae3855c76b8d3edf14",
-   "size": 80526
+   "sha256": "f5595dbad6091c11409641d5d45fe8c22f6b6e7c0f72a39ab88d6e9c5259309c",
+   "size": 80828
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
