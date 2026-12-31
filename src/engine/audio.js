@@ -398,6 +398,31 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the cake: a kitchen in a good mood. Then something that bounces. Then the evening. Then everybody
+  torta: {
+    bpm: 116, bar: 4,
+    chords: 'F:4 Dm:4 Gm:4 C:4 F:4 Dm:4 Bb:2 C:2 F:4 Bb:4 F:4 Gm:4 C:4 Bb:4 Am:2 Dm:2 Gm:2 C:2 F:4',
+    lead: 'C6:.5 r:.5 A5:.5 C6:.5 F5:1 r:1 D5:.5 F5:.5 A5:1 F5:1 r:1 A#5:.5 r:.5 G5:.5 A#5:.5 D5:1 r:1 E5:.5 G5:.5 C6:1 G5:1 r:1 C6:.5 r:.5 A5:.5 C6:.5 F6:1 r:1 D6:.5 C6:.5 A5:1 F5:1 r:1 A#5:.5 A5:.5 G5:.5 F5:.5 E5:.5 G5:.5 C5:1 F5:2 r:2 D6:1 A#5:.5 D6:.5 F6:1 r:1 C6:1 A5:.5 C6:.5 F5:1 r:1 A#5:.5 A5:.5 G5:1 D5:1 r:1 E5:.5 F5:.5 G5:1 C5:1 r:1 D6:1 A#5:.5 D6:.5 F6:1 D6:1 C6:1 E5:1 F5:1 A5:1 A#5:.5 G5:.5 A5:.5 A#5:.5 G5:.5 E5:.5 C5:1 F5:1 C5:.5 F5:.5 F5:1 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'soft', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  tortalievito: {
+    bpm: 126, bar: 4,
+    chords: 'Dm:4 Dm:4 Gm:4 A:4 Dm:4 Bb:4 Gm:2 A:2 Dm:4',
+    lead: 'D5:.5 r:.5 D5:.5 F5:.5 A5:1 r:1 G5:.5 F5:.5 E5:.5 F5:.5 D5:1 r:1 A#5:.5 r:.5 A#5:.5 A5:.5 G5:1 r:1 A5:.5 G5:.5 F5:.5 E5:.5 C#5:1 r:1 D5:.5 r:.5 D5:.5 F5:.5 A5:1 D6:1 D6:.5 C6:.5 A#5:.5 A5:.5 F5:1 r:1 G5:.5 A#5:.5 D6:1 C#6:.5 A5:.5 E5:1 D5:2 r:2',
+    leadInst: 'pluck', counter: 'brass', pad: 'dark', arp: [0, -1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  tortasera: {
+    bpm: 66, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Am:3 Bb:3 F:3 Gm:3 C:3',
+    lead: 'A5:2 C6:1 G5:2 E5:1 F5:2 A5:1 E5:3 D5:2 F5:1 C5:2 F5:1 A#5:2 A5:1 G5:3',
+    leadInst: 'harp', counter: 'strings', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  tortafesta: {
+    bpm: 132, bar: 3,
+    chords: 'F:3 F:3 C:3 C:3 Dm:3 Dm:3 Bb:3 C:3 F:3 F:3 Gm:3 Gm:3 C:3 C:3 F:3 F:3',
+    lead: 'F5:1 A5:1 C6:1 F6:2 C6:1 E6:1 D6:1 C6:1 G5:3 D6:1 C6:1 A5:1 F5:2 A5:1 A#5:1 A5:1 G5:1 E5:2 C5:1 F5:1 A5:1 C6:1 F6:2 A6:1 G6:1 F6:1 D6:1 A#5:3 C6:1 D6:1 E6:1 G6:2 E6:1 F6:2 C6:1 F6:3',
+    leadInst: 'flute', counter: 'strings', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
   // the cave: almost nothing, and what there is leaves room to listen. Then she comes. Then the nest. Then the valley, from above
   grotta: {
     bpm: 58, bar: 4,
