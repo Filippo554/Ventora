@@ -60,6 +60,17 @@ export const PAGINE = {
   teatro: ['teatro', 'teatro teatroFine stelleTeatro levaOmbre'], libro: ['libro', 'libro libroFine dragoAmico finali frasi parole'], ora: ['ora', 'ora oraFine oraPorta cucu cucuVisto oraCuore rispedito toc'],
   erba: [null, 'erba erbaFine briciola mirtilla damafalce polline0 polline1 polline2 polline3 polline4'], deserto: [null, 'sabbia sabbiaFine surf sabir piramide corno mordisabbia'],
 };
+// forty doors are many: what kind of evening is it?
+export const GENERI = [
+  ['tutti', 'Tutti'],
+  ['avventura', 'Avventura', 'erba deserto ora libro teatro lune treno gigante tela hotel organo torre ghiande'],
+  ['corse', 'Corse e voli', 'discesa stormo sospeso zucche miniera lana giostre officina treno gigante'],
+  ['rompicapo', 'Rompicapo', 'palazzo citta occhio grotta vicolo minuto alba libro ora officina'],
+  ['sfide', 'Sfide', 'mazzo cuscini golf flipper guardia cena torre organo zucche'],
+  ['calma', 'Con calma', 'traslochi timidi torta tasca fuochi seta lana tela'],
+  ['due', 'In due', 'zucche golf tasca cena'],
+  ['fare', 'Da finire'],
+].map(([id, nome, q]) => ({ id, nome, q: q ? q.split(' ') : null }));
 export const minuti = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, z = (n) => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(s % 60)}` : `${m}:${z(s % 60)}`; };
 const STELLE = ['Arriva in fondo', 'Arriva in fondo senza finire mai i cuori', 'Batti il tuo tempo'];
 const stelle = (r) => [0, 1, 2].map((i) => `<em class="${r && r.s & (1 << i) ? 'si' : ''}">★</em>`).join('');
@@ -75,11 +86,15 @@ export class Mondi {
   get on() { return this.game._slot === SLOT; }
   html() {
     const S = this.game.readSlot(SLOT), F = S?.flags || {}, R = S?.mondiR || {}, n = MONDI.filter((m) => m.fine && (F[m.fine] || R[m.id])).length, tot = MONDI.filter((m) => m.fine).length, st = Mondi.conta(S);
-    return `<p class="slotlead">Scegli e parti. È una partita a sé, già pronta: spada, scudo, arco e dieci cuori. Le tue avventure non cambiano.</p><div class="mondi">${MONDI.map((m) => `<button class="mondo" data-m="${m.id}"><img src="assets/mondi/${m.id}.webp" alt="" loading="lazy" width="432" height="243"><b>${m.nome}</b><span>${m.t}</span>${R[m.id] ? `<i class="st">${stelle(R[m.id])}<s>${minuti(R[m.id].best)}</s></i>` : F[m.fine] ? '<i>Completato</i>' : ''}</button>`).join('')}</div>${S ? `<p class="mondi-fondo">Completati ${n} di ${tot} · ★ ${st} di ${Object.keys(PAGINE).length * 3} <button class="btn small" id="b-mondi0">Ricomincia da capo</button></p>` : ''}`;
+    return `<p class="slotlead">Scegli e parti. È una partita a sé, già pronta: spada, scudo, arco e dieci cuori. Le tue avventure non cambiano.</p><div class="mondi-f">${GENERI.map((q) => `<button class="mf" data-g="${q.id}">${q.nome}</button>`).join('')}<button class="mf caso" id="b-mcaso">Sorprendimi</button></div><div class="mondi">${MONDI.map((m) => `<button class="mondo" data-m="${m.id}"><img src="assets/mondi/${m.id}.webp" alt="" loading="lazy" width="432" height="243"><b>${m.nome}</b><span>${m.t}</span>${R[m.id] ? `<i class="st">${stelle(R[m.id])}<s>${minuti(R[m.id].best)}</s></i>` : F[m.fine] ? '<i>Completato</i>' : ''}</button>`).join('')}</div><p id="mondi-zero" style="display:none">Qui li hai finiti tutti. Restano le stelle.</p>${S ? `<p class="mondi-fondo">Completati ${n} di ${tot} · ★ ${st} di ${Object.keys(PAGINE).length * 3} <button class="btn small" id="b-mondi0">Ricomincia da capo</button></p>` : ''}`;
   }
   open() {
     const g = this.game; g.ui.openModal('I Mondi', this.html(), (r) => {
       r.querySelectorAll('.mondo').forEach((b) => b.addEventListener('click', () => { g.audio.play('select'); const id = b.dataset.m; if (PAGINE[id] && (g.readSlot(SLOT)?.mondiR || {})[id]) return this.scheda(id); g.ui.hide('menuModal'); this.go(id); }));
+      const S = g.readSlot(SLOT), F = S?.flags || {}, R = S?.mondiR || {}, K = S?.corse || {}, fatto = (m) => !!(R[m.id] || F[m.fine]), carte = [...r.querySelectorAll('.mondo')];
+      const filtra = (id) => { const G = GENERI.find((q) => q.id === id) || GENERI[0]; this.genere = G.id; let n = 0; r.querySelectorAll('.mf[data-g]').forEach((b) => { b.classList.toggle('si', b.dataset.g === G.id); b.setAttribute('aria-pressed', b.dataset.g === G.id); }); for (const b of carte) { const m = MONDI.find((q) => q.id === b.dataset.m), si = G.q ? G.q.includes(m.id) : G.id === 'fare' ? !!m.fine && !fatto(m) : true; b.style.display = si ? '' : 'none'; b.style.order = G.id === 'fare' && K[m.id]?.t > 0 ? -1 : 0; if (si) n++; } r.querySelector('#mondi-zero').style.display = n ? 'none' : ''; };
+      r.querySelectorAll('.mf[data-g]').forEach((b) => b.addEventListener('click', () => { g.audio.play('menu'); filtra(b.dataset.g); })); filtra(this.genere);
+      r.querySelector('#b-mcaso').addEventListener('click', () => { const v = carte.filter((b) => b.style.display !== 'none').map((b) => MONDI.find((q) => q.id === b.dataset.m)), nuovi = v.filter((m) => m.fine && !fatto(m)), L = nuovi.length ? nuovi : v.length ? v : MONDI; g.audio.play('select'); g.ui.hide('menuModal'); this.go(L[Math.floor(Math.random() * L.length)].id); });
       const z = r.querySelector('#b-mondi0'); if (z) z.addEventListener('click', () => { if (!z.dataset.ok) { z.dataset.ok = 1; z.textContent = 'Cancello tutto? Premi ancora'; g.audio.play('menu'); return; } g.clearSlot(SLOT); g.audio.play('back'); this.open(); });
     }); document.querySelector('#menuModal .card').classList.add('largo');
   }
