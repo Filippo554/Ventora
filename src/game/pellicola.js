@@ -15,10 +15,11 @@ export function dove(x, z, s0 = 0) { let s = s0; for (let k = 0; k < 9; k++) { c
 // half the width of the water
 export function largo(s) { const a = 9 + sx.noise(s * 0.02, 3) * 1.8, b = 11 + sx.noise(s * 0.024, 8) * 2.2, c = 6.4 + sx.noise(s * 0.04, 1) * 0.8, l = 40 + sx.noise(s * 0.012, 5) * 5; let w = lerp(a, b, smoothstep(135, 170, s)); w = lerp(w, c, smoothstep(292, 316, s)); w = lerp(w, l, smoothstep(424, 470, s)); return lerp(w, 30, smoothstep(596, 640, s)); }
 export const ISOLE = [[466, -21, 7.5], [500, 23, 6], [526, -27, 5]]; // islets in the lagoon (s, d, radius)
+const CENGE = [[374.2, -7.9], [398, 7.8]]; // two shelves, for those who need a stage
 export function altezza(s, d) {
   const w = largo(s), a = Math.abs(d), k = a - w, sd = d > 0 ? 1 : -1, g = smoothstep(296, 316, s) * (1 - smoothstep(420, 434, s)), n = sx.noise(s * 0.05, d * 0.05 + 4), n2 = sx.noise(s * 0.17, d * 0.17);
   let h = k < 0 ? -1.9 * smoothstep(0, -5, k) - 0.02 : lerp(0, 0.75, smoothstep(0, 2.6, k)) + smoothstep(3, 20, k) * (1.5 + n * 1.2) + smoothstep(18, 44, k) * (9 + sx.noise(s * 0.018, sd * 3) * 6) + n2 * 0.14 * smoothstep(0.5, 3, k);
-  if (g > 0) { const e = k + n2 * 0.7 + n * 0.8, r = e < 0 ? -2.4 * smoothstep(0, -2.5, e) : e < 1.6 ? 0.9 * smoothstep(0, 0.6, e) + n2 * 0.1 : 0.9 + smoothstep(1.6, 3.2, e) * 7 + smoothstep(3, 14, e) * 14; h = lerp(h, r, g); }
+  if (g > 0) { const e = k + n2 * 0.7 + n * 0.8, r = e < 0 ? -2.4 * smoothstep(0, -2.5, e) : e < 1.6 ? 0.9 * smoothstep(0, 0.6, e) + n2 * 0.1 : 0.9 + smoothstep(1.6, 3.2, e) * 7 + smoothstep(3, 14, e) * 14; h = lerp(h, r, g); for (const [is, id] of CENGE) h = lerp(h, 1.05 + n2 * 0.06, smoothstep(2.3, 1.45, hyp((s - is) * (id < 0 ? 0.42 : 0.8), d - id))); }
   if (s > 440) for (const [is, id, r] of ISOLE) { const q = hyp(s - is, d - id) + n * 1.2; if (q < r + 5) h = Math.max(h, lerp(-1.9, 1.1 + n2 * 0.16, smoothstep(r + 3.4, r - 2.2, q))); }
   if (s > 612) h = lerp(h, 10 + n * 4, smoothstep(612, 652, s)); if (s < -10) h = lerp(h, 6 + n * 3, smoothstep(-10, -32, s)); // hills close both ends
   return h;
@@ -97,7 +98,7 @@ export class Safari {
     else if (a.st === 'salto') { const u = a.t / 1.5; a.y = -0.35 + Math.sin(u * PI) * 2.5; a.s = a.da[0] + u * 3.2; this.posto(a); a.pit = Math.cos(u * PI) * 0.9; a.yaw = Math.atan2(f[2], f[3]); if (u >= 1) { this.stato(a, 'base', 1); this.ev('plop', { x: a.x, y: 0, z: a.z, pesce: true }); } }
     else { const u = a.t / 2.4; if (u <= 0) { a.posa = 1; return; } if (!a.arco) { a.arco = 1; a.lato = 1; a.s = B.s + 5.4 + a.n * 0.55; } a.posa = u > 0.12 && u < 0.88 ? 3 : 1; a.d = lerp(5.2, -5.2, u); a.y = -0.35 + Math.sin(u * PI) * 4.6; a.s += B.v * dt; this.posto(a); a.yaw = Math.atan2(f[3], -f[2]) ; a.pit = Math.cos(u * PI) * 1.1; if (u >= 1) { a.arco = 0; a.d0 = -a.d0; this.stato(a, 'base', 1); this.ev('plop', { x: a.x, y: 0, z: a.z, pesce: true }); } }
   }
-  occhietti(a, dt) { a.u = damp(a.u, a.st === 'base' ? 0 : 1, 5, dt); this.verso(a, this.B.x, this.B.z, 5, dt); const c = this.gli('occhietti')[2], to = a.st === 'torre', w = to ? [c.s0, c.d0 + 0.9, a.n * 0.62] : [a.s0, a.d0 + a.u * 0.9, 0]; a.s = damp(a.s, w[0], 5, dt); a.d = damp(a.d, w[1], 5, dt); this.posto(a); a.y = damp(a.y, a.y0 + w[2], 6, dt); if (a.st === 'fuori' && a.t > 7) this.stato(a, 'base', 1); if (to && a.t > 7) this.stato(a, 'fuori', 2); }
+  occhietti(a, dt) { a.u = damp(a.u, a.st === 'base' ? 0 : 1, 5, dt); this.verso(a, this.B.x, this.B.z, 5, dt); const c = this.gli('occhietti')[2], to = a.st === 'torre'; if (to) a.posa = a.t > 0.75 ? 3 : 2; const w = to ? [c.s0, c.d0 + 0.9, a.n * 0.62] : [a.s0, a.d0 + a.u * 0.9, 0]; a.s = damp(a.s, w[0], 5, dt); a.d = damp(a.d, w[1], 5, dt); this.posto(a); a.y = damp(a.y, a.y0 + w[2], 6, dt); if (a.st === 'fuori' && a.t > 7) this.stato(a, 'base', 1); if (to && a.t > 7) this.stato(a, 'fuori', 2); }
   bricco(a, dt) { a.u = damp(a.u, a.st === 'base' ? 0 : 1, 5, dt); this.verso(a, this.B.x, this.B.z, a.st === 'base' ? 0.3 : 4, dt); if (a.st === 'chele' && a.t > 8) this.stato(a, 'base', 1); if (a.st === 'vapore' && a.t > 6) this.stato(a, 'chele', 2); }
   // on the shore there is nobody
   riflesso(a, dt) {
