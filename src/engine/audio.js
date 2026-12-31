@@ -399,6 +399,27 @@ export const TRACKS = {
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
+  // the crossing: one tune for the whole way, and as many instruments as there are birds
+  stormo1: {
+    bpm: 98, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:4 G:4 A:4 D:4',
+    lead: 'A4:1.5 D5:.5 F#5:2 E5:1.5 C#5:.5 A4:2 B4:1.5 D5:.5 F#5:1 A5:1 G5:3 r:1 A5:1.5 F#5:.5 D5:2 E5:1.5 F#5:.5 E5:1 C#5:1 D5:1.5 B4:.5 G4:1 B4:1 A4:3 r:1 D5:1.5 F#5:.5 B5:2 A5:1.5 F#5:.5 C#5:2 D5:1.5 G5:.5 B5:1 A5:1 F#5:3 r:1 G5:1.5 B5:.5 E5:2 D5:1.5 G5:.5 B5:2 C#6:1 B5:1 A5:1 E5:1 D5:4',
+    leadInst: 'flute', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'passo',
+  },
+  stormo2: {
+    bpm: 128, bar: 4, chords: 'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 C:4 D:4 G:4',
+    lead: 'D5:1.5 G5:.5 B5:2 A5:1.5 F#5:.5 D5:2 E5:1.5 G5:.5 B5:1 D6:1 C6:3 r:1 D6:1.5 B5:.5 G5:2 A5:1.5 B5:.5 A5:1 F#5:1 G5:1.5 E5:.5 C5:1 E5:1 D5:3 r:1 G5:1.5 B5:.5 E6:2 D6:1.5 B5:.5 F#5:2 G5:1.5 C6:.5 E6:1 D6:1 B5:3 r:1 C6:1.5 E6:.5 A5:2 G5:1.5 C6:.5 E6:2 F#6:1 E6:1 D6:1 A5:1 G5:4',
+    leadInst: 'flute', counter: 'strings', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  stormo3: {
+    bpm: 136, bar: 4, chords: 'Dm:4 Am:4 Bb:4 Gm:4 Dm:4 F:4 Gm:4 A:4 Bb:4 F:4 Gm:4 Dm:4 Gm:4 Dm:4 A:4 Dm:4',
+    lead: 'D5:1.5 A4:.5 F5:2 E5:1.5 C5:.5 A4:2 A#4:1.5 D5:.5 F5:1 A5:1 G5:3 r:1 A5:1.5 F5:.5 D5:2 F5:1.5 G5:.5 A5:1 F5:1 G5:1.5 D5:.5 A#4:1 D5:1 C#5:3 r:1 D5:1.5 F5:.5 A#5:2 A5:1.5 F5:.5 C5:2 D5:1.5 G5:.5 A#5:1 A5:1 F5:3 r:1 G5:1.5 A#5:.5 D5:2 F5:1.5 A5:.5 D6:2 C#6:1 A#5:1 A5:1 E5:1 D5:4',
+    leadInst: 'strings', counter: 'flute', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
+  stormo4: {
+    bpm: 88, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:4 G:4 A:4 D:4',
+    lead: 'A4:1.5 D5:.5 F#5:2 E5:1.5 C#5:.5 A4:2 B4:1.5 D5:.5 F#5:1 A5:1 G5:3 r:1 A5:1.5 F#5:.5 D5:2 E5:1.5 F#5:.5 E5:1 C#5:1 D5:1.5 B4:.5 G4:1 B4:1 A4:3 r:1 D5:1.5 F#5:.5 B5:2 A5:1.5 F#5:.5 C#5:2 D5:1.5 G5:.5 B5:1 A5:1 F#5:3 r:1 G5:1.5 B5:.5 E5:2 D5:1.5 G5:.5 B5:2 C#6:1 B5:1 A5:1 E5:1 D5:4',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1, 2, 1, 0, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
   // the five houses: one tune, and a life that goes through it
   casa1: {
     bpm: 104, bar: 3, chords: 'C:3 G:3 Am:3 Em:3 F:3 C:3 Dm:3 G:3 C:3 G:3 Am:3 Em:3 F:3 G:3 C:3 C:3',
@@ -1132,7 +1153,7 @@ export class AudioEngine {
     const k = tr.loop, battle = tr.name === 'boss';
     if (battle) return L !== 'counter' || k % 2 === 1;
     if (tr.name === 'valley' && this.valleyK !== undefined && this.valleyK < 4) return L === 'arp' || (L === 'pad' && this.valleyK > 1) || (L === 'bass' && this.valleyK > 1) || (L === 'counter' && this.valleyK > 2) || (L === 'drums' && this.valleyK > 2);
-    if (tr.name.startsWith('casa') && tr.name.length === 5) return ({ arp: 0, pad: 1, lead: 2, bass: 3, counter: 3, drums: 4 }[L] ?? 0) <= (this.strati ?? 4); if (tr.name === 'seta') return ({ arp: 1, bass: 2, pad: 2, lead: 3, counter: 4, drums: 4 }[L] ?? 0) <= (this.strati ?? 4); if (tr.name === 'corte' || tr.name === 'setacanto' || tr.name === 'nanna') return true;
+    if ((tr.name.startsWith('casa') && tr.name.length === 5) || tr.name.startsWith('stormo')) return ({ arp: 0, pad: 1, lead: 2, bass: 3, counter: 3, drums: 4 }[L] ?? 0) <= (this.strati ?? 4); if (tr.name === 'seta') return ({ arp: 1, bass: 2, pad: 2, lead: 3, counter: 4, drums: 4 }[L] ?? 0) <= (this.strati ?? 4); if (tr.name === 'corte' || tr.name === 'setacanto' || tr.name === 'nanna') return true;
     if (tr.name === 'organo') return ({ arp: 1, pad: 2, counter: 3, lead: 3 }[L] ?? 0) <= (this.strati ?? 3); if (tr.name === 'contrattempo' || tr.name === 'organofesta') return true; // the hall follows the notes: none may be missing
     if (L === 'counter') return k % 3 !== 0;
     if (tr.name === 'festa') return true;
