@@ -1,4 +1,6 @@
 // Spoken dialogue: pre-recorded lines packed one after the other in voices.mp3, indexed by voices.json.
+// Later recordings live in assets/voci/<n>.mp3 (the fourth number of the index entry says which): a new pack is one more file,
+// so an update never downloads again the lines already on the disk.
 // A line is found by the hash of "speaker|text" (FNV-1a, the same as the tool that packs the file).
 export function voiceKey(s, t) {
   t = t.replace(/<\/?b>/g, ''); // bold marks are not spoken
@@ -11,7 +13,7 @@ export function voiceKey(s, t) {
 export class VoicePlayer {
   constructor(audio) {
     this.audio = audio;
-    this.index = null; this.bin = null; this.loading = null;
+    this.index = null; this.bins = new Map(); this.loading = null; // pack number -> promise of its bytes (0 = voices.mp3)
     this.cache = new Map(); this.src = null; this.token = 0;
     this.enabled = true; this.volume = 0.9;
   }
@@ -20,12 +22,25 @@ export class VoicePlayer {
     this.loading = (async () => {
       try {
         const r = await fetch('voices.json'); if (!r.ok) throw 0;
-        this.index = await r.json();
-        const b = await fetch('voices.mp3'); if (!b.ok) throw 0;
-        this.bin = await b.arrayBuffer();
-      } catch (e) { this.index = {}; this.bin = null; } // no voices: dialogue falls back to the typing blip
+        const idx = await r.json();
+        if (!await this.pack(0)) throw 0;
+        this.index = idx;
+        this.rest(); // not awaited: the other packs arrive in the background, one at a time
+      } catch (e) { this.index = {}; } // no voices: dialogue falls back to the typing blip
     })();
     return this.loading;
+  }
+  pack(n) {
+    if (!this.bins.has(n)) {
+      const p = fetch(n ? `assets/voci/${n}.mp3` : 'voices.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      this.bins.set(n, p);
+      p.then((b) => { if (!b) { this.bins.delete(n); this.cache.clear(); } }); // a failed download is tried again at the next line
+    }
+    return this.bins.get(n);
+  }
+  async rest() {
+    const all = [...new Set(Object.values(this.index).map((e) => e[3] || 0))].sort((a, b) => a - b);
+    for (const n of all) await this.pack(n);
   }
   has(s, t) { return !!(this.enabled && this.index && this.index[voiceKey(s, t)]); }
   bus() {
@@ -40,8 +55,8 @@ export class VoicePlayer {
   setVolume(v) { this.volume = v; if (this.out) this.out.gain.value = v; }
   async buffer(k) {
     if (this.cache.has(k)) return this.cache.get(k);
-    const e = this.index[k]; if (!e || !this.bin) return null;
-    const p = this.audio.ctx.decodeAudioData(this.bin.slice(e[0], e[0] + e[1])).catch(() => null);
+    const e = this.index[k]; if (!e) return null;
+    const p = this.pack(e[3] || 0).then((b) => (b ? this.audio.ctx.decodeAudioData(b.slice(e[0], e[0] + e[1])) : null)).catch(() => null);
     this.cache.set(k, p);
     return p;
   }

@@ -46,6 +46,7 @@
       "assets/fonts/**",
       "assets/beasts/**",
       "assets/mondi/**",
+      "assets/voci/**",
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "desktop/icon.png",

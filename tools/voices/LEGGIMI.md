@@ -10,3 +10,9 @@ e rifinite con ffmpeg (intonazione per personaggio, filtro passa-alto, volume un
 
 La chiave di ogni battuta è l'hash FNV-1a di `personaggio|testo`, lo stesso di `src/engine/voice.js`:
 se cambi il testo di una battuta, rigenerala, altrimenti quella battuta torna al suono "bip".
+
+## Pacchetti successivi
+
+`node pacchetto.mjs <cartella del gioco> <numero> <chiavi.json>` mette le battute nuove in `assets/voci/<numero>.mp3`
+e le aggiunge a `voices.json` (il quarto numero di ogni voce dell'indice dice in quale pacchetto sta).
+Un pacchetto già uscito non si tocca: così l'app scarica solo quello nuovo.

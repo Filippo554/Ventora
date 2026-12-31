@@ -26,6 +26,9 @@ const open = require('./h.js'); const auto = require('./auto.js');
   await E(() => step(120));
   ok('blips without voice', (await E(() => __blips)) > 3, await E(() => __blips));
   await E(() => { __game.input.pressed.add('KeyE'); step(1); step(30); });
+  // a line of every later pack (assets/voci/<n>.mp3) can be read and decoded
+  const pk = await E(async () => { const v = __game.voice, by = {}; for (const k in v.index) (by[v.index[k][3] || 0] ||= []).push(k); const o = []; for (const n in by) { const ks = by[n], e = ks.map((k) => v.index[k]), b = await v.pack(+n), end = Math.max(...e.map((x) => x[0] + x[1])); let d = 0; for (const k of [ks[0], ks[ks.length >> 1], ks[ks.length - 1]]) { const q = await v.buffer(k); if (q && Math.abs(q.duration - v.index[k][2]) < 0.2) d++; } o.push({ n: +n, righe: ks.length, intero: !!b && b.byteLength === end, d }); } return o; });
+  ok('packs', pk.length > 1 && pk.every((x) => x.intero && x.d === 3), pk);
   // option off: nothing plays
   await E(() => { __game.settings.voices = false; __game.applySettings(); });
   await E((t) => { __game.say([{ s: 'Maestra Orla', t }]); }, T);
