@@ -398,6 +398,25 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the inn above the clouds: tiptoeing round a sofa; the hour when people tell the truth; and six in the morning, at last
+  alba: {
+    bpm: 104, bar: 4,
+    chords: 'Am:4 Am:4 Dm:4 E:4 Am:4 F:4 Bdim:4 E:4 Am:4 Dm:4 G:4 C:4 F:4 Dm:4 E:4 Am:4',
+    lead: 'A4:.5 r:.5 C5:.5 r:.5 E5:1 D#5:1 E5:1.5 C5:.5 A4:1 r:1 F5:.5 r:.5 D5:.5 r:.5 A4:1 D5:1 G#4:1 B4:1 E5:1 r:1 A5:.5 r:.5 E5:.5 r:.5 C5:1 A4:1 F5:1.5 E5:.5 C5:1 A4:1 B4:.5 D5:.5 F5:1 E5:.5 D5:.5 B4:1 G#4:2 r:2 C5:1 E5:1 A5:1.5 G5:.5 F5:1 D5:1 A4:1 r:1 B4:.5 D5:.5 G5:1 F5:1 D5:1 E5:2 C5:1 r:1 A4:.5 C5:.5 F5:1 E5:.5 C5:.5 A4:1 D5:1 F5:1 A5:1 F5:1 E5:.5 D#5:.5 E5:.5 B4:.5 G#4:1 B4:1 A4:2 r:2',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
+  },
+  albaLenta: {
+    bpm: 58, bar: 4,
+    chords: 'Am:4 F:4 C:4 E:4 Am:4 Dm:4 E:4 Am:4 F:4 C:4 Dm:4 Am:4 F:4 G:4 C:4 E:4',
+    lead: 'E5:2 C5:1 A4:1 A4:2 C5:2 G5:2 E5:1 C5:1 B4:3 r:1 C5:1 E5:1 A5:2 F5:2 D5:1 A4:1 G#4:2 B4:2 A4:3 r:1 A5:2 F5:1 C5:1 G5:2 E5:2 F5:1 E5:1 D5:1 A4:1 C5:3 r:1 A4:1 C5:1 F5:2 D5:1 G5:1 B5:2 C6:3 G5:1 G#5:2 B4:2',
+    leadInst: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'soft',
+  },
+  albaSole: {
+    bpm: 76, bar: 4,
+    chords: 'D:4 G:4 D:4 A:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 D:4 G:4 A:4 D:4 D:4',
+    lead: 'A4:1 D5:1 F#5:2 G5:1.5 F#5:.5 D5:2 A5:2 F#5:1 D5:1 E5:3 r:1 F#5:1 B5:1 D6:2 B5:1.5 A5:.5 G5:2 E5:1 G5:1 B5:1 G5:1 A5:3 r:1 D6:2 A5:1 F#5:1 C#6:2 A5:2 B5:1 D6:1 G6:2 F#6:1.5 E6:.5 D6:2 B5:1 D6:1 E6:1 G6:1 F#6:1 E6:1 C#6:1 A5:1 D6:4 D6:3 r:1',
+    leadInst: 'strings', counter: 'harp', pad: 'organ', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
   // the valley in a pocket: somebody drawing with the tongue between the teeth; and what is left in the bottom of a suitcase
   tasca: {
     bpm: 92, bar: 3,
