@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612311836",
- "build": 1798742218,
+ "version": "1.0.2612311926",
+ "build": 1798745192,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -244,6 +244,10 @@
    "sha256": "342a39eeb9a899904e038dcae8eb3bcee2789e997ea4ac15ad2c2ca4955c3b97",
    "size": 17938
   },
+  "assets/mondi/carte.webp": {
+   "sha256": "cf401c469e0959f6b599f3a8e4fe00b4d2dedf175645eba6222b975743e53964",
+   "size": 386164
+  },
   "assets/mondi/cena.webp": {
    "sha256": "b40809d13c7cb298319dd8bb33d9529da8b3ed736ba3175f0c297bcd7f3dc941",
    "size": 24368
@@ -315,6 +319,10 @@
   "assets/mondi/lune.webp": {
    "sha256": "d46edfce484a462bb0158907f317abab298f04044ff15c1f1a260783965e5381",
    "size": 14998
+  },
+  "assets/mondi/mazzo.webp": {
+   "sha256": "403287afad8749745cc6672bef88022cd18b6630482ccab8a23379082a11f3fa",
+   "size": 21164
   },
   "assets/mondi/miniera.webp": {
    "sha256": "564e488091a61440af2dd3d2aee2457844ad39224a6e09e2977a3508f8553fc1",
@@ -533,12 +541,12 @@
    "size": 5771539
   },
   "game.js": {
-   "sha256": "4250991ceb02589a0b19fcbdcee3c3137921ccd8840a9fefed267c5bae683455",
-   "size": 6776785
+   "sha256": "1dc8c9a08031cd41a7c266d0e9ac1c88bf15b600531d3cd35d73a4642e4b31d2",
+   "size": 6872017
   },
   "index.html": {
-   "sha256": "3a6f38dcdb54b74be59e507253c5b5e60541343a929390a458b36ea172003120",
-   "size": 83874
+   "sha256": "a945025222619e5bd0928ddb758843ecf21cd3dfc0c31a2650e29d5a6ff39ee9",
+   "size": 84084
   },
   "voices.json": {
    "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",
