@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612310255",
- "build": 1798685743,
+ "version": "1.0.2612310414",
+ "build": 1798690454,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -256,6 +256,10 @@
    "sha256": "9e6dc8934e6c0c8d0f25d5a509cc26546987c7351273a9e7aa73ab294084cf5f",
    "size": 23164
   },
+  "assets/mondi/flipper.webp": {
+   "sha256": "b1904f51bddb8001e7904ab53a1e226ef4da5cf70983f1553cc85426ee31baa2",
+   "size": 23396
+  },
   "assets/mondi/fuochi.webp": {
    "sha256": "c40d102898297914183f4d4bfaf44cdb5075f0ad1109dd1e6f4c9cf605647fbf",
    "size": 22444
@@ -485,12 +489,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "9fbcea76e1c60305b5f9d52c7e8f52568266baa1b5de62791ceb5b634b57d38d",
-   "size": 5658898
+   "sha256": "2970f29f1e964c79f28f0b4815dc99c0f9252e2cd8abbbb080a0ed4cd3df1dd0",
+   "size": 5751026
   },
   "index.html": {
-   "sha256": "f5595dbad6091c11409641d5d45fe8c22f6b6e7c0f72a39ab88d6e9c5259309c",
-   "size": 80828
+   "sha256": "b9c9fbca128ffa3631d894367f3c0277b90a7ddf7e6bfed6d4bf5c8966425ab7",
+   "size": 81104
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
