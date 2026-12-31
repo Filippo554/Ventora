@@ -1,7 +1,7 @@
 // The Silk Road: the rules alone, the arch by the square, keys and rewinding, the five stages by the robot, the march, the court and its whole ending, the group photo, credits, the gift, going back
 const open = require('./h.js'), auto = require('./auto.js');
 (async () => {
-  const { b, p, logs, shot } = await open({ settings: { quality: process.env.Q || 'bassa', voices: false } }); let bad = 0, nf = 0; const E = (f, a) => p.evaluate(f, a), F = process.env.FOTO, foto = async (n) => { if (F) await shot(`${F}${String(nf++).padStart(2, '0')}_${n}`); };
+  const { b, p, logs, shot } = await open({ settings: { quality: process.env.Q || 'bassa', voices: false } }); let bad = 0, nf = 0; const E = (f, a) => p.evaluate(f, a), F = process.env.FOTO, foto = async (n) => { if (F) await E(async () => { const g = __game, d = document; if (!d.getElementById('soloFoto')) { const s = d.createElement('style'); s.id = 'soloFoto'; s.textContent = '#clickhint,#area{display:none!important}'; d.head.append(s); } for (let i = 0; i < 90 && g.ui.typing; i++) { step(1, 1 / 30); await tick(5); } }); if (F) await shot(`${F}${String(nf++).padStart(2, '0')}_${n}`); };
   const ok = (n, c, x) => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', n, x === undefined ? '' : JSON.stringify(x)); };
   try {
     await auto(p); await E(() => { const g = __game; g.renderer.debug.checkShaderErrors = true; Object.assign(g.save.flags, { ending: true, epilogue: true, gotGear: true }); Object.assign(g.save.items, { sword: true, shield: true }); g.startPlaying('village'); return autoUntil(() => g.mode === 'play', 200); });
