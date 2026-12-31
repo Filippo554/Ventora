@@ -398,6 +398,31 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the dream guard: a lullaby that keeps its boots on; the assault; Tomorrow, walking; and the morning
+  guardia: {
+    bpm: 84, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Bb:3 F:3 C:3 Bb:3 C:3 F:3 Am:3 Bb:3 F:3 Gm:3 C:3 F:3 F:3',
+    lead: 'C5:1 F5:1 A5:1 G5:2 E5:1 F5:1 A5:1 D6:1 C6:1.5 Bb5:.5 F5:1 A5:2 F5:1 G5:1 E5:1 C5:1 D5:1 F5:1 Bb5:1 G5:3 C6:1.5 A5:.5 F5:1 E5:1 A5:1 C6:1 D6:1.5 C6:.5 Bb5:1 A5:2 F5:1 Bb5:1 A5:1 G5:1 E5:1 G5:1 Bb5:1 A5:3 r:3',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
+  assalto: {
+    bpm: 132, bar: 4,
+    chords: 'Dm:4 Dm:4 Bb:4 F:4 Gm:4 Dm:4 A:4 A:4 Dm:4 C:4 Bb:4 F:4 Gm:4 Bb:4 A:4 Dm:4',
+    lead: 'D5:.5 D5:.5 F5:.5 A5:.5 D6:1 A5:1 G5:.5 F5:.5 E5:.5 F5:.5 D5:2 F5:.5 F5:.5 Bb5:.5 D6:.5 F6:1 D6:1 C6:1 A5:1 F5:2 G5:.5 G5:.5 Bb5:.5 D6:.5 G6:1 D6:1 F6:.5 E6:.5 D6:.5 A5:.5 D6:2 C#6:1 E6:1 A5:2 C#6:.5 D6:.5 E6:1 r:2 D6:1.5 A5:.5 F5:1 A5:1 C6:1.5 G5:.5 E5:1 G5:1 Bb5:1 D6:1 F6:1 D6:1 C6:2 A5:2 Bb5:.5 A5:.5 G5:1 D6:2 F6:.5 E6:.5 D6:1 Bb5:2 C#6:1 A5:1 C#6:1 E6:1 D6:3 r:1',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  domani: {
+    bpm: 96, bar: 4,
+    chords: 'Dm:4 Dm:4 Gm:4 Dm:4 Bb:4 F:4 A:4 A:4 Dm:4 Bb:4 F:4 C:4 Gm:4 Dm:4 A:4 Dm:4',
+    lead: 'D4:2 A4:1 D5:1 C#5:2 A4:2 Bb4:2 D5:1 G5:1 F5:2 D5:2 F5:1.5 D5:.5 Bb4:2 C5:2 A4:2 E5:1 C#5:1 A4:2 A4:4 D5:2 F5:1 A5:1 Bb5:2 F5:2 A5:1.5 G5:.5 F5:2 E5:2 C5:2 D5:1 G5:1 Bb5:2 A5:2 F5:2 E5:1 C#5:1 E5:1 A5:1 D5:4',
+    leadInst: 'brass', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
+  buongiorno: {
+    bpm: 96, bar: 3,
+    chords: 'F:3 C:3 Dm:3 Bb:3 F:3 C:3 Bb:3 F:3',
+    lead: 'C6:1 F6:1 A6:1 G6:2 E6:1 F6:1 A6:1 D6:1 C6:2 Bb5:1 A5:1 C6:1 F6:1 E6:2 G5:1 Bb5:1 D6:1 F6:1 F6:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
   // the pinball: a band of the fifties that never sat down; the storm itself; and then a clear sky
   flipper: {
     bpm: 152, bar: 4,

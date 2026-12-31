@@ -1,6 +1,6 @@
 {
- "version": "1.0.2612310414",
- "build": 1798690454,
+ "version": "1.0.2612310524",
+ "build": 1798694677,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -280,6 +280,10 @@
    "sha256": "10d66ecd3c7b95baf2dad003def5b0ecba91cd513ae11605ff02e29cfb558221",
    "size": 26970
   },
+  "assets/mondi/guardia.webp": {
+   "sha256": "9b8dea0d5ec740104ebce50bacd2cc4902b36fbd4beb42a3887bd919c20ade7e",
+   "size": 20204
+  },
   "assets/mondi/hotel.webp": {
    "sha256": "c78ebc9c01c439b9587bbd25503dd0c79cea14da1af38946967fe84796385c86",
    "size": 12048
@@ -489,12 +493,12 @@
    "size": 463670
   },
   "game.js": {
-   "sha256": "2970f29f1e964c79f28f0b4815dc99c0f9252e2cd8abbbb080a0ed4cd3df1dd0",
-   "size": 5751026
+   "sha256": "86113f39f7eab858e526a18001ff6e94a07128dbb418a813dbd78e4e04139552",
+   "size": 5849918
   },
   "index.html": {
-   "sha256": "b9c9fbca128ffa3631d894367f3c0277b90a7ddf7e6bfed6d4bf5c8966425ab7",
-   "size": 81104
+   "sha256": "575f7a60751b170bdceea3c98556b2321ae2171daddb9d4ee0083350f09be3ff",
+   "size": 81429
   },
   "voices.json": {
    "sha256": "54602dfe0e5ad33e15b5418b31b5cf2cbcfb4e7ffd37307dd089b8046850dac4",
