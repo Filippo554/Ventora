@@ -60,6 +60,8 @@ export const ACH = [
   { id: 'cittaCerchi', name: 'Sei cerchi di latta', desc: 'Trova i sei cerchi di Ombretta nella Città Senza Porte.', ok: (S) => Object.keys(S.citta?.cerchi || {}).length >= 6 },
   { id: 'discesaPosta', name: 'Posta aerea', desc: 'Consegna una lettera al volo nella Grande Discesa.', ok: (S) => S.flags.discesaPosta },
   { id: 'discesaFine', name: 'A chi sta sotto la neve', desc: 'Consegna la nona lettera.', ok: (S) => S.flags.discesaFine },
+  { id: 'cenaFine', name: 'Una sedia in più', desc: 'Porta l\'ultima zuppa a chi aspetta nella neve.', ok: (S) => S.flags.cenaFine },
+  { id: 'cenaStelle', name: 'Quindici stelle', desc: 'Quindici stelle su quindici all\'Osteria degli Sconfitti.', ok: (S) => S.flags.cenaStelle },
   { id: 'guardiaFine', name: 'Buongiorno', desc: 'Fai aspettare Domani fino all\'alba.', ok: (S) => S.flags.guardiaFine },
   { id: 'guardiaStelle', name: 'Sonno di piombo', desc: 'Dodici stelle su dodici nella Guardia dei Sogni.', ok: (S) => S.flags.guardiaStelle },
   { id: 'flipperFine', name: 'Schiarite', desc: 'Libera il Temporale dal flipper di Zia Saetta.', ok: (S) => S.flags.flipperFine },

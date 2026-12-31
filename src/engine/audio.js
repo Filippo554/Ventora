@@ -398,6 +398,31 @@ export const TRACKS = {
     lead: 'F#5:1 A5:1 D6:1 B5:2 D5:1 F#5:1.5 E5:.5 D5:1 E5:3 D5:1 F#5:1 B5:1 A5:2 C#5:1 D5:1 G5:1 B5:1 A5:3 B5:1.5 A5:.5 G5:1 F#5:2 A5:1 G5:1 E5:1 B4:1 D5:3 D6:1.5 B5:.5 G5:1 E5:1 C#5:1 E5:1 D5:3 r:3',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
   },
+  // the inn of the defeated: an accordion with flour on its sleeves; the last minute; the empty chair; the toast
+  cena: {
+    bpm: 126, bar: 4,
+    chords: 'C:4 G:4 Am:4 F:4 C:4 F:4 G:4 C:4 Am:4 E:4 Am:4 F:4 Dm:4 G:4 C:4 G:4',
+    lead: 'E5:.5 G5:.5 C6:.5 G5:.5 E5:1 C5:1 D5:.5 G5:.5 B5:.5 G5:.5 D5:2 C5:.5 E5:.5 A5:.5 E5:.5 C6:1 A5:1 G5:.5 F5:.5 E5:.5 F5:.5 A5:2 G5:.5 E5:.5 G5:.5 C6:.5 E6:1 C6:1 D6:.5 C6:.5 A5:.5 F5:.5 A5:2 B5:.5 A5:.5 G5:.5 F5:.5 D5:1 G5:1 C5:1 E5:.5 G5:.5 C6:1 r:1 A5:1.5 E5:.5 C6:1 A5:1 G#5:1.5 E5:.5 B5:2 C6:.5 B5:.5 A5:.5 B5:.5 C6:1 E6:1 D6:.5 C6:.5 A5:1 F5:2 F5:.5 A5:.5 D6:.5 A5:.5 F5:1 D5:1 G5:.5 B5:.5 D6:.5 F6:.5 D6:1 B5:1 E6:.5 D6:.5 C6:.5 G5:.5 E5:1 C6:1 B5:.5 A5:.5 G5:2 r:1',
+    leadInst: 'organ', counter: 'pluck', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  fretta: {
+    bpm: 154, bar: 4,
+    chords: 'Am:4 E:4 Am:4 F:4 Dm:4 Am:4 E:4 Am:4 C:4 G:4 Am:4 E:4',
+    lead: 'A5:.5 C6:.5 E6:.5 C6:.5 A5:.5 E5:.5 A5:1 G#5:.5 B5:.5 E6:.5 B5:.5 G#5:.5 E5:.5 G#5:1 A5:.5 B5:.5 C6:.5 D6:.5 E6:1 C6:1 F6:.5 E6:.5 D6:.5 C6:.5 A5:2 D6:.5 F6:.5 A6:.5 F6:.5 D6:1 A5:1 C6:.5 E6:.5 A6:.5 E6:.5 C6:1 A5:1 B5:.5 G#5:.5 E5:.5 G#5:.5 B5:1 D6:1 C6:.5 B5:.5 A5:2 r:1 G5:.5 C6:.5 E6:.5 C6:.5 G5:1 E6:1 D6:.5 B5:.5 G5:.5 B5:.5 D6:2 C6:.5 A5:.5 E5:.5 A5:.5 C6:1 E6:1 E6:.5 D6:.5 B5:.5 G#5:.5 E5:2',
+    leadInst: 'organ', counter: 'pluck', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'festa',
+  },
+  sedia: {
+    bpm: 66, bar: 3,
+    chords: 'Am:3 F:3 C:3 G:3 Am:3 Dm:3 E:3 E:3 F:3 C:3 Dm:3 Am:3 F:3 G:3 C:3 C:3',
+    lead: 'E5:2 A5:1 C6:2 A5:1 G5:3 D5:2 r:1 C5:1 E5:1 A5:1 F5:2 D5:1 E5:3 r:3 A5:1 C6:1 F6:1 E6:2 C6:1 D6:1 A5:1 F5:1 E5:3 F5:1 A5:1 C6:1 B5:2 G5:1 C6:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
+  brindisi: {
+    bpm: 138, bar: 3,
+    chords: 'C:3 C:3 G:3 G:3 G:3 G:3 C:3 C:3 F:3 C:3 G:3 C:3 F:3 C:3 G:3 C:3',
+    lead: 'G5:1 E6:1 E6:1 D6:1 C6:1 E6:1 D6:2 B5:1 G5:3 G5:1 D6:1 D6:1 C6:1 B5:1 D6:1 C6:2 E6:1 C6:2 G5:1 A5:1 C6:1 F6:1 E6:2 C6:1 D6:1 B5:1 G5:1 C6:2 G5:1 A5:1 C6:1 F6:1 E6:1.5 F6:.5 G6:1 F6:1 D6:1 B5:1 C6:3',
+    leadInst: 'brass', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
   // the dream guard: a lullaby that keeps its boots on; the assault; Tomorrow, walking; and the morning
   guardia: {
     bpm: 84, bar: 3,
