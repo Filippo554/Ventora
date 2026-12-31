@@ -400,6 +400,22 @@ export const TRACKS = {
   },
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
+  // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  gregge1: {
+    bpm: 116, bar: 3, chords: 'F:3 F:3 Bb:3 F:3 Gm:3 C:3 F:3 C:3 Dm:3 Am:3 Bb:3 F:3 Gm:3 C:3 F:3 F:3',
+    lead: 'C5:1.5 D5:.5 C5:1 A4:1 F4:1 A4:1 Bb4:1.5 C5:.5 D5:1 C5:2 r:1 D5:1 Bb4:1 G4:1 E5:1.5 D5:.5 C5:1 F5:1 C5:1 A4:1 G4:2 r:1 F5:1.5 E5:.5 D5:1 E5:1 C5:1 A4:1 D5:1 F5:1 Bb5:1 A5:2 C5:1 Bb5:1 A5:.5 G5:.5 D5:1 G5:1 E5:1 C5:1 F5:3 r:3',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  gregge2: {
+    bpm: 76, bar: 3, chords: 'Dm:3 Bb:3 F:3 C:3 Dm:3 Bb:3 Gm:3 A:3 Bb:3 C:3 F:3 Dm:3 Gm:3 C:3 F:3 F:3',
+    lead: 'A4:2 D5:1 F5:2 D5:1 C5:1 A4:1 F4:1 G4:3 A4:2 D5:1 F5:1 G5:1 F5:1 D5:1 Bb4:1 G4:1 A4:3 D5:2 F5:1 E5:1 G5:1 C5:1 A5:2 F5:1 D5:3 Bb4:1 D5:1 G5:1 E5:1 D5:1 C5:1 F5:3 r:3',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null,
+  },
+  gregge3: {
+    bpm: 90, bar: 4, chords: 'F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 C:4 Bb:4 C:4 Am:4 Dm:4 Gm:4 C:4 F:4 F:4',
+    lead: 'C5:1.5 D5:.5 C5:1 F5:1 E5:2 C5:1 A4:1 D5:1.5 E5:.5 F5:1 Bb5:1 A5:1 G5:2 r:1 F5:1.5 G5:.5 A5:1 D5:1 E5:2 C5:1 E5:1 D5:1 F5:1 Bb5:1 D6:1 C6:3 r:1 D6:1.5 C6:.5 Bb5:1 F5:1 G5:1 C6:1 E5:1 G5:1 A5:1.5 G5:.5 E5:1 C5:1 F5:2 D5:1 A4:1 Bb4:1 D5:1 G5:1 Bb5:1 A5:1 G5:1 E5:1 G5:1 F5:4 r:4',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'soft',
+  },
   barca1: {
     bpm: 104, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 G:4 Em:4 A:4 G:4 A:4 F#m:4 Bm:4 G:4 A:4 D:4 D:4',
     lead: 'F#4:.5 A4:.5 D5:1 C#5:.5 D5:.5 A4:1 E5:1 C#5:.5 A4:.5 E4:2 D5:.5 E5:.5 F#5:1 E5:.5 D5:.5 B4:1 D5:1 B4:.5 G4:.5 D4:2 F#4:.5 A4:.5 D5:1 F#5:1 A5:1 G5:1 F#5:.5 E5:.5 D5:1 B4:1 E5:1 G5:.5 F#5:.5 E5:1 B4:1 C#5:2 A4:1 r:1 B4:.5 D5:.5 G5:1 F#5:.5 G5:.5 D5:1 E5:1 A5:1 G5:.5 F#5:.5 E5:1 F#5:1 C#5:1 A4:1 C#5:1 D5:1.5 C#5:.5 B4:2 G4:.5 B4:.5 D5:1 G5:1 F#5:1 E5:1 C#5:1 A4:1 E5:1 D5:3 r:1 r:4',
@@ -1479,6 +1495,7 @@ export class AudioEngine {
       case 'neigh': { const n = 11; for (let i = 0; i < n; i++) { const u = i / n, f = (980 - 430 * u + 130 * Math.sin(u * 3.1)) * p, a = 0.03 * v * Math.sin(Math.PI * Math.min(1, u + 0.12)); this.osc('sawtooth', f * 1.09, t + i * 0.075, 0.075, o, a, { slide: f * 0.88, slideT: 0.07, a: 0.012, d: 0.03, s: 0.75, r: 0.03 }); this.osc('square', f * 0.545, t + i * 0.075, 0.075, o, a * 0.4, { slide: f * 0.44, slideT: 0.07, a: 0.012, d: 0.03, s: 0.7, r: 0.03 }); }
         this.noise(t, 0.85, o, 0.02 * v, { type: 'bandpass', f: 2400 * p, f2: 1200 * p, q: 1.2 }, { a: 0.05, d: 0.3, s: 0.6, r: 0.15 }); this.noise(t + 0.98, 0.28, o, 0.07 * v, { type: 'lowpass', f: 900 * p, f2: 380 * p }, { a: 0.02, d: 0.1, s: 0.4, r: 0.12 }); break; }
       case 'snort': this.noise(t, 0.3, o, 0.08 * v, { type: 'lowpass', f: 950 * p, f2: 360 * p }, { a: 0.02, d: 0.1, s: 0.4, r: 0.12 }); break;
+      case 'bela': { const f = (330 + Math.random() * 70) * p, d = 0.34 + Math.random() * 0.2, n = Math.round(d * 13); for (let i = 0; i < n; i++) { const u = i / n, a = Math.sin((u * 0.9 + 0.1) * Math.PI); this.osc('sawtooth', f * (1.06 - u * 0.16 + (i % 2) * 0.05), t + i * 0.075 * 0.9, 0.055, o, 0.02 * v * a, { a: 0.012, d: 0.05, s: 0.6, r: 0.03 }); this.osc('triangle', f * 2.02 * (1.05 - u * 0.15), t + i * 0.075 * 0.9, 0.055, o, 0.03 * v * a, { a: 0.012, d: 0.05, s: 0.5, r: 0.03 }); } break; }
       case 'cluck': { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = (520 + Math.random() * 120) * p; this.osc('square', f, t + i * 0.11, 0.05, o, 0.022 * v, { slide: f * 1.6, slideT: 0.03, a: 0.003, d: 0.03, s: 0.3, r: 0.03 }); this.noise(t + i * 0.11, 0.04, o, 0.03 * v, { type: 'bandpass', f: 1800, q: 3 }); } break; }
       case 'thunder': {
         const near = opts.near ?? 0.5;
