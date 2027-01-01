@@ -404,12 +404,12 @@ export const TRACKS = {
   // by candlelight: somebody is reading, somebody is folding
   lettera1: {
     bpm: 84, chords: 'Dm:4 Dm:4 F:4 Dm:4 F:4 Bb:4 Dm:4 A:4 Bb:4 Bb:4 C:4 F:4 Gm:4 F:4 A:4 Dm:4',
-    lead: 'A4:1 D5:1.5 E5:.5 F5:2 E5:1 D5:1 A5:1.5 G5:.5 F5:1 E5:1 D5:3 r:1 F5:1 A5:1.5 C6:.5 Bb5:2 A5:1 G5:1 F5:1.5 E5:.5 D5:1 F5:1 E5:3 r:1 D5:1 Bb4:1.5 C5:.5 D5:2 F5:1 E5:1 C5:1.5 D5:.5 E5:1 G5:1 F5:3 r:1 Bb5:1.5 A5:.5 G5:1 F5:1 A5:1.5 G5:.5 F5:1 E5:1 F5:1 E5:1 C#5:1 E5:1 D5:4',
+    lead: 'A4:1 D5:1.5 E5:.5 F5:3 E5:1 D5:1 A5:1.5 G5:.5 F5:1 E5:1 D5:3 r:1 F5:1 A5:1.5 C6:.5 Bb5:3 A5:1 G5:1 F5:1.5 E5:.5 D5:1 F5:1 E5:3 r:1 D5:1 Bb4:1.5 C5:.5 D5:3 F5:1 E5:1 C5:1.5 D5:.5 E5:1 G5:1 F5:3 r:1 Bb5:1.5 A5:.5 G5:1 F5:1 A5:1.5 G5:.5 F5:1 E5:1 F5:1 E5:1 C#5:1 E5:1 D5:4',
     leadInst: 'flute', counter: null, pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'long', drums: null,
   },
   lettera2: {
     bpm: 92, chords: 'D:4 D:4 G:4 D:4 D:4 G:4 D:4 A:4 G:4 G:4 A:4 D:4 G:4 D:4 A:4 D:4',
-    lead: 'A4:1 D5:1.5 E5:.5 F#5:2 E5:1 D5:1 A5:1.5 G5:.5 F#5:1 E5:1 D5:3 r:1 F#5:1 A5:1.5 C#6:.5 B5:2 A5:1 G5:1 F#5:1.5 E5:.5 D5:1 F#5:1 E5:3 r:1 D5:1 B4:1.5 C#5:.5 D5:2 F#5:1 E5:1 C#5:1.5 D5:.5 E5:1 G5:1 F#5:3 r:1 B5:1.5 A5:.5 G5:1 F#5:1 A5:1.5 G5:.5 F#5:1 E5:1 F#5:1 E5:1 C#5:1 E5:1 D5:4',
+    lead: 'A4:1 D5:1.5 E5:.5 F#5:3 E5:1 D5:1 A5:1.5 G5:.5 F#5:1 E5:1 D5:3 r:1 F#5:1 A5:1.5 C#6:.5 B5:3 A5:1 G5:1 F#5:1.5 E5:.5 D5:1 F#5:1 E5:3 r:1 D5:1 B4:1.5 C#5:.5 D5:3 F#5:1 E5:1 C#5:1.5 D5:.5 E5:1 G5:1 F#5:3 r:1 B5:1.5 A5:.5 G5:1 F#5:1 A5:1.5 G5:.5 F#5:1 E5:1 F#5:1 E5:1 C#5:1 E5:1 D5:4',
     leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: null,
   },
   // a waltz that has lost its last note, and then the same waltz
@@ -504,7 +504,7 @@ export const TRACKS = {
   // the long line: a clockwork walk on tiptoe, the same at dusk, and the ballroom
   fila1: {
     bpm: 112, bar: 4, chords: 'G:4 Em:4 C:4 D:4 G:4 Em:4 Am:4 D:4 C:4 D:4 Bm:4 Em:4 Am:4 D:4 G:4 G:4',
-    lead: 'G4:.5 B4:.5 D5:.5 B4:.5 C5:.5 D5:.5 E5:1 D5:.5 B4:.5 G4:1 r:1 A4:.5 B4:.5 C5:.5 E5:.5 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D4:1 F#4:1 G4:.5 B4:.5 D5:.5 G5:.5 F#5:1 E5:1 D5:.5 B4:.5 G4:1 r:2 C5:.5 E5:.5 A5:1 G5:.5 E5:.5 C5:1 A4:1 D5:2 r:1 E5:1 G5:.5 E5:.5 C5:2 F#5:1 A5:.5 F#5:.5 D5:2 D5:.5 F#5:.5 B5:1 A5:1 F#5:1 G5:1 E5:1 B4:2 C5:.5 B4:.5 A4:1 E5:1 C5:1 A4:1 F#4:1 D4:1 F#4:1 G4:2 r:2 r:4',
+    lead: 'G4:.5 B4:.5 D5:.5 B4:.5 C5:.5 D5:.5 E5:1 D5:.5 B4:.5 G4:1 r:2 A4:.5 B4:.5 C5:.5 E5:.5 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D4:1 F#4:1 G4:.5 B4:.5 D5:.5 G5:.5 F#5:1 E5:1 D5:.5 B4:.5 G4:1 r:2 C5:.5 E5:.5 A5:1 G5:.5 E5:.5 C5:1 A4:1 D5:2 r:1 E5:1 G5:.5 E5:.5 C5:2 F#5:1 A5:.5 F#5:.5 D5:2 D5:.5 F#5:.5 B5:1 A5:1 F#5:1 G5:1 E5:1 B4:2 C5:.5 B4:.5 A4:1 E5:1 C5:1 A4:1 F#4:1 D4:1 F#4:1 G4:2 r:2 r:4',
     leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
   fila2: {
