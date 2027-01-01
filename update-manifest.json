@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701012057",
- "build": 1798837027,
+ "version": "1.0.2701012207",
+ "build": 1798841225,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -408,6 +408,10 @@
    "sha256": "bc0ea38b66e9fa6514a54a1837a8a0deef8ad60070586f30b508a20f8caa27f0",
    "size": 19856
   },
+  "assets/mondi/radio.webp": {
+   "sha256": "ec9f33b5dcb19e7781bd9824914a5aaa0534132cbc2f01804188ff735aa3c769",
+   "size": 21918
+  },
   "assets/mondi/rigattiere.webp": {
    "sha256": "1f62efeeded9bd6290db8e608b40b430726d1a7c4fd74660976d79171e1d5752",
    "size": 13728
@@ -629,12 +633,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "32da38d1112dd0b3c9ead4350b47bf463cc87e4868d92fad63dfc331b3dfcca8",
-   "size": 9397272
+   "sha256": "ac10282243bff2638a1e70c4fae8de17891f8a95216cd73bafae1e839444d480",
+   "size": 9485351
   },
   "index.html": {
-   "sha256": "c719404fd481b3f37ae52a170488361c1c3738af4403a82c0b82757d59725069",
-   "size": 89603
+   "sha256": "4777b57143985799c76e9bfbc9c2aa46337c15a38bac8c4dff84d1508b78caf2",
+   "size": 89757
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",

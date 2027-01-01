@@ -431,6 +431,22 @@ export const TRACKS = {
     lead: 'C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G5:.5 r:.5 B5:.5 r:.5 D6:1 C6:.5 B5:.5 A5:.5 r:.5 C6:.5 r:.5 E6:1 D6:.5 C6:.5 B5:.5 r:.5 G5:.5 r:.5 E5:1 G5:1 F5:1 A5:1 C6:1 A5:1 G5:1 C6:1 E6:2 D6:1 A5:1 F5:1 A5:1 G5:1 B5:1 D6:2 C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G#5:.5 r:.5 B5:.5 r:.5 E6:1 D6:.5 B5:.5 C6:1 E6:1 A5:2 A5:1 C6:1 F6:2 E6:1 C6:1 G5:1 E5:1 F5:1 D5:1 B4:1 D5:1 C5:1 E5:1 G5:1 C6:1 C6:2 r:2',
     leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
+  // the three stations of Ovidio's wireless: the same sixteen bars, so that whoever stops in between can hear that they are one song
+  rad1: {
+    bpm: 102, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'C5:.5 F5:.5 A5:1 G5:.5 F5:.5 A5:1 D5:.5 F5:.5 A5:1 G5:.5 F5:.5 D5:1 A#4:.5 D5:.5 F5:1 E5:.5 D5:.5 F5:1 E5:1 G5:1 C6:1 r:1 A5:.5 C6:.5 A5:1 G5:.5 F5:.5 C5:1 E5:.5 A5:.5 C6:1 A5:.5 G5:.5 E5:1 D5:.5 F5:.5 A#5:1 A5:.5 G5:.5 F5:1 G5:1.5 E5:.5 C5:1 r:1 D5:1 A5:1 F5:.5 E5:.5 D5:1 C5:1 E5:1 A5:1 G5:1 F5:1 D5:.5 F5:.5 A#5:1 A5:1 A5:.5 G5:.5 F5:1 C5:1 r:1 G5:1 A#5:1 A5:.5 G5:.5 D5:1 E5:1 G5:1 A#5:.5 A5:.5 G5:1 F5:1.5 A5:.5 C6:1 A5:1 F5:2 r:2',
+    leadInst: 'brass', counter: 'pluck', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'levare',
+  },
+  rad2: {
+    bpm: 102, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'A4:2 C5:2 A4:2 F4:2 D5:2 F5:2 E5:3 r:1 C5:2 F5:2 E5:2 C5:2 F5:2 D5:2 G4:3 r:1 F5:2 A5:2 E5:2 C5:2 D5:2 F5:2 C5:3 r:1 D5:2 G5:2 E5:2 C5:2 A4:2 C5:2 F5:2 r:2',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
+  },
+  rad3: {
+    bpm: 102, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'r:2 C6:1 A5:1 r:2 A5:1 F5:1 F5:3 D5:1 C5:4 r:2 A5:1 C6:1 E6:2 C6:2 D6:3 A#5:1 G5:4 F5:2 A5:2 A5:2 E5:2 D5:2 A#5:2 A5:4 A#5:2 D6:2 C6:2 G5:2 A5:3 C6:1 F5:4',
+    leadInst: 'flute', counter: 'harp', pad: 'pad', bass: 'long',
+  },
   // the Endless Model: measuring with a pencil behind the ear; the afternoons; out on the big table; and the last half a millimetre (mod1, slower, and it opens)
   mod1: {
     bpm: 96, chords: 'G:4 Em:4 C:4 D:4 G:4 Bm:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',

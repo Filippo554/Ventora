@@ -173,6 +173,12 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) * Math.abs(v) : 0); g.modellino.pad = { x: q(lx) + q(rx) * 0.5, y: q(ly) + q(ry) * 0.5, ok: this.hit(B.A) || this.hit(B.X), no: this.hit(B.B) }; if (g.mode === 'play' && this.hit(B.START)) g.pause(); return;
     }
     if (g.modellino?.pad) g.modellino.pad = null;
+    if (g.radio?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.radio.conta)) {
+      const R = g.radio, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) * Math.abs(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      R.pad = { x: clamp1(q(lx) + (this.btn(B.RB) || this.btn(B.RT) ? 1 : 0) - (this.btn(B.LB) || this.btn(B.LT) ? 1 : 0)) }; const a = inp.axis; a.x = R.tieni ? 0 : clamp1(lx); a.y = R.tieni ? 0 : clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; inp.mouse.dx += rx * Math.abs(rx) * 1100 * dt; inp.mouse.dy += ry * Math.abs(ry) * 800 * dt;
+      if (this.hit(B.LB) || this.hit(B.LT)) this.tap('KeyQ'); if (this.hit(B.RB) || this.hit(B.RT)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.radio?.pad) g.radio.pad = null;
     if (g.vaso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.vaso.pad = { x: q(lx), y: q(ly), rx: q(rx), ry: q(ry), gira: (this.btn(B.RB) ? 1 : 0) - (this.btn(B.LB) ? 1 : 0), tempo: this.btn(B.RT), a: this.btn(B.A), uno: this.hit(B.Y), un: this.hit(B.X), ok: this.hit(B.B) }; if (this.hit(B.START)) g.pause(); return;
     }

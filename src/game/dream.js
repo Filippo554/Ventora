@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  pioggia: { scarf: '#8a4a28', name: 'Mantello da pioggia', how: 'Finisci Fruscio', color: '#f0b830', look: { '1,1': '#f0b830', '0,1': '#6a8ab0' } },
   quadretti: { scarf: '#e8a030', name: 'Carta a quadretti', how: 'Finisci il Modellino Infinito', color: '#f2efe2', look: { '1,1': '#f2efe2', '0,1': '#7aa0c8' } },
   buonanotte: { scarf: '#ffe9b8', name: 'Buonanotte', how: 'Lascia passare il Buio alla Dogana dei Sogni', color: '#14163a', look: { '1,1': '#14163a', '0,1': '#4a4a8a' } },
   rigattiere: { scarf: '#f6ead2', name: 'Due per la Gioia', how: 'Attraversa la strada con tutte le cose di Argenta', color: '#20243c', look: { '1,1': '#20243c', '0,1': '#7a3a68' } },
