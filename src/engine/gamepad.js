@@ -161,6 +161,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.drago.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), a: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A) || this.hit(B.B)) this.tap('Space'); if (this.hit(B.LT) || this.hit(B.LB) || this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.drago?.pad) g.drago.pad = null;
+    if (g.polvere?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.12 ? clamp1(v) * Math.min(1, Math.abs(v) + 0.15) : 0); g.polvere.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), acqua: this.btn(B.RT), piu: this.hit(B.RB), meno: this.hit(B.LB), su: this.hit(B.A), giu: this.hit(B.B), gira: this.hit(B.X), ann: this.hit(B.Y), fine: this.hit(B.LT) }; if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.polvere?.pad) g.polvere.pad = null;
     if (g.freccia?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.12 ? clamp1(v) * Math.min(1, Math.abs(v) + 0.15) : 0); g.freccia.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), lento: this.btn(B.LT) || this.btn(B.LB) || this.btn(B.X), tira: this.hit(B.RT) || this.hit(B.RB) || this.hit(B.A), da: this.hit(B.B) || this.hit(B.Y) }; if (this.hit(B.START)) g.pause(); return;
     }
