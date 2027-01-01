@@ -431,6 +431,27 @@ export const TRACKS = {
     lead: 'C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G5:.5 r:.5 B5:.5 r:.5 D6:1 C6:.5 B5:.5 A5:.5 r:.5 C6:.5 r:.5 E6:1 D6:.5 C6:.5 B5:.5 r:.5 G5:.5 r:.5 E5:1 G5:1 F5:1 A5:1 C6:1 A5:1 G5:1 C6:1 E6:2 D6:1 A5:1 F5:1 A5:1 G5:1 B5:1 D6:2 C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G#5:.5 r:.5 B5:.5 r:.5 E6:1 D6:.5 B5:.5 C6:1 E6:1 A5:2 A5:1 C6:1 F6:2 E6:1 C6:1 G5:1 E5:1 F5:1 D5:1 B4:1 D5:1 C5:1 E5:1 G5:1 C6:1 C6:2 r:2',
     leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
+  // the Endless Model: measuring with a pencil behind the ear; the afternoons; out on the big table; and the last half a millimetre (mod1, slower, and it opens)
+  mod1: {
+    bpm: 96, chords: 'G:4 Em:4 C:4 D:4 G:4 Bm:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',
+    lead: 'D5:.5 r:.5 G5:.5 r:.5 B5:1 A5:.5 G5:.5 E5:.5 r:.5 G5:.5 r:.5 B5:2 C6:1 B5:.5 A5:.5 G5:1 E5:1 F#5:1.5 E5:.5 D5:2 D5:.5 r:.5 G5:.5 r:.5 B5:1 A5:.5 G5:.5 F#5:.5 r:.5 B5:.5 r:.5 D6:2 C6:1 B5:.5 A5:.5 G5:1 A5:1 F#5:3 r:1 E5:1 G5:.5 B5:.5 E6:1 D6:1 B5:1 F#5:1 D5:2 E5:1 G5:.5 C6:.5 B5:1 A5:1 B5:2 G5:1 r:1 A5:1 C6:.5 B5:.5 A5:1 E5:1 F#5:1 A5:1 D6:1 C6:.5 A5:.5 G5:3 r:1 r:4',
+    leadInst: 'pluck', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'soft', drums: 'passo',
+  },
+  mod2: {
+    bpm: 84, bar: 3, chords: 'C:3 F:3 C:3 G:3 Am:3 F:3 Dm:3 G:3 C:3 F:3 Em:3 Am:3 F:3 G:3 C:3 C:3',
+    lead: 'G4:1 C5:1 E5:1 F5:2 A5:1 G5:2 E5:1 D5:3 C5:1 E5:1 A5:1 G5:2 F5:1 D5:1 F5:1 A5:1 G5:3 E5:1 G5:1 C6:1 A5:2 F5:1 G5:2 B4:1 C5:2 E5:1 F5:1 A5:1 C6:1 B5:2 G5:1 C6:3 r:3',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz',
+  },
+  mod3: {
+    bpm: 72, chords: 'Em:4 C:4 G:4 D:4 Em:4 C:4 Am:4 B:4 C:4 D:4 Bm:4 Em:4 C:4 D:4 G:4 G:4',
+    lead: 'B4:1 E5:1 G5:2 E5:1 D5:1 C5:2 B4:1 D5:1 G5:2 F#5:2 A5:2 B5:1 G5:1 E5:2 C5:1 E5:1 G5:2 A5:1 E5:1 C5:2 B4:2 D#5:2 E5:1 G5:1 C6:2 A5:1 F#5:1 D5:2 D5:1 F#5:1 B5:2 G5:2 E5:2 E5:1 G5:1 C6:1 B5:1 A5:2 F#5:1 D5:1 G5:3 r:1 r:4',
+    leadInst: 'bell', counter: 'strings', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  mod4: {
+    bpm: 66, chords: 'G:4 Em:4 C:4 D:4 G:4 Bm:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 C:4 G:4 D:4 G:4 G:4',
+    lead: 'D5:1 G5:1 B5:1 A5:.5 G5:.5 E5:1 G5:1 B5:2 C6:1 B5:.5 A5:.5 G5:1 E5:1 F#5:1.5 E5:.5 D5:2 D5:1 G5:1 B5:1 A5:.5 G5:.5 F#5:1 B5:1 D6:2 C6:1 B5:.5 A5:.5 G5:1 A5:1 F#5:3 r:1 E5:1 G5:.5 B5:.5 E6:1 D6:1 B5:1 F#5:1 D5:2 E5:1 G5:.5 C6:.5 B5:1 A5:1 B5:2 G5:2 A5:1 C6:.5 B5:.5 A5:1 E5:1 F#5:1 A5:1 D6:2 B5:2 G5:2 E6:1 D6:1 C6:1 E6:1 D6:2 B5:2 A5:1 B5:1 F#5:2 G5:4 r:4',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
   // the Dream Customs: the night shift on tiptoe, the nights with a lamp, the lullaby (dog1 slowed down until it is one), and breakfast
   dog1: {
     bpm: 100, chords: 'Dm:4 Dm:4 Gm:4 Dm:4 A#:4 F:4 Gm:4 A:4 Dm:4 Dm:4 Gm:4 Dm:4 A#:4 A:4 Dm:4 Dm:4',

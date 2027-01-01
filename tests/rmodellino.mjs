@@ -1,0 +1,4 @@
+// The Endless Model without the game: every day can be finished, with the moves it says, and none can be spoiled.
+import { GIORNI, risolvi, vicoli, copia, ALT, S } from '../src/game/modellino/regole.js';
+let ko = 0; const V = process.env.V; GIORNI.forEach((g, n) => { const r = risolvi(n), v = vicoli(n), ok = !!r && r.mosse === g.mosse && !v.persi.length; if (!ok) ko++; if (V || !ok) console.log(ok ? 'ok  ' : 'FAIL', g.id, r ? `${r.mosse} di pinza (${g.mosse}), ${r.via.map((a) => a.join(' ')).join(' / ')}` : 'nessuna via', `stati ${v.stati}`, v.persi.slice(0, 3).join('\n   ')); });
+const a = copia({ x: 6, y: 0, z: 0 }, -1), b = copia({ x: 0, y: ALT, z: 0 }, 1); if (Math.abs(a.y - ALT) > 1e-9 || Math.abs(a.x - 6 / S) > 1e-9 || Math.abs(b.y) > 1e-9) { ko++; console.log('FAIL scala', a, b); } console.log(ko ? `ROSSO ${ko}` : 'VERDE'); process.exit(ko ? 1 : 0);
