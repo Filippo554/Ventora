@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  crepe: { scarf: '#e0b04a', name: 'Mantello d\'Oro e Cocci', how: 'Trova il pezzo che manca a Mastro Coccio', color: '#c8694a', look: { '1,1': '#d87a58', '0,1': '#f0b84a' } },
   gregge: { scarf: '#8a9ae0', name: 'Mantello di Nuvola', how: 'Conta fino a quarantuno, con Nonna Pisola', color: '#f4f6ff', look: { '1,1': '#ffffff', '0,1': '#b8c4f0' } },
   barchetta: { scarf: '#3f88b0', name: 'Incerata di Fosca', how: 'Porta le quaranta barchette al mare', color: '#f0b428', look: { '1,1': '#ffe08a', '0,1': '#c88a10' } },
   fila: { scarf: '#2f8088', name: 'Mantello di Scaglie', how: 'Fai cadere la Lunga Fila', color: '#a8743c', look: { '1,1': '#e8b050', '0,1': '#8a5a30' } },

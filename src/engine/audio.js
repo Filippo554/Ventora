@@ -401,6 +401,22 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // clay, fire, and what is made of the two of them
+  crepe1: {
+    bpm: 88, bar: 4, chords: 'G:4 Em:4 C:4 D:4 G:4 Bm:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',
+    lead: 'D5:1.5 B4:.5 G4:1 B4:1 E5:2 B4:2 C5:1.5 E5:.5 G5:1 E5:1 D5:3 r:1 G5:1.5 F#5:.5 D5:1 B4:1 F#5:1 D5:1 B4:2 C5:1 E5:1 A5:1 G5:1 F#5:3 r:1 G5:1.5 E5:.5 B4:1 E5:1 D5:1 F#5:1 B5:2 A5:1 G5:1 E5:1 C5:1 D5:3 r:1 C5:1 E5:1 A5:1 C6:1 B5:1 A5:1 F#5:1 D5:1 G5:4 r:4',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  crepe2: {
+    bpm: 104, bar: 4, chords: 'Em:4 Em:4 C:4 D:4 Em:4 G:4 Am:4 B:4 C:4 D:4 G:4 Em:4 Am:4 B:4 Em:4 Em:4',
+    lead: 'E5:1 r:.5 E5:.5 G5:1 B5:1 A5:1 G5:1 E5:2 C5:1 E5:1 G5:1 C6:1 B5:1 A5:1 F#5:2 E5:1 r:.5 E5:.5 G5:1 B5:1 D6:1 B5:1 G5:2 C6:1 A5:1 E5:1 A5:1 B5:3 r:1 G5:1 E5:1 C5:1 G5:1 A5:1 F#5:1 D5:1 A5:1 B5:1 G5:1 D5:1 G5:1 E5:3 r:1 A5:1 C6:1 E6:1 C6:1 B5:1 A5:1 F#5:1 D#5:1 E5:4 r:4',
+    leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  crepe3: {
+    bpm: 62, bar: 4, chords: 'Em:4 C:4 G:4 D:4 Em:4 C:4 Am:4 B:4 C:4 D:4 Bm:4 Em:4 C:4 D:4 G:4 G:4',
+    lead: 'B4:2 E5:1 G5:1 E5:3 r:1 D5:1.5 B4:.5 G4:1 B4:1 A4:3 r:1 B4:2 E5:1 G5:1 C6:2 B5:1 G5:1 A5:1.5 G5:.5 E5:1 C5:1 D#5:3 r:1 E5:1 G5:1 C6:2 A5:1.5 G5:.5 F#5:1 D5:1 F#5:1 B5:1 F#5:1 D5:1 G5:2 E5:1 B4:1 C5:1 E5:1 G5:1 C6:1 B5:1 A5:1 F#5:1 A5:1 G5:4 r:4',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   gregge1: {
     bpm: 116, bar: 3, chords: 'F:3 F:3 Bb:3 F:3 Gm:3 C:3 F:3 C:3 Dm:3 Am:3 Bb:3 F:3 Gm:3 C:3 F:3 F:3',
     lead: 'C5:1.5 D5:.5 C5:1 A4:1 F4:1 A4:1 Bb4:1.5 C5:.5 D5:1 C5:2 r:1 D5:1 Bb4:1 G4:1 E5:1.5 D5:.5 C5:1 F5:1 C5:1 A4:1 G4:2 r:1 F5:1.5 E5:.5 D5:1 E5:1 C5:1 A4:1 D5:1 F5:1 Bb5:1 A5:2 C5:1 Bb5:1 A5:.5 G5:.5 D5:1 G5:1 E5:1 C5:1 F5:3 r:3',
