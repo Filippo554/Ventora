@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701011438",
- "build": 1798814297,
+ "version": "1.0.2701011639",
+ "build": 1798821578,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -460,6 +460,10 @@
    "sha256": "fd5fd08752ec7cd13729aa8bcae7c480b75d1b71e3a7e974775a2ec7dcbc497a",
    "size": 11730
   },
+  "assets/mondi/vaso.webp": {
+   "sha256": "6710c03c0c1cdaf78d47b2dbc18fed00d46dbeebaf333c33b52232deeb3f0459",
+   "size": 17878
+  },
   "assets/mondi/vespera.webp": {
    "sha256": "43cdec84956732dba55b8220ec45121920127d29c3a06128d9b26f6ef7df1265",
    "size": 18432
@@ -613,12 +617,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "fe83f6539f09a4d0c65dfa51db40d897b7e04941ae98abf291572b24f87904e8",
-   "size": 8846114
+   "sha256": "0b1af5533dcf6687b0abe7d6edcca345b545796b65a77e07f2e8f9fae6cb7652",
+   "size": 8984628
   },
   "index.html": {
-   "sha256": "c9bdba20f3153abba25bab60f658a20e16419889a1b798ea4a0d3290b4270bad",
-   "size": 88669
+   "sha256": "8b9646363939b4e3d7a6f67eca730d954e02d1ded05ecc5c7c791f408e94e460",
+   "size": 88920
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",

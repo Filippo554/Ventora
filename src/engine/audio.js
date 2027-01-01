@@ -403,6 +403,42 @@ export const TRACKS = {
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
   // above the clouds, on something that remembers how to fly
   // drops that wait
+  // A Hundred Years in a Pot: one tune of six notes that somebody hums to a seed, and which grows up, marries, is snowed on, grows old and blooms
+  vaso1: {
+    bpm: 92, bar: 3, chords: 'G:3 C:3 G:3 D:3 Em:3 C:3 Am:3 D:3 G:3 C:3 G:3 B:3 Em:3 C:3 D:3 G:3',
+    lead: 'B4:1 D5:1 G5:1 E5:2 D5:1 B4:3 A4:3 B4:1 E5:1 G5:1 A5:2 G5:1 E5:1.5 C5:.5 E5:1 D5:3 B4:1 D5:1 G5:1 E5:2 G5:1 B5:2 A5:1 F#5:3 G5:1 F#5:1 E5:1 E5:1 D5:1 C5:1 B4:1 A4:2 G4:3',
+    leadInst: 'bell', arp: [0, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  vaso2: {
+    bpm: 112, bar: 3, chords: 'G:3 G:3 C:3 G:3 Em:3 C:3 Am:3 D:3 G:3 G:3 C:3 B:3 Em:3 C:3 D:3 G:3 C:3 D:3 G:3 Em:3 Am:3 D:3 G:3 G:3',
+    lead: 'B4:1 D5:1 G5:1 B5:2 A5:1 G5:1 E5:1 C5:1 D5:3 B4:1 E5:1 G5:1 A5:1 G5:1 E5:1 C5:1 E5:1 A5:1 F#5:3 B4:1 D5:1 G5:1 B5:1 C6:1 D6:1 C6:2 G5:1 F#5:2 B5:1 G5:1 B5:1 E6:1 C6:1 A5:1 G5:1 F#5:1 A5:1 D5:1 G5:3 E5:1 G5:1 C6:1 B5:1 A5:1 F#5:1 D5:1 G5:1 B5:1 G5:3 C5:1 E5:1 A5:1 C6:1 A5:1 F#5:1 G5:3 r:3',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz',
+  },
+  vaso3: {
+    bpm: 148, bar: 3, chords: 'C:3 C:3 F:3 C:3 Am:3 Dm:3 G:3 G:3 C:3 C:3 F:3 E:3 Am:3 F:3 G:3 C:3 F:3 G:3 Em:3 Am:3 Dm:3 G:3 C:3 C:3',
+    lead: 'E5:1 G5:1 C6:1 E6:2 D6:1 C6:1 A5:1 F5:1 G5:3 C6:1 B5:1 A5:1 F5:1 A5:1 D6:1 B5:1.5 C6:.5 D6:1 G5:2 G5:1 E5:1 G5:1 C6:1 E6:1 F6:1 G6:1 F6:2 C6:1 B5:1 G#5:1 B5:1 C6:1 E6:1 A5:1 A5:1 C6:1 F6:1 E6:1 D6:1 B5:1 C6:3 A5:.5 C6:.5 F6:1 C6:1 B5:.5 D6:.5 G6:1 D6:1 B5:1 G5:1 B5:1 C6:2 A5:1 F5:1 A5:1 D6:1 B5:1 A5:1 G5:1 C6:3 r:3',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'waltz', drums: 'waltz',
+  },
+  vaso4: {
+    bpm: 84, bar: 3, chords: 'Em:3 C:3 G:3 D:3 Em:3 Am:3 B:3 B:3 C:3 G:3 Am:3 Em:3 C:3 D:3 Em:3 Em:3',
+    lead: 'B4:1 E5:1 G5:1 E5:2 D5:1 B4:3 A4:2 D5:1 G5:1 F#5:1 E5:1 C5:1 E5:1 A5:1 F#5:3 D#5:2 B4:1 E5:1 G5:1 C6:1 B5:2 D5:1 C5:1 E5:1 A5:1 G5:3 E5:1 D5:1 C5:1 D5:1 E5:1 F#5:1 E5:3 r:3',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'drone',
+  },
+  vaso5: {
+    bpm: 76, bar: 3, chords: 'Am:3 F:3 C:3 G:3 Am:3 Dm:3 E:3 E:3 F:3 C:3 Dm:3 Am:3 F:3 E:3 Am:3 Am:3',
+    lead: 'C5:1 E5:1 A5:1 F5:2 E5:1 C5:3 B4:2 D5:1 C5:1 E5:1 A5:1 D6:2 C6:1 B5:3 G#5:2 E5:1 A5:1 G5:1 F5:1 G5:1 E5:1 C5:1 F5:1 E5:1 D5:1 E5:3 C5:1 F5:1 A5:1 G#5:2 B5:1 A5:3 r:3',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 2, 3], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  vaso6: {
+    bpm: 80, bar: 3, chords: 'G:3 C:3 G:3 D:3 Em:3 C:3 Am:3 D:3 G:3 B:3 Em:3 C:3 G:3 D:3 G:3 G:3',
+    lead: 'B4:1 D5:1 G5:1 E5:2 D5:1 B4:2 G4:1 A4:3 B4:1 E5:1 G5:1 A5:2 G5:1 E5:3 D5:2 r:1 G5:1 B5:1 D6:1 D#6:2 B5:1 G5:1 E5:1 B4:1 C5:1 E5:1 G5:1 D5:2 B4:1 A4:1 C5:1 F#4:1 G4:3 r:3',
+    leadInst: 'harp', counter: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  vaso7: {
+    bpm: 84, bar: 3, chords: 'G:3 C:3 G:3 D:3 Em:3 C:3 Am:3 D:3 G:3 C:3 G:3 B:3 Em:3 C:3 D:3 G:3 C:3 D:3 B:3 Em:3 C:3 Am:3 D:3 D:3 G:3 C:3 Em:3 C:3 G:3 D:3 G:3 G:3',
+    lead: 'B5:1 D6:1 G6:1 E6:2 D6:1 B5:3 A5:3 B5:1 E6:1 G6:1 A6:2 G6:1 E6:1.5 C6:.5 E6:1 D6:3 B5:1 D6:1 G6:1 E6:2 G6:1 B6:2 A6:1 F#6:3 G6:1 F#6:1 E6:1 E6:1 D6:1 C6:1 B5:1 A5:2 G5:3 E5:1 G5:1 C6:1 F#5:1 A5:1 D6:1 D#6:2 B5:1 E6:3 G6:1 E6:1 C6:1 A5:1 C6:1 E6:1 D6:3 F#6:3 B5:1 D6:1 G6:1 E6:2 D6:1 B5:1 G5:1 E5:1 C5:1 E5:1 G5:1 B5:2 D6:1 A5:2 F#5:1 G5:3 r:3',
+    leadInst: 'strings', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'waltz',
+  },
   // a shop that taps its feet, five tunes for a hundred boxes, and the dance. All in C: whatever a game plays on top fits
   scarpe1: {
     bpm: 104, chords: 'C:4 Am:4 Dm:4 G:4 C:4 F:4 G:4 C:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:8',
