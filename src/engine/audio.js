@@ -401,6 +401,24 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // a yard, a ball, and five minutes before somebody's mother calls
+  cortile1: {
+    bpm: 138, chords: 'G:4 C:4 G:4 D:4 G:4 C:4 D:4 G:4 Em:4 Em:4 C:4 D:4 Em:4 C:4 D:4 G:4',
+    lead: 'G4:.5 B4:.5 D5:1 D5:.5 E5:.5 D5:1 C5:.5 E5:.5 G5:1 G5:.5 A5:.5 G5:1 B5:1 A5:.5 G5:.5 E5:1 D5:1 A4:.5 B4:.5 C5:1 D5:2 G4:.5 B4:.5 D5:1 D5:.5 E5:.5 D5:1 C5:.5 E5:.5 G5:1 A5:1 B5:1 C6:1 B5:.5 A5:.5 G5:1 F#5:1 G5:3 r:1 B5:1.5 B5:.5 A5:1 G5:1 E5:1.5 G5:.5 B5:2 C6:1.5 C6:.5 B5:1 A5:1 D5:1 F#5:1 A5:2 B5:1.5 B5:.5 A5:1 G5:1 E5:1 G5:1 C6:1 B5:1 A5:1 C6:1 F#5:1 A5:1 G5:3 r:1',
+    leadInst: 'brass', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa', altInst: 'flute',
+  },
+  // the same game, in a ballroom, by candlelight
+  cortile2: {
+    bpm: 126, chords: 'Em:4 Em:4 Am:4 B:4 Em:4 G:4 B:4 Em:4 G:4 G:4 Am:4 G:4 D:4 C:4 B:4 Em:4',
+    lead: 'E5:1 B5:1 B5:1 A5:.5 G5:.5 F#5:1 G5:1 E5:2 C5:1 E5:1 A5:1 G5:1 F#5:1 D#5:1 B4:2 E5:1 B5:1 B5:1 C6:.5 B5:.5 A5:1 B5:1 G5:2 A5:1 G5:1 F#5:1 D#5:1 E5:3 r:1 G5:1.5 F#5:.5 G5:1 B5:1 D6:2 B5:2 C6:1.5 B5:.5 A5:1 C6:1 B5:3 r:1 A5:1.5 G5:.5 F#5:1 A5:1 G5:1 E5:1 C5:2 F#5:1 A5:1 D#5:1 F#5:1 E5:3 r:1',
+    leadInst: 'harp', counter: 'bell', pad: 'organ', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft', altInst: 'strings',
+  },
+  // a final. Nobody here has ever seen one
+  cortile3: {
+    bpm: 144, chords: 'G:4 Am:4 Em:4 D:4 G:4 G:4 D:4 G:4 C:4 G:4 Am:4 D:4 C:4 G:4 D:4 G:4',
+    lead: 'D5:1 D5:.5 D5:.5 G5:2 A5:1 A5:.5 B5:.5 C6:2 B5:1 G5:1 E5:1 G5:1 A5:3 r:1 D5:1 D5:.5 D5:.5 G5:2 B5:1 B5:.5 C6:.5 D6:2 C6:1 B5:1 A5:1 F#5:1 G5:3 r:1 E6:1.5 D6:.5 C6:1 B5:1 D6:1.5 C6:.5 B5:1 G5:1 C6:1.5 B5:.5 A5:1 E5:1 F#5:1 G5:1 A5:2 E6:1.5 D6:.5 C6:1 B5:1 D6:1 B5:1 G5:1 B5:1 A5:1 D5:1 F#5:1 A5:1 G5:3 r:1',
+    leadInst: 'brass', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'festa', altInst: 'strings',
+  },
   // the quills have a tune, and then the pond has another one
   ponte1: {
     bpm: 104, chords: 'Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4 Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4',
@@ -1120,6 +1138,10 @@ export class AudioEngine {
     o.start(t); o.stop(t + dur + (opts.r ?? 0.1) * 6 + 0.05);
     return { o, g };
   }
+  // a crowd, a whistle, a foot against a ball
+  folla(v = 0.5, dur = 1.6) { if (!this.ctx) return; const t = this.ctx.currentTime + 0.01; for (const [f, q, k] of [[480, 0.8, 1], [860, 1.1, 0.75], [1500, 1.5, 0.35]]) this.noise(t, dur, this.sfxBus, v * 0.2 * k, { type: 'bandpass', f, f2: f * (1.05 + v * 0.25), q }, { a: 0.22, d: 0.5, s: 0.65, r: 0.5 }); }
+  fischietto(n = 1, v = 0.3) { if (!this.ctx) return; let t = this.ctx.currentTime + 0.02; for (let i = 0; i < n; i++) { const d = i === n - 1 ? 0.5 : 0.2; for (const f of [2250, 2390]) this.osc('sine', f, t, d, this.sfxBus, v * 0.16, { a: 0.01, d: 0.05, s: 0.9, r: 0.04 }); this.noise(t, d, this.sfxBus, v * 0.1, { type: 'bandpass', f: 2300, q: 6 }, { s: 0.7 }); t += d + 0.12; } }
+  pedata(k = 0.5) { if (!this.ctx) return; const t = this.ctx.currentTime + 0.002; this.osc('sine', 190 - k * 40, t, 0.1, this.sfxBus, 0.28 + k * 0.4, { slide: 58, slideT: 0.09, a: 0.002, d: 0.08, s: 0.1, r: 0.04 }); this.noise(t, 0.03, this.sfxBus, 0.1 + k * 0.22, { type: 'lowpass', f: 1500 + k * 1800 }, { d: 0.02, s: 0.1, r: 0.02 }); }
   noise(t, dur, dest, vol = 0.3, filt = { type: 'bandpass', f: 1000, q: 1 }, opts = {}) {
     const c = this.ctx; const s = c.createBufferSource(); s.buffer = this.noiseBuf;
     s.loop = true;

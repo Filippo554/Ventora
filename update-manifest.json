@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701010549",
- "build": 1798782590,
+ "version": "1.0.2701010644",
+ "build": 1798785873,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -267,6 +267,10 @@
   "assets/mondi/corda.webp": {
    "sha256": "96b9abfe2875458aad669db4cab5122ebeb6bee30dff57fefc322a8d1e3b482d",
    "size": 16084
+  },
+  "assets/mondi/cortile.webp": {
+   "sha256": "c344cc66f009c62d552634fd0e567c7713ce1ea3cc89f39bb3faa572e7d8908e",
+   "size": 21658
   },
   "assets/mondi/crepe.webp": {
    "sha256": "2ec3a5097b46097b72ab04a5354cffdd15c3b2b89a4562446711415139d8dd87",
@@ -581,12 +585,12 @@
    "size": 5771539
   },
   "game.js": {
-   "sha256": "fbf697819e5a87d8719136168c8e4c2c4bda5208a1a5e87efaab1128d1a9e558",
-   "size": 7814408
+   "sha256": "71f3a7660008b9d89d7ce5868a75a30aa67d6102944f1d3c68c7f800daaeb5cd",
+   "size": 7949648
   },
   "index.html": {
-   "sha256": "c7c5def7f0a1bd9ca95740a6db1d0aae8884fb5d7c393282e7c42613a54e02ab",
-   "size": 86940
+   "sha256": "111e028893ef08ef432e48e377fee969850fc361a54b39fe7df49ed64472cc56",
+   "size": 87288
   },
   "voices.json": {
    "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",

@@ -154,6 +154,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.ponte.pad = { x: q(lx), y: q(ly), cx: q(rx), cy: q(ry) }; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('KeyZ'); if (this.hit(B.LB)) this.tap('KeyH'); for (const [b, k] of [[B.UP, 'ArrowUp'], [B.DOWN, 'ArrowDown'], [B.LEFT, 'ArrowLeft'], [B.RIGHT, 'ArrowRight']]) if (this.hit(b)) this.tap(k); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.ponte?.pad) g.ponte.pad = null;
+    if (g.cortile?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0), dx = (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0), dy = (this.btn(B.UP) ? 1 : 0) - (this.btn(B.DOWN) ? 1 : 0); inp.axis.x = q(lx) || dx; inp.axis.y = q(-ly) || dy; inp.axis.on = !!(inp.axis.x || inp.axis.y); g.cortile.pad = { tiro: this.btn(B.X), corre: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('Space'); if (this.hit(B.Y)) this.tap('KeyQ'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.cortile?.pad) { g.cortile.pad = null; inp.axis.on = false; }
     // the long line: the stick walks, A held lays, B takes back, Y gives the push
     if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
