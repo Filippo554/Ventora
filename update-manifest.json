@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701011012",
- "build": 1798798334,
+ "version": "1.0.2701011220",
+ "build": 1798806021,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -392,6 +392,10 @@
    "sha256": "cc2d485a16bef30e375dd448cdb477fd421b4ba96d0734cccb7db4cfde9267b4",
    "size": 14724
   },
+  "assets/mondi/polvere.webp": {
+   "sha256": "2f52252d1e0867a81135ef088c4a9dbba67639f8a6f8ebfdb642a1944d93373f",
+   "size": 19538
+  },
   "assets/mondi/ponte.webp": {
    "sha256": "bc0ea38b66e9fa6514a54a1837a8a0deef8ad60070586f30b508a20f8caa27f0",
    "size": 19856
@@ -601,12 +605,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "9f535b5849a8bae7bbcf4962e84e51818afb39a8e498362376df89a7f1cb5bf2",
-   "size": 8337687
+   "sha256": "87ce4491c6e74bac3c34c22fc7afbff4353bfcc6dc86614bc9b78defa6e4e27c",
+   "size": 8486268
   },
   "index.html": {
-   "sha256": "cec234d6791b3d760e127739d38d8f94dc2e0a28fdb40ee628644317a16c29c6",
-   "size": 88016
+   "sha256": "2fbc8dcdacf0eaeef053a704444221cea26e5e86f956af7b6d4b21d31b21e027",
+   "size": 88265
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
