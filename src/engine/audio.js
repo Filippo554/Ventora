@@ -401,6 +401,23 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // a kite, and all that blue
+  strappo1: {
+    bpm: 108, chords: 'G:4 C:4 Em:4 D:4 G:4 G:4 Am:4 G:4 Em:4 C:4 Am:4 G:4 Em:4 G:4 D:4 G:4',
+    lead: 'D5:1 G5:1.5 A5:.5 B5:1 A5:1 G5:1 E5:1.5 D5:.5 G5:3 B4:1 F#5:1.5 E5:.5 D5:1 A4:1 D5:1 G5:1.5 A5:.5 B5:1 D6:1.5 C6:.5 B5:1 A5:1 G5:1 E5:1 A5:1 G5:1 F#5:1 G5:2 r:1 E5:1.5 G5:.5 B5:2 A5:1 G5:1 E5:2 C5:1 E5:1 G5:1 E5:1 D5:3 r:1 E5:1.5 G5:.5 B5:2 D6:1 B5:1 G5:2 A5:1 C6:1 B5:1 A5:1 G5:3 r:1',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // the same kite, from the side where it is always night
+  strappo2: {
+    bpm: 76, chords: 'Em:4 Em:4 G:4 Em:4 Am:4 Am:4 B:4 Em:4 Em:4 G:4 Am:4 B:4 C:4 Am:4 B:4 Em:4',
+    lead: 'B4:2 E5:2 G5:3 F#5:1 E5:2 D5:1 B4:1 B4:3 r:1 C5:2 E5:2 A5:3 G5:1 F#5:2 D#5:1 F#5:1 E5:3 r:1 G5:2 B5:2 D6:2 B5:2 A5:2 G5:1 E5:1 F#5:3 r:1 G5:1.5 F#5:.5 E5:2 C5:2 E5:2 D#5:2 F#5:1 B4:1 E5:3 r:1',
+    leadInst: 'bell', counter: 'flute', pad: 'pad', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null,
+  },
+  strappo3: {
+    bpm: 126, chords: 'Em:4 D:4 G:4 B:4 Em:4 Am:4 B:4 Em:4 Em:4 D:4 C:4 B:4 Em:4 Am:4 B:4 Em:4',
+    lead: 'E5:.5 E5:.5 G5:1 B5:1 A5:.5 G5:.5 F#5:1 D5:1 F#5:1 A5:1 G5:.5 G5:.5 B5:1 D6:1 C6:.5 B5:.5 A5:1 F#5:1 D#5:2 E5:.5 E5:.5 G5:1 B5:1 D6:1 C6:1.5 B5:.5 A5:1 G5:1 F#5:1 A5:1 D#5:1 F#5:1 E5:3 r:1 B5:1.5 C6:.5 B5:1 G5:1 A5:1.5 B5:.5 A5:1 F#5:1 G5:1.5 A5:.5 G5:1 E5:1 F#5:2 D#5:2 B5:1.5 C6:.5 D6:1 B5:1 C6:1.5 B5:.5 A5:1 G5:1 F#5:1 G5:1 A5:1 D#5:1 E5:3 r:1',
+    leadInst: 'strings', counter: 'brass', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   // by candlelight: somebody is reading, somebody is folding
   lettera1: {
     bpm: 84, chords: 'Dm:4 Dm:4 F:4 Dm:4 F:4 Bb:4 Dm:4 A:4 Bb:4 Bb:4 C:4 F:4 Gm:4 F:4 A:4 Dm:4',

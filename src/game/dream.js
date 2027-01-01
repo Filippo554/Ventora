@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  strappo: { scarf: '#ffc648', name: 'Mantello di Cielo', how: 'Abbottona la luna al Cielo Strappato', color: '#4c94e0', look: { '1,1': '#8cc4f4', '0,1': '#1c1c58' } },
   grinza: { scarf: '#c83c34', name: 'Mantello del Portalettere', how: 'Consegna la lettera senza indirizzo', color: '#3c5c8c', look: { '1,1': '#5c80b4', '0,1': '#22385c' } },
   carillon: { scarf: '#e8b84c', name: 'Mantello del Carillon', how: 'Fai finire il valzer di Mina', color: '#b03850', look: { '1,1': '#e08a98', '0,1': '#6a1c34' } },
   vespera: { scarf: '#f0c868', name: 'Mantello di Vespera', how: 'Riporta a casa le navi, e poi una barchetta', color: '#8a7098', look: { '1,1': '#a890b0', '0,1': '#f8dc98' } },
