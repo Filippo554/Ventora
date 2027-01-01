@@ -142,6 +142,10 @@ export class GamepadInput {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.carillon.pad = { giu: this.btn(B.RT) || this.btn(B.LT) }; if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.B)) this.tap('KeyQ'); if (this.hit(B.X)) this.tap('KeyH'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.carillon?.pad) g.carillon.pad = null;
+    if (g.grinza?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.grinza.pad = { x: q(lx) || q(rx), y: q(-ly) || q(-ry), a: this.btn(B.A) || this.btn(B.RT), y1: this.btn(B.Y) || this.btn(B.LT) }; if (this.hit(B.X)) this.tap('KeyX'); if (this.hit(B.B)) this.tap('KeyZ'); if (this.hit(B.LB)) this.tap('KeyH'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.grinza?.pad) g.grinza.pad = null;
     // the long line: the stick walks, A held lays, B takes back, Y gives the push
     if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;

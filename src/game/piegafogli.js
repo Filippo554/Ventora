@@ -1,0 +1,11 @@
+// The eight sheets, found by tools that look for a road with only one shortest way (see piegarule.js: crea). '.' one walks, '#' one does not; F the face, B the back, as seen through the paper.
+export const FOGLI = [
+  { id: 'vanni', tinta: 'fiume', W: 5, H: 4, F: ['..###', '.#...', '.####', '....#'], B: ['.####', '...#.', '##.#.', '###..'], start: [0, 0], meta: [3, 3, 1], parola: [3, 1, 0], spilli: [], lati: ['L', 'R'], ang: [], par: 1 },
+  { id: 'berta', tinta: 'dune', W: 6, H: 4, F: ['....##', '..##.#', '###..#', '..##..'], B: ['#..##.', '###...', '...##.', '##.###'], start: [0, 1], meta: [5, 3, 0], parola: [1, 0, 1], spilli: [], lati: ['L', 'R'], ang: [], par: 2 },
+  { id: 'ilario', tinta: 'bosco', W: 6, H: 5, F: ['....##', '#.###.', '##..#.', '###..#', '######'], B: ['###...', '..#.##', '.....#', '..#.#.', '..#.#.'], start: [0, 0], meta: [5, 3, 1], parola: [3, 1, 1], spilli: [], lati: ['L', 'R', 'T', 'B'], ang: [], par: 2 },
+  { id: 'tecla', tinta: 'tetti', W: 6, H: 5, F: ['......', '###.##', '.##.##', '.##..#', '##....'], B: ['..###.', '#.....', '####..', '######', '##....'], start: [0, 2], meta: [4, 3, 0], parola: [0, 0, 1], spilli: [], lati: [], ang: ['TL', 'TR', 'BL', 'BR'], par: 2 },
+  { id: 'nilo', tinta: 'monti', W: 7, H: 5, F: ['###.###', '#.#....', '...#.##', '.#.#.##', '.#.##..'], B: ['####..#', '##....#', '.#..#.#', '.#####.', '....#..'], start: [0, 3], meta: [5, 0, 1], parola: [6, 3, 1], spilli: [[3, 4], [1, 3]], lati: ['L', 'R', 'T', 'B'], ang: [], par: 3 },
+  { id: 'agnese', tinta: 'nebbia', W: 7, H: 5, F: ['.##....', '.######', '#.###..', '#.#.#..', '##...##'], B: ['..#....', '..#...#', '.###.##', '###.###', '##.....'], start: [0, 0], meta: [5, 4, 1], parola: [0, 0, 1], spilli: [], lati: ['L', 'R', 'T', 'B'], ang: ['TL', 'TR', 'BL', 'BR'], par: 3 },
+  { id: 'duilio', tinta: 'mare', W: 7, H: 5, F: ['#...###', '#.##..#', '.#..###', '.##..#.', '####.#.'], B: ['##.##..', '....###', '.####..', '..#..##', '..#....'], start: [0, 2], meta: [6, 2, 1], parola: [4, 3, 1], spilli: [[1, 4]], lati: ['L', 'R', 'T', 'B'], ang: [], par: 4 },
+  { id: 'lena', tinta: 'bianco', W: 7, H: 5, F: ['..###..', '.#...##', '.#...##', '.###..#', '##.....'], B: ['#.###..', '#...#..', '.#....#', '.###.##', '#######'], start: [0, 2], meta: [5, 3, 0], parola: [1, 0, 1], spilli: [], lati: ['L', 'R', 'T', 'B'], ang: [], par: 5 },
+];
