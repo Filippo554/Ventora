@@ -404,6 +404,33 @@ export const TRACKS = {
   // above the clouds, on something that remembers how to fly
   // drops that wait
   // A Hundred Years in a Pot: one tune of six notes that somebody hums to a seed, and which grows up, marries, is snowed on, grows old and blooms
+  // the junk shop: a tune that asks and waits; nobody answers until the last night (riga4b)
+  riga1: {
+    bpm: 108, chords: 'Am:4 Am:4 Dm:4 Am:4 F:4 C:4 E:4 E:4 Am:4 Am:4 Dm:4 Am:4 F:4 E:4 Am:4 Am:4',
+    lead: 'A4:.5 r:.5 C5:.5 r:.5 E5:1 D5:.5 C5:.5 r:4 D5:.5 r:.5 F5:.5 r:.5 A5:1 G5:.5 F5:.5 E5:1 r:3 F5:.5 r:.5 A5:.5 r:.5 C6:1 A5:1 G5:1 E5:1 r:2 G#4:.5 B4:.5 E5:1 D5:.5 C5:.5 B4:1 r:4 A4:.5 r:.5 C5:.5 r:.5 E5:1 D5:.5 C5:.5 r:4 D5:.5 r:.5 F5:.5 r:.5 A5:1 B5:.5 A5:.5 C6:1 A5:1 r:2 F5:.5 A5:.5 C6:1 B5:.5 A5:.5 G5:.5 F5:.5 E5:1 G#5:1 B5:1 G#5:1 A5:1 r:3 r:4',
+    leadInst: 'pluck', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'walk', drums: 'soft',
+  },
+  riga2: {
+    bpm: 74, chords: 'Em:4 C:4 Am:4 B:4 Em:4 G:4 C:4 B:4 Am:4 Em:4 C:4 D:4 Am:4 B:4 Em:4 Em:4',
+    lead: 'B4:1 E5:1 F#5:.5 G5:1.5 E5:2 r:2 A4:1 C5:1 E5:.5 D5:1.5 B4:2 r:2 B4:1 E5:1 F#5:.5 G5:1.5 B5:2 r:2 G5:1 E5:1 C5:1 E5:1 D#5:2 r:2 C5:1 E5:1 A5:1.5 G5:.5 G5:2 r:2 E5:1 G5:1 C6:1.5 B5:.5 A5:2 F#5:1 D5:1 C5:1 E5:1 A5:1 F#5:1 B4:1 D#5:1 F#5:2 E5:2 r:2 r:4',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 1, bass: 'drone',
+  },
+  // one, two, and the third beat comes down
+  riga3: {
+    bpm: 168, bar: 3, chords: 'Am:3 Am:3 E:3 E:3 Am:3 Am:3 Dm:3 E:3 F:3 C:3 Dm:3 Am:3 B:3 E:3 Am:3 Am:3 C:3 G:3 Am:3 E:3 F:3 Dm:3 E:3 E:3',
+    lead: 'A4:1 A4:1 E5:1 A4:1 A4:1 C5:1 G#4:1 G#4:1 D5:1 B4:3 A4:1 A4:1 E5:1 A4:1 C5:1 A5:1 F5:1 D5:1 A4:1 G#4:3 C5:1 C5:1 A5:1 G5:1 E5:1 C5:1 F5:1 F5:1 D5:1 E5:3 D#5:1 F#5:1 A5:1 G#5:1 B5:1 E5:1 A5:1 E5:1 C5:1 A4:3 E5:1 E5:1 C6:1 B5:1 G5:1 D5:1 C5:1 C5:1 A5:1 G#5:1 E5:1 B4:1 A4:1 C5:1 F5:1 A5:1 F5:1 D5:1 E5:1 G#5:1 B5:1 E5:3',
+    leadInst: 'brass', counter: 'pluck', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
+  riga4: {
+    bpm: 84, chords: 'C:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:4 G:4 Am:4 F:4 C:4 G:4 C:4 C:4',
+    lead: 'C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 D5:2 r:2 A4:.5 r:.5 C5:.5 r:.5 E5:1 D5:.5 C5:.5 B4:2 r:2 A4:1 C5:1 F5:1 A5:1 G5:2 E5:2 D5:1 F5:1 A5:1 F5:1 D5:2 r:2 C5:.5 r:.5 E5:.5 r:.5 G5:1 A5:.5 G5:.5 B5:2 r:2 C6:1 B5:1 A5:1 E5:1 F5:2 A5:2 G5:1 E5:1 C5:1 E5:1 D5:2 B4:2 C5:2 r:2 r:4',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'passo',
+  },
+  riga4b: {
+    bpm: 92, chords: 'C:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:4 E:4 Am:4 F:4 C:4 G:4 C:4 C:4',
+    lead: 'C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G5:.5 r:.5 B5:.5 r:.5 D6:1 C6:.5 B5:.5 A5:.5 r:.5 C6:.5 r:.5 E6:1 D6:.5 C6:.5 B5:.5 r:.5 G5:.5 r:.5 E5:1 G5:1 F5:1 A5:1 C6:1 A5:1 G5:1 C6:1 E6:2 D6:1 A5:1 F5:1 A5:1 G5:1 B5:1 D6:2 C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G#5:.5 r:.5 B5:.5 r:.5 E6:1 D6:.5 B5:.5 C6:1 E6:1 A5:2 A5:1 C6:1 F6:2 E6:1 C6:1 G5:1 E5:1 F5:1 D5:1 B4:1 D5:1 C5:1 E5:1 G5:1 C6:1 C6:2 r:2',
+    leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   vaso1: {
     bpm: 92, bar: 3, chords: 'G:3 C:3 G:3 D:3 Em:3 C:3 Am:3 D:3 G:3 C:3 G:3 B:3 Em:3 C:3 D:3 G:3',
     lead: 'B4:1 D5:1 G5:1 E5:2 D5:1 B4:3 A4:3 B4:1 E5:1 G5:1 A5:2 G5:1 E5:1.5 C5:.5 E5:1 D5:3 B4:1 D5:1 G5:1 E5:2 G5:1 B5:2 A5:1 F#5:3 G5:1 F#5:1 E5:1 E5:1 D5:1 C5:1 B4:1 A4:2 G4:3',

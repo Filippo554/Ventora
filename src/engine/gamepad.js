@@ -161,6 +161,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.drago.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), a: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A) || this.hit(B.B)) this.tap('Space'); if (this.hit(B.LT) || this.hit(B.LB) || this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.drago?.pad) g.drago.pad = null;
+    if (g.rigattiere?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.rigattiere.pad = { x: q(lx), y: q(ly), sa: this.btn(B.A), us: this.btn(B.X) || this.btn(B.RT), en: this.hit(B.Y), al: this.hit(B.RB) || this.hit(B.B) }; if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.rigattiere?.pad) g.rigattiere.pad = null;
     if (g.vaso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.vaso.pad = { x: q(lx), y: q(ly), rx: q(rx), ry: q(ry), gira: (this.btn(B.RB) ? 1 : 0) - (this.btn(B.LB) ? 1 : 0), tempo: this.btn(B.RT), a: this.btn(B.A), uno: this.hit(B.Y), un: this.hit(B.X), ok: this.hit(B.B) }; if (this.hit(B.START)) g.pause(); return;
     }

@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  rigattiere: { scarf: '#f6ead2', name: 'Due per la Gioia', how: 'Attraversa la strada con tutte le cose di Argenta', color: '#20243c', look: { '1,1': '#20243c', '0,1': '#7a3a68' } },
   vaso: { scarf: '#fff4e8', name: 'Cento Primavere', how: 'Accompagna per cent\'anni l\'albero di Iole, nella serra di Effi', color: '#f0a0bc', look: { '1,1': '#f0a0bc', '0,1': '#5a4038' } },
   scarpe: { scarf: '#f0c050', name: 'Velluto del Sipario', how: 'Trova tutte e cento le scarpe di Centina, nello stivale del prato', color: '#a81c34', look: { '1,1': '#a81c34', '0,1': '#3a2a34' } },
   onda: { scarf: '#f6efe0', name: 'Telo del Bagnino', how: 'Porta Lunga a riva, sulla spiaggia di Oreste', color: '#d8402e', look: { '1,1': '#d8402e', '0,1': '#48c8c8' } },

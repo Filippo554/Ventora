@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701011639",
- "build": 1798821578,
+ "version": "1.0.2701011815",
+ "build": 1798827307,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -404,6 +404,10 @@
    "sha256": "bc0ea38b66e9fa6514a54a1837a8a0deef8ad60070586f30b508a20f8caa27f0",
    "size": 19856
   },
+  "assets/mondi/rigattiere.webp": {
+   "sha256": "1f62efeeded9bd6290db8e608b40b430726d1a7c4fd74660976d79171e1d5752",
+   "size": 13728
+  },
   "assets/mondi/scacchi.webp": {
    "sha256": "f3a91cbc81624f6197dff17c7f936c060cbe5a6ecaa52cd3957348d30722dbcd",
    "size": 12692
@@ -617,12 +621,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "0b1af5533dcf6687b0abe7d6edcca345b545796b65a77e07f2e8f9fae6cb7652",
-   "size": 8984628
+   "sha256": "1ee90ef80fc5f53e8130e3f64a866860a4cc35732ebdebf7d711b4bb6c79c9dd",
+   "size": 9126894
   },
   "index.html": {
-   "sha256": "8b9646363939b4e3d7a6f67eca730d954e02d1ded05ecc5c7c791f408e94e460",
-   "size": 88920
+   "sha256": "1fe3c99333cd60a18021eddf75a8d672bc1e8fde0cdb79961d9bf32c4136d08b",
+   "size": 89163
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
