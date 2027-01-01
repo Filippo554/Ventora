@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  freccia: { scarf: '#ffb84a', name: 'Mantello della Pioggia Ferma', how: 'Accendi la Grande Lucerna, con una freccia sola', color: '#35618c' },
   drago: { scarf: '#ff7a30', name: 'Mantello delle Stelle Sveglie', how: 'Riaccendi il Drago, in cielo', color: '#1c2250', look: { '1,1': '#ff9a40', '0,1': '#3a3f88' } },
   scacchi: { scarf: '#6c2c1c', name: 'Mantello del Giovedì', how: 'Finisci la partita di Ersilia e Fosco', color: '#f0dcb0', look: { '1,1': '#6c2c1c', '0,1': '#54688c' } },
   cortile: { scarf: '#e84034', name: 'Mantello del dieci', how: 'Vinci la Coppa del Cortile', color: '#f4f0e4', look: { '1,1': '#e84034', '0,1': '#26304c' } },

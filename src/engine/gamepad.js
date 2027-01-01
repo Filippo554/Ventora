@@ -161,6 +161,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.drago.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), a: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A) || this.hit(B.B)) this.tap('Space'); if (this.hit(B.LT) || this.hit(B.LB) || this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.drago?.pad) g.drago.pad = null;
+    if (g.freccia?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.12 ? clamp1(v) * Math.min(1, Math.abs(v) + 0.15) : 0); g.freccia.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), lento: this.btn(B.LT) || this.btn(B.LB) || this.btn(B.X), tira: this.hit(B.RT) || this.hit(B.RB) || this.hit(B.A), da: this.hit(B.B) || this.hit(B.Y) }; if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.freccia?.pad) g.freccia.pad = null;
     if (g.scacchi?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.3; for (const [q, k] of [['UP', 'KeyW'], ['DOWN', 'KeyS'], ['LEFT', 'KeyA'], ['RIGHT', 'KeyD'], ['A', 'KeyE'], ['X', 'Space'], ['B', 'KeyQ'], ['Y', 'KeyF'], ['RB', 'Tab']]) if (this.hit(B[q])) this.tap(k); if (this.hit(B.LB)) this.tap('Tab'); if (this.hit(B.START)) g.pause(); return;
     }

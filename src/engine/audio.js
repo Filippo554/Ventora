@@ -402,6 +402,36 @@ export const TRACKS = {
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
   // above the clouds, on something that remembers how to fly
+  // drops that wait
+  freccia1: {
+    bpm: 92, chords: 'Dm:4 G:4 Bb:4 F:4 Gm:4 Dm:4 A:4 Dm:4 F:4 C:4 Bb:4 Am:4 Gm:4 Bb:4 A:4 Dm:4',
+    lead: 'A5:2 F5:1 D5:1 B4:1 D5:1 G5:2 F5:1.5 D5:.5 Bb4:2 C5:1 F5:1 A5:2 Bb5:1 A5:1 G5:2 F5:1 E5:1 D5:2 E5:1.5 C#5:.5 A4:2 D5:3 r:1 A5:1 C6:1 A5:2 G5:1.5 E5:.5 C5:2 D5:1 F5:1 Bb5:2 A5:1 G5:1 E5:2 G5:1 Bb5:1 D6:2 C6:1 Bb5:1 F5:2 E5:1 A5:1 C#6:2 D6:3 r:1',
+    leadInst: 'bell', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  // narrow streets, quick feathers
+  freccia2: {
+    bpm: 104, chords: 'Am:4 F:4 C:4 G:4 Am:4 Dm:4 E:4 Am:4 C:4 G:4 F:4 C:4 Dm:4 F:4 E:4 Am:4',
+    lead: 'E5:.5 A5:.5 C6:1 B5:.5 A5:.5 E5:1 F5:.5 A5:.5 C6:1 A5:2 G5:.5 E5:.5 C5:1 E5:1 G5:1 B5:1 A5:.5 G5:.5 D5:2 A5:.5 B5:.5 C6:1 E6:1 C6:1 D6:1 C6:.5 A5:.5 F5:2 E5:.5 G#5:.5 B5:1 D6:1 B5:1 A5:3 r:1 G5:1 C6:1 E6:1 D6:.5 C6:.5 B5:1 D6:1 G5:2 A5:.5 C6:.5 F6:1 E6:.5 C6:.5 A5:1 G5:2 E5:1 C5:1 D5:.5 F5:.5 A5:1 D6:1 A5:1 C6:1 A5:1 F5:2 E5:1 G#5:1 B5:1 G#5:1 A5:3 r:1',
+    leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // the biggest lamp of all, switched off
+  freccia3: {
+    bpm: 84, chords: 'Em:4 C:4 G:4 D:4 Am:4 Em:4 B:4 Em:4 C:4 D:4 G:4 Em:4 Am:4 C:4 B:4 Em:4',
+    lead: 'B4:2 E5:2 G5:3 E5:1 D5:2 B4:1 G4:1 A4:2 F#5:2 E5:1 C5:1 A5:2 G5:2 E5:2 F#5:1 D#5:1 B4:2 E5:4 G5:1 C6:1 E6:2 D6:1 A5:1 F#5:2 B5:2 D6:1 B5:1 G5:3 E5:1 C6:1 A5:1 E5:2 G5:1 E5:1 C5:2 D#5:1 F#5:1 B5:2 E5:4',
+    leadInst: 'flute', counter: 'bell', pad: 'organ', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: 'pulse',
+  },
+  // the whole shot, in one go
+  freccia4: {
+    bpm: 126, chords: 'D:4 A:4 Bm:4 G:4 D:4 G:4 A:4 D:4 Bm:4 F#m:4 G:4 D:4 Em:4 G:4 A:4 D:4',
+    lead: 'A5:1 D6:1 F#6:1.5 E6:.5 E6:1 C#6:1 A5:2 B5:1 D6:1 F#6:1 D6:1 B5:1.5 A5:.5 G5:2 F#5:.5 G5:.5 A5:1 D6:1 E6:1 D6:1 B5:1 G6:2 E6:1 C#6:1 E6:1 A5:1 D6:3 r:1 F#6:1.5 D6:.5 B5:2 A5:1 C#6:1 F#6:2 G6:1 F#6:.5 E6:.5 D6:1 B5:1 A5:1 D6:1 F#6:2 G6:1 E6:1 B5:2 D6:1 B5:1 G5:2 A5:1 C#6:1 E6:1 G6:1 D6:3 r:1',
+    leadInst: 'flute', counter: 'brass', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
+  // someone very large, holding her breath
+  freccia5: {
+    bpm: 66, chords: 'Bm:4 G:4 D:4 A:4 Em:4 Bm:4 F#:4 Bm:4',
+    lead: 'F#5:3 D5:1 B4:2 G5:2 F#5:2 A5:2 E5:3 C#5:1 G5:2 B5:2 F#5:3 D5:1 C#5:2 A#4:2 B4:4',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'drone',
+  },
   drago1: {
     bpm: 116, chords: 'Dm:4 Bb:4 F:4 C:4 Dm:4 Gm:4 A:4 Dm:4 F:4 C:4 Gm:4 Dm:4 Bb:4 C:4 A:4 Dm:4',
     lead: 'D5:1.5 E5:.5 F5:1 A5:1 G5:1 F5:1 D5:2 C5:1 F5:1 A5:1.5 G5:.5 E5:3 G5:1 F5:1.5 E5:.5 D5:1 F5:1 G5:1 Bb5:1 A5:1 G5:1 E5:1 C#5:1 E5:1 A5:1 D5:4 A5:2 C6:1 A5:1 G5:1.5 E5:.5 C5:2 Bb5:1.5 A5:.5 G5:1 Bb5:1 A5:2 F5:1 D5:1 D5:1 F5:1 Bb5:1 D6:1 C6:1.5 Bb5:.5 G5:1 E5:1 A5:1 G5:.5 F5:.5 E5:1 C#5:1 D5:4',
