@@ -1,0 +1,120 @@
+// A world made one grain at a time. A vessel of blown glass inside a ring that can be turned by quarters; sand that heaps, water that levels,
+// seeds that climb away from wherever "down" is, embers that turn sand into glass, and star dust, which is water for those who fall upwards.
+// Nothing in here knows about pictures: it can be played from a test without opening the game.
+export const N = 160, ARIA = 0, VETRO = 1, OTTONE = 2, SABBIA = 3, ACQUA = 4, SEME = 5, PIANTA = 6, BRACE = 7, GHIACCIO = 8, VAPORE = 9, STELLE = 10, CRISTALLO = 11, CENERE = 12, SUGHERO = 13, FOGLIA = 14, GRATA = 15, FUORI = 16, RETE = 17, MENSOLA = 18;
+export const NOMI = { 3: 'sabbia', 4: 'acqua', 5: 'semi', 7: 'brace', 10: 'polvere di stelle', 12: 'cenere' };
+const M = N * N, H = Math.hypot, mn = Math.min, mx = Math.max, ab = Math.abs, fl = Math.floor;
+const SOL = new Uint8Array(32), SCI = new Uint8Array(32), FER = new Uint8Array(32); // what stops a body; what can be scooped; what never moves
+for (const k of [VETRO, OTTONE, RETE, SABBIA, SEME, BRACE, GHIACCIO, CRISTALLO, CENERE, SUGHERO, FUORI]) SOL[k] = 1; for (const k of [SABBIA, ACQUA, SEME, BRACE, STELLE, CENERE]) SCI[k] = 1; for (const k of [VETRO, OTTONE, RETE, MENSOLA, GHIACCIO, CRISTALLO, SUGHERO, PIANTA, FOGLIA, FUORI]) FER[k] = 1;
+export { SOL, SCI, FER };
+// shapes: ['c',x,y,r] circle, ['k',x1,y1,x2,y2,r] sausage, ['b',x,y,w,h,r] rounded box (x,y = centre, w,h = half sizes)
+export function dist(q, x, y) { if (q[0] === 'c') return H(x - q[1], y - q[2]) - q[3]; if (q[0] === 'k') { const a = q[3] - q[1], b = q[4] - q[2], t = mx(0, mn(1, ((x - q[1]) * a + (y - q[2]) * b) / (a * a + b * b || 1))); return H(x - q[1] - a * t, y - q[2] - b * t) - q[5]; } const r = q[5] || 0, a = ab(x - q[1]) - q[3] + r, b = ab(y - q[2]) - q[4] + r; return H(mx(a, 0), mx(b, 0)) + mn(mx(a, b), 0) - r; }
+const fuso = (a, b, k) => { const h = mx(k - ab(a - b), 0) / k; return mn(a, b) - h * h * k * 0.25; };
+
+export class Mondo {
+  constructor(E) {
+    this.E = E; this.c = new Uint8Array(M); this.t = new Uint8Array(M); this.h = new Uint8Array(M); this.m = new Uint8Array(M); this.g = new Uint8Array(M); this.sd = new Float32Array(M); this.sdo = new Float32Array(M).fill(99); this.s = (E.seme || 7) * 7919 + 1; this.tick = 0; this.giri = 0; this.rot = 0; this.th = 0; this.tha = 0; this.mossi = 0; this.acq = 0; this.fusi = 0; this.viti = []; this.ev = []; this.vaso = { k: 0, n: 0 }; this.CAP = E.cap || 400; this.vinta = 0; this.fermo = 0; this.orli = new Uint8Array(M);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; let d = 99; for (const q of E.V) d = fuso(d, dist(q, x + 0.5, y + 0.5), E.morbido ?? 9); this.sd[i] = d; this.t[i] = this.rnd() * 255; let c = d < 0 ? ARIA : d < 3.2 ? VETRO : FUORI; if (x < 1 || y < 1 || x > N - 2 || y > N - 2) c = FUORI; if (c === ARIA) { let o = 99; for (const q of E.O || []) o = mn(o, dist(q, x + 0.5, y + 0.5)); this.sdo[i] = o; if (o < 0) c = OTTONE; else if ((E.T || []).some((q) => dist(q, x + 0.5, y + 0.5) < 0)) c = MENSOLA; else for (const [k, ...q] of E.R || []) if (dist(q, x + 0.5, y + 0.5) < 0) { if (k === GRATA) this.g[i] = 1; else c = k; } } this.c[i] = c; }
+    const P = E.palla; this.p = { x: P[0], y: P[1], vx: 0, vy: 0, r: 6, a: 0, w: 0, terra: 0, acqua: 0, stelle: 0, brucia: 0 }; const A = E.arin; this.a = { x: A[0], y: A[1], vx: 0, vy: 0, terra: 0, dir: A[2] || 1, acqua: 0, stelle: 0, appeso: 0, salto: 0, coy: 0, w: 2.8, hh: 6.5 }; // both in grid space
+    this.ordini(); this.giu(0);
+  }
+  rnd() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s; return (s >>> 0) / 4294967296; }
+  // the order in which grains fall, for each of the four downs, from the lowest up; left to right and right to left
+  ordini() { this.ord = []; for (let d = 0; d < 4; d++) for (const v of [1, -1]) { const o = []; for (let a = N - 2; a > 0; a--) for (let q = 1; q < N - 1; q++) { const b = v > 0 ? q : N - 1 - q, x = d === 0 || d === 2 ? b : d === 1 ? N - 1 - a : a, y = d === 0 ? a : d === 2 ? N - 1 - a : b, i = y * N + x; if (this.sd[i] < 0) o.push(i); } this.ord.push(Int32Array.from(o)); } }
+  // the four downs: below, left, above, right (in the grid); turning the ring by +1 is a quarter anticlockwise
+  giu(d) { this.d = d; this.D = [N, -1, -N, 1][d]; this.S = [1, N, -1, -N][d]; }
+  get verso() { const t = this.th; return [-Math.sin(t), Math.cos(t)]; } // where "down" is, in the grid
+  // ------------------------------------------------------------ turning
+  gira(v) { if (this.rot || this.vinta) return false; this.rot = v; this.th0 = this.th; this.rt = 0; this.giri++; this.a.vx = this.a.vy = 0; return true; }
+  ruota(dt) { if (!this.rot) return; this.rt = mn(1, this.rt + dt / 0.95); const e = this.rt * this.rt * (3 - 2 * this.rt); this.th = this.th0 + (this.rot * Math.PI / 2) * e; if (this.rt >= 1) { this.tha = (this.tha + this.rot + 4) % 4; this.rot = 0; this.th = this.tha * Math.PI / 2; this.giu(this.tha); this.libera(); this.ev.push(['girato']); } }
+  sceltaGiu() { if (!this.rot) return; const q = ((this.th / (Math.PI / 2)) % 4 + 4) % 4, a = fl(q), f = q - a; this.giu(this.rnd() < f * f * (3 - 2 * f) ? (a + 1) % 4 : a % 4); }
+  // ------------------------------------------------------------ one beat of the grains
+  sw(i, j) { const c = this.c, t = this.t, h = this.h, a = c[i], b = t[i], e = h[i]; c[i] = c[j]; t[i] = t[j]; h[i] = h[j]; c[j] = a; t[j] = b; h[j] = e; this.m[i] = this.m[j] = this.tk; this.mossi++; }
+  passo() {
+    this.tick++; this.tk = (this.tick & 127) + 1; this.sceltaGiu(); const { c, m, t, h, D, S, tk } = this, B = this.corpo, alt = this.tick & 1, O = this.ord[this.d * 2 + alt]; this.mossi = 0; this.acq = 0; this.scot = 0;
+    for (let q = 0; q < O.length; q++) {
+      const i = O[q], k = c[i]; if (k === ARIA || k === VETRO || k === OTTONE || k === RETE || k === MENSOLA || m[i] === tk) continue;
+      if (k === SABBIA || k === CENERE || k === SEME || k === BRACE) {
+        if (k === BRACE && this.brace(i)) continue; if (k === SEME) this.seme(i); const b = i + D, kb = c[b];
+        if ((kb === ARIA || kb === VAPORE) && !B[b]) { this.sw(i, b); continue; } if (kb === ACQUA && !B[b]) { if (this.rnd() < 0.55) this.sw(i, b); continue; }
+        const v = this.rnd() < 0.5 ? S : -S; for (const e of [v, -v]) { const j = b + e, kj = c[j], kl = c[i + e]; if ((kj === ARIA || kj === ACQUA || kj === VAPORE) && (kl === ARIA || kl === ACQUA || kl === VAPORE) && !B[j] && !B[i + e]) { if (k === SEME && this.rnd() < 0.6) break; this.sw(i, j); break; } }
+      } else if (k === ACQUA) {
+        const b = i + D; if (c[b] === ARIA || c[b] === VAPORE) { this.sw(i, b); this.acq++; continue; } const v = t[i] & 1 ? S : -S; let ok = 0; for (const e of [v, -v]) { const j = b + e; if (c[j] === ARIA && c[i + e] === ARIA) { this.sw(i, j); this.acq++; ok = 1; break; } } if (ok) continue;
+        if ((c[b] === RETE || c[b] === SABBIA) && this.rnd() < 0.25) { const o = this.filtra(b); if (o) { this.sw(i, o); this.acq++; continue; } }
+        let j = i, n = 0; for (; n < 7; n++) { const o = j + v; if (c[o] !== ARIA) break; j = o; if (c[j + D] === ARIA) { n++; break; } } if (n) { this.sw(i, j); this.mossi--; } else t[i] ^= 1;
+      } else if (k === CRISTALLO) { if (h[i]) this.cola(i); }
+      else if (k === PIANTA || k === FOGLIA || k === SUGHERO) { if (h[i]) this.brucia(i); } else if (k === GHIACCIO && h[i]) this.sgela(i);
+    }
+    const R = this.ord[this.d * 2 + 1 - alt]; for (let q = R.length - 1; q >= 0; q--) {
+      const i = R[q], k = c[i]; if ((k !== STELLE && k !== VAPORE) || m[i] === tk) continue; const b = i - D;
+      if (k === VAPORE) { if (this.rnd() < 0.5) continue; if (c[b] === ARIA) { this.sw(i, b); this.mossi--; } else if (c[b] === ACQUA) { this.sw(i, b); this.mossi--; } else { const e = this.rnd() < 0.5 ? S : -S; if (c[i + e] === ARIA) { this.sw(i, i + e); this.mossi--; } } if (++h[i] > 250) { if (this.rnd() < 0.05) { const j = i; c[j] = ACQUA; h[j] = 0; } else h[i] = 240; } continue; }
+      if (c[b] === ARIA) { this.sw(i, b); continue; } if (c[b] === ACQUA || (c[b] === SABBIA && this.rnd() < 0.2)) { this.sw(i, b); continue; } const v = t[i] & 1 ? S : -S; let ok = 0; for (const e of [v, -v]) { const j = b + e; if (c[j] === ARIA && c[i + e] === ARIA) { this.sw(i, j); ok = 1; break; } } if (ok) continue; let j = i, n = 0; for (; n < 7; n++) { const o = j + v; if (c[o] !== ARIA) break; j = o; if (c[j - D] === ARIA) { n++; break; } } if (n) { this.sw(i, j); this.mossi--; } else t[i] ^= 1;
+    }
+    this.cresci();
+  }
+  // a net lets water through, and so does the sand that lies on it; glass does not
+  filtra(b) { const { c, D } = this; let j = b, r = 0; for (let n = 0; n < 24; n++, j += D) { const k = c[j]; if (k === RETE) r = 1; else if (k === SABBIA && !r) continue; else return r && k === ARIA ? j : 0; } return 0; }
+  // an ember: water kills it, sand drinks it and turns to glass, wood and ice give way
+  brace(i) {
+    const { c, h } = this; if (this.rnd() < 0.5) return false; for (const e of [1, -1, N, -N]) { const j = i + e, k = c[j];
+      if (k === ACQUA) { c[j] = VAPORE; h[j] = 0; c[i] = CENERE; h[i] = 0; this.scot++; this.ev.push(['sfrigola', j]); return true; }
+      if (k === SABBIA && this.rnd() < 0.14) { c[j] = CRISTALLO; h[j] = 9; c[i] = ARIA; h[i] = 0; this.fusi++; this.ev.push(['fonde', j]); return true; }
+      if (k === GHIACCIO) { if (!h[j]) { h[j] = 26; this.ev.push(['scioglie', j]); c[i] = CENERE; h[i] = 0; return true; } continue; }
+      if ((k === PIANTA || k === FOGLIA || k === SUGHERO) && !h[j] && this.rnd() < 0.3) { h[j] = 1; this.ev.push(['accende', j]); } } return false;
+  }
+  cola(i) { const { c, h } = this; if (this.rnd() < 0.72) return; const q = h[i]; for (const e of [1, -1, N, -N]) { const j = i + e; if (c[j] === SABBIA && this.rnd() < 0.75) { c[j] = CRISTALLO; h[j] = q - 1; this.fusi++; } else if (c[j] === ACQUA) { c[j] = VAPORE; h[j] = 0; } } if (this.rnd() < 0.4) h[i]--; }
+  sgela(i) { const { c, h } = this; if (this.rnd() < 0.86) return; const q = h[i]; for (const e of [1, -1, N, -N]) { const j = i + e; if (c[j] === GHIACCIO && !h[j] && q > 1 && this.rnd() < 0.8) h[j] = this.rnd() < 0.3 ? q - 1 : q; } c[i] = ACQUA; h[i] = 0; }
+  brucia(i) { const { c, h } = this; h[i]++; if (h[i] > 12) for (const e of [1, -1, N, -N]) { const j = i + e, k = c[j]; if ((k === PIANTA || k === FOGLIA || k === SUGHERO) && !h[j] && this.rnd() < 0.16) h[j] = 1; else if (k === ACQUA && c[i] !== SUGHERO) { h[i] = 0; return; } } if (h[i] > 70) { c[i] = this.rnd() < 0.25 ? CENERE : ARIA; h[i] = 0; } }
+  // a seed on sand, with water near: it goes up, and "up" is decided on that day
+  seme(i) { const { c } = this; if (this.viti.length > 11 || this.rnd() < 0.8) return; const s = c[i + this.D]; if (s !== SABBIA && s !== CENERE) return; if (this.bevi(i, 0) < 0) return; const x = i % N, y = fl(i / N); for (const v of this.viti) if (H(v.x0 - x, v.y0 - y) < 9) return; c[i] = PIANTA; this.h[i] = 0; this.viti.push({ x0: x, y0: y, i, r: i, d: this.d, n: 0, max: this.E.vite || 92, f: 0, sete: 0 }); this.ev.push(['germoglia', i]); }
+  bevi(r, ok = 1) { const { c } = this, x = r % N, y = fl(r / N); for (let q = 1; q < 7; q++) for (let a = -q; a <= q; a++) for (const [u, v] of [[a, -q], [a, q], [-q, a], [q, a]]) { const j = (y + v) * N + x + u; if (c[j] === ACQUA) { if (ok) { c[j] = ARIA; this.h[j] = 0; } return j; } } return -1; }
+  cresci() {
+    const { c } = this; if (this.tick % 3) return; for (const v of this.viti) { if (v.n >= v.max || v.fine) continue; if (c[v.r] !== PIANTA && v.n) { v.fine = 1; continue; } if (!v.sete) { if (this.bevi(v.r) < 0) continue; v.sete = 3; } const U = -[N, -1, -N, 1][v.d], L = [1, N, -1, -N][v.d]; let j = v.i + U; const li = (k) => k === ARIA || k === ACQUA || k === VAPORE || k === STELLE || k === FOGLIA; if (!li(c[j])) { if (li(c[j + L])) j += L; else if (li(c[j - L])) j -= L; else { if (++v.f > 40) v.fine = 1; continue; } } v.sete--; c[j] = PIANTA; this.h[j] = 0; if (li(c[j + L])) { c[j + L] = PIANTA; this.h[j + L] = 0; } v.i = j; v.n++; if (v.n % 11 === 6) { const e = (v.n / 11) & 1 ? L : -L, o = e > 0 === L > 0 ? 1 : 0; for (let q = 1; q < 7; q++) { const a = j + e * (q + o), b = a + (q > 1 && q < 6 ? U : 0); if (!li(c[a])) break; c[a] = FOGLIA; this.h[a] = 0; if (b !== a && li(c[b])) { c[b] = FOGLIA; this.h[b] = 0; } } } if (v.n === v.max || v.n === 12) this.ev.push(['cresce', j]); }
+  }
+  // ------------------------------------------------------------ the bodies: Arin is a box that is always upright, the other one is a ball
+  get corpo() { return this.orli; }
+  segna() { const o = this.orli; o.fill(0); const p = this.p, r = p.r; for (let y = fl(p.y - r); y <= p.y + r; y++) for (let x = fl(p.x - r); x <= p.x + r; x++) if (x > 0 && y > 0 && x < N && y < N && H(x + 0.5 - p.x, y + 0.5 - p.y) < r - 0.3) o[y * N + x] = 1; this.box((i) => { o[i] = 1; }); }
+  // Arin's box, cell by cell, whichever way is down
+  box(f, dx = 0, dy = 0) { const a = this.a, lati = this.tha & 1, w = lati ? a.hh : a.w, h = lati ? a.w : a.hh, x0 = fl(a.x + dx - w + 0.5), x1 = fl(a.x + dx + w - 0.5), y0 = fl(a.y + dy - h + 0.5), y1 = fl(a.y + dy + h - 0.5); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < N && y < N) { if (f(y * N + x, x, y) === false) return false; } return true; }
+  // from "right, up" as one sees it to the grid
+  vede(u, v) { return [[u, -v], [v, u], [-u, v], [-v, -u]][this.tha]; }
+  urta(i) { const k = this.c[i]; return SOL[k] || this.g[i]; }
+  puo(dx, dy) { return this.box((i) => !this.urta(i), dx, dy); }
+  // grains that end up where somebody is standing go round them
+  scansa(f) { const { c } = this, q = []; f((i) => { const k = c[i]; if (k === SABBIA || k === CENERE || k === SEME || k === BRACE) q.push(i); }); if (!q.length) return 0; this.segna(); let n = 0; for (const i of q) { const x = i % N, y = fl(i / N); let ok = 0; for (let r = 1; r < 16 && !ok; r++) for (let a = -r; a <= r && !ok; a++) for (const [u, v] of [[a, -r], [a, r], [-r, a], [r, a]]) { const X = x + u, Y = y + v; if (X < 1 || Y < 1 || X > N - 2 || Y > N - 2) continue; const j = Y * N + X; if (c[j] === ARIA && !this.orli[j]) { this.sw(i, j); ok = 1; n++; break; } } } return n; }
+  // after a turn the box lies another way: find where it fits
+  libera() { const a = this.a; this.scansa((f) => this.box(f)); if (this.puo(0, 0)) return; for (let r = 1; r < 26; r++) for (let q = 0; q < 24; q++) { const g = (q / 24) * Math.PI * 2, x = Math.cos(g) * r, y = Math.sin(g) * r; if (this.dentro(a.x + x, a.y + y) && this.puo(x, y) && this.vista(a.x, a.y, a.x + x, a.y + y)) { a.x += x; a.y += y; return; } } for (let r = 1; r < 60; r++) for (let q = 0; q < 32; q++) { const g = (q / 32) * Math.PI * 2, x = Math.cos(g) * r, y = Math.sin(g) * r; if (this.dentro(a.x + x, a.y + y) && this.puo(x, y)) { a.x += x; a.y += y; return; } } }
+  dentro(x, y) { const X = fl(x), Y = fl(y); return X > 0 && Y > 0 && X < N && Y < N && this.sd[Y * N + X] < 0; }
+  // can one see (and reach) from here to there? only what never moves is in the way
+  vista(x0, y0, x1, y1) { const l = H(x1 - x0, y1 - y0), n = Math.ceil(l); for (let q = 1; q < n; q++) { const i = fl(y0 + ((y1 - y0) * q) / n) * N + fl(x0 + ((x1 - x0) * q) / n), k = this.c[i]; if (k === VETRO || k === OTTONE || k === FUORI || k === CRISTALLO || k === SUGHERO || k === GHIACCIO || k === RETE) return false; } return true; }
+  // in: {x: -1..1, y: -1..1, salta: pressed, tiene: held}
+  arin(dt, q) {
+    const a = this.a; if (this.rot) { a.terra = 0; return; } const { c } = this; let ac = 0, st = 0, pi = 0, n = 0, sc = 0; this.box((i) => { const k = c[i]; n++; if (k === ACQUA) ac++; else if (k === STELLE) st++; else if (k === PIANTA || k === FOGLIA) pi++; }); ac /= n; st /= n; a.acqua = ac; a.stelle = st; const [dgx, dgy] = this.vede(0, -1); this.box((i, x, y) => { if (c[(y + dgy) * N + x + dgx] === BRACE) sc++; }); a.scotta = sc;
+    let vx = a.vx, vy = a.vy; const nu = ac > 0.35, V = nu ? 32 : 46, acc = a.terra ? 480 : 300; vx += mx(-acc * dt, mn(acc * dt, q.x * V - vx)); if (pi && ab(q.y) > 0.3 && !a.appeso) a.appeso = 1; if (!pi || q.salta) a.appeso = 0; a.coy = a.terra ? 0.1 : a.coy - dt; a.buf = q.salta ? 0.12 : (a.buf || 0) - dt;
+    if (a.appeso) { vy = q.y * 34; vx = q.x * 24; } else { vy -= 330 * dt * (1 - ac * 1.18 - st * 2.3); if (!q.tiene && vy > 46 && a.salto) vy = 46; const dr = ac * 3 + st * 3; vy *= 1 - mn(0.9, dr * dt); if (nu && q.tiene) vy = mx(vy, mn(44, vy + 420 * dt)); if (ac + st > 0.3 && q.y < -0.3) vy = mn(vy, mx(-48, vy - 1100 * dt)); if (a.buf > 0 && (a.coy > 0 || pi)) { vy = 122; a.salto = 1; a.buf = a.coy = 0; this.ev.push(['salta']); } if (sc > 1 && a.terra) { vy = 84; this.ev.push(['scotta']); } } vy = mx(-170, mn(150, vy));
+    const era = a.terra, v0 = vy; a.terra = 0; this.scansa((f) => this.box(f)); const passi = Math.ceil(mx(ab(vx), ab(vy)) * dt / 0.9) || 1, sx = (vx * dt) / passi, sy = (vy * dt) / passi;
+    for (let k = 0; k < passi; k++) {
+      if (sx) { const [x, y] = this.vede(sx, 0); if (this.puo(x, y)) { a.x += x; a.y += y; } else { let ok = 0; if (era || nu || a.appeso || vy <= 0) for (let s = 1; s <= 6; s++) { const [e, f] = this.vede(sx, s); if (this.puo(...this.vede(0, s)) && this.puo(e, f)) { a.x += e; a.y += f; ok = 1; break; } } if (!ok) vx = 0; } }
+      if (sy) { const [x, y] = this.vede(0, sy); let bl = !this.puo(x, y); if (!bl && sy < 0 && !a.appeso && q.y > -0.5 && this.sopraFoglia(x, y)) bl = true; if (!bl) { a.x += x; a.y += y; } else { if (sy < 0) { a.terra = 1; a.salto = 0; const [e, f] = this.vede(0, -0.25); if (this.puo(e, f) && !this.sopraFoglia(e, f)) { a.x += e; a.y += f; } } vy = 0; } }
+    }
+    if (era && !a.terra && vy <= 0 && !a.appeso && !nu) for (let s = 1; s <= 5; s++) { const [x, y] = this.vede(0, -s); if (!this.puo(x, y) || this.sopraFoglia(x, y)) { const [e, f] = this.vede(0, -(s - 1)); a.x += e; a.y += f; a.terra = 1; vy = 0; break; } } if (a.terra && !era && v0 < -60) this.ev.push(['atterra', -v0]); if (ab(q.x) > 0.2) a.dir = Math.sign(q.x); a.vx = vx; a.vy = vy; this.spinge(q);
+  }
+  // leaves hold whoever comes from above
+  sopraFoglia(dx, dy) { const a = this.a, [gx, gy] = this.vede(0, -1), lati = this.tha & 1, e = [1, 0]; void e; let si = false; this.box((i, x, y) => { const k = this.c[i]; if (k !== FOGLIA && k !== PIANTA && k !== MENSOLA) return; const pie = lati ? ab(x + 0.5 + 0 * gx - (a.x + dx + gx * a.hh)) < 1.1 : ab(y + 0.5 - (a.y + dy + gy * a.hh)) < 1.1; if (pie && !this.copre(i)) si = true; }, dx, dy); return si; }
+  copre(i) { let s = false; this.box((j) => { if (j === i) { s = true; return false; } }); return s; }
+  spinge(q) { const a = this.a, p = this.p, [rx, ry] = this.vede(1, 0), [ux, uy] = this.vede(0, 1), dx = p.x - a.x, dy = p.y - a.y, u = dx * rx + dy * ry, v = dx * ux + dy * uy; this.tocca = 0; if (ab(v) > a.hh + p.r * 0.55 || ab(u) > a.w + p.r + 0.6) return; const s = ab(u) < 5 && q.x ? Math.sign(q.x) : Math.sign(u) || 1, pv = p.vx * rx + p.vy * ry; this.tocca = s; if (q.x * s > 0.2) { const k = mx(pv * s, mn(40, ab(a.vx) + 10)) * s - pv; p.vx += rx * k; p.vy += ry * k; } }
+  palla(dt) {
+    const p = this.p, { c } = this, [gx, gy] = this.verso; if (this.vinta) return; let ac = 0, st = 0, n = 0, br = 0, tc = 0; const r = p.r; for (let y = fl(p.y - r); y <= p.y + r; y++) for (let x = fl(p.x - r); x <= p.x + r; x++) { if (x < 1 || y < 1 || x > N - 2 || y > N - 2) continue; const d = H(x + 0.5 - p.x, y + 0.5 - p.y); if (d > r + 1.6) continue; const k = c[y * N + x]; if (k === BRACE && d < r + 1) br++; if (k === STELLE && d > r) tc++; if (d > r) continue; n++; if (k === ACQUA) ac++; else if (k === STELLE) st++; } ac /= n || 1; st /= n || 1; if (tc > 6) st = mx(st, 0.3); p.acqua = ac; p.stelle = st; if (br > 2 && !p.brucia) { p.brucia = 1; this.ev.push(['brucia']); }
+    const G = 330 * Math.max(-1.1, 1 - ac * 2 - st * 5); p.vx += gx * G * dt; p.vy += gy * G * dt; const dr = 1 - mn(0.9, (0.25 + (ac + st) * 4.5) * dt); p.vx *= dr; p.vy *= dr; const v = H(p.vx, p.vy); if (v > 150) { p.vx *= 150 / v; p.vy *= 150 / v; } const passi = Math.ceil((v * dt) / 0.8) || 1; p.terra = 0;
+    for (let q = 0; q < passi; q++) { p.x += (p.vx * dt) / passi; p.y += (p.vy * dt) / passi; for (let it = 0; it < 3; it++) { let nx = 0, ny = 0, w = 0, pen = 0; for (let y = fl(p.y - r - 1); y <= p.y + r + 1; y++) for (let x = fl(p.x - r - 1); x <= p.x + r + 1; x++) { const i = y * N + x; if (x >= 0 && y >= 0 && x < N && y < N && !(SOL[c[i]] || this.g[i] || c[i] === PIANTA || c[i] === MENSOLA)) continue; const cx = mx(x, mn(p.x, x + 1)), cy = mx(y, mn(p.y, y + 1)), d = H(p.x - cx, p.y - cy); if (d >= r) continue; const f = r - d; if (d > 0.001) { nx += ((p.x - cx) / d) * f; ny += ((p.y - cy) / d) * f; } else { nx -= gx * f; ny -= gy * f; } w++; if (f > pen) pen = f; } if (!w) break; const l = H(nx, ny) || 1; nx /= l; ny /= l; p.x += nx * mn(pen, 1); p.y += ny * mn(pen, 1); const vn = p.vx * nx + p.vy * ny; if (vn < 0) { const e = vn < -50 ? 1.22 : 1; p.vx -= nx * vn * e; p.vy -= ny * vn * e; if (vn < -60) this.ev.push(['tonfo', -vn]); } if (-(nx * gx + ny * gy) > 0.5) p.terra = 1; } }
+    const tx = -gy, ty = gx, vt = -(p.vx * tx + p.vy * ty); if (p.terra) { const f = 1 - mn(1, 1.5 * dt); let w = vt * f; if (ab(w) < 2.2) w = 0; const k = w - vt; p.vx -= tx * k; p.vy -= ty * k; } p.w = vt / r; p.a += p.w * dt; p.v = H(p.vx, p.vy);
+  }
+  // ------------------------------------------------------------ the jar
+  reach(x, y) { const a = this.a, d = H(x - a.x, y - a.y); return d < (this.E.braccio || 52) && this.vista(a.x, a.y, x, y); }
+  prendi(x, y, r = 5) { const { c } = this, v = this.vaso; if (v.n >= this.CAP || this.rot) return 0; const q = [], cn = {}; for (let Y = fl(y - r); Y <= y + r; Y++) for (let X = fl(x - r); X <= x + r; X++) { if (X < 1 || Y < 1 || X > N - 2 || Y > N - 2 || H(X + 0.5 - x, Y + 0.5 - y) > r) continue; const i = Y * N + X, k = c[i]; if (!SCI[k] || (v.n && k !== v.k) || !this.reach(X + 0.5, Y + 0.5)) continue; q.push(i); cn[k] = (cn[k] || 0) + 1; } if (!q.length) return 0; if (!v.n) v.k = +Object.keys(cn).sort((a, b) => cn[b] * (b === '5' ? 9 : 1) - cn[a] * (a === '5' ? 9 : 1))[0]; let n = 0; for (let t = 0; t < 40 && n < 9 && v.n < this.CAP; t++) { const i = q[fl(this.rnd() * q.length)]; if (c[i] !== v.k) continue; c[i] = ARIA; this.h[i] = 0; v.n++; n++; this.ult = i; } return n; }
+  versa(x, y, r = 2.6, mas = 5) { const { c } = this, v = this.vaso; if (!v.n || this.rot) return 0; this.segna(); let n = 0; for (let t = 0; t < 30 && n < mas && v.n; t++) { const a = this.rnd() * 6.283, q = Math.sqrt(this.rnd()) * r, X = fl(x + Math.cos(a) * q), Y = fl(y + Math.sin(a) * q); if (X < 1 || Y < 1 || X > N - 2 || Y > N - 2) continue; const i = Y * N + X; if (c[i] !== ARIA || this.orli[i] || !this.reach(X + 0.5, Y + 0.5)) continue; c[i] = v.k; this.t[i] = this.rnd() * 255; this.h[i] = 0; v.n--; n++; this.ult = i; if (v.k === SEME) break; } return n; }
+  // ------------------------------------------------------------ one sixtieth of a second
+  avanza(q = {}) { const dt = 1 / 60; this.ruota(dt); this.arin(dt, { x: q.x || 0, y: q.y || 0, salta: q.salta, tiene: q.tiene }); this.palla(dt); this.scansa((f) => { const p = this.p, r = p.r - 1; for (let y = fl(p.y - r); y <= p.y + r; y++) for (let x = fl(p.x - r); x <= p.x + r; x++) if (H(x + 0.5 - p.x, y + 0.5 - p.y) < r) f(y * N + x); }); this.segna(); this.passo(); this.passo(); this.traguardo(dt); }
+  traguardo(dt) { const f = this.E.fine, p = this.p; if (!f || this.vinta) return; const d = H(p.x - f[0], p.y - f[1]); this.vicino = d; if (d < f[2] && p.v < 34 && !this.rot) { this.fermo += dt; if (this.fermo > 0.8) { this.vinta = 1; this.ev.push(['vinta']); } } else this.fermo = mx(0, this.fermo - dt * 2); const o = this.E.oro; if (o && !this.oro) { const a = this.a; if (H(a.x - o[0], a.y - o[1]) < 9) { this.oro = 1; this.ev.push(['oro']); } } }
+  conta(k) { let n = 0; for (const v of this.c) if (v === k) n++; return n; }
+}

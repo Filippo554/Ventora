@@ -179,6 +179,12 @@ export class GamepadInput {
       if (this.hit(B.LB) || this.hit(B.LT)) this.tap('KeyQ'); if (this.hit(B.RB) || this.hit(B.RT)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.radio?.pad) g.radio.pad = null;
+    if (g.clessidra?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.clessidra.conta)) {
+      const R = g.clessidra, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) * Math.abs(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      R.pad = { rx: q(rx), ry: q(ry), prendi: this.btn(B.RT), versa: this.btn(B.LT), salta: this.btn(B.A), capo: this.hit(B.Y) ? 1 : 0 }; const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.2;
+      if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.clessidra?.pad) g.clessidra.pad = null;
     if (g.vaso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.vaso.pad = { x: q(lx), y: q(ly), rx: q(rx), ry: q(ry), gira: (this.btn(B.RB) ? 1 : 0) - (this.btn(B.LB) ? 1 : 0), tempo: this.btn(B.RT), a: this.btn(B.A), uno: this.hit(B.Y), un: this.hit(B.X), ok: this.hit(B.B) }; if (this.hit(B.START)) g.pause(); return;
     }

@@ -442,6 +442,12 @@ export const TRACKS = {
     lead: 'A4:2 C5:2 A4:2 F4:2 D5:2 F5:2 E5:3 r:1 C5:2 F5:2 E5:2 C5:2 F5:2 D5:2 G4:3 r:1 F5:2 A5:2 E5:2 C5:2 D5:2 F5:2 C5:3 r:1 D5:2 G5:2 E5:2 C5:2 A4:2 C5:2 F5:2 r:2',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 3, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'soft',
   },
+  // the Hourglass: somebody who is late, and does not mind any more
+  clessidra: {
+    bpm: 76, chords: 'C:4 Am:4 F:4 G:4 Em:4 Am:4 Dm:4 G:4 F:4 C:4 Dm:4 Am:4 F:4 G:4 C:4 C:4',
+    lead: 'r:1 E5:1 G5:1 C6:1 B5:1.5 A5:.5 E5:2 A5:1 C6:1 A5:1 F5:1 G5:3 r:1 r:1 G5:1 B5:1 E6:1 D6:1.5 C6:.5 A5:2 F5:1 A5:1 D6:1 C6:1 B5:3 r:1 C6:1 A5:.5 C6:.5 F6:1 E6:1 E6:1 D6:.5 C6:.5 G5:2 A5:1 F5:.5 A5:.5 D6:1 C6:1 B5:.5 C6:.5 A5:3 F5:1 A5:1 C6:1 A5:1 B5:1 D6:1 G5:2 E5:1 G5:1 C6:2 r:4',
+    leadInst: 'bell', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'soft',
+  },
   rad3: {
     bpm: 102, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
     lead: 'r:2 C6:1 A5:1 r:2 A5:1 F5:1 F5:3 D5:1 C5:4 r:2 A5:1 C6:1 E6:2 C6:2 D6:3 A#5:1 G5:4 F5:2 A5:2 A5:2 E5:2 D5:2 A#5:2 A5:4 A#5:2 D6:2 C6:2 G5:2 A5:3 C6:1 F5:4',

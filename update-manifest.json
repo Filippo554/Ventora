@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701012246",
- "build": 1798843605,
+ "version": "1.0.2701012357",
+ "build": 1798847834,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -263,6 +263,10 @@
   "assets/mondi/citta.webp": {
    "sha256": "ae8cf1cb476247cce3ac10f9bc0a457846dea83e92eb67f992bd4e30e5f843df",
    "size": 8150
+  },
+  "assets/mondi/clessidra.webp": {
+   "sha256": "f16e0130134bd4e3b03a3b2232cb124885f4f3854d9355927d1a10cacee22bdd",
+   "size": 15488
   },
   "assets/mondi/corda.webp": {
    "sha256": "96b9abfe2875458aad669db4cab5122ebeb6bee30dff57fefc322a8d1e3b482d",
@@ -633,12 +637,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "67b262213740b4cd07ae1a262bd5530595ac15fe6503f9dca2987044613f1b19",
-   "size": 9485584
+   "sha256": "6274181a8b0481f7bf7f3421053760338c755ccfe4c13b99303cc45eae524ed5",
+   "size": 9581717
   },
   "index.html": {
-   "sha256": "4777b57143985799c76e9bfbc9c2aa46337c15a38bac8c4dff84d1508b78caf2",
-   "size": 89757
+   "sha256": "6e13d60fc75af9447c1e654090128e943f3ce4233c750c0ea8f02b6e85bb89a1",
+   "size": 89943
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
