@@ -161,6 +161,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.drago.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), a: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A) || this.hit(B.B)) this.tap('Space'); if (this.hit(B.LT) || this.hit(B.LB) || this.hit(B.X) || this.hit(B.Y)) this.tap('KeyE'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.drago?.pad) g.drago.pad = null;
+    if (g.scarpe?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.scarpe.pad = { x: q(lx) || q(rx) || (this.btn(B.RIGHT) ? 1 : this.btn(B.LEFT) ? -1 : 0), y: q(-ly) || q(-ry) || (this.btn(B.UP) ? 1 : this.btn(B.DOWN) ? -1 : 0), a: this.btn(B.A) || this.btn(B.RT) || this.btn(B.X) }; if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.scarpe?.pad) g.scarpe.pad = null;
     if (g.onda?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0), su = this.btn(B.UP) ? 1 : this.btn(B.DOWN) ? -1 : 0, la = this.btn(B.RIGHT) ? 1 : this.btn(B.LEFT) ? -1 : 0; g.onda.pad = { x: q(lx) || la, y: q(-ly) || su, giu: this.btn(B.RT), fre: this.btn(B.LT), salta: this.hit(B.A), pr: this.btn(B.X) ? 0 : this.btn(B.Y) ? 1 : this.btn(B.B) ? 2 : -1 }; if (this.hit(B.START)) g.pause(); return;
     }

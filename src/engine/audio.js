@@ -403,6 +403,43 @@ export const TRACKS = {
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
   // above the clouds, on something that remembers how to fly
   // drops that wait
+  // a shop that taps its feet, five tunes for a hundred boxes, and the dance. All in C: whatever a game plays on top fits
+  scarpe1: {
+    bpm: 104, chords: 'C:4 Am:4 Dm:4 G:4 C:4 F:4 G:4 C:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:8',
+    lead: 'E5:.5 G5:.5 E5:.5 C5:.5 D5:1 r:1 C5:.5 E5:.5 A5:1 G5:2 F5:.5 A5:.5 F5:.5 D5:.5 E5:1 r:1 D5:.5 B4:.5 G4:1 r:2 E5:.5 G5:.5 C6:1 B5:.5 A5:.5 G5:1 A5:.5 F5:.5 C5:1 F5:2 G5:1 F5:.5 D5:.5 B4:1 D5:1 C5:2 r:2 A5:1.5 B5:.5 C6:1 A5:1 G5:1.5 E5:.5 B4:2 A5:.5 G5:.5 F5:1 A5:1 C6:1 G5:2 E5:2 D5:.5 E5:.5 F5:1 A5:1 F5:1 G5:1 D5:1 B4:1 G4:1 C5:3 r:5',
+    leadInst: 'pluck', counter: 'bell', pad: 'organ', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'levare', drums: 'soft',
+  },
+  scarpe2: {
+    bpm: 138, chords: 'C:4 G:4 C:4 G:4 F:4 C:4 D:4 G:4 C:4 E:4 Am:4 F:4 C:4 G:4 C:8',
+    lead: 'C5:.5 C5:.5 E5:.5 G5:.5 E5:1 C5:1 D5:.5 D5:.5 F5:.5 B5:.5 G5:1 D5:1 C5:.5 C5:.5 E5:.5 G5:.5 C6:1 G5:1 B5:.5 A5:.5 G5:.5 F5:.5 D5:2 A5:1 C6:.5 A5:.5 F5:1 C5:1 G5:1 C6:.5 G5:.5 E5:2 F#5:1 A5:.5 F#5:.5 D5:1 A5:1 G5:1 B4:1 D5:1 G5:1 E5:.5 G5:.5 C6:1 G5:.5 E5:.5 C5:1 E5:.5 G#5:.5 B5:1 G#5:.5 E5:.5 B4:1 A5:1 C6:1 E6:1 C6:1 A5:.5 F5:.5 A5:1 C6:2 G5:.5 E5:.5 C5:1 E5:1 G5:1 F5:.5 D5:.5 B4:1 D5:1 G4:1 C5:1 G4:1 C5:2 r:4',
+    leadInst: 'pluck', counter: 'flute', pad: 'organ', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
+  scarpe3: {
+    bpm: 146, chords: 'C:4 F:4 C:4 G:4 Am:4 F:4 G:4 C:4 F:4 G:4 Em:4 Am:4 Dm:4 G:4 C:8',
+    lead: 'G5:1 E5:.5 G5:.5 C6:1 G5:1 A5:1 F5:.5 A5:.5 C6:2 G5:1 E5:.5 G5:.5 E6:1 C6:1 D6:1 B5:1 G5:2 C6:.5 B5:.5 A5:1 E5:1 A5:1 F5:.5 G5:.5 A5:1 C6:2 B5:.5 C6:.5 D6:1 B5:1 G5:1 C6:3 r:1 A5:1 C6:1 F6:1 C6:1 B5:1 D6:1 G5:2 G5:.5 B5:.5 E6:1 B5:1 G5:1 A5:1 C6:1 E5:2 F5:.5 A5:.5 D6:1 A5:1 F5:1 G5:.5 B5:.5 D6:1 F6:1 D6:1 E6:1 D6:.5 C6:.5 C6:2 r:4',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  scarpe4: {
+    bpm: 158, chords: 'Am:4 Am:4 E:4 E:4 Am:4 Dm:4 E:4 Am:4 C:4 G:4 F:4 C:4 Dm:4 Am:4 E:4 Am:4',
+    lead: 'A4:.5 C5:.5 E5:.5 C5:.5 A4:.5 C5:.5 E5:1 A5:.5 G#5:.5 A5:.5 B5:.5 C6:1 A5:1 B5:.5 G#5:.5 E5:.5 G#5:.5 B5:1 E5:1 D5:.5 C5:.5 B4:.5 C5:.5 D5:1 E5:1 A4:.5 C5:.5 E5:.5 C5:.5 A5:1 E5:1 F5:.5 D5:.5 F5:.5 A5:.5 D6:1 A5:1 G#5:.5 B5:.5 G#5:.5 E5:.5 D5:1 B4:1 A4:1 E5:1 A5:2 C6:1 G5:.5 E5:.5 C5:1 G5:1 B5:1 G5:.5 D5:.5 B4:1 G5:1 A5:1 F5:.5 C5:.5 A4:1 F5:1 G5:1 E5:1 C5:2 D5:.5 F5:.5 A5:1 D6:1 A5:1 C6:1 A5:1 E5:2 G#5:.5 B5:.5 E5:1 G#5:1 B5:1 A5:1 E5:1 A4:2',
+    leadInst: 'brass', counter: 'pluck', pad: 'organ', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'levare', drums: 'levare',
+  },
+  scarpe5: {
+    bpm: 126, chords: 'Am:4 F:4 C:4 G:4 Am:4 Em:4 F:4 G:4 F:4 C:4 Dm:4 Am:4 F:4 G:4 C:8',
+    lead: 'E5:1 A5:.5 B5:.5 C6:1 A5:1 A5:1 F5:.5 G5:.5 A5:2 G5:1 E5:.5 G5:.5 C6:1 G5:1 D5:1 G5:1 B5:2 C6:1 A5:.5 C6:.5 E6:1 C6:1 B5:1 G5:1 E5:2 F5:.5 A5:.5 C6:1 A5:1 F5:1 G5:1 B5:1 D6:2 C6:1.5 A5:.5 F5:1 A5:1 G5:1.5 E5:.5 C5:1 E5:1 F5:1 D5:1 A5:2 C6:1 B5:1 A5:2 A5:.5 C6:.5 F5:1 A5:1 C6:1 B5:1 G5:1 D5:1 G5:1 C6:4 r:4',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  scarpe6: {
+    bpm: 150, chords: 'C:4 A:4 D:4 G:4 C:4 A:4 D:4 G:4 F:4 C:4 E:4 Am:4 D:4 G:4 C:8',
+    lead: 'E5:1.5 G5:.5 C6:1 G5:1 C#6:1.5 A5:.5 E5:2 D5:.5 F#5:.5 A5:1 C6:1 A5:1 B5:1 G5:1 D5:1 r:1 E5:.5 G5:.5 C6:1 E6:1 C6:1 C#6:.5 E6:.5 A5:1 G5:1 E5:1 F#5:1 A5:.5 F#5:.5 D5:1 C5:1 B4:1 D5:1 G5:2 A5:1.5 C6:.5 F6:1 C6:1 E6:1.5 C6:.5 G5:2 G#5:.5 B5:.5 E6:1 D6:1 B5:1 C6:1 A5:1 E5:2 F#5:.5 A5:.5 C6:1 D6:1 A5:1 B5:.5 A5:.5 G5:1 F5:1 D5:1 C5:1 G5:1 C6:2 r:4',
+    leadInst: 'brass', counter: 'flute', pad: 'organ', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  // one foot, two, ten, a hundred
+  scarpe7: {
+    bpm: 116, chords: 'C:8 C:4 C:4 C:4 Am:4 F:4 G:4 C:4 G:4 C:4 Em:4 F:4 C:4 Am:4 D:4 F:4 G:4 C:4 F:4 C:8',
+    lead: 'r:8 r:8 C5:1 E5:1 G5:2 E5:1 C5:1 A4:2 A4:.5 C5:.5 F5:1 A5:1 F5:1 G5:1 D5:1 B4:1 D5:1 E5:1 G5:1 C6:2 B5:1 G5:1 D5:2 E5:.5 G5:.5 C6:1 G5:1 E5:1 G5:.5 B5:.5 E6:1 B5:1 G5:1 A5:.5 C6:.5 F6:1 C6:1 A5:1 G5:1 C6:1 E6:2 C6:1 E6:1 A5:1 C6:1 F#5:1 A5:1 D6:2 C6:1 A5:1 F5:1 A5:1 B5:1 D6:1 G6:2 E6:1 C6:1 G5:1 C6:1 F6:1 A5:1 C6:2 C6:1 G5:1 C6:2 r:4',
+    leadInst: 'flute', counter: 'brass', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   onda1: {
     bpm: 118, chords: 'C:4 Am:4 F:4 G:4 C:4 Em:4 F:4 G:4 Am:4 F:4 C:4 G:4 F:4 G:4 C:8',
     lead: 'C5:.5 E5:.5 G5:1 A5:1 G5:1 E5:1.5 D5:.5 C5:2 F5:.5 A5:.5 C6:1 A5:1 F5:1 G5:3 r:1 C5:.5 E5:.5 G5:1 C6:1 B5:1 G5:1.5 E5:.5 B4:2 A5:1 F5:1 D5:1 F5:1 D5:3 r:1 E5:.5 A5:.5 C6:1 B5:1 A5:1 F5:1.5 A5:.5 C6:2 G5:1 E5:1 C5:1 E5:1 D5:1 G5:1 B5:2 A5:1 C6:1 F5:1 A5:1 B5:1 A5:1 G5:1 F5:1 E5:1 G5:1 C5:4 r:2',

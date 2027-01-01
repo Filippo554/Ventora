@@ -36,6 +36,7 @@ export const CLOAKS = {
   fuochi: { scarf: '#ffd890', name: 'Manto dei Fuochi', how: 'Esaudisci i sei desideri della Notte dei Fuochi', color: '#b8322e', look: { '1,1': '#1f2348', '0,1': '#ff8a3a' } },
   citta: { scarf: '#ffb84a', name: 'Manto delle Ombre Lunghe', how: 'Fai entrare tutti nella Città Senza Porte', color: '#2c3a5c', look: { '1,1': '#c9983f', '0,1': '#2f5a4a' } },
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
+  scarpe: { scarf: '#f0c050', name: 'Velluto del Sipario', how: 'Trova tutte e cento le scarpe di Centina, nello stivale del prato', color: '#a81c34', look: { '1,1': '#a81c34', '0,1': '#3a2a34' } },
   onda: { scarf: '#f6efe0', name: 'Telo del Bagnino', how: 'Porta Lunga a riva, sulla spiaggia di Oreste', color: '#d8402e', look: { '1,1': '#d8402e', '0,1': '#48c8c8' } },
   polvere: { scarf: '#f0c850', name: 'Coperta da Viaggio', how: 'Lava la Luna, con Genoveffa', color: '#b8342c', look: { '1,1': '#2f6a8a', '0,1': '#d85a44' } },
   freccia: { scarf: '#ffb84a', name: 'Mantello della Pioggia Ferma', how: 'Accendi la Grande Lucerna, con una freccia sola', color: '#35618c' },
