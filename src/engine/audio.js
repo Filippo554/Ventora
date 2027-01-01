@@ -401,6 +401,24 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // the quills have a tune, and then the pond has another one
+  ponte1: {
+    bpm: 104, chords: 'Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4 Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4',
+    lead: 'A4:.5 C5:.5 E5:1 D5:.5 C5:.5 E5:1 F5:.5 E5:.5 C5:1 A4:2 G4:.5 B4:.5 D5:1 B4:.5 D5:.5 G5:1 E5:1 C5:1 E5:2 A5:.5 G5:.5 E5:1 C5:.5 D5:.5 E5:1 F5:.5 E5:.5 D5:1 C5:1 A4:1 B4:.5 C5:.5 D5:1 E5:.5 D5:.5 B4:1 A4:3 r:1 r:32', due: 'r:32 E4:3 A4:1 C5:3 A4:1 B4:3 D5:1 G4:4 C5:3 E5:1 A4:3 C5:1 B4:2 G4:2 A4:3 r:1', dueInst: 'brass',
+    leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // the same evening, seen from both sides
+  ponte2: {
+    bpm: 72, chords: 'Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4 F:4 G:4 Em:4 Am:4 F:4 G:4 Am:4 Am:4',
+    lead: 'E4:3 A4:1 C5:3 A4:1 B4:3 D5:1 G4:4 C5:3 E5:1 A4:3 C5:1 B4:2 G4:2 A4:3 r:1 A4:2 C5:2 B4:2 D5:2 B4:2 G4:1 B4:1 A4:3 r:1 C5:2 F5:2 D5:2 B4:2 A4:3 r:1 r:4',
+    leadInst: 'flute', counter: 'bell', pad: 'pad', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null,
+  },
+  // both at once: they always fitted
+  ponte3: {
+    bpm: 112, chords: 'Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4 Am:4 F:4 G:4 C:4 Am:4 F:4 G:4 Am:4',
+    lead: 'A4:.5 C5:.5 E5:1 D5:.5 C5:.5 E5:1 F5:.5 E5:.5 C5:1 A4:2 G4:.5 B4:.5 D5:1 B4:.5 D5:.5 G5:1 E5:1 C5:1 E5:2 A5:.5 G5:.5 E5:1 C5:.5 D5:.5 E5:1 F5:.5 E5:.5 D5:1 C5:1 A4:1 B4:.5 C5:.5 D5:1 E5:.5 D5:.5 B4:1 A4:3 r:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 E5:1 F5:.5 E5:.5 C5:1 A4:2 G4:.5 B4:.5 D5:1 B4:.5 D5:.5 G5:1 E5:1 C5:1 E5:2 A5:.5 G5:.5 E5:1 C5:.5 D5:.5 E5:1 F5:.5 E5:.5 D5:1 C5:1 A4:1 B4:.5 C5:.5 D5:1 E5:.5 D5:.5 B4:1 A4:3 r:1', due: 'E4:3 A4:1 C5:3 A4:1 B4:3 D5:1 G4:4 C5:3 E5:1 A4:3 C5:1 B4:2 G4:2 A4:3 r:1 E4:3 A4:1 C5:3 A4:1 B4:3 D5:1 G4:4 C5:3 E5:1 A4:3 C5:1 B4:2 G4:2 A4:3 r:1', dueInst: 'brass',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 2, 1, 2, 3, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
   // a kite, and all that blue
   strappo1: {
     bpm: 108, chords: 'G:4 C:4 Em:4 D:4 G:4 G:4 Am:4 G:4 Em:4 C:4 Am:4 G:4 Em:4 G:4 D:4 G:4',
@@ -1228,6 +1246,7 @@ export class AudioEngine {
   buildEvents(tr) {
     const d = tr.def; const ev = [];
     for (const e of tr.lead.ev) for (const n of e.n) ev.push({ t: e.t, i: d.leadInst, n, d: e.d * tr.spb, v: 1, L: 'lead' });
+    if (d.due) for (const e of seq(d.due).ev) for (const n of e.n) ev.push({ t: e.t, i: d.dueInst, n, d: e.d * tr.spb, v: 0.85, L: 'due' }); // a second tune, as good as the first
     // counter-melody: a chord tone a third to a sixth under each longer lead note, on a second voice
     const counterInst = d.counter || (d.leadInst === 'flute' ? 'bell' : d.leadInst === 'bell' ? 'flute' : 'strings');
     const chordAt = (t) => { let c = tr.ch.ev[0].c; for (const x of tr.ch.ev) if (x.t <= t + 1e-6) c = x.c; return c; };

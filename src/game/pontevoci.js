@@ -1,0 +1,43 @@
+// What is said about the bridge. Detto, a starling, only says what he has heard somebody say: he borrows every phrase. The notebook is Arin's.
+const D = (t) => ({ s: 'Detto', t }), T = (t) => ({ s: 'Taccuino', t });
+export const VOCI = {
+  incontro: [
+    D('«Buongiorno, buongiorno! Il pesce è fresco?»'),
+    T('Uno storno su un cartello. Ripete le frasi degli altri: questa l\'ha presa al mercato.'),
+    D('«Chi ha chiuso il ponte? Chi ha chiuso il ponte?» ... «Io no.» «Io no.» «Io no.»'),
+    T('Ha una borsa a tracolla piena di foglietti. Sopra ci sono segni che non conosco. Certi dritti come spilli, certi tondi come gocce.'),
+    D('«Qui ci vorrebbe qualcuno che li capisce tutti e due.»'),
+    T('Questa non so a chi l\'ha sentita dire. Però mi guarda.')],
+  entra: ['Andiamo al ponte', 'Un\'altra volta'],
+  ancora: ['«Torno subito!» ... «Torno subito!» ... Chissà chi l\'aveva detto.', '«E tu, di che riva sei?»'],
+  poi: ['«Ho capito.» ... Gli piace ripeterla. È l\'unica che è sua.', 'Nella borsa adesso ci sono foglietti con segni dritti e tondi insieme.', '«Posta! Posta per l\'altra riva!»'],
+  stelle: 'Ventuno stelle! Parli due lingue come chi ci è nato. Detto prova a dirlo in tutte e due, e si annoda la lingua.',
+  prima: {
+    spine: [T('Questa è la riva degli istrici. Scrivono con un aculeo, e con un aculeo si fanno solo righe dritte.'), T('Nessuno mi spiega niente, e fanno bene: non capirei. Però se mi avvicino, continuano a parlare fra loro. Posso <b>guardare</b>.'), D('«Guarda e impara, guarda e impara!» ... «Costa tre gemme.»')],
+    stagno: [T('L\'altra riva. Qui stanno i rospi: scrivono col dito bagnato, e viene tutto tondo.'), T('Sono passando di fianco al cancello. C\'è un buco nel muro largo così. In tutto questo tempo nessuno ci è passato.'), D('«Non si può! C\'è scritto!» «Dove?» «Sulla pietra!»')],
+    sportello: [T('Oggi stanno tutti vicino al cancello, di qua e di là. A ognuno manca qualcosa che gli altri hanno.'), T('Se trovo le ultime parole, posso portare io le frasi da una parte all\'altra. Attenzione all\'<b>ordine</b>: dalle due parti non è lo stesso.')],
+    no: [T('Ieri è andata bene. Oggi hanno cominciato a dirsi di no.'), T('Un NO è una parola sola, però bisogna vedere <b>a quale parola si attacca</b>. Se sbaglio lato, dico il contrario.'), D('«No!» «No cosa?» «No!»')],
+    sera: [T('La sera si chiama la gente a casa. Da una parte e dall\'altra, alla stessa ora, con la stessa voce.'), T('Nonna Spina e nonno Gozzo invece non rientrano. Guardano il cancello. Lo fanno da settant\'anni, dicono. Ognuno dalla sua parte.')],
+    pietra: [T('La pietra davanti al cancello. Gli istrici passano alla larga. I rospi ci hanno messo una sedia, vicino, per aspettare.'), T('Segni antichi: nessuno li scrive più così. Ma a guardarli bene somigliano a tutti e due.'), D('«C\'è scritto!» «C\'è scritto!»')],
+    virgola: [T('Quattro parole giuste, e settant\'anni sbagliati. Su quella pietra non manca una parola. Manca un <b>respiro</b>.'), T('Ho il gesso. Devo solo decidere dove prendere fiato.')],
+  },
+  pagina: { spine: 'Cinque parole. Mettono sempre il verbo per ultimo: «io pane dare».', stagno: 'I rospi il verbo lo dicono subito: «dare io pesce». Poi il resto, con calma.', sportello: 'Adesso so chiamare le stesse cose da tutte e due le parti. Si può cominciare.', no: 'Gli istrici mettono il NO <b>dopo</b> la parola. I rospi lo mettono <b>prima</b>. Tutto qui, e cambia tutto.', sera: 'CASA e AMICO si somigliano, di qua e di là. Chissà se lo sanno.', pietra: 'TU, VENIRE, NO, PAURA. Le so tutte e quattro. E adesso?' },
+  dopo: {
+    spine: [T('Gli ho passato il fuoco, mi hanno passato il pane. Nella borsa di Detto è finito un foglietto dritto dritto.'), D('«Tu pane dare!» «Tu pane dare!»'), T('Temo di avergli insegnato a chiedere la merenda.')],
+    stagno: [T('I rospi cantano sempre, anche quando chiedono l\'acqua. La parola per «dare» qui è una mano aperta, tonda. Di là era una scatola con una freccia.'), T('È la stessa mano.')],
+    sportello: [T('Il primo fuoco sull\'altra riva. Il primo fiore innaffiato su questa. È passato tutto dalle mie mani, e non pesava niente.'), D('«Grazie!» ... Questa l\'ha detta in due lingue, e nessuno gliel\'aveva insegnata in nessuna delle due.')],
+    no: [T('I rospi hanno paura del fuoco. Gli istrici hanno paura dell\'acqua. Se lo sono detto, e si sono rimasti simpatici.'), T('Non capirsi non era la parte difficile. La parte difficile era pensare che gli altri non volessero.')],
+    sera: [T('Un piccolo rospo ha detto AMICO a un piccolo istrice. Con le parole mie, ma l\'ha detto.'), T('Poi sono andati a dormire. Nonna Spina e nonno Gozzo no.')],
+    pietra: [T('L\'hanno incisa in due, da piccoli. Lui faceva i tondi e lei i dritti. Volevano scrivere una cosa che capissero tutti.'), T('E l\'hanno capita tutti. In due modi.'), T('Lei ha letto: <b>«Tu non venire: paura»</b>. E non è più venuta. Lui ha letto: <b>«Tu vieni: niente paura»</b>. E l\'ha aspettata.'), T('Tutte le sere.')],
+  },
+  legge: { I: 'Come la leggono gli <b>istrici</b>? A quale parola si attacca il loro NO?', R: 'E i <b>rospi</b>? A quale parola si attacca il loro NO?' },
+  sbaglia: { I: 'Gli istrici mettono il NO dopo la parola. Quale parola ha il NO subito dopo?', R: 'I rospi mettono il NO prima della parola. Quale parola ha il NO subito prima?' },
+  respiro: [null, '«Tu. Venire no paura.» Si guardano la punta dei piedi. Non era lì.', null, '«Tu venire no. Paura.» Tremano tutti, da tutte e due le parti. È quello che hanno letto per settant\'anni.'],
+  virgola: [T('«Tu vieni. Niente paura.» Adesso si legge in un modo solo.'), T('Di là nonno Gozzo si è alzato. Sta dicendo qualcosa. Ha la voce di chi se la prepara da un pezzo.')],
+  apre: [T('Il cancello non era chiuso a chiave. Nessuno aveva mai provato.')],
+  amico: [T('Lei lo ha detto nella lingua di lui. Lui nella lingua di lei. Nello stesso momento, così nessuno dei due ha sentito l\'altro.'), T('Hanno riso. Anche quello non c\'era bisogno di tradurlo.')],
+  fine: [T('Detto mi guarda. Apre il becco, lo richiude. Nessuno sta parlando: non ha niente da ripetere.'), D('Ho capito.'), T('Questa non l\'aveva detta nessuno.')],
+  dono: [D('«Per te! Per te!» ... «Da parte di tutti e due!»'), T('Un mantello. Una metà è cucita dritta, l\'altra metà è cucita tonda. In mezzo la cucitura va un po\' a caso, e tiene benissimo.')],
+  oggi: [T('Il cancello è aperto, ma le parole non si aprono mica da sole. C\'è la posta di oggi.')],
+  capisce: ['Ha capito benissimo!', 'Parola per parola.', 'Detto e fatto.', 'Come se fosse di casa.'],
+};
