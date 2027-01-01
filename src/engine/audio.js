@@ -401,6 +401,22 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // one hand, the other hand, and a lot of air
+  corda1: {
+    bpm: 108, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 Bm:4 G:4 D:4 A:4 G:4 A:4 D:4 D:4',
+    lead: 'D5:1 F#5:1 A5:1.5 G5:.5 E5:1 A4:1 C#5:2 D5:1 F#5:1 B5:1.5 A5:.5 G5:2 D5:2 F#5:1 A5:1 D6:1.5 C#6:.5 A5:1 E5:1 C#5:2 B4:1 D5:1 G5:1 B5:1 A5:3 r:1 B5:1.5 A5:.5 F#5:1 D5:1 G5:1 A5:1 B5:2 A5:1.5 F#5:.5 D5:1 A4:1 E5:3 r:1 G5:1 B5:1 D6:1 B5:1 C#6:1 A5:1 E5:1 A5:1 D6:4 r:4',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  corda2: {
+    bpm: 84, bar: 4, chords: 'Bm:4 G:4 D:4 A:4 Bm:4 G:4 Em:4 F#:4 G:4 A:4 D:4 Bm:4 Em:4 F#:4 Bm:4 Bm:4',
+    lead: 'F#5:2 B5:1 D6:1 B5:3 r:1 A5:1.5 F#5:.5 D5:1 F#5:1 E5:3 r:1 F#5:2 B5:1 D6:1 E6:2 D6:1 B5:1 G5:1.5 F#5:.5 E5:1 G5:1 F#5:3 r:1 G5:1 B5:1 D6:2 C#6:1 A5:1 E5:2 F#5:1 A5:1 D6:1 A5:1 F#5:3 r:1 G5:1 E5:1 B4:1 E5:1 A#4:1 C#5:1 F#5:2 B5:4 r:4',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'bell', arpRate: 0.5, bass: 'long', drums: null,
+  },
+  corda3: {
+    bpm: 66, bar: 4, chords: 'D:4 G:4 D:4 A:4 Bm:4 G:4 Em:4 A:4 D:4 F#m:4 G:4 D:4 G:4 A:4 D:4 D:4',
+    lead: 'A4:2 D5:1 F#5:1 G5:3 r:1 F#5:1.5 E5:.5 D5:1 A4:1 C#5:3 r:1 D5:2 F#5:1 B5:1 A5:1.5 G5:.5 D5:2 E5:1 G5:1 B5:1 G5:1 A5:3 r:1 F#5:1 A5:1 D6:2 C#6:1 A5:1 F#5:2 B5:1 G5:1 D5:1 G5:1 F#5:3 r:1 G5:1 B5:1 D6:1 B5:1 A5:1 E5:1 C#5:1 E5:1 D5:4 r:4',
+    leadInst: 'strings', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   // clay, fire, and what is made of the two of them
   crepe1: {
     bpm: 88, bar: 4, chords: 'G:4 Em:4 C:4 D:4 G:4 Bm:4 C:4 D:4 Em:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',

@@ -130,6 +130,10 @@ export class GamepadInput {
       const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.crepe.pad = { x: q(lx), y: q(-ly), rx: q(rx), ry: q(ry), a: this.btn(B.A) || this.btn(B.RT), b: this.btn(B.B) || this.btn(B.LT) }; if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.X)) this.tap('Space'); if (this.hit(B.RB)) this.tap('KeyE'); if (this.hit(B.LB)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.crepe?.pad) g.crepe.pad = null;
+    if (g.corda?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); g.corda.pad = { x: q(lx) || q(rx), y: q(-ly) || q(-ry), l: this.btn(B.LT) || this.btn(B.LB), r: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.B)) this.tap('KeyS'); if (this.hit(B.START)) g.pause(); return;
+    }
+    if (g.corda?.pad) g.corda.pad = null;
     // the long line: the stick walks, A held lays, B takes back, Y gives the push
     if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.16; g.fila.pad = { posa: this.btn(B.A), corri: this.btn(B.RT) || this.btn(B.LT) }; this.hold('KeyQ', this.btn(B.B)); if (this.hit(B.Y)) this.tap('KeyF'); if (this.hit(B.X)) this.tap('KeyR'); if (this.hit(B.START)) g.pause(); return;
