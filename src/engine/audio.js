@@ -431,6 +431,27 @@ export const TRACKS = {
     lead: 'C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G5:.5 r:.5 B5:.5 r:.5 D6:1 C6:.5 B5:.5 A5:.5 r:.5 C6:.5 r:.5 E6:1 D6:.5 C6:.5 B5:.5 r:.5 G5:.5 r:.5 E5:1 G5:1 F5:1 A5:1 C6:1 A5:1 G5:1 C6:1 E6:2 D6:1 A5:1 F5:1 A5:1 G5:1 B5:1 D6:2 C5:.5 r:.5 E5:.5 r:.5 G5:1 F5:.5 E5:.5 G#5:.5 r:.5 B5:.5 r:.5 E6:1 D6:.5 B5:.5 C6:1 E6:1 A5:2 A5:1 C6:1 F6:2 E6:1 C6:1 G5:1 E5:1 F5:1 D5:1 B4:1 D5:1 C5:1 E5:1 G5:1 C6:1 C6:2 r:2',
     leadInst: 'pluck', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 3], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
   },
+  // the Dream Customs: the night shift on tiptoe, the nights with a lamp, the lullaby (dog1 slowed down until it is one), and breakfast
+  dog1: {
+    bpm: 100, chords: 'Dm:4 Dm:4 Gm:4 Dm:4 A#:4 F:4 Gm:4 A:4 Dm:4 Dm:4 Gm:4 Dm:4 A#:4 A:4 Dm:4 Dm:4',
+    lead: 'D5:.5 r:.5 F5:.5 r:.5 E5:.5 D5:.5 A4:1 D5:.5 E5:.5 F5:.5 r:.5 A5:1 r:1 G5:.5 r:.5 A#5:.5 r:.5 A5:.5 G5:.5 D5:1 F5:1 E5:.5 D5:.5 A4:1 r:1 D5:.5 F5:.5 A#5:1 A5:.5 G5:.5 F5:1 A5:1 F5:.5 C5:.5 F5:1 r:1 G5:.5 F5:.5 E5:.5 D5:.5 A#4:1 D5:1 C#5:1 E5:1 A5:1 r:1 D5:.5 r:.5 F5:.5 r:.5 E5:.5 D5:.5 A4:1 D5:.5 E5:.5 F5:.5 r:.5 A5:1 r:1 G5:.5 r:.5 A#5:.5 r:.5 A5:.5 G5:.5 D5:1 A5:1 F5:.5 D5:.5 F5:1 r:1 A#5:1 A5:.5 G5:.5 F5:1 D5:1 E5:.5 G5:.5 F5:.5 E5:.5 C#5:1 A4:1 D5:1 A4:.5 F4:.5 D4:1 r:1 r:4',
+    leadInst: 'pluck', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'walk', drums: 'soft',
+  },
+  dog2: {
+    bpm: 80, chords: 'Gm:4 D#:4 Cm:4 D:4 Gm:4 A#:4 Cm:4 D:4 D#:4 A#:4 Cm:4 Gm:4 Cm:4 D:4 Gm:4 Gm:4',
+    lead: 'G4:.5 r:.5 A#4:.5 r:.5 A4:.5 G4:.5 D5:1 G5:1.5 F5:.5 D#5:2 C5:.5 D#5:.5 G5:1 F5:.5 D#5:.5 C5:1 D5:2 r:2 A#4:.5 r:.5 D5:.5 r:.5 G5:1 F#5:.5 G5:.5 F5:2 D5:1 r:1 D#5:1 C5:1 G5:1.5 D#5:.5 D5:1 F#5:1 A5:1 r:1 G5:1 A#5:1 A5:.5 G5:1.5 F5:1 D5:1 A#4:1 r:1 C5:.5 D#5:.5 G5:1 D#5:1 C5:1 D5:2 A#4:1 r:1 D#5:1 F5:.5 D#5:.5 C5:1 D#5:1 D5:.5 C5:.5 A4:1 F#4:1 A4:1 G4:3 r:1 r:4',
+    leadInst: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 1, bass: 'ostinato', drums: 'passo',
+  },
+  dog3: {
+    bpm: 76, bar: 3, chords: 'F:3 A#:3 F:3 C:3 Dm:3 A#:3 Gm:3 C:3 F:3 A#:3 F:3 A:3 Dm:3 Gm:3 C:3 F:3',
+    lead: 'F4:1 A4:1 C5:1 D5:2 C5:1 A4:2 F4:1 G4:3 F4:1 A4:1 D5:1 F5:2 D5:1 A#4:2 D5:1 C5:3 F4:1 A4:1 C5:1 D5:2 F5:1 C5:2 A4:1 C#5:3 D5:1 F5:1 A5:1 G5:2 D5:1 E5:1 D5:1 C5:1 F4:3',
+    leadInst: 'bell', pad: 'pad', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
+  dog4: {
+    bpm: 104, chords: 'D:4 D:4 G:4 D:4 Bm:4 F#m:4 G:4 A:4 D:4 D:4 G:4 D:4 G:4 A:4 D:4 D:4',
+    lead: 'D5:.5 r:.5 F#5:.5 r:.5 E5:.5 D5:.5 A4:1 D5:.5 E5:.5 F#5:.5 r:.5 A5:1 r:1 G5:.5 r:.5 B5:.5 r:.5 A5:.5 G5:.5 D5:1 F#5:1 E5:.5 D5:.5 A4:1 r:1 B4:.5 D5:.5 F#5:1 B5:.5 A5:.5 F#5:1 A5:1 F#5:.5 C#5:.5 F#5:1 r:1 G5:.5 F#5:.5 E5:.5 D5:.5 B4:1 D5:1 C#5:1 E5:1 A5:1 r:1 D5:.5 r:.5 F#5:.5 r:.5 E5:.5 D5:.5 A4:1 D5:.5 E5:.5 F#5:.5 r:.5 A5:1 D6:1 B5:.5 r:.5 D6:.5 r:.5 B5:.5 A5:.5 G5:1 A5:1 F#5:.5 D5:.5 F#5:1 r:1 B5:1 A5:.5 G5:.5 F#5:1 E5:1 C#5:.5 E5:.5 A5:.5 G5:.5 E5:1 C#5:1 D5:1 F#5:.5 A5:.5 D6:1 r:1 r:4',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   vaso1: {
     bpm: 92, bar: 3, chords: 'G:3 C:3 G:3 D:3 Em:3 C:3 Am:3 D:3 G:3 C:3 G:3 B:3 Em:3 C:3 D:3 G:3',
     lead: 'B4:1 D5:1 G5:1 E5:2 D5:1 B4:3 A4:3 B4:1 E5:1 G5:1 A5:2 G5:1 E5:1.5 C5:.5 E5:1 D5:3 B4:1 D5:1 G5:1 E5:2 G5:1 B5:2 A5:1 F#5:3 G5:1 F#5:1 E5:1 E5:1 D5:1 C5:1 B4:1 A4:2 G4:3',
