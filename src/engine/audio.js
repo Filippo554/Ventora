@@ -403,6 +403,36 @@ export const TRACKS = {
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
   // above the clouds, on something that remembers how to fly
   // drops that wait
+  onda1: {
+    bpm: 118, chords: 'C:4 Am:4 F:4 G:4 C:4 Em:4 F:4 G:4 Am:4 F:4 C:4 G:4 F:4 G:4 C:8',
+    lead: 'C5:.5 E5:.5 G5:1 A5:1 G5:1 E5:1.5 D5:.5 C5:2 F5:.5 A5:.5 C6:1 A5:1 F5:1 G5:3 r:1 C5:.5 E5:.5 G5:1 C6:1 B5:1 G5:1.5 E5:.5 B4:2 A5:1 F5:1 D5:1 F5:1 D5:3 r:1 E5:.5 A5:.5 C6:1 B5:1 A5:1 F5:1.5 A5:.5 C6:2 G5:1 E5:1 C5:1 E5:1 D5:1 G5:1 B5:2 A5:1 C6:1 F5:1 A5:1 B5:1 A5:1 G5:1 F5:1 E5:1 G5:1 C5:4 r:2',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  onda2: {
+    bpm: 76, chords: 'Am:4 F:4 C:4 G:4 Am:4 Dm:4 E:4 E:4 F:4 C:4 Dm:4 Am:4 F:4 E:4 Am:8',
+    lead: 'A4:1 C5:1 E5:2 F5:1 E5:1 C5:2 G5:1.5 E5:.5 C5:2 D5:3 r:1 E5:1 A5:1 C6:2 A5:1 F5:1 D5:2 E5:1 G#5:1 B5:2 E5:3 r:1 C6:1 A5:1 F5:2 G5:1 E5:1 C5:2 D5:1 F5:1 A5:2 E5:2 C5:2 A4:1 C5:1 F5:2 E5:1 D5:1 B4:2 A4:6 r:2',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long',
+  },
+  onda3: {
+    bpm: 128, chords: 'D:4 G:4 A:4 D:4 Bm:4 G:4 A:4 A:4 G:4 D:4 Em:4 A:4 D:4 A:4 D:8',
+    lead: 'D5:.5 F#5:.5 A5:.5 F#5:.5 B5:1 A5:1 G5:.5 B5:.5 D6:1 B5:1 G5:1 E5:.5 A5:.5 C#6:1 A5:2 F#5:3 r:1 D5:.5 F#5:.5 B5:1 A5:1 F#5:1 G5:1 B5:1 D6:2 C#6:1 B5:1 A5:1 G5:1 E5:3 r:1 B5:1 G5:1 D5:1 G5:1 A5:1 F#5:1 D5:2 G5:1 E5:1 B4:1 E5:1 C#5:1 E5:1 A5:2 F#5:.5 A5:.5 D6:1 A5:1 F#5:1 G5:1 E5:1 C#5:2 D5:1 F#5:1 D5:4 r:2',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'festa',
+  },
+  onda4: {
+    bpm: 92, chords: 'Em:4 C:4 G:4 D:4 Em:4 Am:4 B:4 B:4 C:4 G:4 Am:4 Em:4 C:4 B:4 Em:8',
+    lead: 'B5:2 G5:1 E5:1 E5:1 G5:1 C6:2 B5:1.5 A5:.5 G5:2 F#5:3 r:1 G5:1 B5:1 E6:2 C6:1 A5:1 E5:2 D#5:1 F#5:1 B5:2 A5:1 F#5:2 r:1 E5:1 G5:1 C6:2 D6:1 B5:1 G5:2 A5:1 C6:1 E5:2 G5:2 E5:2 C5:1 E5:1 G5:2 F#5:1 D#5:1 B4:2 E5:6 r:2',
+    leadInst: 'bell', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: 'soft',
+  },
+  onda5: {
+    bpm: 140, chords: 'Dm:4 Dm:4 Bb:4 C:4 Dm:4 Gm:4 A:4 A:4 Bb:4 F:4 Gm:4 Dm:4 Bb:4 A:4 Dm:8',
+    lead: 'D5:1 A5:2 G5:.5 F5:.5 E5:1 F5:1 D5:2 Bb4:1 D5:1 F5:1.5 Bb5:.5 A5:1 G5:1 E5:2 D5:1 A5:1 D6:2 Bb5:1 G5:1 D5:2 C#5:1 E5:1 A5:2 G5:1 E5:1 C#5:1 r:1 F5:1 Bb5:1 D6:2 C6:1.5 A5:.5 F5:2 G5:1 Bb5:1 D5:2 A5:2 F5:2 D5:1 F5:1 Bb5:2 A5:1 G5:1 E5:1 C#5:1 D5:6 r:2',
+    leadInst: 'strings', counter: 'bell', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'battle',
+  },
+  onda6: {
+    bpm: 80, chords: 'C:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:4 E:4 Am:4 F:4 C:4 G:4 C:8',
+    lead: 'C5:1 E5:1 G5:2 A5:1 G5:1 D5:2 E5:1 A5:1 C6:2 B5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:2 E5:2 D5:1 F5:1 A5:2 G5:3 r:1 C5:1 E5:1 G5:1 C6:1 B5:1 G#5:1 E5:2 A5:1 C6:1 E6:2 C6:1 A5:1 F5:2 G5:1.5 E5:.5 C5:2 D5:1 B4:1 G4:2 C5:6 r:2',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'long',
+  },
   polvere1: {
     bpm: 92, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Bb:4 F:4 C:4 Bb:4 C:4 F:8',
     lead: 'C5:1.5 D5:.5 F5:2 A5:1.5 G5:.5 F5:2 D5:1.5 F5:.5 Bb5:2 G5:3 r:1 C5:1.5 D5:.5 F5:1 A5:1 C6:2 A5:2 Bb5:1 A5:1 G5:1 F5:1 G5:3 r:1 A5:1.5 F5:.5 D5:2 F5:1.5 D5:.5 Bb4:2 C5:1 F5:1 A5:2 G5:3 E5:1 D5:1 F5:1 Bb5:2 A5:1 G5:1 E5:2 F5:6 r:2',
@@ -1521,6 +1551,10 @@ export class AudioEngine {
   // the trunk: a hiss, a body, and what it drums on (k = on, c = it hits something, b = which mouth)
   getto(k, c = 0, b = 0) {
     if (!this.ctx || !this.ambGain) return; if (!this.gettoBed) { if (!k) return; this.gettoBed = { su: this.bed(1.15, [['highpass', 1500, 0.6], ['lowpass', 7200, 0.6]]), co: this.bed(0.8, [['bandpass', 720, 0.8]]), ur: this.bed(0.55, [['bandpass', 300, 1.1]]) }; } const t = this.ctx.currentTime, { su, co, ur } = this.gettoBed, v = b === 2 ? 0.5 : 1; su.g.gain.setTargetAtTime(k * v * (b === 0 ? 0.2 : 0.26), t, k ? 0.05 : 0.09); co.g.gain.setTargetAtTime(k * v * 0.34, t, k ? 0.05 : 0.1); ur.g.gain.setTargetAtTime(k * c * v * 0.5, t, 0.07); su.f[0].frequency.setTargetAtTime([2300, 1400, 900][b], t, 0.06); co.f[0].frequency.setTargetAtTime([980, 620, 420][b] * (1 + 0.08 * Math.sin(t * 9)), t, 0.06);
+  }
+  // a wave that never stops breaking: k how near, t how much one is inside it, v how fast the board goes (0 = silence)
+  ondata(k, t = 0, v = 0) {
+    if (!this.ctx || !this.ambGain) return; if (!this.ondaBed) { if (!k) return; this.ondaBed = { ro: this.bed(0.45, [['lowpass', 240, 0.7]]), sc: this.bed(1.0, [['bandpass', 900, 0.5]]), ta: this.bed(1.5, [['highpass', 2600, 0.5]]) }; } const c = this.ctx.currentTime, { ro, sc, ta } = this.ondaBed, q = k ? 0.25 : 0.5; ro.g.gain.setTargetAtTime(k * (0.75 + 0.5 * t), c, q); ro.f[0].frequency.setTargetAtTime(220 + 160 * t, c, 0.2); sc.g.gain.setTargetAtTime(k * (0.3 - 0.12 * t), c, q); sc.f[0].frequency.setTargetAtTime(900 - 520 * t + 90 * Math.sin(c * 0.7), c, 0.2); ta.g.gain.setTargetAtTime(k * Math.min(0.22, v * 0.22), c, 0.06); ta.f[0].frequency.setTargetAtTime(2000 + v * 1800, c, 0.08);
   }
   // the cart: a rumble that rises with speed, and the iron that sings in the curves (0 = silence)
   cart(k, v = 0, bend = 0) {
