@@ -149,7 +149,9 @@ export class Mondi {
     for (const e of g.overworld.entities) if (e.flag && e.lid) { e.opened = !!S.flags[e.flag]; e.lid.rotation.x = e.opened ? -1.9 : 0; }
     await g.startPlaying('village', true, true); g.overworld.sky.time = m.ora; const n = m.chi && m.chi(g), p = g.player, C = g.overworld.collision; let x, z, yaw;
     if (n) { const a = n.yaw || 0; x = n.pos.x + Math.sin(a) * 1.9; z = n.pos.z + Math.cos(a) * 1.9; yaw = a + Math.PI; } else { [x, z] = m.dove(g); yaw = p.yaw; }
-    p.setPos(x, n ? C.heightAt(x, z, n.pos.y + 1.2) : g.overworld.terrain.heightAt(x, z), z, yaw); p.lastSafe.copy(p.pos); g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); this.qui = id; g.saveGame(); await wait(500); g.mode = 'play'; await g.ui.fade(false, 700); g.ui.areaTitle(m.nome, m.t); await wait(1500); if (g.mode === 'play' && g.level === g.overworld) await m.fa(g);
+    p.setPos(x, n ? C.heightAt(x, z, n.pos.y + 1.2) : g.overworld.terrain.heightAt(x, z), z, yaw); p.lastSafe.copy(p.pos); g.camRig.snapBehind(p); g.camRig.pivot.copy(p.pos); this.qui = id; g.saveGame(); await wait(500); g.mode = 'play'; await g.ui.fade(false, 700); g.ui.areaTitle(m.nome, m.t); await wait(1500);
+    for (let k = 0; k < 300 && this.qui === id && g.mode !== 'play' && g.mode !== 'title'; k++) await wait(100); // somebody is still talking: the world can wait, but it must open
+    if (this.qui === id && g.mode === 'play' && g.level === g.overworld) await m.fa(g);
   }
   // back in the valley: how to go to another one
   update(dt = 0) { const g = this.game; if (!this.on || !this.qui) { if (this.scritto) this.tempo(null); return; }
