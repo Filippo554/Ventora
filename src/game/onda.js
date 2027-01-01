@@ -13,13 +13,13 @@ import { arto, sciogli } from '../entities/tremolo.js';
 import { mats } from '../entities/osteria.js';
 import { Tavola, Corrente } from './tavola.js';
 import { Pilota } from './ondabot.js';
-import { VOCI, COSE, LU, OR } from './ondavoci.js';
+import { VOCI, COSE, LU, OR, SOGLIE, TUBO } from './ondavoci.js';
 import { wait } from './flute.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, S = Math.sin, K = Math.cos, hyp = Math.hypot, V1 = V(), V2 = V(), V3 = V(), V4 = V(), V5 = V(), UP = V(0, 1, 0), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), MX = new THREE.Matrix4(), E1 = new THREE.Euler(), T1 = terna(), T2 = terna();
 const st = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, dolce = (u) => u * u * (3 - 2 * u), st3 = (n) => [1, 2, 4].map((b) => (n & b ? '★' : '☆')).join(''), conta = (n) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1), fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'), caso = (l) => l[Math.floor(Math.random() * l.length)];
 export const LIDO = [92, 3, PI / 2]; // a high chair on the sand, to the east, where somebody has been looking at the water for thirty years
-const NN = MARI.length, OGGI = NN, TUTTE = Object.keys(COSE), TEMI = ['onda1', 'onda2', 'onda3', 'onda4', 'onda5', 'onda6'], SOGLIE = [50000, 60000, 70000, 80000, 90000, 100000], TUBO = [14, 16, 17, 18, 19, 20];
+const NN = MARI.length, OGGI = NN, TUTTE = Object.keys(COSE), TEMI = ['onda1', 'onda2', 'onda3', 'onda4', 'onda5', 'onda6'];
 const giorno = (d = new Date()) => d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
 export class OndaLunga {
   static MARI = MARI;

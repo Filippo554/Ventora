@@ -1,5 +1,7 @@
 // The Long Wave. She never puts a full stop, because she is afraid of what comes after it. He has put too many.
 export const LU = 'Lunga', OR = 'Oreste';
+// what each sea asks for its shells: points, and seconds inside her
+export const SOGLIE = [45000, 55000, 60000, 65000, 72000, 80000], TUBO = [14, 16, 18, 20, 22, 24];
 // what was lost, and whose it is: [name, the wave remembers where she took it, who is on the beach, what they say]
 export const COSE = {
   aquilone: ['un aquilone', 'Quello stava scappando da solo… io gli ho solo dato un passaggio…', 'pia', 'Pia', 'Il mio aquilone! Mi avevano detto che era andato a vedere il mare. Ed era vero!'],
