@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701010905",
- "build": 1798794335,
+ "version": "1.0.2701011012",
+ "build": 1798798334,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -304,6 +304,10 @@
    "sha256": "b1904f51bddb8001e7904ab53a1e226ef4da5cf70983f1553cc85426ee31baa2",
    "size": 23396
   },
+  "assets/mondi/freccia.webp": {
+   "sha256": "3cc921fa4eb174b020d7a4d74bd46606ea1317079e71c19c8782c3d2f3d8eb74",
+   "size": 17044
+  },
   "assets/mondi/fuochi.webp": {
    "sha256": "c40d102898297914183f4d4bfaf44cdb5075f0ad1109dd1e6f4c9cf605647fbf",
    "size": 22444
@@ -592,17 +596,21 @@
    "sha256": "c7a8a864a5e5ccc8b87d902ba15f8adc92bb4ee11aca841165c7ded892a16242",
    "size": 5771539
   },
+  "assets/voci/3.mp3": {
+   "sha256": "2c905edc85f296bc411f7e6fefe03fd8489a8a3d96368132387038b2cee784a2",
+   "size": 6735356
+  },
   "game.js": {
-   "sha256": "8846cc4ae44a69cdc87fe47674a9385463d1106b23e70d55e5d6ff8109d16296",
-   "size": 8236753
+   "sha256": "9f535b5849a8bae7bbcf4962e84e51818afb39a8e498362376df89a7f1cb5bf2",
+   "size": 8337687
   },
   "index.html": {
-   "sha256": "2b93722a5c1462cc4bb9e43964c4ee991385bb6734a8aa3f0259f1014835e1e6",
-   "size": 87767
+   "sha256": "cec234d6791b3d760e127739d38d8f94dc2e0a28fdb40ee628644317a16c29c6",
+   "size": 88016
   },
   "voices.json": {
-   "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",
-   "size": 17330
+   "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
+   "size": 21387
   },
   "voices.mp3": {
    "sha256": "2f7cf4869aa58e8be50acb0ed5f92ab4e630b1b798884210a804008b954e938e",
