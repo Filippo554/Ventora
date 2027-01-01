@@ -157,6 +157,9 @@ export class GamepadInput {
     if (g.cortile?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0), dx = (this.btn(B.RIGHT) ? 1 : 0) - (this.btn(B.LEFT) ? 1 : 0), dy = (this.btn(B.UP) ? 1 : 0) - (this.btn(B.DOWN) ? 1 : 0); inp.axis.x = q(lx) || dx; inp.axis.y = q(-ly) || dy; inp.axis.on = !!(inp.axis.x || inp.axis.y); g.cortile.pad = { tiro: this.btn(B.X), corre: this.btn(B.RT) || this.btn(B.RB) }; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.B)) this.tap('Space'); if (this.hit(B.Y)) this.tap('KeyQ'); if (this.hit(B.START)) g.pause(); return;
     }
+    if (g.scacchi?.on && g.mode === 'play' && !g.ui.choiceResolve) {
+      const a = inp.axis; a.x = clamp1(lx); a.y = clamp1(-ly); a.on = Math.hypot(a.x, a.y) > 0.3; for (const [q, k] of [['UP', 'KeyW'], ['DOWN', 'KeyS'], ['LEFT', 'KeyA'], ['RIGHT', 'KeyD'], ['A', 'KeyE'], ['X', 'Space'], ['B', 'KeyQ'], ['Y', 'KeyF'], ['RB', 'Tab']]) if (this.hit(B[q])) this.tap(k); if (this.hit(B.LB)) this.tap('Tab'); if (this.hit(B.START)) g.pause(); return;
+    }
     if (g.cortile?.pad) { g.cortile.pad = null; inp.axis.on = false; }
     // the long line: the stick walks, A held lays, B takes back, Y gives the push
     if (g.fila?.on && g.mode === 'play' && !g.ui.choiceResolve) {
