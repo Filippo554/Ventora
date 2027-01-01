@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701010757",
- "build": 1798790266,
+ "version": "1.0.2701010905",
+ "build": 1798794335,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -287,6 +287,10 @@
   "assets/mondi/discesa.webp": {
    "sha256": "d22132e361e8542e16ee67965b0594e0b2a21e9ce599c506bf6862af92ce1a44",
    "size": 12902
+  },
+  "assets/mondi/drago.webp": {
+   "sha256": "b2cac6d7d4d8d73a1e7e11c18cbcb418e5d37049b77186c0724b752122aa9be1",
+   "size": 20018
   },
   "assets/mondi/erba.webp": {
    "sha256": "9e6dc8934e6c0c8d0f25d5a509cc26546987c7351273a9e7aa73ab294084cf5f",
@@ -589,12 +593,12 @@
    "size": 5771539
   },
   "game.js": {
-   "sha256": "796c5199a62a7221ac806094f6d0120364f1d7955769d9bb7d6d1dc60094d811",
-   "size": 8084649
+   "sha256": "8846cc4ae44a69cdc87fe47674a9385463d1106b23e70d55e5d6ff8109d16296",
+   "size": 8236753
   },
   "index.html": {
-   "sha256": "6ba302f182e4c243afe141d6d1aafc333874b20b9477379fd73aa9624565411f",
-   "size": 87537
+   "sha256": "2b93722a5c1462cc4bb9e43964c4ee991385bb6734a8aa3f0259f1014835e1e6",
+   "size": 87767
   },
   "voices.json": {
    "sha256": "f562d7ed07da06e0caaeb36affb2a04e65cfee66977e450bcff4e6dc57e82a93",
