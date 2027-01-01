@@ -36,7 +36,7 @@ export class Anziano {
   via() { this.obj.removeFromParent(); this.obj.traverse((m) => { if (m.isMesh || m.isInstancedMesh) m.geometry.dispose(); }); for (const m of this.pe) m.dispose(); }
 }
 // skin over a shape described by a distance: one vertex for every cell the surface crosses
-function pelle(f, a, b, n) {
+export function pelle(f, a, b, n) {
   const d = [0, 1, 2].map((i) => (b[i] - a[i]) / n[i]), nx = n[0] + 1, ny = n[1] + 1, F = new Float32Array(nx * ny * (n[2] + 1)), I = (x, y, z) => x + nx * (y + ny * z); for (let z = 0; z <= n[2]; z++) for (let y = 0; y <= n[1]; y++) for (let x = 0; x <= n[0]; x++) F[I(x, y, z)] = f(a[0] + x * d[0], a[1] + y * d[1], a[2] + z * d[2]);
   const P = [], ix = new Int32Array(F.length).fill(-1), T = [], C = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k & 1, (k >> 1) & 1, k >> 2]), E = []; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) if (C[i].reduce((s, v, k) => s + Math.abs(v - C[j][k]), 0) === 1) E.push([C[i], C[j]]);
   for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++) { let c = 0; const s = [0, 0, 0]; for (const [p, q] of E) { const u = F[I(x + p[0], y + p[1], z + p[2])], v = F[I(x + q[0], y + q[1], z + q[2])]; if (u < 0 === v < 0) continue; const k = u / (u - v); c++; for (let i = 0; i < 3; i++) s[i] += p[i] + (q[i] - p[i]) * k; } if (c) { ix[I(x, y, z)] = P.length / 3; P.push(a[0] + (x + s[0] / c) * d[0], a[1] + (y + s[1] / c) * d[1], a[2] + (z + s[2] / c) * d[2]); } }

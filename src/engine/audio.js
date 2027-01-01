@@ -401,6 +401,42 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // above the clouds, on something that remembers how to fly
+  drago1: {
+    bpm: 116, chords: 'Dm:4 Bb:4 F:4 C:4 Dm:4 Gm:4 A:4 Dm:4 F:4 C:4 Gm:4 Dm:4 Bb:4 C:4 A:4 Dm:4',
+    lead: 'D5:1.5 E5:.5 F5:1 A5:1 G5:1 F5:1 D5:2 C5:1 F5:1 A5:1.5 G5:.5 E5:3 G5:1 F5:1.5 E5:.5 D5:1 F5:1 G5:1 Bb5:1 A5:1 G5:1 E5:1 C#5:1 E5:1 A5:1 D5:4 A5:2 C6:1 A5:1 G5:1.5 E5:.5 C5:2 Bb5:1.5 A5:.5 G5:1 Bb5:1 A5:2 F5:1 D5:1 D5:1 F5:1 Bb5:1 D6:1 C6:1.5 Bb5:.5 G5:1 E5:1 A5:1 G5:.5 F5:.5 E5:1 C#5:1 D5:4',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // every note comes back with an edge
+  drago2: {
+    bpm: 122, chords: 'Em:4 C:4 D:4 Bm:4 Em:4 Am:4 B:4 Em:4 G:4 D:4 C:4 Em:4 Am:4 C:4 B:4 Em:4',
+    lead: 'E5:.5 G5:.5 B5:1 E6:1 D6:1 C6:1 B5:.5 A5:.5 G5:2 F#5:.5 A5:.5 D6:1 C6:1 A5:1 B5:3 r:1 E5:.5 G5:.5 B5:1 G5:1 E5:1 A5:1 C6:1 E6:1 C6:1 B5:1 D#5:1 F#5:1 A5:1 G5:3 r:1 D6:1.5 B5:.5 G5:1 D5:1 F#5:1 A5:1 D6:2 E6:1 D6:.5 C6:.5 G5:1 C6:1 B5:3 r:1 C6:1 A5:1 E5:1 A5:1 G5:1 C6:1 E6:1 D6:1 B5:1 F#5:1 D#5:1 B4:1 E5:3 r:1',
+    leadInst: 'bell', counter: 'strings', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // a wood that breathes in four
+  drago3: {
+    bpm: 108, chords: 'C:4 Am:4 F:4 G:4 C:4 Em:4 F:4 G:4 Am:4 F:4 C:4 G:4 F:4 Em:4 Dm:4 C:4',
+    lead: 'E5:2 G5:2 C6:1.5 B5:.5 A5:2 A5:1 G5:1 F5:1 A5:1 G5:3 D5:1 E5:2 G5:1 C6:1 B5:2 G5:2 A5:1 C6:1 F5:1 A5:1 G5:3 r:1 C6:2 A5:1 E5:1 F5:1 A5:1 C6:2 G5:1.5 E5:.5 C5:1 E5:1 D5:3 G5:1 A5:1.5 G5:.5 F5:1 C5:1 G5:1 B5:1 E5:2 F5:1 D5:1 A4:1 D5:1 C5:3 r:1',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // where the hours are made, by the dozen
+  drago4: {
+    bpm: 128, chords: 'Gm:4 Eb:4 Bb:4 F:4 Gm:4 Cm:4 D:4 Gm:4 Bb:4 F:4 Eb:4 Gm:4 Cm:4 Eb:4 D:4 Gm:4',
+    lead: 'G5:1 Bb5:.5 A5:.5 G5:1 D5:1 Eb5:1 G5:1 Bb5:2 D6:1 Bb5:.5 C6:.5 D6:1 F5:1 A5:2 C6:2 Bb5:1 A5:.5 G5:.5 D5:1 G5:1 Eb5:1 G5:1 C6:1 Eb6:1 D6:1 A5:1 F#5:1 D5:1 G5:3 r:1 D6:1.5 C6:.5 Bb5:1 F5:1 A5:1 C6:1 F5:2 G5:1 Bb5:1 Eb6:1 D6:1 D6:2 Bb5:1 G5:1 C6:1 Eb5:1 G5:1 C6:1 Bb5:1 G5:1 Eb5:1 Bb4:1 A4:1 D5:1 F#5:1 A5:1 G5:3 r:1',
+    leadInst: 'strings', counter: 'brass', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // whoever puts things out works to this
+  drago5: {
+    bpm: 124, chords: 'Am:4 F:4 Dm:4 E:4 Am:4 C:4 F:4 E:4 Dm:4 Am:4 Bb:4 F:4 Dm:4 F:4 E:4 Am:4',
+    lead: 'A4:1 C5:.5 B4:.5 A4:1 E5:1 F5:1.5 E5:.5 C5:2 D5:1 F5:.5 E5:.5 D5:1 A5:1 G#5:2 E5:2 A4:1 C5:.5 B4:.5 A4:1 E5:1 G5:1.5 E5:.5 C5:2 F5:1 A5:1 C6:1 A5:1 B5:2 G#5:1 E5:1 F5:1.5 E5:.5 D5:1 A4:1 C5:1 E5:1 A5:2 Bb5:1 A5:.5 G5:.5 F5:1 D5:1 C5:1 F5:1 A5:2 D5:1 F5:1 A5:1 D6:1 C6:1 A5:1 F5:1 C5:1 B4:1 E5:1 G#5:1 B5:1 A5:3 r:1',
+    leadInst: 'brass', counter: 'strings', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  // the same tune as the first night, and now everybody is awake
+  drago6: {
+    bpm: 124, chords: 'D:4 A:4 Bm:4 G:4 D:4 F#m:4 G:4 A:4 Bm:4 G:4 D:4 A:4 G:4 D:4 A:4 D:4',
+    lead: 'D5:1.5 E5:.5 F#5:1 A5:1 C#6:1 B5:1 A5:2 D6:1 C#6:1 B5:1 F#5:1 G5:3 B5:1 A5:1.5 B5:.5 D6:1 F#5:1 A5:1 C#6:1 F#5:2 G5:1 B5:1 D6:1 B5:1 C#6:2 A5:2 B5:1.5 C#6:.5 D6:1 F#6:1 E6:1 D6:1 B5:2 A5:1 D6:1 F#5:1 A5:1 E5:3 A5:1 B5:1.5 A5:.5 G5:1 D5:1 F#5:1 A5:1 D6:2 C#6:1 B5:1 A5:1 E5:1 D5:4',
+    leadInst: 'strings', counter: 'flute', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   // two chairs, one game, all the time in the world
   scacchi1: {
     bpm: 92, chords: 'Am:4 G:4 C:4 Dm:4 F:4 C:4 E:4 Am:4 C:4 F:4 F:4 G:4 Am:4 F:4 E:4 Am:4',
