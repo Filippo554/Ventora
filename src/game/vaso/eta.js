@@ -3,13 +3,13 @@ import { clamp } from '../../engine/noise.js';
 const H = Math.hypot, S = Math.sin, K = Math.cos;
 export const COPERTA = [0.42, 0.34, 0.2]; // where Mina reads: x, z, radius
 export const ETA = [
-  { id: 'seme', nome: 'Il Seme', da: 0, a: 10, chi: 'Mina, sei anni', voglia: 'Un albero dritto, più alto della bandiera', misura: 'dritto' },
-  { id: 'ombra', nome: 'L\'Ombra', da: 10, a: 26, chi: 'Mina, ventidue anni', voglia: 'Ombra sulla coperta, a mezzogiorno', misura: 'ombra' },
+  { id: 'seme', nome: 'Il Seme', da: 0, a: 10, chi: 'Mina, quattro anni', voglia: 'Un albero dritto, più alto della bandiera', misura: 'dritto' },
+  { id: 'ombra', nome: 'L\'Ombra', da: 10, a: 26, chi: 'Mina, quattordici anni', voglia: 'Ombra sulla coperta, a mezzogiorno', misura: 'ombra' },
   { id: 'casa', nome: 'La Casa', da: 26, a: 40, chi: 'Mina e Tobia', voglia: 'Un ramo robusto e disteso, per farci una casa', misura: 'casa' },
-  { id: 'ponte', nome: 'Il Ponte', da: 40, a: 54, chi: 'Nilo, il figlio', voglia: 'Un altro ramo così, dall\'altra parte del tronco', misura: 'ponte' },
-  { id: 'neve', nome: 'La Grande Neve', da: 54, a: 66, chi: 'tutto il paese', voglia: 'Rami leggeri: viene una neve che li spezza', misura: 'neve' },
-  { id: 'seccume', nome: 'Il Seccume', da: 66, a: 80, chi: 'Mina, settantasei anni', voglia: 'Tagliare il grigio prima che arrivi al tronco', misura: 'seccume' },
-  { id: 'fiore', nome: 'La Fioritura', da: 80, a: 100, chi: 'Mina, novantasei anni', voglia: 'Vederlo fiorire, e un buco di cielo sopra la coperta', misura: 'fiore' },
+  { id: 'ponte', nome: 'Il Ponte', da: 40, a: 56, chi: 'Nilo, nove anni', voglia: 'Una casa tutta sua, sul ramo dall\'altra parte', misura: 'ponte' },
+  { id: 'neve', nome: 'La Grande Neve', da: 56, a: 68, chi: 'tutto il paese', voglia: 'Rami leggeri: viene una neve che li spezza', misura: 'neve' },
+  { id: 'seccume', nome: 'Il Seccume', da: 68, a: 82, chi: 'Mina, settantadue anni', voglia: 'Tagliare il grigio prima che arrivi al tronco', misura: 'seccume' },
+  { id: 'fiore', nome: 'La Fioritura', da: 82, a: 100, chi: 'Mina, ottantasei anni', voglia: 'Vederlo fiorire, e un buco di cielo sopra la coperta', misura: 'fiore' },
 ];
 const CASA = { rmin: 0.016, y0: 0.38, y1: 1.75, libero: 0.15, dalT: 0.2 };
 export const SU = [0, 1, 0];
