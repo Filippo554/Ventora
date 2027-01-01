@@ -1,0 +1,45 @@
+// What is said in the music box. Mina dances, and has opinions; Capitan Tric has the regulations.
+const M = 'Mina', T = 'Capitan Tric', m = (x) => ({ s: M, t: x }), t = (x) => ({ s: T, t: x });
+export const VOCI = {
+  incontro: [
+    m('E uno, e due, e tre. E uno, e due... oh. C\'è pubblico.'),
+    m('Mina. Ballerina. Porcellana, prima scelta. Ballo in questo carillon da <b>cent\'anni</b>, sempre lo stesso valzer, sempre da sola.'),
+    m('Senti come si ferma? Ta-ta-taaa, e poi niente. Manca il <b>finale</b>. Una volta c\'era. Poi il cilindro ha perso le punte, una alla volta.'),
+    m('Le note sono ancora lì dentro, sparse per il palco. Ma un giro di cilindro dura <b>dodici secondi</b>, e in dodici secondi una persona sola non fa in tempo.'),
+    m('Ci vorrebbe una compagnia. Almeno in sei. Io però vedo solo te. Va bene: cominciamo da te, e poi da te, e poi da te.'),
+  ],
+  entra: ['Entro nel carillon', 'Un\'altra volta'],
+  ancora: ['Il cilindro è carico. La compagnia sei tu. Anche la fila dietro sei tu.', 'Ho fatto altri novemila giri, mentre non c\'eri. Uguali. Entra, ti prego.'],
+  poi: ['Adesso il valzer finisce. Poi c\'è un silenzio. Poi ricomincia. Il silenzio è la parte che preferisco.', 'Tric ha riscritto il regolamento. Articolo uno: «Si può aggiungere». Articolo due: «Tic».', 'C\'è un <b>giro libero</b>, se hai voglia: nessuna nota da cercare. Solo ballare, una statuina dopo l\'altra.'],
+  stelle: 'Tutte le stelle. Il Capitano le ha contate a tempo di marcia. Ne ha trovate due in più, ma erano bottoni.',
+  prima: {
+    primo: [m('Benvenuti! Al plurale, tra poco capirai. Regola della casa: un giro di cilindro, e poi <b>tutto torna com\'era</b>.'), m('Tutto, tranne te. Quello che fai in un giro, una <b>statuina</b> lo rifarà in tutti i giri dopo. Uguale, al decimo di secondo.'), m('Quella grata si apre solo se qualcuno sta sul bottone rosso. E la nota sta dietro la grata. Vedi il problema?'), m('Nel primo giro fai la persona che sta sul bottone. Nel secondo, quella che passa.')],
+    grate: [t('Altolà. Tic. Capitan Tric, guardia del carillon. Mi risulta che sul palco ci sia <b>una ballerina</b>. Una. L\'inventario parla chiaro.'), m('Capitano, è la mia compagnia.'), t('È la stessa persona, quattro volte. Tic. Non so in che casella scriverlo.'), m('Due grate, due colori. Ognuna vuole il suo bottone.')],
+    scalino: [m('La nota è finita sopra il pacco. Alto il pacco. Bassi noi.'), m('Una persona si può <b>piegare</b>, e un\'altra salirle sulla schiena. È una cosa che si fa tra amici. O tra sé e sé.')],
+    vetro: [m('Attenzione adesso. Le note sono di <b>vetro</b>. Se cadono, si rompono. Poi tornano, ma che spavento.'), m('Sotto l\'arco non si passa con le mani piene. Quindi la nota la devi <b>lanciare</b>, oltre il buco. A qualcuno che la prende.'), m('Io conosco una sola persona abbastanza in gamba. Dovrebbe essere già dall\'altra parte.')],
+    capitano: [t('Di qui non si passa. Tic. Mi sposto soltanto se suona la <b>campanella</b>.'), m('Davvero, Capitano? E perché?'), t('Perché quando suona la campanella qualcuno apre il coperchio. Una volta era una bambina. Veniva tutte le sere. Io corro a vedere.'), t('...Non è mai lei. Però corro. Tic.')],
+    passaparola: [m('Due buchi, adesso. Da qui a là in fondo la nota non ci arriva, con un lancio solo.'), m('Ti dico un trucco da teatro: si può <b>lanciare anche a mani vuote</b>. Sembra una sciocchezza. Ma la statuina lo rifarà.'), m('E se nel giro dopo qualcuno le mette una nota tra le mani... capisci? Bisogna fidarsi di chi viene dopo. Che sei tu.')],
+    accordo: [m('Una campanella è una nota. Tre campanelle, <b>tutte insieme</b>, sono un accordo. La teca si apre solo con quello.'), t('Devono suonare nello stesso istante. Tic. Vi darei il tempo io, ma non sono autorizzato a divertirmi.'), m('Guarda la riga in alto: ogni statuina lascia un segno quando fa qualcosa. Serve per andare insieme.')],
+    giostra: [m('Oh, questa la conosco. Gira. Gira tutto il giorno. È il mio mestiere.'), m('Il bottone rosso gira con il disco: chi ci sale sopra si fa portare. Il blu è nel mezzo, e il passaggio tra i paletti si muove.'), m('Mi chiedono sempre se mi gira la testa. No. Mi gira tutto il resto.')],
+    compagnia: [m('Ultima scena. Due note, due bottoni, un pacco, un buco. Serve la compagnia <b>al completo</b>.'), t('Ho preparato l\'appello. Arin? Arin? Arin? Arin? Arin? Tic. Tutti presenti.'), m('Capitano, lei sta sorridendo.'), t('È la vernice.')],
+    valzer: [m('Le note ci sono tutte. Sai che cosa vuol dire? Che questa volta il valzer potrebbe <b>finire</b>.'), m('Non ho mai ballato fino in fondo con qualcuno. Mi serve la compagnia intera, in cerchio intorno a me.'), m('<b>Segui la luce</b> sul pavimento. Sei giri, sei statuine. Non importa se sbagli un passo: in un cerchio non si nota.')],
+    libera: [m('Nessuna nota da prendere, nessuna grata. Un palco, e tu. Quante volte vuoi.'), m('Ogni statuina è uno strumento. In <b>dieci</b> fate un\'orchestra. Il Capitano ha già cambiato due volte la pelle del tamburo.')],
+  },
+  dopo: {
+    primo: [m('Hai visto? In cent\'anni, su questo palco, non avevo mai visto due persone fare due cose <b>diverse</b>.'), m('La senti, la melodia? Ha una nota in più. Piccola. In fondo a destra.')],
+    grate: [t('Ho risolto. Tic. Nell\'inventario ho scritto: «Arin, serie di». Come i cucchiaini.')],
+    scalino: [m('Molto pratico. Poco elegante, ma molto pratico.'), m('A me non è mai venuto in mente di chiedere a qualcuno di piegarsi un momento. Forse perché non c\'era nessuno.')],
+    vetro: [m('Presa al volo! Da te, a te. Con fiducia, per giunta.'), m('Io una volta sono caduta. Vedi la riga, qui sulla guancia? Mi ha rimessa in piedi il Capitano. Dice di no, ma è stato lui.')],
+    capitano: [t('Sono corso. Non c\'era nessuno. C\'eri tu. Tic.'), t('...Che poi, a pensarci, tu <b>hai</b> aperto il coperchio.'), m('Capitano?'), t('È la polvere. Ho la polvere negli occhi dipinti.')],
+    passaparola: [m('Hai lanciato il niente, e il niente è arrivato pieno. È la cosa più bella che ho visto fare da ferma. E io sto ferma benissimo.')],
+    accordo: [t('Il tempo era buono. Tic. Il mio era migliore, ma non lo stavo tenendo. Ufficialmente.'), m('Batteva il piede, Capitano.'), t('Era un guasto.')],
+    giostra: [m('Io sul disco non ci posso andare. Il mio <b>perno</b> è avvitato. Ballerina, perno, molla: tutto un pezzo.'), m('No, non mi dispiace. Cioè. Non me l\'aveva mai chiesto nessuno.')],
+    compagnia: [m('Tutte. Le abbiamo prese tutte. Il cilindro ha di nuovo le sue punte.'), t('Il regolamento dice che qui ogni giro è uguale a quello prima. Tic. Ho controllato. Non è più vero da nove stanze.')],
+  },
+  fatica: [m('Si può anche chiedere. Io la scena la so a memoria: premi il tasto dell\'<b>aiuto</b>, e una statuina d\'oro ti fa vedere una parte.')],
+  // the waltz
+  sei: [m('Uno, due, tre, quattro, cinque, sei. Guardali. Guardati. Siete in cerchio.'), m('Adesso ci vuole qualcuno che balli nel mezzo. E lo so, sono io. Ma io <b>giro</b>. Non ballo. È diverso.'), t('Il regolamento, articolo uno. Tic. «La ballerina resta sul perno.»'), m('Lo so, Capitano.'), t('L\'ho scritto io.'), t('L\'ho scritto perché avevo paura di restare di guardia a una scatola vuota.'), t('...Tic. Ho qui la chiave inglese. Da novantasei anni. Non si muova.')],
+  scesa: [m('Oh.'), m('È freddo, il pavimento. È <b>bellissimo</b>.'), m('Arin. Questo giro lo faccio io. Mi porti?')],
+  fine: [m('...'), m('È finito. Il valzer è finito. Hai sentito? L\'ultima nota c\'era, e dopo non c\'era più niente.'), m('Che cosa strana, una fine. Credevo facesse paura. Invece è il posto dove si fa l\'inchino.'), t('Brava. Tic. Bravi. Tutti e sei. Tutta la serie.'), m('Capitano, quello è un tamburo o il suo cuore?'), t('Sono cose regolamentari.'), m('E adesso può ricominciare. Ma stavolta so dove sta andando.')],
+  dono: [m('Guarda che cosa ho trovato sotto il mio perno: era lì da cent\'anni, a fare spessore. Un <b>cuore</b>. Non mi serviva per girare, mi sa.'), m('E questo <b>mantello</b> l\'ha cucito il Capitano con la fodera del coperchio. Dice che l\'ha trovato. Con l\'ago ancora attaccato.'), m('Una delle statuine è rimasta con me. La prima, quella rossa. Balla un po\' rigida. Ma ha un modo di contare fino a tre che conosco.')],
+};

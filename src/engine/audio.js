@@ -401,6 +401,17 @@ export const TRACKS = {
   // the dovecote: a waltz in slippers; pillows; the one who buzzes; the goose, whose battle march is her own lullaby; and the lullaby
   // the river: a brook in the morning, the same in the afternoon, and the evening it goes out to sea
   // the flock of clouds: a shepherd's waltz, the lullaby that never works, and the evening when it does
+  // a waltz that has lost its last note, and then the same waltz
+  carillon1: {
+    bpm: 108, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 D:3 A:3 G:3 D:3 Em:3 A:3 D:3 G:3 A:3 A:3',
+    lead: 'F#5:2 A5:1 A5:1 G5:1 F#5:1 B5:2 G5:1 F#5:1.5 E5:.5 D5:1 E5:1 F#5:1 G5:1 A5:1.5 G5:.5 C#5:1 D5:1 E5:1 F#5:1 E5:3 B5:1 D6:1 B5:1 A5:1 F#5:1 D5:1 G5:1 F#5:1 E5:1 C#5:1.5 E5:1.5 F#5:2 A5:1 B5:1 A5:1 G5:1 E5:3 r:3',
+    leadInst: 'bell', counter: null, pad: null, arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'long', drums: null,
+  },
+  carillon2: {
+    bpm: 116, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 D:3 A:3 G:3 D:3 Em:3 A:3 D:3 G:3 A:3 D:3',
+    lead: 'F#5:2 A5:1 A5:1 G5:1 F#5:1 B5:2 G5:1 F#5:1.5 E5:.5 D5:1 E5:1 F#5:1 G5:1 A5:1.5 G5:.5 C#5:1 D5:1 E5:1 F#5:1 E5:3 B5:1 D6:1 B5:1 A5:1 F#5:1 D5:1 G5:1 F#5:1 E5:1 C#5:1.5 E5:1.5 F#5:2 A5:1 B5:1 A5:1 G5:1 E5:1 C#5:2 D5:3',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
   // somebody is out there, and somebody is keeping a light for them
   vespera1: {
     bpm: 92, bar: 3, chords: 'F:3 C:3 Dm:3 Bb:3 F:3 Gm:3 C:3 C:3 Dm:3 Bb:3 F:3 C:3 Gm:3 C:3 F:3 F:3',
