@@ -466,6 +466,22 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // Mother Dough: a kitchen after midnight, a cold draught, and a tune that somebody has been humming for a hundred and twelve years
+  madnotte: {
+    bpm: 104, bar: 3, chords: 'Dm:3 Gm:3 A:3 Dm:3 Bb:3 F:3 Gm:3 A:3 Dm:3 F:3 C:3 Gm:3 Bb:3 Gm:3 A:3 Dm:3',
+    lead: 'D5:1 F5:1 A5:1 Bb5:1.5 A5:.5 G5:1 E5:1 C#5:1 E5:1 D5:2 r:1 D5:1 F5:1 Bb5:1 A5:1.5 G5:.5 F5:1 G5:1 Bb5:1 D6:1 C#6:2 r:1 A5:1 D6:1 F6:1 E6:1.5 D6:.5 C6:1 E5:1 G5:1 C6:1 Bb5:1 A5:1 G5:1 F5:1 G5:1 Bb5:1 D6:1 Bb5:1 G5:1 E5:1.5 F5:.5 C#5:1 D5:2 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
+  madcorrente: {
+    bpm: 84, bar: 4, chords: 'Gm:4 Eb:4 Bb:4 F:4 Gm:4 Cm:4 Eb:4 D:4 Gm:4 Bb:4 Cm:4 Gm:4 Eb:4 F:4 D:4 Gm:4',
+    lead: 'G4:1 Bb4:1 D5:1.5 C5:.5 Bb4:2 G4:1 Bb4:1 D5:1 F5:1 Bb5:1.5 A5:.5 F5:3 r:1 D5:1 G5:1 Bb5:1 G5:1 Eb5:1.5 D5:.5 C5:2 G5:1 Bb5:1 Eb5:1 G5:1 F#5:3 r:1 G5:1 Bb5:1 D6:1.5 C6:.5 Bb5:1 F5:1 D5:2 Eb5:1 G5:1 C6:1 G5:1 Bb5:2 G5:1 D5:1 Eb5:1 G5:1 Bb5:1 G5:1 A5:1.5 G5:.5 F5:2 F#5:1 A5:1 C6:1 A5:1 G5:3 r:1',
+    leadInst: 'flute', counter: 'pluck', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 2, bass: 'walk', drums: 'soft',
+  },
+  madmani: {
+    bpm: 66, bar: 3, chords: 'F:3 C:3 Dm:3 Bb:3 F:3 Gm:3 Bb:3 C:3 Dm:3 Am:3 Bb:3 F:3 Gm:3 C:3 F:3 F:3',
+    lead: 'C5:1 F5:1 A5:1 G5:2 E5:1 F5:1 A5:1 D6:1 D6:1.5 C6:.5 Bb5:1 A5:1 C6:1 F5:1 G5:1 Bb5:1 D6:1 D6:1 C6:1 Bb5:1 C6:2 r:1 A5:1 D6:1 F6:1 E6:1.5 D6:.5 C6:1 Bb5:1 D6:1 F5:1 A5:2 C5:1 Bb5:1 A5:1 G5:1 E5:1 G5:1 C6:1 A5:2 G5:1 F5:3',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   // Words in Soap: a street that wakes up, a street that holds its breath, and a dinner that has been warm for thirty years
   sapborgo: {
     bpm: 92, bar: 3, chords: 'G:3 Em:3 C:3 D:3 G:3 Bm:3 C:3 D:3 Em:3 C:3 G:3 D:3 C:3 D:3 G:3 G:3',

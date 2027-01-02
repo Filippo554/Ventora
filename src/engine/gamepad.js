@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // mother dough: left stick rolls, right stick looks, A squashes and jumps (in the air it puffs), RT or LT sticks, Y shows the way
+    if (g.madre?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.madre.conta)) {
+      const R = g.madre, q = clamp1; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft']) this.hold(k, false); inp.axis.on = false; R.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), s: !!this.btn(B.A), p: !!(this.btn(B.RT) || this.btn(B.LT) || this.btn(B.RB)) }; if (this.hit(B.Y) || this.hit(B.X)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.madre?.padA) { g.madre.padA = 0; g.madre.pad = null; }
     // words in soap: left stick flies, right stick says where the fan blows (at rest: towards the bubble), RT or A blows, Y shows the way, LT looks far
     if (g.sapone?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.sapone.conta)) {
       const R = g.sapone, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }

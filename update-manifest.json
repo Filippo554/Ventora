@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701021408",
- "build": 1798898913,
+ "version": "1.0.2701021557",
+ "build": 1798905477,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -388,6 +388,10 @@
    "sha256": "d46edfce484a462bb0158907f317abab298f04044ff15c1f1a260783965e5381",
    "size": 14998
   },
+  "assets/mondi/madre.webp": {
+   "sha256": "27faf3821dfc8841a82d59d17eea65531ff4ea917aa65900aa778165f3de3070",
+   "size": 10992
+  },
   "assets/mondi/mazzo.webp": {
    "sha256": "403287afad8749745cc6672bef88022cd18b6630482ccab8a23379082a11f3fa",
    "size": 21164
@@ -677,12 +681,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "8d1a59fa11e6f64ba40b3392307911f6a10d0bc9a7b7b4fcd22fde13640cf769",
-   "size": 10825560
+   "sha256": "c0f2f20b0ebcea7f72ba7c44adea13b993cb6920232fd40e2bd3bb1356d21c9b",
+   "size": 10946023
   },
   "index.html": {
-   "sha256": "209559c7664f8f723703357ae4f5abb5d7b47c8c7e454866e8fc3a6ab62024b2",
-   "size": 91707
+   "sha256": "719421974551e7ba55b88371fa5cbeab3cf164239dbb7d71ba2f963213845222",
+   "size": 91878
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
