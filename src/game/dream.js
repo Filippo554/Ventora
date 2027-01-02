@@ -38,6 +38,7 @@ export const CLOAKS = {
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
   clessidra: { scarf: '#8a4a6a', name: 'Mantello dei tre minuti', how: 'Finisci La Clessidra', color: '#e8b860', look: { '1,1': '#e8b860', '0,1': '#b87c40' } },
   mute: { scarf: '#31497e', name: 'Mantello di mute', how: 'Finisci Tinta Unita', color: '#ff9a3c', look: { '1,1': '#ff9a3c', '0,1': '#d8607a' } },
+  capostazione: { scarf: '#e0b050', name: 'Mantello del capostazione', how: 'Finisci Venti Binari', color: '#24506a', look: { '1,1': '#24506a', '0,1': '#f490b8' } },
   lustrini: { scarf: '#ffd060', name: 'Mantello di lustrini', how: 'Finisci Due Metà di Ghiaccio', color: '#d8283c', look: { '1,1': '#d8283c', '0,1': '#ffe8a0' } },
   cerata: { scarf: '#c8503c', name: 'Mantello di cerata', how: 'Finisci A Naso', color: '#e8b04a', look: { '1,1': '#e8b04a', '0,1': '#3f7fa0' } },
   pioggia: { scarf: '#8a4a28', name: 'Mantello da pioggia', how: 'Finisci Fruscio', color: '#f0b830', look: { '1,1': '#f0b830', '0,1': '#6a8ab0' } },

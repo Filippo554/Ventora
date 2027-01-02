@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // twenty rails: left stick walks, A (held) picks up and lays, B takes the last one back, X whistles
+    if (g.binari?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.binari.conta)) {
+      const R = g.binari; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      const a = inp.axis, sp = 1400 * dt; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) this.hold(k, false); a.x = (Math.abs(lx) > 0.16 ? clamp1(lx) : 0) || (this.btn(B.RIGHT) ? 1 : this.btn(B.LEFT) ? -1 : 0); a.y = (Math.abs(ly) > 0.16 ? -clamp1(ly) : 0) || (this.btn(B.UP) ? 1 : this.btn(B.DOWN) ? -1 : 0); a.on = !!(a.x || a.y); inp.mouse.dx += Math.sign(rx) * rx * rx * sp; this.hold('KeyE', this.btn(B.A) || this.btn(B.RT)); this.hold('KeyQ', this.btn(B.B) || this.btn(B.LB)); this.hold('Space', this.btn(B.X) || this.btn(B.Y)); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.binari?.padA) { g.binari.padA = 0; for (const k of ['KeyE', 'KeyQ', 'Space']) this.hold(k, false); inp.axis.on = false; }
     // the ice: left stick steers, RT pushes, LT brakes, A held and let go jumps, X spins
     if (g.lastra?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.lastra.conta)) {
       const R = g.lastra; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
