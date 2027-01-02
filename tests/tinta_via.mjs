@@ -1,0 +1,28 @@
+// Tinta Unita: finds a way through a room (position, instant, paper on the chest and on the legs) with the same eyes the game uses
+import { Stanza, SU, GIU, SOGLIA } from '../src/game/tinta/sguardi.js'; import { STANZE } from '../src/game/tinta/stanze.js';
+const H = Math.hypot, G = 0.5, D = 0.1, VE = 4.6;
+const mcd = (a, b) => (b < 1e-6 ? a : mcd(b, a % b));
+const OFF = [[0, 0], [0.17, 0], [-0.17, 0], [0, 0.17], [0, -0.17]]; // nobody stands exactly where he wants: a hand's breadth off must do as well
+export function risolvi(E, { senza = false, da = null, meta = null } = {}) {
+  const W = new Stanza(E), per = [...E.G.map((g) => W.giroT(g)), ...E.B.filter((b) => b.mov).map((b) => b.mov.T), ...E.B.filter((b) => b.alt).map((b) => b.Tg)]; const T = Math.round(per.reduce((a, b) => (a * b) / (mcd(Math.round(a * 10), Math.round(b * 10)) / 10)) / D); const nx = Math.round(E.w / G), nz = Math.round((E.l + 2) / G), px = (i) => -E.w / 2 + (i + 0.5) * G, pz = (j) => 1.5 - j * G;
+  const cam = (x, z) => W.libero(x, z) && (!E.P || E.P.some((p) => Math.abs(x - p[0]) <= p[2] / 2 - 0.3 && Math.abs(z - p[1]) <= p[3] / 2 - 0.0)), ok = []; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) ok[i * nz + j] = cam(px(i), pz(j));
+  const K = ['-', ...'rslfoqcbpx'], id = (p) => Math.max(0, K.indexOf(p)), cache = new Map(); // for every cell and instant: lit by whom, and what it takes
+  const st = (c, t) => { const k = c * T + t; let r = cache.get(k); if (r !== undefined) return r; W.a(t * D); const x = px(Math.floor(c / nz)), z = pz(c % nz); r = null; for (const g of E.G) for (const [u, v] of OFF) { if (!W.luce(g, x + u, z + v)) continue; const q = W.vede(g, x + u, z + v, '?', '?'); (r ||= []).push({ c: q.conta, mS: q.mS, mG: q.mG }); } cache.set(k, r); return r; };
+  const salvo = (c, t, a, b) => { const r = st(c, t); if (!r) return true; for (const q of r) { const e = q.mS - ((q.c.S[K[a]] || 0) + (q.c.S['*'] || 0)) + q.mG - ((q.c.G[K[b]] || 0) + (q.c.G['*'] || 0)); if (e / 12 > SOGLIA) return false; } return true; };
+  const cp = []; for (let c = 0; c < ok.length; c++) { cp[c] = []; if (!ok[c]) continue; const x = px(Math.floor(c / nz)), z = pz(c % nz), S2 = new Set(); W.a(0); for (let a = 0; a < 8; a++) { const q = W.copia(x, z, (a * Math.PI) / 4); if (q.su.p || q.giu.p) S2.add(id(q.su.p) * 16 + id(q.giu.p)); } cp[c] = [...S2]; }
+  const c0 = Math.floor((E.P ? E.P[0][0] : 0) / G + nx / 2) * nz + 1, NP = 256, key = (c, t, ab) => (c * T + t) * NP + ab, seen = new Map(), mv = Math.max(1, Math.round(G / VE / D)); let fr = da || [[c0, 0, 0]]; for (const q of fr) seen.set(key(...q), -1); const AR = []; let best = -1, n = 0, arr = null, k0 = null, t1 = null; const fine = -E.l + 1.8;
+  let now = 0; const fut = new Map([[0, fr.map((q) => [...q])]]); const add = (t, c, ab, da) => { const k = key(c, t % T, ab); if (seen.has(k)) return; seen.set(k, da); if (!fut.has(t)) fut.set(t, []); fut.get(t).push([c, t, ab]); };
+  for (now = 0; now < 1800 && best < 0; now++) { if (t1 !== null && now > t1 + 500) break; const L = fut.get(now); if (!L) continue; fut.delete(now); for (const [c, t, ab] of L) { n++; const k = key(c, t % T, ab), i = Math.floor(c / nz), j = c % nz, a = ab >> 4, b = ab & 15; if (meta ? H(px(i) - meta[0], pz(j) - meta[1]) < 0.5 : pz(j) < fine) { if (meta) { AR.push([c, t % T, ab]); k0 ??= k; t1 ??= now; continue; } best = k; break; } if (salvo(c, (t + 1) % T, a, b)) add(t + 1, c, ab, k);
+      if (!senza) for (const q of cp[c]) { const A = q >> 4 || a, B = (q & 15) || b, m = E.scelta ? [A * 16 + B, A * 16 + b, a * 16 + B] : [A * 16 + B]; for (const v of m) if (v !== ab && [1, 2].every((h) => salvo(c, (t + h) % T, a, b)) && [2, 3, 4].every((h) => salvo(c, (t + h) % T, v >> 4, v & 15))) add(t + 4, c, v, k); }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= nx || J >= nz) continue; const c2 = I * nz + J; if (!ok[c2]) continue; let v = true; for (let h = 0; h <= mv + 2 && v; h++) if (st(h < mv / 2 ? c : c2, (t + h) % T)) v = false; if (v) add(t + mv, c2, ab, k); } } }
+  if (meta && AR.length) { best = k0; arr = AR; now = t1 + 1; }
+  if (best < 0) return { ok: false, n, arr: [...seen.keys()].reduce((a, k) => Math.min(a, pz(Math.floor(Math.floor(k / NP) / T) % nz)), 9) };
+  // the way, instant by instant: [time, x, z, chest, legs]
+  const traccia = (k) => { const P = []; for (; k !== -1 && k !== undefined; k = seen.get(k)) { const q = Math.floor(k / NP), ab = k % NP; P.push([q % T, px(Math.floor(Math.floor(q / T) / nz)), pz(Math.floor(q / T) % nz), K[ab >> 4], K[ab & 15], k]); } return P.reverse(); };
+  const P = traccia(best); return { ok: true, arr, t: now * D, P, traccia, T };
+}
+// room by room, the shed skin first and then the door. Times count from the first instant of the room
+export function via(id) {
+  const E = STANZE.find((e) => e.id === id), c = E.tr ? risolvi(E, { meta: E.tr }) : null, e = risolvi(E, { da: c ? c.arr : null }); if (!e.ok) return null; const T = e.T; let P = e.P; if (c) P = [...c.traccia(P[0][5]), ...P.slice(1)]; let s = 0, u = 0; P = P.map((q, i) => { const d = P[i + 1]; return d && (d[3] !== q[3] || d[4] !== q[4]) ? [q[0], q[1], q[2], d[3], d[4]] : q; }); /* the hand starts as soon as one is there */ const U = P.at(-1), V = P.map(([t, x, z, a, b]) => { s += (((t - u) % T) + T) % T; u = t; return [+(s * D).toFixed(1), x, z, a, b]; }); return [...V, [V.at(-1)[0] + 0.2, U[1], -E.l + 1, U[3], U[4]]];
+}
+if (process.argv[1]?.endsWith('tinta_via.mjs')) for (const E of STANZE.filter((e) => !e.finale)) { const v = via(E.id); console.log(E.id, v ? `${v.length} passi, ${v.at(-1)[0]} s` : 'NO'); }

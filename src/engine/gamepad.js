@@ -185,6 +185,10 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    if (g.tinta?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.tinta.conta)) {
+      const R = g.tinta; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      if (this.hit(B.RB)) this.tap('KeyR');
+    }
     if (g.vaso?.on && g.mode === 'play' && !g.ui.choiceResolve) {
       const q = (v) => (Math.abs(v) > 0.16 ? clamp1(v) : 0); g.vaso.pad = { x: q(lx), y: q(ly), rx: q(rx), ry: q(ry), gira: (this.btn(B.RB) ? 1 : 0) - (this.btn(B.LB) ? 1 : 0), tempo: this.btn(B.RT), a: this.btn(B.A), uno: this.hit(B.Y), un: this.hit(B.X), ok: this.hit(B.B) }; if (this.hit(B.START)) g.pause(); return;
     }
