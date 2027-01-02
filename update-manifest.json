@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701021713",
- "build": 1798910000,
+ "version": "1.0.2701021834",
+ "build": 1798914893,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -247,6 +247,10 @@
   "assets/mondi/alba.webp": {
    "sha256": "342a39eeb9a899904e038dcae8eb3bcee2789e997ea4ac15ad2c2ca4955c3b97",
    "size": 17938
+  },
+  "assets/mondi/bacchetta.webp": {
+   "sha256": "c49ef9dd11236db9a4ae66109a61e103d4f8c1c12edc37f17d3a455963c5b913",
+   "size": 13332
   },
   "assets/mondi/barchetta.webp": {
    "sha256": "37a1124420b5ee9cf02b0c2820cffa4f8054a9cabccf8b701d911114d40e4f8e",
@@ -685,12 +689,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "f2a98b51800269684102ef5019cf8c18f7909b477809c302e8aa50650afecbbc",
-   "size": 11050320
+   "sha256": "523d1caa05e4b1b2e3e28c4173b00c0fd397c67f336329cb1bede168e62a3f22",
+   "size": 11155592
   },
   "index.html": {
-   "sha256": "2a2cf6930be3da0ffb49b713916a7c24b92bc419cb2dc361e8f0ac084ac9eb5b",
-   "size": 92067
+   "sha256": "7328e8584300747652c8a55f5a5c0aaff23c860ef20d61ec624f5e3750c2585c",
+   "size": 92274
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",

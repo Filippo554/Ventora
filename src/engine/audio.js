@@ -466,6 +466,12 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // The Baton: a foyer before the bell, coats on hooks, somebody trying a scale behind a door
+  bacchettasala: {
+    bpm: 92, bar: 3, chords: 'G:3 D:3 Em:3 C:3 G:3 Am:3 D:3 G:3 C:3 G:3 Bm:3 Em:3 Am:3 D:3 G:3 G:3',
+    lead: 'B5:2 D6:1 A5:2 F#5:1 G5:1 B5:1 E5:1 G5:3 D5:1 G5:1 B5:1 C6:2 A5:1 F#5:1 A5:1 D6:1 B5:2 r:1 E6:1.5 D6:.5 C6:1 B5:2 G5:1 F#5:1 B5:1 D6:1 E6:2 B5:1 C6:1 B5:1 A5:1 F#5:1.5 E5:.5 D5:1 G5:3 r:3',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 2, 1], arpInst: 'pluck', arpRate: 1, bass: 'waltz', drums: null,
+  },
   // The Needle that Doesn't Know: a compass rose humming to itself, a storm with the lid on, and a place with no wind at all
   agovento: {
     bpm: 112, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 Em:4 G:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:4 A:4 D:4 D:4',
@@ -1701,6 +1707,8 @@ export class AudioEngine {
         fl.connect(g); g.connect(dest);
         break;
       }
+      // a row of bows: the note starts when the hair bites, and the hand never stays quite still on it
+      case 'arco': { const c = this.ctx, g = c.createGain(), fl = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain(); fl.type = 'lowpass'; fl.Q.value = 0.6; fl.frequency.setValueAtTime(700 + Math.min(1.4, vel) * 700, t); fl.frequency.linearRampToValueAtTime(1300 + Math.min(1.5, vel) * 2100, t + 0.12); lfo.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(11, t + Math.min(0.5, dur * 0.6)); lfo.connect(lg); this.env(g, t, dur < 0.5 ? 0.045 : 0.11, vel * 0.05, 0.5, 0.86, 0.2, dur * 0.95); for (const dt of [-8, 1, 9]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; lg.connect(o.detune); o.connect(fl); o.start(t); o.stop(t + dur + 1.2); } lfo.start(t); lfo.stop(t + dur + 1.2); fl.connect(g); g.connect(dest); break; }
       // a flue pipe: a breath, then its first harmonics, all at once and all the way
       case 'organ': { const c = this.ctx, g = c.createGain(); this.env(g, t, 0.025, vel * 0.075, 0.1, 0.88, 0.09, dur * 0.94); for (const [k, a] of [[1, 1], [2, 0.55], [3, 0.2], [4, 0.24], [6, 0.07]]) { if (f * k > 7000) continue; const o = c.createOscillator(), q = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; o.detune.value = (k - 2) * 1.6; q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + dur + 0.6); } g.connect(dest); this.noise(t, 0.05, dest, vel * 0.02, { type: 'bandpass', f: Math.min(6000, f * 3), q: 1.5 }); break; }
       case 'pluck': this.osc('triangle', f, t, 0.05, dest, vel * 0.16, { a: 0.003, d: 0.18, s: 0.0, r: 0.25 }); this.osc('square', f, t, 0.03, dest, vel * 0.025, { a: 0.002, d: 0.08, s: 0, r: 0.1 }); break;
@@ -1770,6 +1778,10 @@ export class AudioEngine {
   spartito(name) { const def = TRACKS[name], tr = { name, def, spb: 60 / def.bpm, lead: seq(def.lead), ch: chords(def.chords) }; return { spb: tr.spb, loopLen: tr.ch.len, events: this.buildEvents(tr) }; }
   // one note of an instrument, now: v loudness
   nota(i, m, d = 0.5, v = 1, pan = 0) { if (!this.ctx || this.ctx.state !== 'running') return; this.inst(i, m, this.ctx.currentTime, d, v * 2.2, this.sfxOut(pan * (this.side || 1))); }
+  // an orchestra played note by note: now or in `tra` seconds, left or right. sordo(k): how much of it gets through
+  orc() { if (!this.orcIn) { const c = this.ctx, a = (this.orcIn = c.createGain()), f = (this.orcF = c.createBiquadFilter()); f.type = 'lowpass'; f.frequency.value = 20000; f.Q.value = 0.4; a.gain.value = 1.6; a.connect(f); f.connect(this.musicBus); f.connect(this.musicRev); } return this.orcIn; }
+  orchestra(i, m, tra, d, v, pan = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const P = (this.orcP ||= {}), k = Math.round(pan * 10); if (!P[k]) { const q = c.createStereoPanner(); q.pan.value = (k / 10) * (this.side || 1); q.connect(this.orc()); P[k] = q; } this.inst(i, m, c.currentTime + Math.max(0.004, tra), d, v, P[k]); }
+  sordo(k, T = 0.4) { if (!this.ctx) return; this.orc(); const t = this.ctx.currentTime, f = this.orcF.frequency, g = this.orcIn.gain; f.cancelScheduledValues(t); f.setTargetAtTime(k > 0 ? 95 * Math.pow(170, 1 - k) : 20000, t, T); g.cancelScheduledValues(t); g.setTargetAtTime(1.6 * (1 - k * 0.62), t, T); }
   buildEvents(tr) {
     const d = tr.def; const ev = [];
     for (const e of tr.lead.ev) for (const n of e.n) ev.push({ t: e.t, i: d.leadInst, n, d: e.d * tr.spb, v: 1, L: 'lead' });

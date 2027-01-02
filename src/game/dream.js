@@ -38,6 +38,7 @@ export const CLOAKS = {
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
   clessidra: { scarf: '#8a4a6a', name: 'Mantello dei tre minuti', how: 'Finisci La Clessidra', color: '#e8b860', look: { '1,1': '#e8b860', '0,1': '#b87c40' } },
   mute: { scarf: '#31497e', name: 'Mantello di mute', how: 'Finisci Tinta Unita', color: '#ff9a3c', look: { '1,1': '#ff9a3c', '0,1': '#d8607a' } },
+  marsina: { scarf: '#f4ecd8', name: 'La marsina del Maestro', how: 'Finisci La Bacchetta', color: '#22202e', look: { '1,1': '#f4ecd8', '0,1': '#2a2838' } },
   timone: { scarf: '#3c78c8', name: 'Giacca dei due colori', how: "Finisci L'Ago che non Sa", color: '#c83c30', look: { '1,1': '#c83c30', '0,1': '#2c5ca0' } },
   farina: { scarf: '#c8643c', name: 'Mantello di farina', how: 'Finisci Pasta Madre', color: '#f0e4cc', look: { '1,1': '#f0e4cc', '0,1': '#c8643c' } },
   bolla: { scarf: '#f0b8d8', name: 'Mantello color bolla', how: 'Finisci Parole di sapone', color: '#b8a8e8', look: { '1,1': '#b8a8e8', '0,1': '#f0b8d8' } },
