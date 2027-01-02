@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // words in soap: left stick flies, right stick says where the fan blows (at rest: towards the bubble), RT or A blows, Y shows the way, LT looks far
+    if (g.sapone?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.sapone.conta)) {
+      const R = g.sapone, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft']) this.hold(k, false); inp.axis.on = false; R.pad = { x: q(lx), y: q(-ly), ax: q(rx), ay: q(-ry), s: this.btn(B.RT) || this.btn(B.A) || this.btn(B.RB) ? 1 : 0, t: this.btn(B.LT) ? 1 : 0 }; if (this.hit(B.Y) || this.hit(B.X)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.sapone?.padA) { g.sapone.padA = 0; g.sapone.pad = null; }
     // the house that does not sleep: left stick moves the platform, the bumpers move the noise, A another tool, Y asks the doorkeeper, LT sees it all
     if (g.insonni?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.insonni.conta)) {
       const R = g.insonni, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }

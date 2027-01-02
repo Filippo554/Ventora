@@ -466,6 +466,22 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // Words in Soap: a street that wakes up, a street that holds its breath, and a dinner that has been warm for thirty years
+  sapborgo: {
+    bpm: 92, bar: 3, chords: 'G:3 Em:3 C:3 D:3 G:3 Bm:3 C:3 D:3 Em:3 C:3 G:3 D:3 C:3 D:3 G:3 G:3',
+    lead: 'D5:1 G5:1 B5:1 B5:1.5 A5:.5 G5:1 E5:1 G5:1 C6:1 A5:2 r:1 B5:1 D6:1 B5:1 F#5:1.5 G5:.5 A5:1 G5:1 E5:1 C5:1 D5:2 r:1 E5:1 G5:1 B5:1 C6:1.5 B5:.5 G5:1 B5:1 G5:1 D5:1 F#5:1 A5:1 D5:1 E5:1 G5:1 C6:1 B5:1 A5:1 F#5:1 G5:2 r:1 G5:1 r:2',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: null,
+  },
+  sapvicoli: {
+    bpm: 76, bar: 4, chords: 'Em:4 C:4 G:4 D:4 Em:4 Am:4 C:4 D:4 G:4 Bm:4 C:4 G:4 Am:4 C:4 Em:4 Em:4',
+    lead: 'B4:1 E5:1 G5:1.5 F#5:.5 E5:2 C5:1 E5:1 D5:1 G5:1 B5:1.5 A5:.5 F#5:3 r:1 G5:1 B5:1 E5:1 G5:1 A5:2 E5:1 C5:1 E5:1.5 G5:.5 C6:1 B5:1 A5:3 r:1 B5:1 D6:1 B5:1 G5:1 F#5:1.5 D5:.5 B4:2 C5:1 E5:1 G5:1 E5:1 D5:3 r:1 C5:1 E5:1 A5:1 C6:1 B5:1 G5:1 E5:1 G5:1 F#5:1 E5:3 E5:1 r:3',
+    leadInst: 'pluck', counter: 'bell', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'walk', drums: 'soft',
+  },
+  sapcena: {
+    bpm: 64, bar: 4, chords: 'C:4 G:4 Am:4 F:4 C:4 Em:4 F:4 G:4 Am:4 Em:4 F:4 C:4 Dm:4 G:4 C:4 C:4',
+    lead: 'G4:1 C5:1 E5:1.5 D5:.5 D5:3 B4:1 C5:1 E5:1 A5:1.5 G5:.5 F5:3 r:1 E5:1 G5:1 C6:1.5 B5:.5 B5:2 G5:1 E5:1 A5:1 F5:1 C5:1 F5:1 D5:3 r:1 C6:1.5 B5:.5 A5:1 E5:1 G5:2 E5:1 B4:1 A4:1 C5:1 F5:1.5 A5:.5 G5:3 E5:1 F5:1 A5:1 D5:1 F5:1 D5:1 B4:1 G4:1 D5:1 C5:4 C5:1 r:3',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 2, bass: 'long', drums: null,
+  },
   // The House that does not Sleep: somebody awake with good manners; the hour when one listens; and the lullaby, which was under the noises all along
   insveglia: {
     bpm: 84, bar: 3, chords: 'C:3 Am:3 F:3 G:3 C:3 Em:3 F:3 G:3 Am:3 F:3 C:3 D:3 F:3 G:3 C:3 C:3',

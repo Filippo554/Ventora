@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701021303",
- "build": 1798895039,
+ "version": "1.0.2701021408",
+ "build": 1798898913,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -452,6 +452,10 @@
    "sha256": "1f62efeeded9bd6290db8e608b40b430726d1a7c4fd74660976d79171e1d5752",
    "size": 13728
   },
+  "assets/mondi/sapone.webp": {
+   "sha256": "cd14f12b66bbabcfa15748f7f1c271383b6de5745a6ed635a27c6e6c324f5f7e",
+   "size": 16100
+  },
   "assets/mondi/scacchi.webp": {
    "sha256": "f3a91cbc81624f6197dff17c7f936c060cbe5a6ecaa52cd3957348d30722dbcd",
    "size": 12692
@@ -673,12 +677,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "5348c36e9908908d9dd7d9f0f7c7a75937b53801f474c001cad3eb466c797d01",
-   "size": 10694299
+   "sha256": "8d1a59fa11e6f64ba40b3392307911f6a10d0bc9a7b7b4fcd22fde13640cf769",
+   "size": 10825560
   },
   "index.html": {
-   "sha256": "5a2830bcc807254ec56968a0f2ad47a57635eaca363e9c4f7abd70e6c8401f5e",
-   "size": 91527
+   "sha256": "209559c7664f8f723703357ae4f5abb5d7b47c8c7e454866e8fc3a6ab62024b2",
+   "size": 91707
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
