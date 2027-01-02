@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701021107",
- "build": 1798888044,
+ "version": "1.0.2701021204",
+ "build": 1798891470,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -436,6 +436,10 @@
    "sha256": "bc0ea38b66e9fa6514a54a1837a8a0deef8ad60070586f30b508a20f8caa27f0",
    "size": 19856
   },
+  "assets/mondi/punta.webp": {
+   "sha256": "354369a7f1e3cd444a6cd4a55bbbbff2e6fdfbd0177b67901e872f5a03d73a44",
+   "size": 16872
+  },
   "assets/mondi/radio.webp": {
    "sha256": "ec9f33b5dcb19e7781bd9824914a5aaa0534132cbc2f01804188ff735aa3c769",
    "size": 21918
@@ -665,12 +669,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "a267f01dde1afac336289ab3059efdbc1b3ffe64364aea6a5ad21f0163e3b292",
-   "size": 10435845
+   "sha256": "4a3697dc6da31f5b05c2edf334376c2277c303535c6f93abdc2f1e5d9c44804e",
+   "size": 10572792
   },
   "index.html": {
-   "sha256": "b338d920fa56a34b530eead430a1c25c3cf98ce1069a3ee3bc7f8ff0375b99eb",
-   "size": 91167
+   "sha256": "a52be2d5ddd910fc8bdfafc0bc94cc47125bc0c42fcf05b94aa54c4e8fe8faca",
+   "size": 91338
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
