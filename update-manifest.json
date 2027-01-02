@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701020759",
- "build": 1798876788,
+ "version": "1.0.2701020943",
+ "build": 1798882995,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -319,6 +319,10 @@
   "assets/mondi/freccia.webp": {
    "sha256": "3cc921fa4eb174b020d7a4d74bd46606ea1317079e71c19c8782c3d2f3d8eb74",
    "size": 17044
+  },
+  "assets/mondi/funivia.webp": {
+   "sha256": "e9f915fc49f791caacf1b1a988b95ca1b5efaa63ff32ebb592404b1df348272c",
+   "size": 23632
   },
   "assets/mondi/fuochi.webp": {
    "sha256": "c40d102898297914183f4d4bfaf44cdb5075f0ad1109dd1e6f4c9cf605647fbf",
@@ -657,12 +661,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "23373bc75e60be28d7d19757502274e97c4cefdb472589f2999e5cd016d7c02b",
-   "size": 10176837
+   "sha256": "6133c419c2bca7c7e0afd45014db195c5eb2d4feeb7b942e3bf6b25b020a1282",
+   "size": 10302387
   },
   "index.html": {
-   "sha256": "73fe0d001f9eec29b669bcc6f0f2c56cbbf4756a894598c278287120d02f4721",
-   "size": 90798
+   "sha256": "e15c1f1c1f53873b0fa8a4a4f1a129947a88e19db4e16f87aaaecce2422266f9",
+   "size": 90987
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
