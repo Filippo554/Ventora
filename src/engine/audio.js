@@ -466,6 +466,32 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // On Tiptoe: four very large feet trying to make no noise; a dance one could fall into; rain on a roof that walks; a dry place; and the same tune with the whole foot down
+  punpasso: {
+    bpm: 112, bar: 4, chords: 'G:4 G:4 C:4 D:4 Em:4 C:4 Am:4 D:4 G:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',
+    lead: 'G4:.5 r:.5 B4:.5 r:.5 D5:1 B4:1 G4:.5 r:.5 B4:.5 r:.5 D5:2 E5:1 C5:.5 r:.5 G5:1 E5:1 D5:1 F#5:.5 r:.5 A5:2 G5:1 E5:.5 r:.5 B4:1 E5:1 C5:1 E5:1 G5:2 A5:.5 r:.5 E5:.5 r:.5 C5:1 E5:1 D5:3 r:1 G5:1 D5:.5 r:.5 B4:1 D5:1 F#5:1 D5:.5 r:.5 B5:2 C6:1 B5:.5 A5:.5 G5:1 E5:1 D5:1 G5:1 B5:2 A5:1 C6:1 E5:2 F#5:1 A5:1 D5:2 B5:1 A5:.5 r:.5 G5:2 G5:.5 r:.5 D5:.5 r:.5 G4:1 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'levare', drums: 'soft',
+  },
+  punballo: {
+    bpm: 150, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 D:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 D:3 D:3',
+    lead: 'F#5:1 A5:1 D6:1 C#6:1 A5:2 B5:1 D6:1 G5:1 A5:1 F#5:2 G5:1 B5:1 E5:1 A5:1 C#6:1 E6:1 D6:1 A5:1 F#5:1 E5:2 r:1 D5:1 F#5:1 B5:1 A5:1 C#6:1 A5:1 B5:1 G5:1 D5:1 F#5:2 A5:1 G5:1 E5:1 B5:1 A5:1 G5:1 C#5:1 D5:1 F#5:1 A5:1 D6:2 r:1',
+    leadInst: 'flute', counter: 'pluck', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'waltz', drums: 'waltz',
+  },
+  punpioggia: {
+    bpm: 88, bar: 4, chords: 'Cm:4 Ab:4 Fm:4 G:4 Cm:4 Eb:4 Fm:4 G:4 Ab:4 Eb:4 Fm:4 Cm:4 Ab:4 G:4 Cm:4 Cm:4',
+    lead: 'G5:2 Eb5:1 D5:1 C5:2 Eb5:2 F5:1.5 Ab5:.5 C6:2 B5:2 G5:1 D5:1 Eb5:1 G5:1 C6:2 Bb5:2 G5:1 Eb5:1 F5:1 Ab5:1 G5:1 F5:1 D5:3 r:1 C5:1 Eb5:1 Ab5:2 G5:2 Bb5:2 Ab5:1.5 F5:.5 C5:2 Eb5:1 D5:1 C5:2 Ab5:1 G5:1 Eb5:1 C5:1 D5:2 B4:2 C5:4 r:4',
+    leadInst: 'flute', counter: 'harp', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'ostinato', drums: null,
+  },
+  punsecco: {
+    bpm: 66, bar: 4, chords: 'Am:4 Am:4 F:4 C:4 Dm:4 Am:4 E:4 E:4 Am:4 G:4 F:4 C:4 Dm:4 E:4 Am:4 Am:4',
+    lead: 'A4:2 r:1 E5:1 C5:4 A4:1 C5:1 F5:2 E5:3 r:1 D5:2 F5:1 A5:1 E5:2 C5:2 B4:2 G#4:2 E5:2 r:2 A5:2 E5:1 C5:1 D5:2 B4:2 C5:1 F5:1 A5:2 G5:2 E5:2 F5:1 D5:1 A4:2 B4:2 E5:2 A4:4 r:4',
+    leadInst: 'bell', counter: 'pluck', pad: 'dark', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'long', drums: null,
+  },
+  puntorna: {
+    bpm: 74, bar: 4, chords: 'G:4 Bm:4 C:4 D:4 Em:4 C:4 G:4 D:4 C:4 G:4 Am:4 Em:4 C:4 D:4 G:4 G:4',
+    lead: 'G4:1 B4:1 D5:2 F#5:2 D5:2 E5:1 G5:1 C6:2 A5:3 r:1 B5:1.5 G5:.5 E5:2 G5:1 E5:1 C5:2 D5:1 G5:1 B5:2 A5:4 C6:1 B5:1 G5:2 B5:1 A5:1 D5:2 E5:1 A5:1 C6:2 B5:2 G5:2 E5:1 G5:1 C6:1 E6:1 D6:2 A5:1 F#5:1 G5:4 r:4',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'harp', arpRate: 0.5, bass: 'long', drums: null,
+  },
   // The House that Falls: wide open and always a little late; the cloud, with everything calling; gliding, a waltz with nothing under it; and home, which comes back
   cadvolo: {
     bpm: 132, bar: 4, chords: 'F:4 C:4 Dm:4 Bb:4 F:4 C:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 C:4',
