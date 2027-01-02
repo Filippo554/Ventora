@@ -466,6 +466,22 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // The House that does not Sleep: somebody awake with good manners; the hour when one listens; and the lullaby, which was under the noises all along
+  insveglia: {
+    bpm: 84, bar: 3, chords: 'C:3 Am:3 F:3 G:3 C:3 Em:3 F:3 G:3 Am:3 F:3 C:3 D:3 F:3 G:3 C:3 C:3',
+    lead: 'E5:1 G5:1 r:1 C5:1 E5:1 r:1 A4:1 C5:1 F5:1 D5:2 r:1 E5:1 G5:1 C6:1 B5:2 G5:1 A5:1 F5:1 C5:1 D5:2 r:1 C5:1 E5:1 A5:1 G5:1 F5:1 C5:1 E5:2 C5:1 F#5:1 D5:1 A4:1 C5:1 F5:1 A5:1 G5:1 D5:1 B4:1 C5:2 r:1 C5:1 r:2',
+    leadInst: 'pluck', counter: 'bell', pad: 'dark', arp: [0, 2, 1], arpInst: 'harp', arpRate: 1, bass: 'waltz', drums: null,
+  },
+  insattesa: {
+    bpm: 58, bar: 4, chords: 'Am:4 Am:4 F:4 C:4 Dm:4 Am:4 F:4 E:4 Am:4 C:4 F:4 C:4 Dm:4 F:4 Am:4 Am:4',
+    lead: 'E5:3 r:1 C5:2 B4:1 A4:1 C5:3 r:1 G4:4 F5:2 E5:1 D5:1 C5:3 r:1 A4:2 C5:2 B4:3 r:1 E5:2 A5:2 G5:3 E5:1 F5:2 C5:2 E5:4 D5:2 F5:1 A5:1 C5:2 A4:2 A4:4 r:4',
+    leadInst: 'flute', counter: 'harp', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'bell', arpRate: 1, bass: 'long', drums: null,
+  },
+  insninna: {
+    bpm: 66, bar: 3, chords: 'C:3 G:3 Am:3 F:3 C:3 F:3 Dm:3 G:3 C:3 G:3 Am:3 F:3 C:3 G:3 C:3 C:3',
+    lead: 'C5:1 E5:1 G5:1 D5:2 B4:1 C5:1 E5:1 A5:1 F5:2 r:1 G5:1 E5:1 C5:1 A5:1.5 G5:.5 F5:1 F5:1 D5:1 A4:1 B4:2 r:1 C5:1 E5:1 G5:1 B5:2 G5:1 C6:1.5 B5:.5 A5:1 F5:2 A5:1 G5:1 E5:1 C5:1 D5:1 F5:1 B4:1 C5:2 r:1 C5:1 r:2',
+    leadInst: 'flute', counter: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   // On Tiptoe: four very large feet trying to make no noise; a dance one could fall into; rain on a roof that walks; a dry place; and the same tune with the whole foot down
   punpasso: {
     bpm: 112, bar: 4, chords: 'G:4 G:4 C:4 D:4 Em:4 C:4 Am:4 D:4 G:4 Bm:4 C:4 G:4 Am:4 D:4 G:4 G:4',

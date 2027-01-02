@@ -68,7 +68,7 @@ export class InPunta {
     } finally { if (vv()) { this.busy = false; if (g.mode === 'cutscene') g.mode = 'play'; } }
   }
   mettiCl(x, z, a) { const o = this.cl.obj; o.position.set(x, this.c.suolo(x, z), z); o.rotation.y = a; o.visible = true; this.ca = a; }
-  titolo() { this.mostra(false); this.el_.classList.add('si', 'solo'); this.u.ti.classList.add('vis'); setTimeout(() => { if (!this.u) return; this.u.ti.classList.remove('vis'); setTimeout(() => this.el_?.classList.remove('solo', ...(this.fase === 'gioco' ? [] : ['si'])), 700); }, 2900); }
+  titolo() { this.mostra(false); this.el_.classList.add('si', 'solo'); this.u.ti.classList.add('vis'); setTimeout(() => { if (!this.u) return; this.u.ti.classList.remove('vis'); setTimeout(() => { if (this.fase === 'gioco') return this.el_?.classList.remove('solo'); this.el_?.classList.remove('si'); setTimeout(() => this.el_?.classList.remove('solo'), 500); }, 700); }, 2900); }
   // ---------------------------------------------------------------- saying where
   comanda(d) {
     const g = this.game, i = g.input, c = this.c, I = c.in, P = this.pad, f = (a, b) => (i.down(a) ? 1 : 0) - (i.down(b) ? 1 : 0); let x = f('KeyD', 'KeyA'), y = f('KeyW', 'KeyS'); if (P) { x = P.x; y = P.y; } if (x || y) { const l = Math.max(1, H(x, y)), v = 0.95 * d; this.cx = clamp(this.cx + (x / l) * v * (innerHeight / innerWidth) * 1.3, -0.95, 0.95); this.cy = clamp(this.cy + (y / l) * v * 1.3, -0.95, 0.9); }

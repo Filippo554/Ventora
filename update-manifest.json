@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701021204",
- "build": 1798891470,
+ "version": "1.0.2701021303",
+ "build": 1798895039,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -368,6 +368,10 @@
    "sha256": "c78ebc9c01c439b9587bbd25503dd0c79cea14da1af38946967fe84796385c86",
    "size": 12048
   },
+  "assets/mondi/insonni.webp": {
+   "sha256": "c1772c888ecddd610c3baea88f42494f8dda4440124712d35d1beeceb0cc0ed9",
+   "size": 26914
+  },
   "assets/mondi/lana.webp": {
    "sha256": "ee87868f26db1d25f19cd3b0e4096efccbcdd4f32776627135117327ab196ef3",
    "size": 22660
@@ -669,12 +673,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "4a3697dc6da31f5b05c2edf334376c2277c303535c6f93abdc2f1e5d9c44804e",
-   "size": 10572792
+   "sha256": "5348c36e9908908d9dd7d9f0f7c7a75937b53801f474c001cad3eb466c797d01",
+   "size": 10694299
   },
   "index.html": {
-   "sha256": "a52be2d5ddd910fc8bdfafc0bc94cc47125bc0c42fcf05b94aa54c4e8fe8faca",
-   "size": 91338
+   "sha256": "5a2830bcc807254ec56968a0f2ad47a57635eaca363e9c4f7abd70e6c8401f5e",
+   "size": 91527
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
