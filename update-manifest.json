@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701020943",
- "build": 1798882995,
+ "version": "1.0.2701021107",
+ "build": 1798888044,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -251,6 +251,10 @@
   "assets/mondi/binari.webp": {
    "sha256": "4fdafdde0e95b6169dfdfba546b57e1e36b9cab04a2e0c9e8fc96b014d98cf44",
    "size": 19282
+  },
+  "assets/mondi/caduta.webp": {
+   "sha256": "ea0ecc5cf3853b35522ce4e7fd44d0fc3a5d112ad11251526365f09be2c0391e",
+   "size": 19754
   },
   "assets/mondi/carillon.webp": {
    "sha256": "878a0dde82e46688a1e9a5c6b19ad4a163832aeabcf029d916392ebcd3ac67fb",
@@ -661,12 +665,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "6133c419c2bca7c7e0afd45014db195c5eb2d4feeb7b942e3bf6b25b020a1282",
-   "size": 10302387
+   "sha256": "a267f01dde1afac336289ab3059efdbc1b3ffe64364aea6a5ad21f0163e3b292",
+   "size": 10435845
   },
   "index.html": {
-   "sha256": "e15c1f1c1f53873b0fa8a4a4f1a129947a88e19db4e16f87aaaecce2422266f9",
-   "size": 90987
+   "sha256": "b338d920fa56a34b530eead430a1c25c3cf98ce1069a3ee3bc7f8ff0375b99eb",
+   "size": 91167
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",
