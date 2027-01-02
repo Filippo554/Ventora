@@ -38,6 +38,7 @@ export const CLOAKS = {
   discesa: { scarf: '#e8483a', name: 'Manto di Neve Fresca', how: 'Consegna la nona lettera nella Grande Discesa', color: '#e8f2ff', look: { '1,1': '#8ab8e0', '0,1': '#4a6a9c' } },
   clessidra: { scarf: '#8a4a6a', name: 'Mantello dei tre minuti', how: 'Finisci La Clessidra', color: '#e8b860', look: { '1,1': '#e8b860', '0,1': '#b87c40' } },
   mute: { scarf: '#31497e', name: 'Mantello di mute', how: 'Finisci Tinta Unita', color: '#ff9a3c', look: { '1,1': '#ff9a3c', '0,1': '#d8607a' } },
+  rondine: { scarf: '#e0584c', name: 'Mantello di penne', how: 'Finisci La casa che cade', color: '#38425c', look: { '1,1': '#38425c', '0,1': '#e0584c' } },
   brina: { scarf: '#f4f8ff', name: 'Mantello di brina', how: 'Finisci L\'ultima cabina', color: '#8cb4dc', look: { '1,1': '#8cb4dc', '0,1': '#f4f8ff' } },
   sipario: { scarf: '#e8bc60', name: 'Mantello del sipario', how: 'Finisci Senza Fili', color: '#a8243a', look: { '1,1': '#a8243a', '0,1': '#e8bc60' } },
   capostazione: { scarf: '#e0b050', name: 'Mantello del capostazione', how: 'Finisci Venti Binari', color: '#24506a', look: { '1,1': '#24506a', '0,1': '#f490b8' } },

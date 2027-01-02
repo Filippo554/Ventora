@@ -466,6 +466,27 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // The House that Falls: wide open and always a little late; the cloud, with everything calling; gliding, a waltz with nothing under it; and home, which comes back
+  cadvolo: {
+    bpm: 132, bar: 4, chords: 'F:4 C:4 Dm:4 Bb:4 F:4 C:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 C:4',
+    lead: 'C5:1 F5:1 A5:1.5 G5:.5 G5:1 E5:1 C6:2 A5:1.5 F5:.5 D5:1 A5:1 Bb5:2 F5:1 D6:1 C6:1.5 A5:.5 F5:1 A5:1 G5:3 E5:1 F5:1 D5:1 Bb5:1 D6:1 C6:2 G5:2 D6:1.5 A5:.5 F5:1 D5:1 E5:1 A5:1 C6:2 Bb5:1 D6:1 F6:1.5 D6:.5 C6:2 A5:2 Bb5:1 G5:1 D6:1 Bb5:1 C6:1 E5:1 G5:1 Bb5:1 A5:3 F5:1 G5:2 r:2',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  cadnube: {
+    bpm: 104, bar: 4, chords: 'Dm:4 Dm:4 Bb:4 Am:4 Gm:4 Dm:4 Eb:4 A:4 Dm:4 F:4 Gm:4 Bb:4 Gm:4 A:4 Dm:4 Dm:4',
+    lead: 'D5:2 r:1 A5:1 F5:2 r:2 D5:1 Bb5:1 F5:2 E5:1 C5:1 A4:2 G5:1.5 Bb5:.5 D6:2 A5:1 F5:1 D5:2 Eb5:1 G5:1 Bb5:2 A5:1 C#5:1 E5:2 F5:1 A5:1 D6:2 C6:1.5 A5:.5 F5:2 G5:1 Bb5:1 D6:1 G6:1 F6:1.5 D6:.5 Bb5:2 G5:1 Bb5:1 D6:2 C#6:1 A5:1 E5:1 G5:1 F5:2 D5:2 D5:2 r:2',
+    leadInst: 'bell', counter: 'flute', pad: 'dark', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 0.5, bass: 'ostinato', drums: 'soft',
+  },
+  cadvela: {
+    bpm: 96, bar: 3, chords: 'Bb:3 F:3 Gm:3 Eb:3 Bb:3 F:3 Eb:3 F:3 Gm:3 Dm:3 Eb:3 Bb:3 Cm:3 F:3 Bb:3 F:3',
+    lead: 'F5:1 Bb5:1 D6:1 C6:2 A5:1 Bb5:1 G5:1 D5:1 G5:3 F5:1 D5:1 Bb5:1 A5:2 C6:1 Eb6:1 D6:1 Bb5:1 C6:3 D6:1 Bb5:1 G5:1 A5:2 F5:1 G5:1 Bb5:1 Eb6:1 D6:3 C6:1 Eb5:1 G5:1 F5:1 A5:1 C6:1 Bb5:3 r:3',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 0.5, bass: 'waltz', drums: null,
+  },
+  cadfine: {
+    bpm: 76, bar: 4, chords: 'F:4 C:4 Dm:4 Bb:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
+    lead: 'C5:1 F5:1 A5:2 G5:2 E5:2 F5:1 A5:1 D6:2 D6:1 Bb5:1 F5:2 C5:1 F5:1 A5:2 E5:1 A5:1 C6:2 D6:1.5 C6:.5 Bb5:1 A5:1 G5:4 A5:1 D6:1 F6:2 E6:1 C6:1 A5:2 D6:1 Bb5:1 F5:2 A5:3 r:1 Bb5:1 G5:1 D5:1 Bb5:1 A5:1 G5:1 E5:2 F5:4 r:4',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'long', drums: null,
+  },
   // The Last Cabin: a mountain waltz that rocks; three players out of eleven; snow at the window; everybody running; and the waltz again, slower, sitting down
   funivia: {
     bpm: 116, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 D:3 A:3 D:3 F#m:3 G:3 D:3 G:3 A:3 D:3 D:3',
@@ -1827,6 +1848,8 @@ export class AudioEngine {
     const w = inside ? 0 : o.wind || 0;
     if (Math.abs(w - (this.windHi || 0)) > 0.01) { this.windHi = w; if (!inside) this.windGain.gain.setTargetAtTime(0.06 + 0.1 * w, t, 0.8); }
   }
+  // the air in one's ears, when one falls through it
+  raffica(v) { if (!this.ctx || Math.abs(v - (this.rafV ?? -1)) < 0.004) return; this.rafV = v; this.windGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.25); }
   setRain(w, indoor = false) {
     if (!this.ctx || !this.rainGain) return;
     const v = indoor ? 0 : w;
@@ -1835,14 +1858,14 @@ export class AudioEngine {
     this.rainGain.gain.setTargetAtTime(0.11 * v, t, 0.6); this.rainGain2.gain.setTargetAtTime(0.09 * v, t, 0.6);
   }
   setAmbience(kind, vol = 1) {
-    this.ambKind = kind; this.ambVol = vol;
+    this.ambKind = kind; this.ambVol = vol; this.rafV = -1;
     if (!this.ctx) return;
     this.ambGain.gain.setTargetAtTime(kind === 'none' ? 0 : vol, this.ctx.currentTime, 0.8);
     this.windGain.gain.setTargetAtTime(kind === 'home' ? 0.008 : kind === 'dungeon' ? 0.035 : kind === 'deep' ? 0.012 : 0.06 + 0.1 * (this.windHi || 0), this.ctx.currentTime, 0.8);
     if (kind === 'dungeon' || kind === 'home' || kind === 'deep') { this.windHi = 0; this.setPlaces({}); }
   }
   ambienceTick(dt, isNight, area, winter = false) {
-    if (!this.ctx || !this.ambKind || this.ambKind === 'none') return;
+    if (!this.ctx || !this.ambKind || this.ambKind === 'none' || this.ambKind === 'cielo') return;
     this.ambTimer -= dt;
     if (this.ambTimer > 0) return;
     const t = this.ctx.currentTime;

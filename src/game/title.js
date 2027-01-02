@@ -27,7 +27,7 @@ const SHOTS = [
 const DESC = {
   'b-new': 'Inizia l\'avventura di Arin dall\'inizio.',
   'b-load': 'Riprendi una delle tre partite salvate.',
-  'b-mondi': 'Sessantanove avventure da giocare subito, senza finire la storia.',
+  'b-mondi': 'Settanta avventure da giocare subito, senza finire la storia.',
   'b-controls': 'Tastiera, mouse e tasti rapidi.',
   'b-options': 'Audio, grafica e telecamera.',
   'b-ach': 'Le imprese compiute nella valle, in tutte le partite.',

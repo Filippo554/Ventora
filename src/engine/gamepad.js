@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // the house that falls: left stick moves, right stick looks, the triggers go up and down, A takes and leaves, X turns the piece
+    if (g.caduta?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.caduta.conta)) {
+      const R = g.caduta, q = (v) => (Math.abs(v) > 0.14 ? clamp1(v) : 0); if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft']) this.hold(k, false); inp.axis.on = false; R.pad = { x: q(lx), y: q(-ly), v: (this.btn(B.RT) || this.btn(B.RB) || this.btn(B.UP) ? 1 : 0) - (this.btn(B.LT) || this.btn(B.LB) || this.btn(B.DOWN) ? 1 : 0) }; inp.mouse.dx += rx * Math.abs(rx) * 1000 * dt; inp.mouse.dy += ry * Math.abs(ry) * 760 * dt; if (this.hit(B.A)) this.tap('KeyE'); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyQ'); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.caduta?.padA) { g.caduta.padA = 0; g.caduta.pad = null; }
     // the last cabin: left stick walks and climbs, X takes and puts down, A (held) listens, the right trigger brakes
     if (g.funivia?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.funivia.conta)) {
       const R = g.funivia; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
