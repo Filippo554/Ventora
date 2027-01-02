@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // the last cabin: left stick walks and climbs, X takes and puts down, A (held) listens, the right trigger brakes
+    if (g.funivia?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.funivia.conta)) {
+      const R = g.funivia; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      const a = inp.axis; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) this.hold(k, false); a.x = (Math.abs(lx) > 0.16 ? clamp1(lx) : 0) || (this.btn(B.RIGHT) ? 1 : this.btn(B.LEFT) ? -1 : 0); a.y = (Math.abs(ly) > 0.5 ? -clamp1(ly) : 0) || (this.btn(B.UP) ? 1 : this.btn(B.DOWN) ? -1 : 0); a.on = !!(a.x || a.y); this.hold('KeyE', this.btn(B.A)); if (this.hit(B.A)) this.tap('KeyE'); this.hold('Space', this.btn(B.RT) || this.btn(B.LT)); if (this.hit(B.X) || this.hit(B.Y)) this.tap('KeyQ'); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.funivia?.padA) { g.funivia.padA = 0; for (const k of ['KeyE', 'Space']) this.hold(k, false); inp.axis.on = false; }
     // without threads: left stick moves the cross, A lifts, B lowers and bows, the triggers raise her hands
     if (g.fili?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.fili.conta)) {
       const R = g.fili; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }

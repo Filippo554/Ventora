@@ -466,6 +466,32 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // The Last Cabin: a mountain waltz that rocks; three players out of eleven; snow at the window; everybody running; and the waltz again, slower, sitting down
+  funivia: {
+    bpm: 116, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 D:3 A:3 D:3 F#m:3 G:3 D:3 G:3 A:3 D:3 D:3',
+    lead: 'D5:1 F#5:1 A5:1 D6:2 A5:1 B5:2 G5:1 A5:3 G5:1 B5:1 G5:1 E5:2 C#5:1 D5:1 F#5:1 A5:1 E5:2 r:1 D5:1 F#5:1 A5:1 C#6:2 A5:1 B5:1 D6:1 B5:1 A5:2 F#5:1 G5:1 B5:1 D6:1 C#6:1 A5:1 E5:1 D5:3 r:3',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'waltz', drums: 'waltz',
+  },
+  funorc: {
+    bpm: 108, bar: 4, chords: 'Gm:4 Cm:4 D:4 Gm:4 Eb:4 Bb:4 Cm:2 D:2 Gm:4 G:4 C:4 D:4 G:4 Em:4 C:4 D:4 G:4',
+    lead: 'D5:1 G5:1 Bb5:1.5 A5:.5 G5:1 Eb5:1 C5:2 F#5:1 A5:1 D6:1.5 C6:.5 Bb5:2 G5:1 r:1 G5:1 Bb5:1 Eb6:1.5 D6:.5 D6:1 Bb5:1 F5:2 Eb5:1 G5:1 F#5:1 A5:1 G5:3 r:1 B5:1.5 A5:.5 G5:1 D5:1 E5:1 G5:1 C6:2 A5:1.5 F#5:.5 D5:1 A5:1 B5:3 r:1 G5:1 B5:1 E6:1.5 D6:.5 C6:1 G5:1 E5:2 F#5:1 A5:1 D6:1 C6:1 B5:3 r:1',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  funnotte: {
+    bpm: 72, bar: 3, chords: 'Bm:3 Bm:3 G:3 D:3 Em:3 Bm:3 F#:3 F#:3 G:3 D:3 Em:3 Bm:3 G:3 F#:3 Bm:3 Bm:3',
+    lead: 'F#5:2 D5:1 B4:3 D5:1 G5:1 B5:1 A5:3 G5:2 E5:1 F#5:2 D5:1 C#5:3 r:3 B5:2 G5:1 A5:2 F#5:1 G5:1 E5:1 B4:1 D5:3 B4:1 D5:1 G5:1 F#5:2 C#5:1 B4:3 r:3',
+    leadInst: 'harp', pad: 'strings', arp: [0, 1, 2], arpInst: 'bell', arpRate: 1, bass: 'long', drums: null,
+  },
+  funcorsa: {
+    bpm: 138, bar: 4, chords: 'Em:4 Em:4 C:4 D:4 Em:4 G:4 Am:2 B:2 Em:4',
+    lead: 'E5:.5 G5:.5 B5:1 E5:.5 G5:.5 B5:1 E6:1 D6:.5 B5:.5 G5:1 E5:1 C6:.5 G5:.5 E5:1 C6:.5 G5:.5 E5:1 D6:1 A5:1 F#5:1 A5:1 B5:.5 G5:.5 E5:1 B5:.5 G5:.5 E5:1 G5:1 B5:1 D6:1 B5:1 C6:1 A5:1 B5:.5 F#5:.5 D#5:1 E5:2 r:2',
+    leadInst: 'flute', pad: 'strings', arp: [0, 2, 1, 2], arpInst: 'pluck', arpRate: 0.5, bass: 'walk', drums: 'soft',
+  },
+  funfine: {
+    bpm: 84, bar: 3, chords: 'D:3 D:3 G:3 D:3 Em:3 A:3 Bm:3 F#m:3 G:3 D:3 Em:3 A:3 G:3 A:3 D:3 D:3',
+    lead: 'D5:1 F#5:1 A5:1 D6:2 A5:1 B5:2 G5:1 A5:3 G5:1 B5:1 E6:1 C#6:2 A5:1 D6:1 B5:1 F#5:1 A5:3 B5:1 D6:1 G5:1 F#5:2 A5:1 G5:1 E5:1 B5:1 A5:2 C#6:1 D6:1 B5:1 G5:1 E5:1 A5:1 C#6:1 D6:3 r:3',
+    leadInst: 'harp', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   // Without Threads: a small wooden walk, tiptoe; a waltz for a comb and paper; a lamp carried through the dark; and the hall, all hands
   fili: {
     bpm: 104, bar: 4, chords: 'F:4 Dm:4 Gm:4 C:4 F:4 Bb:4 C:4 F:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 Bb:2 Bbm:2 F:2 C:2 F:4',
