@@ -10,7 +10,7 @@ export const RANGE = {
   stand: [6, 3], // the shooting line: Arin stands here, facing north (towards -z)
   line: 3.2, // how far from the stand Arin may move
   // where targets rise: [x, z], across the river
-  slots: [[-6, -19], [2, -18], [10, -19], [17, -21], [-11, -24], [-2, -25], [7, -26], [15, -28], [-6, -31], [4, -33], [12, -34]],
+  slots: [[-6, -19], [2, -18], [10, -19], [17, -21], [-11, -24], [-2, -25], [7, -26], [9, -30], [-6, -31], [4, -33], [12, -34]],
   rail: [[-8, -23], [16, -23]], // the golden target slides along here
 };
 export const RANGE_TIME = 45, RANGE_ARROWS = 20;

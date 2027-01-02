@@ -31,7 +31,7 @@ export class Enemy {
   init() { this.mats = ownMaterials(this.obj); this.obj.position.copy(this.pos); this.game.secondo?.gild(this); }
   get player() { return this.game.player; }
   // whoever flies high above, or stands on an island in the sky, is out of reach
-  distToPlayer() { return Math.abs(this.player.pos.y - this.pos.y) > 13 ? 999 : Math.hypot(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
+  distToPlayer() { return Math.abs(this.player.pos.y - this.pos.y) > 13 || this.game.level?.inPace?.(this.player.pos) ? 999 : Math.hypot(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
   angleToPlayer() { return Math.atan2(this.player.pos.x - this.pos.x, this.player.pos.z - this.pos.z); }
   setState(s) { this.state = s; this.st = 0; }
   hurt(dmg, info) {
