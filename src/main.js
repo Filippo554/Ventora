@@ -1319,7 +1319,7 @@ class Game {
     this.print.uniforms.uTime.value = this.time;
     this.updateRays();
     if (this.level && this.level.slots && this.player) this.level.slots.update(dt, this.player.pos);
-    if (this.zucche.vera && this.zucche.doppio) this.zucche.disegna(dt); else if (!this.borgo.eye.full) this.composer.render(dt);
+    if (this.zucche.vera && this.zucche.doppio) this.zucche.disegna(dt); else if (!this.borgo.eye.full) this.composer.render(dt); this.disegnato = this.level;
     this.album.drawn(); this.timidi.drawn(); if (this.photoShot) this.takePhoto();
     inp.endFrame();
   }

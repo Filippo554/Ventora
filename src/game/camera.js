@@ -27,6 +27,8 @@ export class CameraRig {
     const p = game.player;
     const level = game.level;
     const cam = this.cam;
+    // another world: one is there at once, and does not fly in from where the other one was
+    const salta = this.lvP !== level; if (salta) { this.lvP = level; if (this.cut) { this.pos.copy(this.cut.pos); this.lookAt.copy(this.cut.look); } }
     // a level with its own way of looking (the cart in the mine)
     if (level.shot && !this.cut && level.shot(this, dt, mouse)) { this.applyShake(dt); return; }
     // cutscene camera
@@ -59,6 +61,7 @@ export class CameraRig {
     if (mouse.wheel) this.targetDist = clamp(this.targetDist + mouse.wheel * 0.7, 3, 11);
 
     const whale = p.state === 'whale', boat = p.state === 'sail', deep = level.name === 'deep', fly = p.state === 'glide' || whale, surf = p.state === 'surf', riding = p.state === 'ride' || surf || fly, head = new THREE.Vector3(p.pos.x, p.pos.y + (deep ? 1 : boat ? 2.7 : whale ? 3.4 : fly ? 1.9 : surf ? 1.9 : riding ? 2.35 : 1.55), p.pos.z);
+    if (salta) { this.pivot.copy(head); this.curD = undefined; this.dist = this.targetDist; }
     this.pivot.x = damp(this.pivot.x, head.x, 14, dt); this.pivot.z = damp(this.pivot.z, head.z, 14, dt);
     this.pivot.y = damp(this.pivot.y, head.y, fly || deep ? 13 : 8, dt);
     let dist = this.targetDist + (deep ? 0.6 : boat ? 6.5 : whale ? 15 : fly ? 4.2 : surf ? 1.6 + (p.sv || 0) * 0.06 : riding ? 2.2 : 0), side = 0, look = this.pivot.clone();
