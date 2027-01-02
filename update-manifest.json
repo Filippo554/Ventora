@@ -1,6 +1,6 @@
 {
- "version": "1.0.2701020313",
- "build": 1798859600,
+ "version": "1.0.2701020425",
+ "build": 1798863923,
  "app": 1,
  "minApp": 1,
  "files": {
@@ -356,6 +356,10 @@
    "sha256": "ee87868f26db1d25f19cd3b0e4096efccbcdd4f32776627135117327ab196ef3",
    "size": 22660
   },
+  "assets/mondi/lastra.webp": {
+   "sha256": "12a06309034aff372547fb5aced8b32e43b6b95822de663b0766c11da8186f4d",
+   "size": 26674
+  },
   "assets/mondi/libro.webp": {
    "sha256": "5ddd52153bcda5cf3e1f659c5dce9b168deaab6e689aa2d7a24aa46259fa2ead",
    "size": 11000
@@ -645,12 +649,12 @@
    "size": 6735356
   },
   "game.js": {
-   "sha256": "93dc85e9afeb82b1398a93ac39ec4246519ef6b901169f91dbc6179d709cd078",
-   "size": 9802526
+   "sha256": "b7abbc0b7258184c07ea0a644848a625ea8698cd3bbb60afcd2aef5bbebf4000",
+   "size": 9917611
   },
   "index.html": {
-   "sha256": "afa364d6b62dcb7dd1d03b043776b1087e8496cd54ef6fb049afa93bcaea31a8",
-   "size": 90276
+   "sha256": "39954b7e0c0dde36c5aa845f50ccecf94c93db675e1113b70fb2940221102f22",
+   "size": 90456
   },
   "voices.json": {
    "sha256": "b1275a99a113b86254c79eb7628cb480b75358a340ad8a39698ce13e8b981856",

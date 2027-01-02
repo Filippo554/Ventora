@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // the ice: left stick steers, RT pushes, LT brakes, A held and let go jumps, X spins
+    if (g.lastra?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.lastra.conta)) {
+      const R = g.lastra; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      const a = inp.axis, sp = 1400 * dt; for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) this.hold(k, false); a.x = (Math.abs(lx) > 0.12 ? clamp1(lx) : 0) || (this.btn(B.RIGHT) ? 1 : this.btn(B.LEFT) ? -1 : 0); a.y = 0; a.on = !!a.x; R.padG = this.btn(B.RT) || this.btn(B.RB) || ly < -0.5; R.padF = this.btn(B.LT) || this.btn(B.LB) || ly > 0.7; inp.mouse.dx += Math.sign(rx) * rx * rx * sp; inp.mouse.dy += Math.sign(ry) * ry * ry * sp * 0.7; this.hold('Space', this.btn(B.A)); this.hold('KeyE', this.btn(B.X) || this.btn(B.Y)); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.lastra?.padA) { g.lastra.padA = 0; g.lastra.padG = g.lastra.padF = false; for (const k of ['KeyE', 'Space']) this.hold(k, false); inp.axis.on = false; }
     // the old dog: left stick walks, right stick looks, RT nose down, LT muzzle up, RB runs, A digs or sits
     if (g.naso?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.naso.conta)) {
       const R = g.naso; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
