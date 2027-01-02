@@ -466,6 +466,22 @@ export const TRACKS = {
     lead: 'E5:2 C5:1 B4:2 G#4:1 A4:1.5 B4:.5 C5:1 E5:3 F5:1 A5:1 F5:1 E5:2 C5:1 D5:1.5 F5:.5 A5:1 G#5:2 r:1 A5:2 E5:1 G5:2 D5:1 F5:1 E5:1 C5:1 E5:3 D5:1 F5:1 A5:1 C6:2 A5:1 B5:1 G#5:1 E5:1 A5:2 r:1',
     leadInst: 'bell', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // The Needle that Doesn't Know: a compass rose humming to itself, a storm with the lid on, and a place with no wind at all
+  agovento: {
+    bpm: 112, bar: 4, chords: 'D:4 A:4 Bm:4 G:4 D:4 Em:4 G:4 A:4 Bm:4 F#m:4 G:4 D:4 Em:4 A:4 D:4 D:4',
+    lead: 'F#5:1.5 E5:.5 D5:1 A5:1 C#6:1.5 B5:.5 A5:2 B5:1 D6:1 F#6:1 D6:1 B5:2 G5:1 r:1 A5:1.5 F#5:.5 D5:1 F#5:1 G5:1 B5:1 E5:2 D6:1 B5:1 G5:1 B5:1 C#6:3 r:1 D6:1.5 C#6:.5 B5:1 F#5:1 A5:1 C#6:1 F#5:2 B5:1 D6:1 G5:1 B5:1 A5:2 F#5:1 r:1 G5:1 E5:1 B5:1 G5:1 E5:1 A5:1 C#6:1 E6:1 D6:3 A5:1 F#5:1 D5:2 r:1',
+    leadInst: 'flute', counter: 'harp', pad: 'strings', arp: [0, 1, 2, 1], arpInst: 'pluck', arpRate: 2, bass: 'walk', drums: 'soft',
+  },
+  agotempesta: {
+    bpm: 126, bar: 3, chords: 'Em:3 C:3 D:3 Em:3 Am:3 Em:3 C:3 B:3 Em:3 G:3 D:3 Am:3 C:3 D:3 B:3 Em:3',
+    lead: 'B4:1 E5:1 G5:1 E5:1 G5:1 C6:1 A5:1.5 F#5:.5 D5:1 E5:2 r:1 C6:1 A5:1 E5:1 G5:1 B5:1 E6:1 E6:1 C6:1 G5:1 F#5:2 D#5:1 E5:1 G5:1 B5:1 D6:1 B5:1 G5:1 A5:1 D6:1 F#6:1 E6:1.5 C6:.5 A5:1 G5:1 C6:1 E6:1 D6:1 A5:1 F#5:1 B5:1 F#5:1 D#5:1 E5:2 r:1',
+    leadInst: 'pluck', counter: 'flute', pad: 'dark', arp: [0, 2, 1], arpInst: 'harp', arpRate: 2, bass: 'ostinato', drums: 'waltz',
+  },
+  agonord: {
+    bpm: 60, bar: 3, chords: 'A:3 D:3 A:3 E:3 F#m:3 D:3 Bm:3 E:3 A:3 C#m:3 D:3 A:3 Bm:3 E:3 A:3 A:3',
+    lead: 'E5:2 A5:1 F#5:2 D5:1 C#5:1 E5:1 A5:1 G#5:3 A5:1 C#6:1 F#5:1 D6:2 A5:1 B5:1 D6:1 F#5:1 E5:2 r:1 A5:1 C#6:1 E6:1 E6:1.5 C#6:.5 G#5:1 F#5:1 A5:1 D6:1 C#6:2 A5:1 B5:1 D6:1 F#6:1 E6:1.5 D6:.5 B5:1 A5:2 E5:1 A5:3',
+    leadInst: 'bell', counter: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'harp', arpRate: 1, bass: 'long', drums: null,
+  },
   // Mother Dough: a kitchen after midnight, a cold draught, and a tune that somebody has been humming for a hundred and twelve years
   madnotte: {
     bpm: 104, bar: 3, chords: 'Dm:3 Gm:3 A:3 Dm:3 Bb:3 F:3 Gm:3 A:3 Dm:3 F:3 C:3 Gm:3 Bb:3 Gm:3 A:3 Dm:3',

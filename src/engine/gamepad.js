@@ -185,6 +185,12 @@ export class GamepadInput {
       if (this.hit(B.LB)) this.tap('KeyQ'); if (this.hit(B.RB)) this.tap('KeyR'); if (this.hit(B.A)) this.tap('Space'); if (this.hit(B.START)) g.pause(); return;
     }
     if (g.clessidra?.pad) g.clessidra.pad = null;
+    // the needle that doesn't know: left stick runs, A jumps, RT is red, LT is blue, Y asks the way
+    if (g.ago?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.ago.conta)) {
+      const R = g.ago, q = clamp1; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
+      for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft']) this.hold(k, false); inp.axis.on = false; R.pad = { x: q(lx), y: q(-ly), cx: q(rx), cy: q(-ry), s: !!this.btn(B.A), r: !!(this.btn(B.RT) || this.btn(B.RB)), b: !!(this.btn(B.LT) || this.btn(B.LB)) }; if (this.hit(B.Y) || this.hit(B.X)) this.tap('KeyF'); if (this.hit(B.START)) g.pause(); R.padA = 1; return;
+    }
+    if (g.ago?.padA) { g.ago.padA = 0; g.ago.pad = null; }
     // mother dough: left stick rolls, right stick looks, A squashes and jumps (in the air it puffs), RT or LT sticks, Y shows the way
     if (g.madre?.on && !g.ui.choiceResolve && !g.ui.dlgResolve && (g.mode === 'play' || g.madre.conta)) {
       const R = g.madre, q = clamp1; if (R.conta) { if (this.hit(B.A) || this.hit(B.X)) R.padOk = 1; return; }
