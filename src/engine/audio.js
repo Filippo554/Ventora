@@ -454,6 +454,12 @@ export const TRACKS = {
     lead: 'A4:.5 r:.5 C5:.5 r:.5 E5:1 G#4:.5 r:.5 B4:.5 r:.5 E5:1 C5:.5 B4:.5 A4:1 r:1 F5:1 E5:.5 D5:.5 A4:1 B4:.5 r:.5 D5:.5 r:.5 G5:1 E5:1.5 D5:.5 C5:1 A5:1 G5:.5 F5:.5 C5:1 B4:1 G#4:1 r:1 A4:.5 r:.5 C5:.5 r:.5 E5:1 G#4:.5 r:.5 B4:.5 r:.5 D5:1 C5:1 A4:1 F5:1 E5:1.5 G5:.5 E5:1 F5:.5 E5:.5 D5:1 A4:1 C5:.5 B4:.5 A4:1 E5:1 D5:.5 C5:.5 B4:1 G#4:1 A4:2 r:1',
     leadInst: 'pluck', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
   },
+  // A Naso: an old dog's walking pace, in three; a tune that looks ahead and never thinks of turning round
+  naso: {
+    bpm: 84, bar: 3, chords: 'F:3 C:3 Dm:3 Bb:3 F:3 Am:3 Bb:3 C:3 Dm:3 Am:3 Bb:3 F:3 Gm:3 C:3 F:3 F:3',
+    lead: 'A4:1.5 C5:.5 F5:1 E5:2 C5:1 D5:1.5 E5:.5 F5:1 D5:3 C5:1.5 A4:.5 C5:1 E5:2 A4:1 Bb4:1 D5:1 F5:1 E5:2 r:1 F5:1.5 G5:.5 A5:1 E5:2 C5:1 D5:1.5 Bb4:.5 D5:1 C5:3 Bb4:1 D5:1 G5:1 E5:1.5 D5:.5 C5:1 A4:1 C5:1 F5:1 F5:2 r:1',
+    leadInst: 'flute', pad: 'strings', arp: [0, 1, 2], arpInst: 'pluck', arpRate: 1, bass: 'soft',
+  },
   rad3: {
     bpm: 102, chords: 'F:4 Dm:4 Bb:4 C:4 F:4 Am:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 F:4 Gm:4 C:4 F:4 F:4',
     lead: 'r:2 C6:1 A5:1 r:2 A5:1 F5:1 F5:3 D5:1 C5:4 r:2 A5:1 C6:1 E6:2 C6:2 D6:3 A#5:1 G5:4 F5:2 A5:2 A5:2 E5:2 D5:2 A#5:2 A5:4 A#5:2 D6:2 C6:2 G5:2 A5:3 C6:1 F5:4',
@@ -1892,6 +1898,8 @@ export class AudioEngine {
       case 'applauso': for (let i = 0; i < 90; i++) { const d = Math.pow(Math.random(), 1.25) * 2.4, k = Math.min(1, d * 5) * (1 - d / 2.6); this.noise(t + d, 0.03, o, (0.03 + Math.random() * 0.075) * k * v, { type: 'bandpass', f: (900 + Math.random() * 1500) * p, q: 1.1 }, { a: 0.001, d: 0.018, s: 0.1, r: 0.012 }); } break;
       case 'sipario': this.noise(t, 1.5, o, 0.17 * v, { type: 'bandpass', f: 380 * p, f2: 900 * p, q: 0.7 }, { a: 0.25, d: 0.5, s: 0.6, r: 0.5 }); for (let i = 0; i < 12; i++) this.noise(t + 0.1 + i * 0.1 + Math.random() * 0.04, 0.03, o, 0.05 * v, { type: 'bandpass', f: 3200 + Math.random() * 1200, q: 3 }, { a: 0.001, d: 0.02, s: 0.1, r: 0.02 }); break;
       case 'stella': for (const [f, d] of [[1047, 0], [1319, 0.06], [1568, 0.12], [2093, 0.18]]) { this.osc('sine', f * p, t + d, 0.5, o, 0.11 * v, { a: 0.003, d: 0.25, s: 0.2, r: 0.25 }); this.osc('triangle', f * 2 * p, t + d, 0.2, o, 0.03 * v, { a: 0.002, d: 0.1, s: 0.1, r: 0.08 }); } break;
+      case 'fiuto': for (const [b, k] of [[0, 1], [0.15, 1.12], [0.29, 0.94]]) this.noise(t + b, 0.11, o, 0.11 * v, { type: 'bandpass', f: 1500 * p * k, f2: 2600 * p * k, q: 1.1 }, { a: 0.03, d: 0.03, s: 0.6, r: 0.05 }); break;
+      case 'bau': for (const [b, k] of [[0, 1], [0.26, 0.92]]) { this.osc('sawtooth', 250 * p * k, t + b, 0.16, o, 0.13 * v, { slide: 120 * p, slideT: 0.14, a: 0.012, d: 0.06, s: 0.5, r: 0.07 }); this.osc('triangle', 330 * p * k, t + b, 0.17, o, 0.2 * v, { slide: 150 * p, slideT: 0.15, a: 0.01, d: 0.06, s: 0.5, r: 0.07 }); this.noise(t + b, 0.12, o, 0.13 * v, { type: 'bandpass', f: 720 * p, q: 1.1 }, { a: 0.01, d: 0.05, s: 0.3, r: 0.05 }); } break;
       case 'gufo': for (const [b, l] of [[0, 0.16], [0.24, 0.42]]) { this.osc('sine', 392 * p, t + b, l, o, 0.2 * v, { slide: 340 * p, a: 0.05, d: 0.06, s: 0.7, r: 0.12 }); this.noise(t + b, l, o, 0.05 * v, { type: 'bandpass', f: 620 * p, q: 2.2 }, { a: 0.05, d: 0.05, s: 0.5, r: 0.1 }); } break;
       case 'carta': for (let i = 0; i < 4; i++) this.noise(t + i * 0.035 * (1 + Math.random() * 0.5), 0.05, o, (0.16 - i * 0.025) * v, { type: 'bandpass', f: (2400 + Math.random() * 1800) * p, q: 1.2 }, { a: 0.003, d: 0.03, s: 0.2, r: 0.02 }); break;
       // a foot as large as a square, somewhere under the clouds; the voice of a hill; iron that lets go; bells and goats
